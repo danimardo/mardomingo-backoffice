@@ -4,6 +4,8 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
+	import UnsavedChangesGuard from '$lib/components/ui/UnsavedChangesGuard.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import PasswordField from '$lib/components/ui/PasswordField.svelte';
 	import { formStateOf } from '$lib/components/accounts/form-state';
@@ -118,6 +120,8 @@
 	</form>
 </section>
 
+<UnsavedChangesGuard />
+
 <section aria-labelledby="perfil-datos-fiscales">
 	<h2 id="perfil-datos-fiscales">{m.profile_billing_heading()}</h2>
 	<p>{m.profile_billing_intro()}</p>
@@ -125,54 +129,60 @@
 		<Banner level="critical">{billingErrorText}</Banner>
 	{/if}
 	<form method="POST" action="?/guardarDatosFiscales">
-		<div class="campo">
-			<label for="fiscal-tipo">{m.profile_billing_kind()}</label>
-			<select id="fiscal-tipo" name="kind">
-				<option
-					value="individual"
-					selected={(form?.billingValues?.kind ?? data.billing.kind) !== 'business'}
-					>{m.profile_billing_individual()}</option
-				>
-				<option
-					value="business"
-					selected={(form?.billingValues?.kind ?? data.billing.kind) === 'business'}
-					>{m.profile_billing_business()}</option
-				>
-			</select>
-		</div>
+		<Select
+			id="fiscal-tipo"
+			name="kind"
+			label={m.profile_billing_kind()}
+			value={(form?.billingValues?.kind ?? data.billing.kind) === 'business'
+				? 'business'
+				: 'individual'}
+			options={[
+				{ value: 'individual', label: m.profile_billing_individual() },
+				{ value: 'business', label: m.profile_billing_business() }
+			]}
+		/>
 		<TextField
 			id="fiscal-nombre"
 			name="legalName"
+			autocomplete="name"
 			label={m.profile_billing_legal_name()}
 			value={form?.billingValues?.legalName ?? data.billing.legalName ?? ''}
 		/>
 		<TextField
 			id="fiscal-nif"
 			name="taxId"
+			width="medium"
 			label={m.profile_billing_tax_id()}
 			value={form?.billingValues?.taxId ?? data.billing.taxId ?? ''}
 		/>
 		<TextField
 			id="fiscal-direccion"
 			name="address"
+			autocomplete="street-address"
 			label={m.profile_billing_address()}
 			value={form?.billingValues?.address ?? data.billing.address ?? ''}
 		/>
 		<TextField
 			id="fiscal-cp"
 			name="postalCode"
+			autocomplete="postal-code"
+			width="short"
 			label={m.profile_billing_postal_code()}
 			value={form?.billingValues?.postalCode ?? data.billing.postalCode ?? ''}
 		/>
 		<TextField
 			id="fiscal-ciudad"
 			name="city"
+			autocomplete="address-level2"
+			width="medium"
 			label={m.profile_billing_city()}
 			value={form?.billingValues?.city ?? data.billing.city ?? ''}
 		/>
 		<TextField
 			id="fiscal-pais"
 			name="country"
+			autocomplete="country"
+			width="short"
 			label={m.profile_billing_country()}
 			value={form?.billingValues?.country ?? data.billing.country ?? 'ES'}
 		/>

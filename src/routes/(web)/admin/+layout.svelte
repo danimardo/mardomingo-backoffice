@@ -3,12 +3,15 @@
 	// es el componente del sistema de diseño `PanelNav`; no hay un `Sidebar` propio (ver la decisión en `tasks.md`).
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import PanelNav from '$lib/components/layout/PanelNav.svelte';
+	import UnsavedChangesGuard from '$lib/components/ui/UnsavedChangesGuard.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 </script>
+
+<UnsavedChangesGuard />
 
 {#if data.isAdmin}
 	{#if data.brakeActive}

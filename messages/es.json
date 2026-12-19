@@ -2,6 +2,7 @@
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"common_app_name": "Cuenta Mardomingo",
 	"common_skip_to_content": "Saltar al contenido",
+	"forms_unsaved_confirm": "Hay cambios sin guardar. Si sales de esta página, se perderán. ¿Quieres salir?",
 	"layout_home_title": "Cuenta Mardomingo",
 	"errors_unexpected": "Algo no ha funcionado. Inténtalo de nuevo más tarde.",
 	"errors_reference_code": "Código de referencia",
