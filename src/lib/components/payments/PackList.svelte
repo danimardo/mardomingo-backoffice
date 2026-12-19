@@ -32,7 +32,7 @@
 
 <ul class="pack-list">
 	{#each packs as pack (pack.id)}
-		<li class="pack" class:best={pack.id === best} data-surface="glass">
+		<li class="pack" class:best={pack.id === best} data-surface="solid">
 			{#if pack.id === best}
 				<p class="badge">{m.payments_pack_best()}</p>
 			{/if}
@@ -95,26 +95,18 @@
 		list-style: none;
 	}
 
-	/* Cristal sin anidar (principio XIII), con alternativa opaca si no hay backdrop-filter. */
+	/* Paso de compra: superficie opaca (principio XIII; Historias 16.3), sin cristal. */
 	.pack {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
 		padding: var(--space-8) var(--space-6) var(--space-6);
-		background: var(--gradient-card-hero);
+		background: var(--surface-solid-card);
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xl);
 		box-shadow: var(--shadow-card-hero);
-		backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
-		-webkit-backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
 		font-variant-numeric: tabular-nums;
-	}
-
-	@supports not (backdrop-filter: blur(1px)) {
-		.pack {
-			background: var(--surface-solid-card);
-		}
 	}
 
 	.pack.best {

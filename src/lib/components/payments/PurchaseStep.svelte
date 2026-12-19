@@ -43,7 +43,7 @@
 </script>
 
 <div class="layout">
-	<section class="summary" aria-labelledby="resumen-titulo" data-surface="glass">
+	<section class="summary" aria-labelledby="resumen-titulo" data-surface="solid">
 		<p class="eyebrow">{m.payments_selected_label()}</p>
 		<div class="head">
 			<h2 id="resumen-titulo">{pack.name}</h2>
@@ -146,24 +146,16 @@
 		}
 	}
 
-	/* Cristal sin anidar (principio XIII), con alternativa opaca si no hay backdrop-filter. */
+	/* Paso de compra: superficie opaca (principio XIII; Historias 16.3), sin cristal. */
 	.summary {
 		display: flex;
 		flex-direction: column;
 		padding: var(--space-8) var(--space-6) var(--space-6);
-		background: var(--gradient-card-hero);
+		background: var(--surface-solid-card);
 		border: 2px solid var(--color-accent);
 		border-radius: var(--radius-xl);
 		box-shadow: var(--shadow-card-selected), var(--shadow-card-hero);
-		backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
-		-webkit-backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
 		font-variant-numeric: tabular-nums;
-	}
-
-	@supports not (backdrop-filter: blur(1px)) {
-		.summary {
-			background: var(--surface-solid-card);
-		}
 	}
 
 	.eyebrow {

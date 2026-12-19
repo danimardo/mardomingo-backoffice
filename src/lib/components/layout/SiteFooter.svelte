@@ -16,7 +16,7 @@
 	let { redirectTo, theme, supportEmail = null }: Props = $props();
 </script>
 
-<footer class="footer">
+<footer class="footer" data-surface="glass">
 	<div class="info">
 		<nav aria-label={m.layout_footer_nav_label()}>
 			<ul>
@@ -44,10 +44,21 @@
 		gap: var(--space-4) var(--space-8);
 		box-sizing: border-box;
 		width: min(100%, 68rem);
-		margin: auto auto 0;
-		padding: var(--space-8) var(--space-6);
+		margin: auto auto var(--space-6);
+		padding: var(--space-6);
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
+		background: var(--sidebar-bg);
+		border: 1px solid var(--sidebar-border);
+		border-radius: var(--radius-xl);
+		backdrop-filter: blur(var(--blur-sidebar)) saturate(var(--material-saturate));
+		-webkit-backdrop-filter: blur(var(--blur-sidebar)) saturate(var(--material-saturate));
+	}
+
+	@supports not (backdrop-filter: blur(1px)) {
+		.footer {
+			background: var(--surface-solid-chrome);
+		}
 	}
 
 	.footer p {
