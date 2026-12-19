@@ -62,6 +62,13 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	};
 };
 
+const FIELDS = ['appId', 'nivel', 'mensaje', 'enlace', 'inicio', 'fin', 'minVersion', 'maxVersion'];
+
+/** Lo escrito en el formulario, con prefijo del formulario (`crear.` o `guardar.`), para repintarlo sin JavaScript tras un fallo (UXEF FORM-005). */
+function valuesOf(form: FormData, prefix: 'crear' | 'guardar'): Record<string, string> {
+	return Object.fromEntries(FIELDS.map((key) => [`${prefix}.${key}`, textOf(form, key)]));
+}
+
 /** Lee el anuncio del formulario (crear, previsualizar y guardar comparten campos). Devuelve `null` si una fecha no es válida. */
 function announcementOf(form: FormData): AnnouncementInput | null {
 	const startsAt = instantOf(textOf(form, 'inicio'));
@@ -85,11 +92,15 @@ export const actions: Actions = {
 		adminOrThrow(locals);
 		const form = await request.formData();
 		const input = announcementOf(form);
-		if (input === null) return fail(400, { errors: { inicio: 'validation_invalid' } });
+		if (input === null)
+			return fail(400, {
+				errors: { inicio: 'validation_invalid' },
+				values: valuesOf(form, 'crear')
+			});
 		try {
 			return { preview: validatedAnnouncement(input) };
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) return failureOf(cause, valuesOf(form, 'crear'));
 			throw cause;
 		}
 	},
@@ -97,7 +108,11 @@ export const actions: Actions = {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
 		const input = announcementOf(form);
-		if (input === null) return fail(400, { errors: { inicio: 'validation_invalid' } });
+		if (input === null)
+			return fail(400, {
+				errors: { inicio: 'validation_invalid' },
+				values: valuesOf(form, 'guardar')
+			});
 		let entryId: string;
 		try {
 			entryId = updateAnnouncement(getComposition().adminAnnouncements, {
@@ -106,7 +121,7 @@ export const actions: Actions = {
 				announcement: input
 			});
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) return failureOf(cause, valuesOf(form, 'guardar'));
 			throw cause;
 		}
 		const back = resolve('/admin/anuncios');
@@ -116,7 +131,11 @@ export const actions: Actions = {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
 		const input = announcementOf(form);
-		if (input === null) return fail(400, { errors: { inicio: 'validation_invalid' } });
+		if (input === null)
+			return fail(400, {
+				errors: { inicio: 'validation_invalid' },
+				values: valuesOf(form, 'crear')
+			});
 		let entryId: string;
 		try {
 			({ auditId: entryId } = createAnnouncement(getComposition().adminAnnouncements, {
@@ -124,7 +143,7 @@ export const actions: Actions = {
 				announcement: input
 			}));
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) return failureOf(cause, valuesOf(form, 'crear'));
 			throw cause;
 		}
 		const back = resolve('/admin/anuncios');

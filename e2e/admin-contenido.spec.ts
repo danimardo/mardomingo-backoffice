@@ -459,7 +459,11 @@ async function cambiarSaldoMinimo(page: Page, valor: string, motivo: string): Pr
 
 test.describe('sin JavaScript', () => {
 	// Con JavaScript desactivado el navegador bloquea las precargas de módulos por la CSP: no afecta a la página (como en accounts.spec).
-	test.use({ javaScriptEnabled: false, guardAllow: [/requestfailed: .*\(csp\)/] });
+	test.use({
+		javaScriptEnabled: false,
+		guardAllow: [/requestfailed: .*\(csp\)|status of 400 \(Bad Request\)/]
+	});
+	// (el 400 es el esperado en la prueba del anuncio con fecha inválida)
 
 	test('@BE-FR-61 cambiar un parámetro económico funciona sin JavaScript y se ve en la siguiente carga', async ({
 		page
@@ -473,6 +477,25 @@ test.describe('sin JavaScript', () => {
 		await cambiarSaldoMinimo(page, '5000000', 'Restaurar valor de prueba E2E');
 		await page.goto('/admin/economia');
 		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toHaveValue('5000000');
+	});
+
+	test('@BE-FR-85 un anuncio con fecha inválida conserva lo escrito sin JavaScript (UXEF FORM-005)', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		const message = 'Anuncio que no debe perderse';
+		await page.goto('/admin/anuncios');
+		const nuevo = page.getByRole('region', { name: 'Nuevo anuncio' });
+		await nuevo.getByLabel(/^Mensaje/).fill(message);
+		await nuevo.getByLabel(/^Nivel/).selectOption('critical');
+		await nuevo.getByLabel(/^Inicio/).fill('2026-13-45T99:99');
+		await nuevo.getByRole('button', { name: 'Crear anuncio' }).click();
+		await page.waitForLoadState('load');
+
+		const tras = page.getByRole('region', { name: 'Nuevo anuncio' });
+		await expect(tras.getByLabel(/^Mensaje/)).toHaveValue(message);
+		await expect(tras.getByLabel(/^Nivel/)).toHaveValue('critical');
+		await expect(tras.getByLabel(/^Inicio/)).toHaveValue('2026-13-45T99:99');
 	});
 });
 

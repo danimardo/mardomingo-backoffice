@@ -133,6 +133,9 @@
 		<TextField
 			id="usdEurPpm"
 			name="usdEurPpm"
+			inputmode="numeric"
+			autocomplete="off"
+			width="medium"
 			label={m.admin_economy_fx_ppm()}
 			hint={m.admin_economy_fx_hint()}
 			value={values.usdEurPpm ?? ''}
@@ -206,6 +209,9 @@
 		<TextField
 			id="microUsd"
 			name="microUsd"
+			inputmode="numeric"
+			autocomplete="off"
+			width="medium"
 			label={m.admin_economy_micro_usd()}
 			hint={m.admin_economy_micro_usd_hint()}
 			value={form?.scope === 'guardarPrecioOrientativo' ? (values.microUsd ?? '') : ''}
