@@ -38,3 +38,30 @@ volvieron a ejecutar.
 3. **Lote C, perfil (F-005, F-006, F-007):** `Select` del sistema, anchos proporcionales y `autocomplete` en datos fiscales.
 4. **Lote D, cambios sin guardar (F-008):** decidir primero dónde (perfil y administración); no en login ni registro.
 5. **Lote E, comprobación:** ejecutar E2E y axe de las páginas tocadas, con capturas.
+
+## Ampliación (2026-12-19, segunda tanda): resto de formularios
+
+Inspección del código de los 31 ficheros con `<form>` y corrección de lo seguro y local. Los estados son de código, salvo lo
+que se indica como ejecutado.
+
+| ID    | Regla                 | Dónde                                                                                                           | Estado        | Qué se hizo / observado                                                                                                                                                                          |
+| ----- | --------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-004 | UX-FORM-001/006/008   | Ajuste de saldo (`cantidad`)                                                                                    | RESUELTO      | Ayuda «Número entero de créditos, entre 1 y 100.000», `inputmode="numeric"` (antes `decimal`, que no cuadraba con «entero») y anchura media.                                                     |
+| F-013 | UX-VIS-001 MUST       | Filtros de consumo, movimientos y facturas; ficha de usuario                                                    | RESUELTO      | `<select>` nativos con estilos propios sustituidos por `Select` del sistema (ids y nombres iguales; el valor sale del filtro aplicado).                                                          |
+| F-014 | UX-FORM-004/008       | Filtros de fechas (consumo, movimientos)                                                                        | RESUELTO      | `inputmode="numeric"`, `autocomplete="off"` y anchura corta. El formato (`dd/mm/aaaa`) ya está en la etiqueta.                                                                                   |
+| F-015 | UX-VIS-001 MUST       | `BillingFields` (compra), tipo de cliente                                                                       | RESUELTO      | `Select` del sistema; la ayuda pasa al propio `Select` (no se pierde el `aria-describedby`). Anchuras proporcionales en NIF, código postal, ciudad y país.                                       |
+| F-016 | UX-VIS-001 / FORM-003 | `/admin/auditoria`, filtros                                                                                     | RESUELTO      | Entradas crudas sustituidas por `TextField` (`TextField` admite ahora `type="date"`, con prueba), agrupadas en `fieldset` con leyenda propia.                                                    |
+| F-017 | UX-FORM-005 MUST      | `/admin/anuncios`, crear y guardar                                                                              | RESUELTO      | Tras un fallo (fecha inválida) se perdía lo escrito sin JavaScript. La acción devuelve los valores con prefijo `crear.`/`guardar.` y el formulario los repinta; prueba E2E nueva.                |
+| F-018 | UX-FORM-004/008       | Anuncios (fechas y versiones), economía (tipo de cambio y precio manual)                                        | RESUELTO      | Anchuras proporcionales y `autocomplete="off"`; teclado numérico en el tipo de cambio y el precio manual.                                                                                        |
+| F-019 | UX-FORM-005 MUST      | Anuncios: la fecha acepta texto libre                                                                           | DEUDA         | `Date.parse("esto no es una fecha:00Z")` es una fecha válida en V8 y el anuncio se guarda. Validar el formato `AAAA-MM-DDTHH:MM` con Zod en `instantOf` es lógica de validación: ver `deuda.md`. |
+| F-020 | UX-VIS-001            | Textareas de plantilla, predeterminados y legal                                                                 | DEUDA         | Tres `<textarea>` sin componente del sistema de diseño (no existe `Textarea`). Crear el componente es decisión de diseño: ver `deuda.md`.                                                        |
+| F-021 | UX-VIS-001            | `/admin/auditoria`, paginación                                                                                  | DEUDA         | Los botones Anterior/Siguiente son `<button>` crudos con `form="paginacion"`; el componente `Pagination` no cubre el caso de un formulario GET con filtros.                                      |
+| F-022 | UX-FORM-005 / 008     | Sesiones, cierre de sesión, `logout`, verificar, confirmar email, aviso de documentos pendientes, borrar cuenta | PASS (código) | Formularios de un botón o con campos con `autocomplete` correcto (`current-password`); `PendingAcceptancesBanner` usa casillas con etiqueta. Sin cambios.                                        |
+
+**Verificado (ejecutado)**: `pnpm check` y `pnpm lint:changed` en verde en cada bloque; `test:related` de `TextField` (26) y
+`BillingFields`; Chromium: `panel-estados`, `panel-a11y`, `no-js` y `sesion` (67/67), `admin-contenido` y `a11y` (188/188), y
+las pruebas de anuncios, economía y ajuste tras los últimos cambios.
+
+**No verificado**: foco tras error en navegador real, lector de pantalla, zoom y reflow a 320 px de las páginas tocadas, Firefox y
+WebKit, y las capturas de regresión visual (los filtros y datos de facturación cambian de aspecto: hay que regenerar las
+líneas base en el contenedor oficial si la captura incluye esas pantallas).

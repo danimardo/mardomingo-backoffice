@@ -508,6 +508,7 @@
 	"admin_adjust_title": "Ajuste de saldo",
 	"admin_adjust_intro": "Suma o resta créditos con un motivo. Un ingreso liquida primero la deuda. Una resta no puede superar el saldo disponible.",
 	"admin_adjust_amount": "Créditos",
+	"admin_adjust_amount_hint": "Número entero de créditos, entre 1 y 100.000.",
 	"admin_adjust_type": "Tipo",
 	"admin_adjust_credit": "Ingreso",
 	"admin_adjust_debit": "Resta",
