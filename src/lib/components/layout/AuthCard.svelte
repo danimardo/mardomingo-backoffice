@@ -35,6 +35,8 @@
 
 	.card :global(form) {
 		display: grid;
+		/* minmax(0, …): el ancho natural de un input (Firefox lo calcula mayor) no ensancha la columna ni desborda a 320 px. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-4);
 		margin-block: var(--space-4);
 	}
