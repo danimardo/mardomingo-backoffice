@@ -69,6 +69,7 @@
 		<TextField
 			id="importe"
 			name="importe"
+			inputmode="numeric"
 			value={values.importe ?? ''}
 			label={m.admin_refund_amount_cents()}
 			error={fieldErrorText(errors.importe)}
@@ -78,6 +79,7 @@
 	<TextField
 		id="creditos"
 		name="creditos"
+		inputmode="decimal"
 		value={values.creditos ?? ''}
 		label={m.admin_adjust_amount()}
 		error={fieldErrorText(errors.creditos)}

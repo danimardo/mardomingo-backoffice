@@ -98,6 +98,7 @@
 	<TextField
 		id="cantidad"
 		name="cantidad"
+		inputmode="decimal"
 		value={values.cantidad ?? ''}
 		label={m.admin_adjust_amount()}
 		error={fieldErrorText(errors.amountCredits)}

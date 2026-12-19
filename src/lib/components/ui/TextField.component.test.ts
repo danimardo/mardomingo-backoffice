@@ -60,4 +60,42 @@ describe('TextField', () => {
 			'current-password'
 		);
 	});
+
+	it('con error conserva la ayuda y el campo se describe con las dos (UXEF FORM-006)', () => {
+		render(TextField, {
+			props: {
+				id: 'cp',
+				name: 'cp',
+				label: 'Código postal',
+				hint: '5 cifras',
+				error: 'Revisa el código'
+			}
+		});
+
+		const input = screen.getByLabelText('Código postal');
+		expect(screen.getByText('5 cifras')).toBeTruthy();
+		expect(screen.getByText('Revisa el código')).toBeTruthy();
+		expect(input.getAttribute('aria-describedby')).toBe('cp-hint cp-error');
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+	});
+
+	it('pasa inputmode al navegador solo si se indica (UXEF FORM-008)', () => {
+		render(TextField, {
+			props: { id: 'cantidad', name: 'cantidad', label: 'Cantidad', inputmode: 'decimal' }
+		});
+		render(TextField, { props: { id: 'nota', name: 'nota', label: 'Nota' } });
+
+		expect(screen.getByLabelText('Cantidad').getAttribute('inputmode')).toBe('decimal');
+		expect(screen.getByLabelText('Nota').getAttribute('inputmode')).toBeNull();
+	});
+
+	it('limita la anchura de los campos cortos y deja el resto a todo el ancho (UXEF FORM-004)', () => {
+		const { container } = render(TextField, {
+			props: { id: 'cp', name: 'cp', label: 'Código postal', width: 'short' }
+		});
+		expect(container.querySelector('.field')?.classList.contains('short')).toBe(true);
+
+		const other = render(TextField, { props: { id: 'n', name: 'n', label: 'Nombre' } });
+		expect(other.container.querySelector('.field')?.classList.contains('full')).toBe(true);
+	});
 });

@@ -13,10 +13,14 @@
 		value?: string;
 		type?: 'text' | 'email' | 'password' | 'search';
 		autocomplete?: HTMLInputAttributes['autocomplete'];
+		/** Teclado que sugiere el móvil (UXEF FORM-008): `numeric` para importes y códigos, `email`, etc. No cambia el tipo. */
+		inputmode?: HTMLInputAttributes['inputmode'];
 		hint?: string;
 		error?: string;
 		required?: boolean;
 		disabled?: boolean;
+		/** Anchura proporcional al contenido esperado (UXEF FORM-004): `short` para códigos, `medium` para nombres cortos; en pantallas estrechas ocupa todo el ancho. */
+		width?: 'short' | 'medium' | 'full';
 		/** Longitud máxima que el navegador deja escribir (p. ej. el motivo, C-55); sin valor, no hay límite. */
 		maxlength?: number;
 	}
@@ -28,19 +32,24 @@
 		value = $bindable(''),
 		type = 'text',
 		autocomplete,
+		inputmode,
 		hint = '',
 		error = '',
 		required = false,
 		disabled = false,
+		width = 'full',
 		maxlength
 	}: Props = $props();
 
+	// La ayuda se queda junto al campo aunque haya un error (UXEF FORM-006): el campo se describe con las dos.
 	const describedBy = $derived(
-		error !== '' ? `${id}-error` : hint !== '' ? `${id}-hint` : undefined
+		[hint !== '' ? `${id}-hint` : '', error !== '' ? `${id}-error` : '']
+			.filter(Boolean)
+			.join(' ') || undefined
 	);
 </script>
 
-<div class="field" class:disabled>
+<div class="field {width}" class:disabled>
 	<label class="label" for={id}>
 		{label}
 		{#if required}<span aria-hidden="true">*</span>{/if}
@@ -52,6 +61,7 @@
 		{name}
 		{type}
 		{autocomplete}
+		{inputmode}
 		{required}
 		{disabled}
 		{maxlength}
@@ -59,13 +69,14 @@
 		aria-invalid={error !== '' ? 'true' : undefined}
 		aria-describedby={describedBy}
 	/>
+	{#if hint !== ''}
+		<p id="{id}-hint" class="message">{hint}</p>
+	{/if}
 	{#if error !== ''}
 		<p id="{id}-error" class="message error">
 			<Icon name="alert-triangle" size={16} />
 			<span>{error}</span>
 		</p>
-	{:else if hint !== ''}
-		<p id="{id}-hint" class="message">{hint}</p>
 	{/if}
 </div>
 
@@ -75,6 +86,14 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		font-family: var(--font-ui);
+	}
+
+	.field.short {
+		max-inline-size: 10rem;
+	}
+
+	.field.medium {
+		max-inline-size: 20rem;
 	}
 
 	.label {
