@@ -104,7 +104,7 @@ describe('checkChatInput', () => {
 	it('texto total por encima de max_text_chars → PAYLOAD_TOO_LARGE', () => {
 		expect(
 			checkChatInput({ operation: LIBRE, appId: 'app_1', body: { messages: text('x'.repeat(21)) } })
-		).toEqual({ ok: false, code: 'PAYLOAD_TOO_LARGE', field: 'messages' });
+		).toEqual({ ok: false, code: 'PAYLOAD_TOO_LARGE', field: 'messages', maxChars: 20 });
 	});
 
 	it('imagen por encima de max_image_mb → PAYLOAD_TOO_LARGE', () => {
@@ -118,7 +118,8 @@ describe('checkChatInput', () => {
 		expect(checkChatInput({ operation: LIBRE, appId: 'app_1', body: { messages } })).toEqual({
 			ok: false,
 			code: 'PAYLOAD_TOO_LARGE',
-			field: 'messages'
+			field: 'messages',
+			maxMb: 1
 		});
 	});
 });
@@ -190,7 +191,8 @@ describe('contenido mixto de texto e imagen', () => {
 		expect(checkChatInput({ operation: LIBRE, appId: 'app_1', body: { messages: over } })).toEqual({
 			ok: false,
 			code: 'PAYLOAD_TOO_LARGE',
-			field: 'messages'
+			field: 'messages',
+			maxChars: 20
 		});
 	});
 });

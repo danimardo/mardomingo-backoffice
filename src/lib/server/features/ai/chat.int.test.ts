@@ -95,6 +95,9 @@ describe('flujo de chat (§8)', () => {
 		});
 		expect(Object.keys(response)).not.toContain('model');
 		expect(Object.keys(response)).not.toContain('provider');
+		// LV-FR-09: consumo en tokens, sin modelo ni proveedor.
+		expect(response.usage).toEqual({ inputTokens: 100, outputTokens: 50 });
+		expect(JSON.stringify(response)).not.toMatch(/mistral/i);
 		expect(rowsOf()).toEqual([
 			expect.objectContaining({
 				id: response.operationId,
@@ -238,9 +241,10 @@ describe('flujo de chat (§8)', () => {
 		f.gateway.answerNext({ status: 'error', reason: 'http', httpStatus: 500 });
 		f.gateway.answerNext({ status: 'error', reason: 'http', httpStatus: 500 });
 
-		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
-			code: 'PROVIDER_ERROR'
-		});
+		// Un proveedor caído sí es reintentable: no lleva `retryable: false` (LV-FR-07).
+		const error = await runChat(f.deps, f.context(), chatBody()).catch((e: unknown) => e);
+		expect(error).toMatchObject({ code: 'PROVIDER_ERROR' });
+		expect(error).not.toMatchObject({ details: { retryable: false } });
 
 		expect(f.base.credits.getBalance(f.userId)).toMatchObject({
 			totalMicro: WELCOME_MICRO,
@@ -305,8 +309,10 @@ describe('flujo de chat (§8)', () => {
 	it('una moderación marca la operación sin contenido ni cobro y responde un error genérico', async () => {
 		f.gateway.answerNext({ status: 'flagged' });
 
+		// No reintentable y sin cobro (LV-FR-07, D-02): details.retryable = false distingue la moderación de un proveedor caído.
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
-			code: 'PROVIDER_ERROR'
+			code: 'PROVIDER_ERROR',
+			details: { retryable: false }
 		});
 
 		expect(rowsOf()).toEqual([
@@ -458,5 +464,29 @@ describe('detalle de INSUFFICIENT_BALANCE por deuda (LV-FR-06)', () => {
 			details: { reason: 'debt', debtMicro: 5_000 }
 		});
 		expect(f.gateway.chatCalls).toHaveLength(0);
+	});
+});
+
+describe('413 con el límite efectivo (LV-FR-08)', () => {
+	it('un texto por encima de max_text_chars responde PAYLOAD_TOO_LARGE con details.maxChars, sin proveedor ni cobro', async () => {
+		const maxChars = 50;
+		f.base.db
+			.update(appOperations)
+			.set({ limits: { max_text_chars: maxChars } })
+			.where(and(eq(appOperations.appId, SEEDED_APP_ID), eq(appOperations.key, 'improve')))
+			.run();
+
+		await expect(
+			runChat(
+				f.deps,
+				f.context(),
+				chatBody({ messages: [{ role: 'user', content: 'x'.repeat(maxChars + 1) }] })
+			)
+		).rejects.toMatchObject({
+			code: 'PAYLOAD_TOO_LARGE',
+			details: { field: 'messages', maxChars }
+		});
+		expect(f.gateway.chatCalls).toHaveLength(0);
+		expect(f.base.credits.getBalance(f.userId).totalMicro).toBe(WELCOME_MICRO);
 	});
 });

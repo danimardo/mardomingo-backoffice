@@ -94,6 +94,8 @@ export interface ChatResponseBody {
 		readonly availableMicro: number;
 		readonly debtMicro: number;
 	};
+	/** Consumo en tokens de la petición (spec 002, LV-FR-09). Opcional para el cliente; nunca revela el modelo. */
+	readonly usage?: { readonly inputTokens: number; readonly outputTokens: number };
 }
 
 /** Lee la cabecera opcional de idempotencia. Un valor que no es UUID es un error de validación del campo. */

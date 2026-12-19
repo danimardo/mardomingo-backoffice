@@ -34,6 +34,8 @@
 	"errors_rate_limited_minutes": "Has hecho demasiadas peticiones. Vuelve a intentarlo en {minutes} minutos.",
 	"errors_login_temporarily_locked": "Demasiados intentos fallidos. Espera antes de volver a intentarlo.",
 	"errors_internal_error": "Algo no ha funcionado. Inténtalo de nuevo más tarde.",
+	"errors_content_rejected": "El servicio de IA no ha podido procesar este contenido. No se ha cobrado nada.",
+	"errors_voice_unavailable": "La voz elegida ya no está disponible. Elige otra.",
 	"errors_provider_error": "El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.",
 	"errors_transcription_failed": "No se pudo transcribir el audio. Inténtalo de nuevo.",
 	"errors_maintenance": "La aplicación está en mantenimiento. Inténtalo más tarde.",

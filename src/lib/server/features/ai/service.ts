@@ -53,6 +53,7 @@ import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { ChatRequestBody, ChatResponseBody } from './contract';
 import { decideIdempotency, type IdempotencyDecision } from './domain/idempotency';
 import { planAttempts, type PlannedAttempt } from './domain/fallback';
+import { contentRejectionOf } from './domain/content-rejection';
 import { effectiveOutputCap } from './domain/output-cap';
 import { reserveRejection } from './balance-details';
 import {
@@ -459,7 +460,11 @@ export async function runChat(
 			body.operation,
 			check.code === 'PAYLOAD_TOO_LARGE' ? 'payload_too_large' : 'validation',
 			check.code,
-			{ field: check.field }
+			{
+				field: check.field,
+				...(check.maxChars !== undefined ? { maxChars: check.maxChars } : {}),
+				...(check.maxMb !== undefined ? { maxMb: check.maxMb } : {})
+			}
 		);
 	}
 
@@ -487,8 +492,13 @@ export async function runChat(
 			reject(deps, body.operation, 'validation', 'VALIDATION_ERROR', { field: variables.field });
 		}
 		messages = renderTemplate(template.messages, values, defs);
-		if (!checkMessageSizes(messages, view.limits).ok) {
-			reject(deps, body.operation, 'payload_too_large', 'PAYLOAD_TOO_LARGE', { field: 'messages' });
+		const rendered = checkMessageSizes(messages, view.limits);
+		if (!rendered.ok) {
+			reject(deps, body.operation, 'payload_too_large', 'PAYLOAD_TOO_LARGE', {
+				field: 'messages',
+				...(rendered.maxChars !== undefined ? { maxChars: rendered.maxChars } : {}),
+				...(rendered.maxMb !== undefined ? { maxMb: rendered.maxMb } : {})
+			});
 		}
 		responseFormat = template.responseFormat ?? undefined;
 		tools = template.tools?.tools;
@@ -652,11 +662,12 @@ export async function settleFlagged(
 	holdId: string | null,
 	now: EpochMs
 ): Promise<never> {
+	const rejection = contentRejectionOf();
 	immediateTransaction(deps.db, (tx) => {
 		updateOperation(tx, operationId, {
 			status: 'provider_error',
 			flagged: true,
-			errorCode: 'PROVIDER_ERROR',
+			errorCode: rejection.code,
 			completedAt: now
 		});
 	});
@@ -671,7 +682,7 @@ export async function settleFlagged(
 			detail: String(count)
 		});
 	}
-	throw new AppError('PROVIDER_ERROR');
+	throw new AppError(rejection.code, rejection.details);
 }
 
 /** Todos los intentos fallaron: sin cobro, reserva liberada, y el error genérico que ve el cliente. */
@@ -948,7 +959,8 @@ async function settleOk(
 			reservedMicro: view.reservedMicro,
 			availableMicro: view.availableMicro,
 			debtMicro: view.debtMicro
-		}
+		},
+		usage: { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }
 	};
 }
 

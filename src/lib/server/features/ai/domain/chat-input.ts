@@ -30,6 +30,9 @@ export type ChatInputCheck =
 			readonly ok: false;
 			readonly code: 'VALIDATION_ERROR' | 'PAYLOAD_TOO_LARGE';
 			readonly field: 'operation' | 'messages' | 'variables' | 'response_format' | 'tools';
+			/** Con `PAYLOAD_TOO_LARGE`: el límite efectivo de la app que se superó (spec 002, LV-FR-08). */
+			readonly maxChars?: number;
+			readonly maxMb?: number;
 	  };
 
 const MEBIBYTE = 1024 * 1024;
@@ -72,10 +75,20 @@ export function checkMessageSizes(
 ): ChatInputCheck {
 	const maxImage = Math.max(0, ...imageUrlsOf(messages).map(imageBytes));
 	if (charCountOf(messages) > limits.maxTextChars) {
-		return { ok: false, code: 'PAYLOAD_TOO_LARGE', field: 'messages' };
+		return {
+			ok: false,
+			code: 'PAYLOAD_TOO_LARGE',
+			field: 'messages',
+			maxChars: limits.maxTextChars
+		};
 	}
 	if (maxImage > limits.maxImageMb * MEBIBYTE) {
-		return { ok: false, code: 'PAYLOAD_TOO_LARGE', field: 'messages' };
+		return {
+			ok: false,
+			code: 'PAYLOAD_TOO_LARGE',
+			field: 'messages',
+			maxMb: limits.maxImageMb
+		};
 	}
 	return { ok: true };
 }

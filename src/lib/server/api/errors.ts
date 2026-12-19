@@ -19,6 +19,19 @@ export interface ApiErrorOptions {
 	readonly headers?: Readonly<Record<string, string>>;
 }
 
+/**
+ * `Retry-After` por defecto de los errores transitorios que no lo tenían (spec 002, LV-FR-10; research D-06): una petición
+ * con la misma clave aún en curso, y los 503 de mantenimiento, freno de servicio y app desactivada. En mantenimiento no hay
+ * hora de fin guardada, así que se usa el valor por defecto. `RATE_LIMITED` y el bloqueo de login traen el suyo.
+ */
+export const DEFAULT_RETRY_AFTER_SECONDS: Readonly<Partial<Record<ErrorCode, number>>> =
+	Object.freeze({
+		REQUEST_IN_PROGRESS: 2,
+		MAINTENANCE: 300,
+		SERVICE_LIMITED: 300,
+		APP_DISABLED: 300
+	});
+
 export function apiErrorBody(code: ErrorCode, options: ApiErrorOptions = {}): ApiErrorBody {
 	return {
 		error: {
@@ -30,10 +43,26 @@ export function apiErrorBody(code: ErrorCode, options: ApiErrorOptions = {}): Ap
 }
 
 export function apiErrorResponse(code: ErrorCode, options: ApiErrorOptions = {}): Response {
-	return jsonResponse(apiErrorBody(code, options), {
-		status: ERROR_CODES[code],
-		headers: options.headers ?? {}
-	});
+	const retryAfter = DEFAULT_RETRY_AFTER_SECONDS[code];
+	const hasRetryAfter = Object.keys(options.headers ?? {}).some(
+		(name) => name.toLowerCase() === 'retry-after'
+	);
+	if (retryAfter === undefined || hasRetryAfter) {
+		return jsonResponse(apiErrorBody(code, options), {
+			status: ERROR_CODES[code],
+			headers: options.headers ?? {}
+		});
+	}
+	return jsonResponse(
+		apiErrorBody(code, {
+			...options,
+			details: { retryAfterSeconds: retryAfter, ...options.details }
+		}),
+		{
+			status: ERROR_CODES[code],
+			headers: { ...options.headers, 'Retry-After': String(retryAfter) }
+		}
+	);
 }
 
 /** Respuesta para un error tipado; los `details` del error pasan tal cual (los define quien lo lanza). */
