@@ -550,6 +550,28 @@ Todo dato no confiable se valida con **Zod** al cruzar una frontera, y solo ahí
   `Historias.md` 16.8. No hay datos de campo (sin analítica de terceros) y los resultados se
   presentan como medidas de laboratorio. El cristal se compara con la versión de efectos
   reducidos; si supera los objetivos o perjudica la lectura, se simplifica o se retira.
+- **UXEF y arquitectura visual** (UXEF 1.0.0, copia versionada en `docs/ui/uxef/`; registro y
+  hashes en `docs/ui/uxef.lock.json`; referencia normativa `docs/ui/uxef/CORE.md` e `INDEX.md`):
+  - Toda funcionalidad con interfaz DEBE cumplir UXEF, la identidad visual y las obligaciones
+    aplicables de accesibilidad y seguridad. Antes de diseñar, identifica tareas, perfil, contexto
+    y patrones existentes y carga solo los módulos pertinentes del índice. Antes de entregar,
+    aporta pruebas de interacción, comportamiento adaptativo y revisión visual proporcionada al
+    riesgo.
+  - NO DEBE alterar la lógica de negocio, la API, el esquema, los permisos ni los límites
+    transaccionales por una mejora estética o de usabilidad sin un requisito aprobado.
+  - El incumplimiento de una regla MUST / MUST NOT de UXEF bloquea la entrega. Una desviación de
+    una regla SHOULD se justifica por escrito (motivo, alternativa y evidencia) en
+    `docs/ui/decisiones.md` o en el plan. Una regla UXEF no rebaja ninguna obligación de esta
+    constitución.
+  - La **arquitectura visual aprobada** (`docs/ui/arquitectura-visual.md` y `.yaml`: regiones,
+    contenido admitido, módulos y navegación) es vinculante. Cambiarla exige revisión y
+    aprobación del propietario, y actualizar ambos ficheros a la vez. El diseño de cada pantalla
+    de una funcionalidad nueva va en su `ui-spec.md`, sin repetir el contrato global.
+  - **Desviación aceptada UI-DEC-001**: no existe un control propio para reducir efectos, aunque
+    UX.md §11.1 y LG-05 lo piden cuando la detección no es fiable. Los efectos siguen solo las
+    preferencias del dispositivo, con alternativa opaca (`docs/ui/decisiones.md`; decisión del
+    2026-11-18, confirmada el 2026-12-19). Se revisa si la cobertura real de
+    `prefers-reduced-transparency` resulta insuficiente.
 
 ## Orden de prioridades
 
@@ -1111,4 +1133,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 3.2.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-11-19
+**Version**: 3.3.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-19

@@ -33,3 +33,6 @@ project.inlang/.lix/
 project.inlang/.meta.json
 project.inlang/README.md
 project.inlang/cache/
+
+# Copia versionada de UXEF 1.0.0 (docs/ui/uxef.lock.json): debe seguir idéntica a la fuente para que los hashes valgan.
+docs/ui/uxef/

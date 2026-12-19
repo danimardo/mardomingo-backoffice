@@ -22,6 +22,8 @@ Si se contradicen, manda la primera:
    «Architecture Check» de cada plan. Las decisiones y sus alternativas, en `docs/adr/`.
 4. Sistema de diseño: hasta L01, `Design/`; desde L01, `src/lib/design-system/` y
    `src/lib/components/{ui,layout}/` (ADR 0009). Adaptaciones pendientes en `Historias.md` 16.2.
+   Reglas de interfaz UXEF 1.0.0 en `docs/ui/uxef/` (carga selectiva: `CORE.md` e `INDEX.md`) y contrato de
+   regiones en `docs/ui/arquitectura-visual.md` (vinculante, principio XIII).
 5. `specs/NNN-*/`: especificación, plan y tareas de cada funcionalidad, generados con Spec Kit.
 
 Una contradicción no se resuelve en silencio: se informa y se enmienda uno de los documentos.
@@ -85,6 +87,7 @@ Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.8.1.
 
 ### Operaciones y smoke tras despliegue
 
+- Para desplegar en producción (Coolify, NPM, claves reales, Litestream, acceso restringido): `docs/operaciones/puesta-en-produccion.md`.
 - Procedimientos de operación en `docs/operaciones/`: `restauracion.md` (simulacro de restauración de Litestream, T372) y
   `verificacion-staging.md` (proxy e IP real, T373, y verificaciones manuales; sin staging, se hacen en producción cerrada, ADR 0011).
 - Antes de tocar migraciones o pagos: `docs/operaciones/migraciones.md` (orden de despliegue, consulta previa y vuelta atrás de
