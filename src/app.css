@@ -47,6 +47,18 @@
 		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Fuente de reserva con las métricas de Poppins (T465; CLS de /panel): mientras llega Poppins se pinta Arial ensanchado un 112 %
+   (medido en Chromium: el texto de Poppins 400 ocupa 1,12 veces el de Arial) y con su altura de línea. Así el cambio de fuente no
+   reorganiza las líneas ni desplaza el contenido. Es una ayuda: si el sistema no tiene Arial, cae a la pila normal. */
+@font-face {
+	font-family: 'Poppins Fallback';
+	src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+	size-adjust: 112%;
+	ascent-override: 93.75%;
+	descent-override: 31.25%;
+	line-gap-override: 8.93%;
+}
+
 /* Sin paleta por defecto de Tailwind ni sombras genéricas: los colores y sombras son los de tokens.css (DS-08).
    Los componentes usan var(--token); las utilidades arbitrarias con colores fuera de tokens.css se rechazan. */
 @theme {
