@@ -22,3 +22,4 @@ Registro de las decisiones importantes y difíciles de revertir (constitución, 
 | [0008](0008-factura-referencia-compra-por-clave-foranea.md) | La factura referencia la compra por clave foránea           | Aceptado                                           |
 | [0010](0010-un-solo-dominio-backend.md)                     | Un solo dominio para la API y la web                        | Aceptado                                           |
 | [0011](0011-sin-staging-produccion-cerrada.md)              | Sin staging: producción cerrada hasta el lanzamiento        | Aceptado                                           |
+| [0012](0012-voz-con-dos-proveedores-y-tarifa-publicada.md)  | Voz con dos proveedores y tarifa publicada derivada         | Propuesto                                          |
