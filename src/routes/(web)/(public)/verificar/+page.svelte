@@ -35,7 +35,7 @@
 			}}
 		>
 			<input type="hidden" name="token" value={data.token} />
-			<Button type="submit" {busy}>
+			<Button type="submit" variant="primary" {busy}>
 				{busy ? m.accounts_submit_busy() : m.accounts_verify_action()}
 			</Button>
 		</form>

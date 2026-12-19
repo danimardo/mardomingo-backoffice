@@ -39,6 +39,29 @@
 		margin-block: var(--space-4);
 	}
 
+	/* Grupos de casillas (documentos y edad del registro): sin borde del navegador, con espacio entre opciones y una leyenda
+	   con el mismo aspecto que las etiquetas de campo. */
+	.card :global(fieldset) {
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-inline-size: 0;
+	}
+
+	.card :global(legend) {
+		padding: 0;
+		margin-block-end: var(--space-1);
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-control);
+		color: var(--color-text-secondary);
+	}
+
+	.card :global(fieldset p) {
+		margin: 0;
+	}
+
 	.card :global(ul) {
 		display: grid;
 		gap: var(--space-2);

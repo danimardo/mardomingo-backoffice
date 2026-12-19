@@ -49,7 +49,7 @@
 		autocomplete="current-password"
 		error={errors.password ?? ''}
 	/>
-	<Button type="submit" {busy}>
+	<Button type="submit" variant="primary" {busy}>
 		{busy ? m.accounts_submit_busy() : m.accounts_login_action()}
 	</Button>
 </form>
