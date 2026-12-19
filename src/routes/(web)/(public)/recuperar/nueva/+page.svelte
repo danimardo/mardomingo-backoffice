@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AuthCard from '$lib/components/layout/AuthCard.svelte';
 	import { resolve } from '$app/paths';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import ResetForm from '$lib/components/accounts/ResetForm.svelte';
@@ -14,19 +15,19 @@
 	<title>{m.accounts_newpass_title()}</title>
 </svelte:head>
 
-<h1>{m.accounts_newpass_title()}</h1>
-
-{#if data.tokenState === 'valid'}
-	<ResetForm
-		mode="confirm"
-		errors={formState.errors}
-		formError={formState.formError}
-		token={data.token}
-		passwordRule={data.passwordRule}
-	/>
-{:else}
-	<Notice tone="warning">
-		<p>{data.tokenState === 'used' ? m.accounts_newpass_used() : m.accounts_newpass_invalid()}</p>
-		<p><a href={resolve('/recuperar')}>{m.accounts_newpass_request_link()}</a></p>
-	</Notice>
-{/if}
+<AuthCard title={m.accounts_newpass_title()}>
+	{#if data.tokenState === 'valid'}
+		<ResetForm
+			mode="confirm"
+			errors={formState.errors}
+			formError={formState.formError}
+			token={data.token}
+			passwordRule={data.passwordRule}
+		/>
+	{:else}
+		<Notice tone="warning">
+			<p>{data.tokenState === 'used' ? m.accounts_newpass_used() : m.accounts_newpass_invalid()}</p>
+			<p><a href={resolve('/recuperar')}>{m.accounts_newpass_request_link()}</a></p>
+		</Notice>
+	{/if}
+</AuthCard>

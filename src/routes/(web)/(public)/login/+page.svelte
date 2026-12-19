@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AuthCard from '$lib/components/layout/AuthCard.svelte';
 	import { resolve } from '$app/paths';
 	import LoginForm from '$lib/components/accounts/LoginForm.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -26,18 +27,22 @@
 	<title>{m.accounts_login_title()}</title>
 </svelte:head>
 
-<h1>{m.accounts_login_title()}</h1>
-
-{#if noticeText !== ''}
-	<Notice tone="info"><p>{noticeText}</p></Notice>
-{/if}
-
-<LoginForm errors={formState.errors} formError={formState.formError} redirectTo={data.redirectTo} />
-
-<ul>
-	<li><a href={resolve('/recuperar')}>{m.accounts_login_forgot()}</a></li>
-	<li><a href={resolve('/registro')}>{m.accounts_login_register()}</a></li>
-	{#if code === 'EMAIL_NOT_VERIFIED'}
-		<li><a href={resolve('/verificar/reenviar')}>{m.accounts_login_resend_link()}</a></li>
+<AuthCard title={m.accounts_login_title()}>
+	{#if noticeText !== ''}
+		<Notice tone="info"><p>{noticeText}</p></Notice>
 	{/if}
-</ul>
+
+	<LoginForm
+		errors={formState.errors}
+		formError={formState.formError}
+		redirectTo={data.redirectTo}
+	/>
+
+	<ul>
+		<li><a href={resolve('/recuperar')}>{m.accounts_login_forgot()}</a></li>
+		<li><a href={resolve('/registro')}>{m.accounts_login_register()}</a></li>
+		{#if code === 'EMAIL_NOT_VERIFIED'}
+			<li><a href={resolve('/verificar/reenviar')}>{m.accounts_login_resend_link()}</a></li>
+		{/if}
+	</ul>
+</AuthCard>

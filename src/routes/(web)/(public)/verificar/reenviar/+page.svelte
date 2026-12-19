@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AuthCard from '$lib/components/layout/AuthCard.svelte';
 	import { enhance } from '$app/forms';
 	import Button from '$lib/components/ui/Button.svelte';
 	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
@@ -20,37 +21,37 @@
 	<title>{m.accounts_resend_title()}</title>
 </svelte:head>
 
-<h1>{m.accounts_resend_title()}</h1>
-
-{#if sent}
-	<Notice tone="success">
-		<p>{m.accounts_resend_sent()}</p>
-	</Notice>
-{:else}
-	<p>{m.accounts_resend_intro()}</p>
-	<ErrorSummary {errors} {formError} />
-	<form
-		method="POST"
-		action="?/reenviar"
-		use:enhance={() => {
-			busy = true;
-			return async ({ update }) => {
-				busy = false;
-				await update({ reset: false });
-			};
-		}}
-	>
-		<TextField
-			id="email"
-			name="email"
-			type="email"
-			label={m.accounts_email_label()}
-			autocomplete="email"
-			required
-			error={errors.email ?? ''}
-		/>
-		<Button type="submit" {busy}
-			>{busy ? m.accounts_submit_busy() : m.accounts_resend_action()}</Button
+<AuthCard title={m.accounts_resend_title()}>
+	{#if sent}
+		<Notice tone="success">
+			<p>{m.accounts_resend_sent()}</p>
+		</Notice>
+	{:else}
+		<p>{m.accounts_resend_intro()}</p>
+		<ErrorSummary {errors} {formError} />
+		<form
+			method="POST"
+			action="?/reenviar"
+			use:enhance={() => {
+				busy = true;
+				return async ({ update }) => {
+					busy = false;
+					await update({ reset: false });
+				};
+			}}
 		>
-	</form>
-{/if}
+			<TextField
+				id="email"
+				name="email"
+				type="email"
+				label={m.accounts_email_label()}
+				autocomplete="email"
+				required
+				error={errors.email ?? ''}
+			/>
+			<Button type="submit" {busy}
+				>{busy ? m.accounts_submit_busy() : m.accounts_resend_action()}</Button
+			>
+		</form>
+	{/if}
+</AuthCard>
