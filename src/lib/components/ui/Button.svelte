@@ -1,3 +1,4 @@
+<!-- @promovido-de buttons/Button.svelte -->
 <script lang="ts">
 	// Botón del sistema de diseño (DS-10). Es un `<button>` dentro de un formulario, o un `<a>` con `href`.
 	// Objetivo táctil de 44 × 44 px como mínimo, foco visible y `aria-busy` durante un envío. Sin reglas de

@@ -1,3 +1,4 @@
+<!-- @promovido-de forms/Select.svelte -->
 <script lang="ts">
 	// Estados: normal, con ayuda y con error (texto e icono, enlazados con `aria-describedby`). Teclado: el `<select>` del
 	// navegador, sin JavaScript. Temas: colores de tokens; el desplegable del navegador sigue su propio tema. Efectos: sin transiciones.

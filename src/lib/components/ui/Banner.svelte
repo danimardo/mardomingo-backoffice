@@ -1,3 +1,4 @@
+<!-- @promovido-de feedback/Alert.svelte -->
 <script lang="ts">
 	// Estados: «Información», «Aviso» y «Crítico», con texto, color e icono. Teclado: solo los enlaces que contenga, nativos.
 	// Temas: colores de tokens en claro y oscuro. Efectos reducidos: sin transiciones ni cristal propios.

@@ -1,3 +1,4 @@
+<!-- @promovido-de forms/Radio.svelte -->
 <script lang="ts">
 	// Estados: la opción de `value` aparece marcada; sin valor, ninguna. Teclado: radios nativos (Tab entra y las flechas
 	// cambian la opción), sin JavaScript. Temas: colores de tokens en claro y oscuro. Efectos reducidos: sin transiciones.

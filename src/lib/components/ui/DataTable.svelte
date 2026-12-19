@@ -1,3 +1,4 @@
+<!-- @promovido-de data/DataTable.svelte -->
 <script lang="ts">
 	// Estados: orden activo anunciado con `aria-sort`; sin filas, el llamador muestra `EmptyState`. Teclado: los encabezados de
 	// orden son enlaces GET enfocables y el contenedor con desplazamiento también. Temas: colores de tokens en claro y oscuro.

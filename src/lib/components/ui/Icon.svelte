@@ -1,3 +1,4 @@
+<!-- @promovido-de icons/Icon.svelte -->
 <script lang="ts">
 	// Icono de Lucide (ADR 0009). Decorativo por defecto: `aria-hidden`. Con `label` pasa a ser informativo
 	// (`role="img"` + `aria-label`). Hereda el color con `currentColor`; en SSR es un `<svg>` sin JavaScript.

@@ -7,8 +7,19 @@ usa se promueve antes. `pnpm verify:catalog` (puerta 10 del CI y `pnpm verify:ba
 
 ## Promovidos
 
-| Componente del catálogo | Destino | Fecha | Motivo |
-| ----------------------- | ------- | ----- | ------ |
+| Componente del catálogo      | Destino                                   | Fecha      | Motivo                                                                                                                                                              |
+| ---------------------------- | ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| buttons/Button.svelte        | src/lib/components/ui/Button.svelte       | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/Checkbox.svelte        | src/lib/components/ui/Checkbox.svelte     | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| data/DataTable.svelte        | src/lib/components/ui/DataTable.svelte    | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| feedback/EmptyState.svelte   | src/lib/components/ui/EmptyState.svelte   | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| icons/Icon.svelte            | src/lib/components/ui/Icon.svelte         | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| navigation/Pagination.svelte | src/lib/components/ui/Pagination.svelte   | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/Select.svelte          | src/lib/components/ui/Select.svelte       | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/Input.svelte           | src/lib/components/ui/TextField.svelte    | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| feedback/Alert.svelte        | src/lib/components/ui/Banner.svelte       | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/FormError.svelte       | src/lib/components/ui/ErrorSummary.svelte | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/Radio.svelte           | src/lib/components/ui/OptionGroup.svelte  | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
 
 ## Reglas de promoción
 

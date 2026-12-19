@@ -1,3 +1,4 @@
+<!-- @promovido-de navigation/Pagination.svelte -->
 <script lang="ts">
 	// Estados: página actual con `aria-current="page"` y, con una sola página, no se muestra. Teclado: enlaces GET enfocables,
 	// sin JavaScript. Temas: colores de tokens en claro y oscuro. Efectos reducidos: sin transiciones ni cristal propios.

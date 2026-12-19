@@ -1,3 +1,4 @@
+<!-- @promovido-de feedback/EmptyState.svelte -->
 <script lang="ts">
 	// Estados: «empty» (todavía no hay datos) y «no-match» (ningún resultado con el filtro). Teclado: sin controles; el anuncio
 	// llega con `aria-live`. Temas: colores de tokens en claro y oscuro. Efectos reducidos: sin transiciones.

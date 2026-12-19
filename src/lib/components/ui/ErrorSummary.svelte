@@ -1,3 +1,4 @@
+<!-- @promovido-de forms/FormError.svelte -->
 <script lang="ts">
 	// Resumen de errores de un formulario (UX-01): cada error enlaza con su campo; al mostrarse toma el foco y se anuncia.
 	import { tick } from 'svelte';

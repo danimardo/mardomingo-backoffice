@@ -1,3 +1,4 @@
+<!-- @promovido-de forms/Input.svelte -->
 <script lang="ts">
 	// Campo de texto (DS-10): etiqueta visible, ayuda o error enlazados con `aria-describedby`, `aria-invalid` y
 	// `autocomplete`. Sin altura fija: el campo crece con el texto y la ampliación del navegador. El error se

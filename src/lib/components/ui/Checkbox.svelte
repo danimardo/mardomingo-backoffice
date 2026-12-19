@@ -1,3 +1,4 @@
+<!-- @promovido-de forms/Checkbox.svelte -->
 <script lang="ts">
 	// Casilla obligatoria o no: nunca premarcada. La etiqueta es el texto de la casilla (con sus enlaces, si los tiene).
 	import type { Snippet } from 'svelte';
