@@ -144,7 +144,16 @@ describe('reservas bajo concurrencia (BE-FR-71 CA1, SC-002)', () => {
 			amountMicro: 1
 		});
 
-		expect(outcome).toEqual({ ok: false, reason: 'debt_open' });
+		// Además del motivo, el saldo en ese instante y el motivo accionable (spec 002, LV-FR-06).
+		expect(outcome).toMatchObject({
+			ok: false,
+			reason: 'debt_open',
+			balanceReason: 'debt',
+			// Con deuda, el saldo total es negativo (igual que en `getBalance`).
+			totalMicro: -200 * CREDIT,
+			debtMicro: 200 * CREDIT,
+			reservedMicro: 0
+		});
 	});
 });
 
@@ -627,5 +636,43 @@ describe('retención de las claves de ajustes (T307, 400 días)', () => {
 		expect(
 			fixture.db.select().from(adjustmentKeys).where(eq(adjustmentKeys.key, reciente)).get()
 		).toBeDefined();
+	});
+});
+
+describe('motivo del rechazo por saldo (spec 002, LV-FR-06)', () => {
+	it('sin saldo suficiente, balance; con saldo retenido por otra reserva, reserve', () => {
+		const userId = fixture.addUser('usr_motivo');
+		fixture.credits.grantWelcome({ userId, emailNormalizedHash: 'hash-motivo' });
+		const hold = fixture.credits.reserve({
+			userId,
+			appId: SEEDED_APP_ID,
+			operationId: insertInFlightOperation(fixture.db, { userId }),
+			amountMicro: 400 * CREDIT
+		});
+		if (!hold.ok) throw new Error('la primera reserva debía caber');
+
+		// Disponibles 600 de 1.000 (+200 de deuda permitida): 850 no cabe ahora, pero sí cabría sin lo retenido.
+		const blocked = fixture.credits.reserve({
+			userId,
+			appId: SEEDED_APP_ID,
+			operationId: insertInFlightOperation(fixture.db, { userId }),
+			amountMicro: 850 * CREDIT
+		});
+		expect(blocked).toMatchObject({
+			ok: false,
+			reason: 'insufficient_balance',
+			balanceReason: 'reserve',
+			totalMicro: 1_000 * CREDIT,
+			reservedMicro: 400 * CREDIT,
+			debtMicro: 0
+		});
+
+		const tooBig = fixture.credits.reserve({
+			userId,
+			appId: SEEDED_APP_ID,
+			operationId: insertInFlightOperation(fixture.db, { userId }),
+			amountMicro: 5_000 * CREDIT
+		});
+		expect(tooBig).toMatchObject({ ok: false, balanceReason: 'balance' });
 	});
 });

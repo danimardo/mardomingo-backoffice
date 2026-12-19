@@ -14,6 +14,7 @@ import type { IdGenerator, IdKind } from '$lib/server/shared/ids';
 import { toEpochMs, type CivilDate, type EpochMs } from '$lib/shared/time';
 import { civilDateOf, startOfMadridDay } from '$lib/shared/dates';
 import { toMicro } from '$lib/shared/money';
+import { balanceReasonOf, type BalanceReason } from './domain/balance-reason';
 import { dailyCapVerdict } from './domain/daily-cap';
 import { applyForfeit } from './domain/forfeit';
 import { lowBalanceVerdict, type LowBalanceEvent } from './domain/low-balance';
@@ -137,6 +138,11 @@ export type ReserveOutcome =
 			readonly reason: 'debt_open' | 'insufficient_balance' | 'daily_free_limit';
 			readonly requiredMicro?: number;
 			readonly availableMicro?: number;
+			/** Saldo total, reservado y deuda en el instante del rechazo, y el motivo (spec 002, LV-FR-06). */
+			readonly totalMicro?: number;
+			readonly reservedMicro?: number;
+			readonly debtMicro?: number;
+			readonly balanceReason?: BalanceReason;
 	  };
 
 /**
@@ -164,13 +170,27 @@ export function reserve(
 		});
 		if (!verdict.ok) {
 			deps.logger.emit('credits.hold.rejected', { reason: verdict.reason });
+			const reservedNow = reservedOf(tx, input.userId, deps.clock.now());
+			const totalNow = balanceOf(state);
+			const snapshot = {
+				totalMicro: totalNow,
+				reservedMicro: reservedNow,
+				debtMicro: state.debt,
+				balanceReason: balanceReasonOf({
+					reason: verdict.reason,
+					totalMicro: totalNow,
+					reservedMicro: reservedNow,
+					requiredMicro: input.amountMicro
+				})
+			};
 			return verdict.reason === 'debt_open'
-				? { ok: false, reason: 'debt_open' }
+				? { ok: false, reason: 'debt_open', ...snapshot }
 				: {
 						ok: false,
 						reason: 'insufficient_balance',
 						requiredMicro: verdict.requiredMicro,
-						availableMicro: verdict.availableMicro
+						availableMicro: verdict.availableMicro,
+						...snapshot
 					};
 		}
 		const now = deps.clock.now();

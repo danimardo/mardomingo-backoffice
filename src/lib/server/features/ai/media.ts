@@ -20,6 +20,7 @@ import { toMicro } from '$lib/shared/money';
 import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { ImageResponseBody, TranscriptionResponseBody } from './contract';
 import { checkMessageSizes, type ChatOperationView } from './domain/chat-input';
+import { reserveRejection } from './balance-details';
 import {
 	audioLimitOf,
 	planTranscription,
@@ -237,13 +238,8 @@ async function transcriptionFlow(
 			return { ok: true as const, holdId: outcome.holdId };
 		});
 		if (!reserved.ok) {
-			const failure = reserved.outcome;
-			throw new AppError(
-				failure.reason === 'daily_free_limit' ? 'DAILY_FREE_LIMIT_REACHED' : 'INSUFFICIENT_BALANCE',
-				failure.reason === 'insufficient_balance'
-					? { requiredMicro: failure.requiredMicro, availableMicro: failure.availableMicro }
-					: {}
-			);
+			const rejection = reserveRejection(reserved.outcome);
+			throw new AppError(rejection.code, rejection.details);
 		}
 		holdId = reserved.holdId;
 		deps.logger.emit('ai.operation.started', { operationId, operation: input.operation });
@@ -577,13 +573,8 @@ export async function runImage(
 		return { ok: true as const, holdId: outcome.holdId };
 	});
 	if (!reserved.ok) {
-		const failure = reserved.outcome;
-		throw new AppError(
-			failure.reason === 'daily_free_limit' ? 'DAILY_FREE_LIMIT_REACHED' : 'INSUFFICIENT_BALANCE',
-			failure.reason === 'insufficient_balance'
-				? { requiredMicro: failure.requiredMicro, availableMicro: failure.availableMicro }
-				: {}
-		);
+		const rejection = reserveRejection(reserved.outcome);
+		throw new AppError(rejection.code, rejection.details);
 	}
 	const holdId = reserved.holdId;
 	deps.logger.emit('ai.operation.started', { operationId, operation: input.operation });

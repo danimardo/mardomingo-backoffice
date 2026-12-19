@@ -53,6 +53,8 @@ import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { ChatRequestBody, ChatResponseBody } from './contract';
 import { decideIdempotency, type IdempotencyDecision } from './domain/idempotency';
 import { planAttempts, type PlannedAttempt } from './domain/fallback';
+import { effectiveOutputCap } from './domain/output-cap';
+import { reserveRejection } from './balance-details';
 import {
 	charCountOf,
 	checkChatInput,
@@ -461,6 +463,16 @@ export async function runChat(
 		);
 	}
 
+	// Tope de salida de la petición (LV-FR-05): nunca por encima del de la operación.
+	const outputCap = effectiveOutputCap({
+		requested: body.maxOutputTokens,
+		operationCap: eop.maxOutputTokens,
+		defaultCap: DEFAULT_MAX_OUTPUT_TOKENS
+	});
+	if (!outputCap.ok) {
+		reject(deps, body.operation, 'validation', 'VALIDATION_ERROR', { field: outputCap.field });
+	}
+
 	let messages: readonly ChatMessage[];
 	let responseFormat: unknown;
 	let tools: unknown;
@@ -501,7 +513,7 @@ export async function runChat(
 					imageCount: imageCountOf(messages),
 					charsPerToken: numberSetting(deps, 'chars_per_token_estimate'),
 					imageTokens: numberSetting(deps, 'image_input_token_estimate'),
-					maxOutputTokens: eop.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+					maxOutputTokens: outputCap.reserveTokens,
 					models: prices
 				})
 			: op.estimatedMaxCostMicroUsd;
@@ -551,14 +563,8 @@ export async function runChat(
 	if (!reserved.ok) {
 		// El rechazo por saldo lo registra `credits` (`credits.hold.rejected`); el contrato no lo lista como rechazo de ai.
 		const failure = reserved.outcome;
-		const details =
-			failure.reason === 'insufficient_balance'
-				? { requiredMicro: failure.requiredMicro, availableMicro: failure.availableMicro }
-				: {};
-		throw new AppError(
-			failure.reason === 'daily_free_limit' ? 'DAILY_FREE_LIMIT_REACHED' : 'INSUFFICIENT_BALANCE',
-			details
-		);
+		const rejection = reserveRejection(failure);
+		throw new AppError(rejection.code, rejection.details);
 	}
 	deps.logger.emit('ai.operation.started', { operationId, operation: body.operation });
 
@@ -568,7 +574,7 @@ export async function runChat(
 	try {
 		result = await callProvider(deps, ctx, operationId, eop, {
 			messages,
-			maxTokens: eop.maxOutputTokens,
+			maxTokens: outputCap.providerMaxTokens ?? null,
 			temperature: op.temperatureMilli / 1000,
 			responseFormat,
 			tools,

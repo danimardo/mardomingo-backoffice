@@ -528,3 +528,43 @@ caída. Siguen abiertos:
 3. `X-Device-Name` y `X-App-Version`: formato y longitud no fijados.
 4. `DAILY_FREE_LIMIT_REACHED`, `UPGRADE_REQUIRED` y `TERMS_ACCEPTANCE_REQUIRED` sin forma de `details`
    fijada (salvo el nombre `pending`).
+
+---
+
+## 9. Enmienda de la spec `002-lexvox-ia-creditos` (fase 2: texto y visión)
+
+**Fecha**: 2026-12-19. Todo es **aditivo**: ningún campo existente cambia de nombre ni de tipo (se comprueba en
+`tests/http/status-compat.test.ts`). Fuente: `specs/002-lexvox-ia-creditos/contracts/api-v1-delta.md` §1–§3. La voz
+(`POST /ai/speech`, §4 del delta) es la fase 3 y **no** forma parte de esta enmienda hasta que se implemente.
+
+### 9.1 E07 · `POST /ai/chat`
+
+- **Entrada**: campo opcional `maxOutputTokens` (entero ≥ 1). Debe ser ≤ `maxOutputTokens` de la operación; si lo
+  supera → `400 VALIDATION_ERROR` con `details.field = "maxOutputTokens"`. Sin él vale el de la operación. La
+  reserva usa la entrada real más este valor, y el proveedor recibe el mismo tope.
+- **Salida 200**: campo opcional `usage: { inputTokens, outputTokens }`. Se omite si el proveedor no informa de los tokens
+  de entrada. Nunca incluye el modelo ni el proveedor.
+
+### 9.2 Errores
+
+| HTTP | `code`                                           | Cambio                                                                                                                                                                                                                                                                                                                       |
+| ---- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 402  | `INSUFFICIENT_BALANCE`                           | `details` añade `totalMicro`, `reservedMicro`, `debtMicro` y `reason`: `"balance"` (no hay saldo), `"reserve"` (hay saldo, pero lo reservan otras peticiones) o `"debt"` (deuda abierta). Se mantienen `requiredMicro` y `availableMicro`.                                                                                   |
+| 413  | `PAYLOAD_TOO_LARGE`                              | `details` añade `maxChars` (texto) o `maxMb` (imagen): el valor efectivo de la app.                                                                                                                                                                                                                                          |
+| 502  | `PROVIDER_ERROR`                                 | **Decisión D-02 (valor conservador)**: si el proveedor rechaza el contenido por moderación, `details.retryable = false` (sin cobro, sin nombrar al proveedor). Un proveedor caído no lleva `retryable` o lleva `true`. Un código `CONTENT_REJECTED` (422) distinto queda reservado y no se usa sin decisión del propietario. |
+| 409  | `REQUEST_IN_PROGRESS`                            | Cabecera `Retry-After: 2` y `details.retryAfterSeconds`.                                                                                                                                                                                                                                                                     |
+| 503  | `MAINTENANCE`, `SERVICE_LIMITED`, `APP_DISABLED` | Cabecera `Retry-After` (300 s por defecto; en mantenimiento con fin previsto, el menor entre lo que queda y 300 s) y `details.retryAfterSeconds`.                                                                                                                                                                            |
+
+### 9.3 E01 · `GET /app/status`
+
+Campos nuevos, todos opcionales para el cliente (los actuales se mantienen):
+
+- `schemaVersion` (entero; `1`).
+- `limits`: además de `maxAudioSeconds`, `requestsPerMinute`, `maxConcurrent` (`null` = sin límite), `maxTextChars` y `maxImageMb`.
+- `operations.<key>`: además de `timeoutMs`, `kind`, `supportsImageInput`, `supportsMaxOutputTokens`, `maxOutputTokens` y `maxCostMicro`.
+- `pricing`: `{ version, operations: { <key>: { kind: "chat", inputPerMTokMicro, outputPerMTokMicro, minChargeMicro } } }`.
+  Tarifa derivada del modelo más caro entre principal y respaldos y del margen aplicable, redondeada al alza. `version`
+  cambia solo si cambia algún precio. Si una operación no tiene precio de modelo, no aparece (no se inventa). El
+  importe cobrado no supera `inputPerMTokMicro × tokens de entrada + outputPerMTokMicro × tokens de salida` más el
+  redondeo de 1 µc.
+- Sigue siendo público (`X-App-Id`), sin sesión y sin bloqueo por mantenimiento. Nunca incluye modelo ni proveedor.

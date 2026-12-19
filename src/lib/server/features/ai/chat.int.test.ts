@@ -8,6 +8,8 @@ import { toEpochMs } from '$lib/shared/time';
 import { modelCache } from './schema';
 import { aiOperations } from './schema';
 import { appOperations } from '$lib/server/features/apps/schema';
+import { userBalances } from '$lib/server/features/credits/schema';
+import { toMicro } from '$lib/shared/money';
 import { updateSetting } from '$lib/server/features/apps';
 import { insertAdmin } from '../../../../../tests/builders/apps';
 import { interruptOperationsOnStartup } from './service';
@@ -114,7 +116,8 @@ describe('flujo de chat (§8)', () => {
 		const poor = chatFixture({ welcome: false });
 		try {
 			await expect(runChat(poor.deps, poor.context(), chatBody())).rejects.toMatchObject({
-				code: 'INSUFFICIENT_BALANCE'
+				code: 'INSUFFICIENT_BALANCE',
+				details: { reason: 'balance', totalMicro: 0, reservedMicro: 0, debtMicro: 0 }
 			});
 			expect(poor.gateway.chatCalls).toHaveLength(0);
 			expect(poor.base.db.select().from(aiOperations).all()).toEqual([
@@ -391,5 +394,69 @@ describe('flujo de chat (§8)', () => {
 
 		expect(eventsNamed(f.base.logger, 'ai.flagged.threshold_reached')).toHaveLength(1);
 		expect(f.sender.sent).toHaveLength(1);
+	});
+});
+
+describe('tope de salida de la petición (LV-FR-05)', () => {
+	function priceAllModels() {
+		priceModel('mistralai/mistral-small', 2_000_000, 4_000_000);
+		priceModel('openai/gpt-5.6-luna', 2_000_000, 4_000_000);
+		priceModel('anthropic/claude-haiku-5.5', 2_000_000, 4_000_000);
+	}
+
+	function setOperationCap(tokens: number) {
+		f.base.db
+			.update(appOperations)
+			.set({ maxOutputTokens: tokens })
+			.where(and(eq(appOperations.appId, SEEDED_APP_ID), eq(appOperations.key, 'improve')))
+			.run();
+	}
+
+	it('una petición con tope menor reserva menos que la misma sin tope, y el proveedor recibe ese tope', async () => {
+		priceAllModels();
+		setOperationCap(4_000);
+		f.setOperationMaxCost(500_000_000);
+
+		await runChat(f.deps, f.context(), chatBody());
+		await runChat(f.deps, f.context(), { ...chatBody(), maxOutputTokens: 500 });
+
+		const [withoutCap, withCap] = rowsOf();
+		expect(withCap?.holdMicro).toBeLessThan(withoutCap?.holdMicro ?? 0);
+		expect(f.gateway.chatCalls.map((call) => call.maxTokens)).toEqual([4_000, 500]);
+	});
+
+	it('un tope por encima del de la operación responde VALIDATION_ERROR en maxOutputTokens, sin fila ni proveedor', async () => {
+		priceAllModels();
+		setOperationCap(1_000);
+
+		await expect(
+			runChat(f.deps, f.context(), { ...chatBody(), maxOutputTokens: 1_001 })
+		).rejects.toMatchObject({ code: 'VALIDATION_ERROR', details: { field: 'maxOutputTokens' } });
+		expect(f.gateway.chatCalls).toHaveLength(0);
+		expect(rowsOf()).toEqual([]);
+	});
+
+	it('un tope igual al de la operación se acepta', async () => {
+		priceAllModels();
+		setOperationCap(1_000);
+
+		const response = await runChat(f.deps, f.context(), { ...chatBody(), maxOutputTokens: 1_000 });
+		expect(response).not.toBeNull();
+	});
+});
+
+describe('detalle de INSUFFICIENT_BALANCE por deuda (LV-FR-06)', () => {
+	it('con deuda abierta, el motivo es debt y se informa del importe de la deuda', async () => {
+		f.base.db
+			.insert(userBalances)
+			.values({ userId: f.userId, debtMicro: toMicro(5_000) })
+			.onConflictDoUpdate({ target: userBalances.userId, set: { debtMicro: toMicro(5_000) } })
+			.run();
+
+		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
+			code: 'INSUFFICIENT_BALANCE',
+			details: { reason: 'debt', debtMicro: 5_000 }
+		});
+		expect(f.gateway.chatCalls).toHaveLength(0);
 	});
 });

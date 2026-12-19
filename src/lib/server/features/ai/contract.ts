@@ -70,7 +70,9 @@ export const ChatRequestBody = z.strictObject({
 	variables: z.record(VariableName, z.string().max(2_000_000)).optional(),
 	response_format: ResponseFormat.optional(),
 	tools: z.array(Tool).min(1).optional(),
-	tool_choice: ToolChoice.optional()
+	tool_choice: ToolChoice.optional(),
+	/** Tope de salida opcional (spec 002, LV-FR-05): la reserva usa la entrada real más este valor. Máximo: el de la operación. */
+	maxOutputTokens: z.number().int().min(1).optional()
 });
 export type ChatRequestBody = z.infer<typeof ChatRequestBody>;
 
