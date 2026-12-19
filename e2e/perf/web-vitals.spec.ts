@@ -1,12 +1,12 @@
 // Web Vitals de laboratorio (T355, T275, T371; constitución, «Rendimiento percibido»): LCP ≤ 2,5 s y CLS ≤ 0,1 sobre el build
-// con CPU y red limitadas (perfil móvil), con efectos normales y reducidos (cookie `mdm_effects`). INP necesita una interacción
+// con CPU y red limitadas (perfil móvil), con efectos normales y reducidos (`reducedMotion` y transparencia reducida por CDP). INP necesita una interacción
 // medida: queda «pendiente» aquí. Son medidas de laboratorio, no datos de campo. Cubre landing, login, saldo del panel y compra;
 // las estadísticas de administración tienen su propia medición en `admin-contenido.spec.ts` (con la cuenta `admin`, para no
 // duplicar la sesión de administración en este spec). Además, el presupuesto del cristal: CLS
 // tras desplazar, redimensionar y abrir el menú de cuenta en perfil móvil.
 import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../fixtures';
-import { recordUx } from '../fixtures/ux-emulation';
+import { emulateReducedTransparency, recordUx } from '../fixtures/ux-emulation';
 
 const LCP_BUDGET_MS = 2500;
 const CLS_BUDGET = 0.1;
@@ -18,11 +18,11 @@ interface Vitals {
 	readonly cls: number;
 }
 
-/** Fija el modo de efectos con la cookie que lee la aplicación (W16). */
+/** Efectos reducidos = preferencias del dispositivo: movimiento reducido y transparencia reducida por CDP (DS-11). */
 async function setEffects(page: Page, effects: Effects, testInfo: TestInfo): Promise<void> {
 	if (effects === 'normal') return;
-	const url = testInfo.project.use.baseURL ?? 'http://localhost:7390';
-	await page.context().addCookies([{ name: 'mdm_effects', value: 'reduced', url }]);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await emulateReducedTransparency(page, testInfo);
 }
 
 /** Observa LCP y CLS de la página desde su carga; `settle` deja tiempo a las interacciones. */

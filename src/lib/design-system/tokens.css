@@ -7,7 +7,7 @@
        oscuro y colores de email. La escribe `pnpm tokens` (scripts/generate-tokens.mjs) tras verificar el contraste
        WCAG 2.2 AA en ambos temas. No se edita a mano: `pnpm tokens:check` falla en el CI si no coincide.
     2. Tokens estructurales (a mano): tipografía, espaciado, radios, movimiento, capas, medidas y cristal.
-    3. Preferencias y efectos (DS-05): data-effects="reduced", prefers-reduced-transparency,
+    3. Preferencias y efectos (DS-05): prefers-reduced-transparency,
        prefers-reduced-motion, prefers-contrast y forced-colors.
 
   Tema (DS-02): el claro es el valor base de :root. El oscuro se aplica con data-theme="dark" (elección explícita,
@@ -929,7 +929,7 @@
 
 /* ---------------------------------------------------------------- preferencias y efectos (DS-05)
    Los bloques de preferencias usan `:root:is([data-theme], :not([data-theme]))` (especificidad 0,2,0) y van después
-   de los temas para ganarles con o sin data-theme. data-effects="reduced" va el último. */
+   de los temas para ganarles con o sin data-theme. */
 
 @media (prefers-reduced-transparency: reduce) {
 	:root:is([data-theme], :not([data-theme])) {
@@ -988,33 +988,4 @@
 		--border-field: CanvasText;
 		--shadow-field-focus: none;
 	}
-}
-
-/* Efectos reducidos (DS-05): cristal y movimiento fuera; materiales opacos. */
-:root[data-effects='reduced'] {
-	--blur-pill: 0px;
-	--blur-card: 0px;
-	--blur-hero: 0px;
-	--blur-sidebar: 0px;
-	--blur-modal: 0px;
-	--material-saturate: 100%;
-	--gradient-card-default: var(--surface-solid-card);
-	--gradient-card-default-hover: var(--surface-solid-card);
-	--gradient-card-selected: var(--surface-solid-card);
-	--gradient-card-hero: var(--surface-solid-card);
-	--gradient-dialog: var(--surface-solid-overlay);
-	--sidebar-bg: var(--surface-solid-chrome);
-	--pill-bg: var(--surface-solid-pill);
-	--surface-secondary: var(--surface-solid-card);
-	--surface-secondary-hover: var(--surface-solid-card);
-	--surface-field: var(--surface-solid-card);
-	--surface-field-hover: var(--surface-solid-card);
-	--duration-fast: 0ms;
-	--duration-normal: 0ms;
-	--duration-slow: 0ms;
-	--duration-base: 0ms;
-	--duration-tooltip-delay: 0ms;
-	--duration-emphasis-pulse: 0ms;
-	--duration-spinner: 0ms;
-	--duration-progress-indeterminate: 0ms;
 }

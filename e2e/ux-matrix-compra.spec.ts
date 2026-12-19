@@ -4,7 +4,7 @@
 // su propio E2E.
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
-import { emulate } from './fixtures/ux-emulation';
+import { emulate, emulateReducedTransparency } from './fixtures/ux-emulation';
 
 const ROUTE = '/panel/comprar?paquete=pck_seed_5eur';
 const WIDTHS = [320, 390, 1366];
@@ -25,11 +25,8 @@ test.describe('matriz de UX de la compra (W20)', () => {
 						reducedMotion: effects === 'reducidos' ? 'reduce' : 'no-preference'
 					});
 					await page.goto(ROUTE);
-					if (effects === 'reducidos') {
-						await page.evaluate(() => {
-							document.documentElement.setAttribute('data-effects', 'reduced');
-						});
-					}
+					// «Reducidos»: movimiento (reducedMotion) y transparencia (CDP, solo Chromium) del dispositivo; DS-11 retiró el ajuste propio.
+					if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - document.documentElement.clientWidth

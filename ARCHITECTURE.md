@@ -188,8 +188,8 @@ POST-redirect-GET. Idempotente por el identificador de intento (BE-FR-25 CA4).
 **Form action de la web:** _guard_ de `accounts` → helper de formularios (Zod) → **un** servicio
 por `index.ts` → `redirect(303)` o `fail(4xx)` (constitución, «Mutaciones: form actions»).
 
-**Preferencias de apariencia:** `handle` lee las cookies de tema y efectos (Zod) y las deja en
-`event.locals`; el layout raíz pinta `data-theme` y `data-effects` desde el servidor; el selector
+**Preferencias de apariencia:** `handle` lee la cookie del tema (Zod) y las deja en
+`event.locals`; el layout raíz pinta `data-theme` desde el servidor; los efectos solo siguen las preferencias del dispositivo (DS-11); el selector
 es un formulario con su action, que guarda la cookie y vuelve a un `redirectTo` interno; con
 JavaScript se aplica sin recargar (`Historias.md` 16.4, DS-03).
 

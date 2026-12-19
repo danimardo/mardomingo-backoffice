@@ -38,7 +38,7 @@ export const PROVISIONAL_TEXTS: Readonly<Record<LegalDocument, string>> = Object
 	cookies: [
 		BANNER,
 		'Política de cookies',
-		'Cuenta Mardomingo usa cookies técnicas necesarias para la sesión y las preferencias de tema y de efectos. [pendiente: inventario completo y si hay cookies no técnicas].'
+		'Cuenta Mardomingo usa cookies técnicas necesarias para la sesión y la preferencia de tema. [pendiente: inventario completo y si hay cookies no técnicas].'
 	].join('\n\n'),
 	aup: [
 		BANNER,

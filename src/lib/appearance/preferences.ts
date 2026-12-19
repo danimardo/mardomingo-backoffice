@@ -1,38 +1,30 @@
-// Preferencias de apariencia (UX-TEMA, UX-EFECTOS; contracts/web-routes.md W16). Viven en dos cookies
-// `Path=/` que valida Zod en el servidor: un valor inválido se ignora y cuenta como «sistema» o «normal».
+// Preferencias de apariencia (UX-TEMA; contracts/web-routes.md W16). Viven en la cookie del tema, `Path=/`, que valida
+// Zod en el servidor: un valor inválido se ignora y cuenta como «sistema». Los efectos (cristal y movimiento) no tienen
+// ajuste propio: los gobiernan las preferencias del dispositivo (DS-11, ADR 0009).
 import * as z from 'zod';
 
 export const THEME_COOKIE = 'mdm_theme';
-export const EFFECTS_COOKIE = 'mdm_effects';
 
 export const themeSchema = z.enum(['system', 'light', 'dark']);
-export const effectsSchema = z.enum(['normal', 'reduced']);
 
 export type Theme = z.infer<typeof themeSchema>;
-export type Effects = z.infer<typeof effectsSchema>;
 
 export interface Appearance {
 	readonly theme: Theme;
-	readonly effects: Effects;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = Object.freeze({ theme: 'system', effects: 'normal' });
+export const DEFAULT_APPEARANCE: Appearance = Object.freeze({ theme: 'system' });
 
 /** Lee las cookies. Sin cookie o con valor inválido, el valor por defecto. */
 export function appearanceFromCookies(read: (name: string) => string | undefined): Appearance {
 	const theme = z.enum(['light', 'dark']).safeParse(read(THEME_COOKIE));
-	const effects = z.literal('reduced').safeParse(read(EFFECTS_COOKIE));
-	return {
-		theme: theme.success ? theme.data : 'system',
-		effects: effects.success ? 'reduced' : 'normal'
-	};
+	return { theme: theme.success ? theme.data : 'system' };
 }
 
 /** Atributos de `<html>` para pintar la apariencia desde el servidor (sin destello). */
 export function appearanceAttributes(appearance: Appearance): string {
 	const attributes: string[] = [];
 	if (appearance.theme !== 'system') attributes.push(`data-theme="${appearance.theme}"`);
-	if (appearance.effects === 'reduced') attributes.push('data-effects="reduced"');
 	return attributes.join(' ');
 }
 

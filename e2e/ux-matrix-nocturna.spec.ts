@@ -3,18 +3,18 @@
 // Las páginas con sesión usan los estados de `e2e/.auth/`; la de estadísticas, el del administrador (un único administrador).
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
+import { emulateReducedTransparency } from './fixtures/ux-emulation';
 
 const WIDTHS = [320, 390, 1366];
 const EFFECTS = ['normales', 'reducidos'] as const;
 
+/** «Reducidos»: transparencia del dispositivo por CDP (solo Chromium); el movimiento va en `reducedMotion` (DS-11). */
 async function applyEffects(
 	page: import('@playwright/test').Page,
-	effects: (typeof EFFECTS)[number]
+	effects: (typeof EFFECTS)[number],
+	testInfo: import('@playwright/test').TestInfo
 ): Promise<void> {
-	await page.evaluate((value) => {
-		if (value === 'reducidos') document.documentElement.setAttribute('data-effects', 'reduced');
-		else document.documentElement.removeAttribute('data-effects');
-	}, effects);
+	if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 }
 
 // Matriz completa de 16.11 (T357): login, saldo del panel, compra y estadísticas, con la misma cuadrícula de tema, efectos
@@ -44,7 +44,7 @@ test.describe('matriz completa (nocturna)', () => {
 						const page = await context.newPage();
 						try {
 							await page.goto(route);
-							await applyEffects(page, effects);
+							await applyEffects(page, effects, testInfo);
 
 							const overflow = await page.evaluate(
 								() => document.documentElement.scrollWidth - document.documentElement.clientWidth

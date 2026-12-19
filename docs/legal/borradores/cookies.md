@@ -12,11 +12,10 @@ Las cookies son pequeños ficheros que la web guarda en tu navegador. Sirven par
 
 Usamos solo cookies técnicas, es decir, estrictamente necesarias para el funcionamiento de la web o para recordar una preferencia que tú eliges.
 
-| Nombre                                                                                   | Para qué sirve                                                                                                         | Duración                                                                                                            | Atributos                                                               |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `better-auth.session_token` (en HTTPS aparece como `__Secure-better-auth.session_token`) | Mantiene tu sesión iniciada en la web. La emite la propia web.                                                         | 30 días desde el último uso. Se renueva con cada uso, al pasar más de 24 horas desde la última renovación.          | `HttpOnly`, `Secure`, `SameSite=Lax`. Solo en `backend.mardomingo.com`. |
-| `mdm_theme`                                                                              | Recuerda tu elección de tema. Valor `light` o `dark`; si no existe, se sigue el tema del sistema.                      | 1 año [VERIFICAR TÉCNICO: la especificación dice que se mantiene hasta que elijas «Sistema»; el código fija 1 año]. | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                         |
-| `mdm_effects`                                                                            | Recuerda que has pedido reducir transparencias y movimientos. Valor `reduced`; si no existe, los efectos son normales. | 1 año [VERIFICAR TÉCNICO: igual que `mdm_theme`].                                                                   | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                         |
+| Nombre                                                                                   | Para qué sirve                                                                                    | Duración                                                                                                            | Atributos                                                                  |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `better-auth.session_token` (en HTTPS aparece como `__Secure-better-auth.session_token`) | Mantiene tu sesión iniciada en la web. La emite la propia web.                                    | 30 días desde el último uso. Se renueva con cada uso, al pasar más de 24 horas desde la última renovación.          | `HttpOnly`, `Secure`, `SameSite=Lax`. Solo en `backend.mardomingo.com`. |
+| `mdm_theme`                                                                              | Recuerda tu elección de tema. Valor `light` o `dark`; si no existe, se sigue el tema del sistema. | 1 año [VERIFICAR TÉCNICO: la especificación dice que se mantiene hasta que elijas «Sistema»; el código fija 1 año]. | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                            |
 
 El nombre de la cookie de sesión depende de la biblioteca de autenticación (Better Auth) y de la configuración del servidor. [VERIFICAR TÉCNICO: nombre exacto en producción.]
 
@@ -41,7 +40,7 @@ Las cookies de este documento son estrictamente necesarias o se usan para una pr
 Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Ten en cuenta que:
 
 - si borras `better-auth.session_token`, cerrarás tu sesión en la web;
-- si borras `mdm_theme` o `mdm_effects`, la web volverá a los valores por defecto (tema del sistema y efectos normales);
+- si borras `mdm_theme`, la web volverá al tema del sistema;
 - si bloqueas las cookies técnicas, es posible que no puedas iniciar sesión ni usar el panel.
 
 Para cambiar el tema o reducir transparencias y movimientos, usa el selector de la propia web, que funciona también sin JavaScript. Cada navegador tiene su propio apartado de cookies en su configuración; la ayuda del fabricante explica cómo borrarlas.

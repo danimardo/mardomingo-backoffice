@@ -38,7 +38,7 @@ export function createInMemoryCookies(initial: Readonly<Record<string, string>> 
 
 export function makeApiEvent(options: ApiEventOptions = {}): TestApiEvent {
 	const logger = options.logger ?? createFakeLogger();
-	const appearance: Appearance = { theme: 'system', effects: 'normal' };
+	const appearance: Appearance = { theme: 'system' };
 	const request = new Request(options.url ?? 'http://127.0.0.1:7312/api/v1/health', {
 		method: options.method ?? 'GET',
 		...(options.headers === undefined ? {} : { headers: options.headers }),

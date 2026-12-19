@@ -24,10 +24,7 @@
 	});
 
 	$effect(() => {
-		applyToRoot(document.documentElement, {
-			theme: appearance.theme,
-			effects: appearance.effects
-		});
+		applyToRoot(document.documentElement, { theme: appearance.theme });
 	});
 </script>
 

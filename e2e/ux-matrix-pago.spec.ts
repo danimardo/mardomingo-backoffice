@@ -4,7 +4,7 @@
 // critical.
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
-import { emulate } from './fixtures/ux-emulation';
+import { emulate, emulateReducedTransparency } from './fixtures/ux-emulation';
 
 let paymentPath = '';
 
@@ -40,11 +40,8 @@ test.describe('matriz de UX del resultado de la compra (W21)', () => {
 						reducedMotion: effects === 'reducidos' ? 'reduce' : 'no-preference'
 					});
 					await page.goto(paymentPath);
-					if (effects === 'reducidos') {
-						await page.evaluate(() => {
-							document.documentElement.setAttribute('data-effects', 'reduced');
-						});
-					}
+					// «Reducidos»: movimiento (reducedMotion) y transparencia (CDP, solo Chromium) del dispositivo; DS-11 retiró el ajuste propio.
+					if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 					await expect(page.getByRole('heading', { name: 'Resultado de la compra' })).toBeVisible();
 
 					const overflow = await page.evaluate(

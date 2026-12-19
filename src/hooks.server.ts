@@ -284,7 +284,7 @@ const localization: Handle = ({ event, resolve }) =>
 		});
 	});
 
-/** Tema y efectos desde las cookies, pintados en `<html>` para que no haya destello (DS-02). */
+/** Tema desde la cookie, pintados en `<html>` para que no haya destello (DS-02). */
 const appearance: Handle = ({ event, resolve }) => {
 	const current = appearanceFromCookies((name) => event.cookies.get(name));
 	event.locals.appearance = current;

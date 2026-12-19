@@ -1,4 +1,4 @@
-// Apariencia y accesibilidad de la interfaz (T054; UX-TEMA CA1–CA5; UX-EFECTOS CA1–CA4; V08; SC-017).
+// Apariencia y accesibilidad de la interfaz (T054; UX-TEMA CA1–CA5; UX-EFECTOS CA3; V08; SC-017).
 // Con JavaScript desactivado el tema se decide solo en el servidor. Con JavaScript, el cambio del sistema se
 // aplica sin recargar. Las comprobaciones que el navegador no puede dar se anotan como «no verificable».
 import type { Browser } from '@playwright/test';
@@ -137,7 +137,7 @@ test.describe('tema sin JavaScript (UX-TEMA CA1 y CA3)', () => {
 	});
 });
 
-test.describe('elegir tema y efectos con JavaScript', () => {
+test.describe('elegir tema con JavaScript', () => {
 	test('[UX-TEMA/CA3] «Oscuro» guarda la cookie y la página cambia sin recargar', async ({
 		page,
 		browserName
@@ -208,21 +208,6 @@ test.describe('elegir tema y efectos con JavaScript', () => {
 		expect(after).not.toBe(before);
 		const kept = await page.evaluate(() => window.__sinRecarga === true);
 		expect(kept).toBe(true);
-	});
-
-	test('[UX-EFECTOS/CA2] efectos reducidos hacen opacas las superficies de cristal', async ({
-		page
-	}) => {
-		await page
-			.context()
-			.addCookies([{ name: 'mdm_effects', value: 'reduced', url: 'http://localhost:7390' }]);
-		await page.goto('/');
-
-		const header = await page
-			.locator('header')
-			.evaluate((el) => getComputedStyle(el).backgroundColor);
-		expect(header).not.toMatch(/rgba\(.*,\s*0?\.\d+\)/);
-		expect(await page.locator('html').getAttribute('data-effects')).toBe('reduced');
 	});
 
 	test('reducir movimiento, contraste y colores forzados no rompen la página', async ({ page }) => {
@@ -399,19 +384,17 @@ for (const scheme of ESQUEMAS) {
 // Pendiente, revisión manual (T359, UX-TEMA/CA5): el tema oscuro en estados, foco, gráficas e imágenes. No se automatiza.
 // Pendiente, no verificado en E2E: la persistencia «al día siguiente» de la cookie del tema (solo se prueba su caducidad).
 
-// Cristal opaco en todas las superficies con efectos reducidos (T357, UX-EFECTOS/CA2): ninguna superficie `data-surface="glass"`
-// desenfoca el fondo ni es translúcida. Amplía la prueba de la cabecera a todas las que la página pinte.
-test.describe('cristal opaco en todas las superficies con efectos reducidos (T357)', () => {
+// Cristal opaco con `prefers-reduced-transparency` (T357; DS-11 retiró el ajuste propio de efectos): ninguna superficie
+// `data-surface="glass"` desenfoca el fondo ni es translúcida. Solo Chromium (CDP); en los demás, «no verificable».
+test.describe('cristal opaco en todas las superficies con transparencia reducida (T357)', () => {
 	test.use({ guardAllow: [PRELOAD_CSP] });
 
 	for (const route of ['/', '/login', '/precios']) {
-		test(`[UX-EFECTOS/CA2] ${route}: las superficies de cristal son opacas con efectos reducidos`, async ({
+		test(`[UX-EFECTOS/CA3] ${route}: las superficies de cristal son opacas con transparencia reducida`, async ({
 			page
-		}) => {
-			await page
-				.context()
-				.addCookies([{ name: 'mdm_effects', value: 'reduced', url: 'http://localhost:7390' }]);
+		}, testInfo) => {
 			await page.goto(route);
+			if (!(await emulateReducedTransparency(page, testInfo))) return;
 			await page.waitForLoadState('networkidle');
 
 			const surfaces = await page.locator('[data-surface="glass"]').evaluateAll((els) =>

@@ -150,13 +150,13 @@ conocida (inicio o panel). Los errores inesperados los registra `handleError` un
 
 ### 1.9 Layouts
 
-| Layout                                    | Guard           | Datos del `load` (modelo de vista)                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Raíz `src/routes/+layout.server.ts` (L01) | Público         | Tema y efectos: `appearance: { theme: "system"\|"light"\|"dark", effects: "normal"\|"reduced" }` (de `event.locals`); nivel de log del cliente `clientLogLevel` (`CLIENT_LOG_LEVEL`); variables públicas (`PUBLIC_…`, p. ej. `publicWebUrl`); `supportEmail` global; `account: { signedIn, isAdmin }`. Pinta `data-theme` (solo si es claro u oscuro) y `data-effects` desde el servidor |
-| `(web)/panel/+layout.server.ts`           | (no es barrera) | Navegación del panel con `aria-current`, `pendingAcceptancesCount`, `activeAnnouncementsCount`                                                                                                                                                                                                                                                                                           |
-| `(web)/admin/+layout.server.ts`           | (no es barrera) | Navegación lateral, `globalBrake: { active }` (visible en todas las páginas de administración, 16.6), `alertsActiveCount`                                                                                                                                                                                                                                                                |
+| Layout                                    | Guard           | Datos del `load` (modelo de vista)                                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Raíz `src/routes/+layout.server.ts` (L01) | Público         | Tema: `appearance: { theme: "system"\|"light"\|"dark" }` (de `event.locals`); nivel de log del cliente `clientLogLevel` (`CLIENT_LOG_LEVEL`); variables públicas (`PUBLIC_…`, p. ej. `publicWebUrl`); `supportEmail` global; `account: { signedIn, isAdmin }`. Pinta `data-theme` (solo si es claro u oscuro) y `data-effects` desde el servidor |
+| `(web)/panel/+layout.server.ts`           | (no es barrera) | Navegación del panel con `aria-current`, `pendingAcceptancesCount`, `activeAnnouncementsCount`                                                                                                                                                                                                                                                   |
+| `(web)/admin/+layout.server.ts`           | (no es barrera) | Navegación lateral, `globalBrake: { active }` (visible en todas las páginas de administración, 16.6), `alertsActiveCount`                                                                                                                                                                                                                        |
 
-- **Un solo layout raíz con datos** (I3): tema, efectos, nivel de log del cliente, variables públicas y
+- **Un solo layout raíz con datos** (I3): tema, nivel de log del cliente, variables públicas y
   `supportEmail` se cargan **solo** en `src/routes/+layout.server.ts`; no hay un `(web)/+layout.server.ts`
   que los repita. Los `+server.ts` (API, descargas, `client-errors`) no ejecutan layouts.
 - **Los layouts del panel y de la administración no son barrera** (D4): no llaman a `requireVerifiedUser`
@@ -174,7 +174,7 @@ conocida (inicio o panel). Los errores inesperados los registra `handleError` un
 - **Guard**: público.
 - **`load`**: `apps: [{ slug, name, description, landing: { kind: "internal"|"external", url } }]` (solo
   activas), `supportEmail`.
-- **Actions**: ninguna (tema y efectos en W16).
+- **Actions**: ninguna (el tema en W16).
 - **Estados 16.6**: ninguna app activa (vacío legítimo); app con landing externa.
 - **Sin JS**: completo.
 
@@ -306,7 +306,7 @@ access: { url } | null, externalLanding: url | null, smartScreenHelp: boolean }`
 - **Actions**: `?/salir` → revoca la sesión actual, borra la cookie y `redirect(303, "/login?aviso=logged_out")`.
 - **Eventos**: `accounts.session.revoked`.
 
-### W16 · `/preferencias` — Tema y efectos (UX-TEMA, UX-EFECTOS; FR-108, FR-109; DS-02, DS-03)
+### W16 · `/preferencias` — Tema (UX-TEMA; FR-108; DS-02, DS-03; el ajuste de efectos se retiró en DS-11)
 
 - **Guard**: público (todas las páginas incluyen el selector como formulario que apunta aquí).
 - **Query**: `redirectTo` (interna).
@@ -314,18 +314,17 @@ access: { url } | null, externalLanding: url | null, smartScreenHelp: boolean }`
   página propia sin JS).
 - **Actions**:
 
-| Action      | Entrada                          | Validación                        | Éxito                                                                                                                                                                               |
-| ----------- | -------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `?/tema`    | `theme`, `redirectTo` (oculto)   | `theme ∈ { system, light, dark }` | `light`/`dark` → cookie `mdm_theme`; `system` → borra la cookie. `redirect(303, redirectTo ?? "/")`. Con JS, se aplica sin recargar y sin perder lo escrito, el foco ni la posición |
-| `?/efectos` | `effects`, `redirectTo` (oculto) | `effects ∈ { normal, reduced }`   | `reduced` → cookie `mdm_effects`; `normal` → la borra. Mismo redirect                                                                                                               |
+| Action   | Entrada                        | Validación                        | Éxito                                                                                                                                                                               |
+| -------- | ------------------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?/tema` | `theme`, `redirectTo` (oculto) | `theme ∈ { system, light, dark }` | `light`/`dark` → cookie `mdm_theme`; `system` → borra la cookie. `redirect(303, redirectTo ?? "/")`. Con JS, se aplica sin recargar y sin perder lo escrito, el foco ni la posición |
 
-- **Cookies** **[Propuesta]** (nombres y técnica sin destello los fija el plan, 16.12): `mdm_theme`
-  (`light`\|`dark`) y `mdm_effects` (`reduced`); `Path=/`, `SameSite=Lax`, `Secure`, `HttpOnly`,
-  `Max-Age` de un año; validadas con Zod en `handle` (valor inválido → se ignora = Sistema/normal). Son
+- **Cookies** **[Propuesta]** (nombre y técnica sin destello los fija el plan, 16.12): `mdm_theme`
+  (`light`\|`dark`); `Path=/`, `SameSite=Lax`, `Secure`, `HttpOnly`,
+  `Max-Age` de un año; validadas con Zod en `handle` (valor inválido → se ignora = Sistema). Son
   preferencias estrictamente necesarias (se declaran en `/cookies`).
 - **Sin destello**: sin cookie, el HTML no lleva `data-theme` y los tokens siguen `prefers-color-scheme` en
-  CSS (DS-02); con cookie, el servidor pinta `data-theme`. El ajuste de efectos solo reduce (nunca reactiva
-  lo que pide el sistema).
+  CSS (DS-02); con cookie, el servidor pinta `data-theme`. Los efectos (cristal y movimiento) no tienen ajuste
+  propio: solo mandan las preferencias del dispositivo (DS-11, ADR 0009).
 - **Sin JS**: completo (formulario + redirect).
 
 ### W17 · `/cuenta-borrada` — Confirmación del borrado (UX-07)

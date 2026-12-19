@@ -98,13 +98,13 @@ test.describe('@BE-FR-60 documentos legales', () => {
 		});
 	}
 
-	test('/cookies declara la cookie de sesión y las dos de preferencias', async ({ page }) => {
+	test('/cookies declara la cookie de sesión y la del tema', async ({ page }) => {
 		await page.goto('/cookies');
 
 		const table = page.getByRole('table');
 		await expect(table.getByText('better-auth.session_token')).toBeVisible();
 		await expect(table.getByText('mdm_theme')).toBeVisible();
-		await expect(table.getByText('mdm_effects')).toBeVisible();
+		await expect(table.getByText('mdm_effects')).toHaveCount(0);
 	});
 
 	test('el pie enlaza a los cuatro documentos y no hay aviso de cookies', async ({ page }) => {

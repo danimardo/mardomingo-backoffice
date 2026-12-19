@@ -170,12 +170,12 @@ describe('preferencias de apariencia (W16)', () => {
 	it('la página pinta el tema elegido en <html> desde la cookie, sin destello', async () => {
 		const result = await send(baseUrl, '/preferencias', {
 			host: webHost,
-			headers: { cookie: 'mdm_theme=dark; mdm_effects=reduced' }
+			headers: { cookie: 'mdm_theme=dark' }
 		});
 
 		expect(result.status).toBe(200);
 		expect(result.text).toContain('data-theme="dark"');
-		expect(result.text).toContain('data-effects="reduced"');
+		expect(result.text).not.toContain('data-effects');
 	});
 
 	it('un tema que no existe falla con 400 y no cambia la cookie', async () => {
@@ -190,7 +190,7 @@ describe('preferencias de apariencia (W16)', () => {
 		expect(result.headers['set-cookie']).toBeUndefined();
 	});
 
-	it('los efectos sin casilla marcada borran la cookie (normal)', async () => {
+	it('el ajuste de efectos está retirado: la acción ya no existe y no se guarda cookie (DS-11)', async () => {
 		const result = await send(baseUrl, '/preferencias?/efectos', {
 			method: 'POST',
 			host: webHost,
@@ -198,8 +198,8 @@ describe('preferencias de apariencia (W16)', () => {
 			body: 'redirectTo=%2F'
 		});
 
-		expect(result.status).toBe(303);
-		expect([result.headers['set-cookie']].flat().join(';')).toContain('mdm_effects=;');
+		expect(result.status).toBe(404);
+		expect([result.headers['set-cookie']].flat().join(';')).not.toContain('mdm_effects');
 	});
 });
 

@@ -91,7 +91,7 @@ describe('tokens.css', () => {
 		expect(css).not.toContain('light-dark(');
 	});
 
-	it('las preferencias de accesibilidad ganan a los temas y los efectos reducidos van los últimos (DS-05)', () => {
+	it('las preferencias de accesibilidad ganan a los temas (DS-05)', () => {
 		const end = css.indexOf('@generated:color:end');
 		for (const media of [
 			'prefers-reduced-transparency',
@@ -102,9 +102,7 @@ describe('tokens.css', () => {
 			expect(at).toBeGreaterThan(end);
 			expect(css.slice(at, at + 120)).toContain(':root:is([data-theme], :not([data-theme]))');
 		}
-		expect(css.lastIndexOf(":root[data-effects='reduced']")).toBeGreaterThan(
-			css.indexOf('@media (forced-colors')
-		);
+		expect(css).not.toContain('data-effects');
 	});
 
 	it('define todos los tokens que usa la app fuera del catálogo', () => {

@@ -9,6 +9,7 @@ import { E2E_ADMIN_EMAIL } from './constants';
 import { ensureAdminAccount, loginAsAdmin } from './admin-account';
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
+import { emulateReducedTransparency } from './fixtures/ux-emulation';
 import {
 	registerThroughForm,
 	uniqueGmail,
@@ -576,11 +577,8 @@ test.describe('matriz de UX de estadísticas (administración)', () => {
 					});
 					await loginAsAdmin(page);
 					await page.goto('/admin/estadisticas');
-					if (effects === 'reducidos') {
-						await page.evaluate(() => {
-							document.documentElement.setAttribute('data-effects', 'reduced');
-						});
-					}
+					// «Reducidos»: movimiento (reducedMotion) y transparencia (CDP, solo Chromium) del dispositivo; DS-11 retiró el ajuste propio.
+					if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - document.documentElement.clientWidth

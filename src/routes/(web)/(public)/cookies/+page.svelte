@@ -15,8 +15,7 @@
 	];
 	const rows = [
 		['better-auth.session_token', m.legal_cookies_session(), m.legal_cookies_session_duration()],
-		['mdm_theme', m.legal_cookies_theme(), m.legal_cookies_preference_duration()],
-		['mdm_effects', m.legal_cookies_effects(), m.legal_cookies_preference_duration()]
+		['mdm_theme', m.legal_cookies_theme(), m.legal_cookies_preference_duration()]
 	];
 </script>
 

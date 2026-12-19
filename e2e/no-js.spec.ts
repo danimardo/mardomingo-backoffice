@@ -39,7 +39,7 @@ test('@critical el registro sin JavaScript no crea la cuenta sin captcha y lo di
 	await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
 });
 
-// Sesión sin JavaScript (T360; UX-16). Login válido, datos fiscales con error, filtros por GET, selectores de tema y de efectos
+// Sesión sin JavaScript (T360; UX-16). Login válido, datos fiscales con error, filtros por GET, selector de tema
 // y filtro de administración. La cuenta del panel se entra por el formulario de login en cada prueba: sin JavaScript no hay otra vía.
 async function signInPanelWithoutJs(page: import('@playwright/test').Page): Promise<void> {
 	await page.goto('/login');
@@ -98,26 +98,5 @@ test.describe('panel sin JavaScript', () => {
 			.click();
 
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	});
-
-	test('@UX-16 el ajuste de efectos se guarda sin JavaScript y sobrevive a recargar', async ({
-		page,
-		browserName
-	}) => {
-		test.skip(browserName === 'webkit', WEBKIT_SECURE_COOKIE_SKIP);
-		await signInPanelWithoutJs(page);
-		await page.goto('/panel');
-		const form = page.locator('form[action="/preferencias?/efectos"]').first();
-		const box = form.getByRole('checkbox');
-		const before = await box.isChecked();
-		await box.setChecked(!before);
-		await form.locator('button[type="submit"]').click();
-
-		await page.goto('/panel');
-		await expect(
-			page.locator('form[action="/preferencias?/efectos"]').first().getByRole('checkbox')
-		).toBeChecked({
-			checked: !before
-		});
 	});
 });

@@ -29,7 +29,7 @@ describe.each(PUBLIC_PAGES)('%s', (path) => {
 		expect(result.status).toBe(200);
 		const cookies = [result.headers['set-cookie']].flat().filter((cookie) => cookie !== undefined);
 		for (const cookie of cookies) {
-			expect(cookie).toMatch(/^(?:mdm_theme|mdm_effects|better-auth\.|__Secure-better-auth\.)/);
+			expect(cookie).toMatch(/^(?:mdm_theme|better-auth\.|__Secure-better-auth\.)/);
 		}
 		expect(cookies.join(';')).not.toMatch(/_ga|_gid|_fbp|analytics|consent/i);
 	});
@@ -47,12 +47,12 @@ describe.each(PUBLIC_PAGES)('%s', (path) => {
 });
 
 describe('documentos legales', () => {
-	it('/cookies declara la cookie de sesión y las dos de preferencias', async () => {
+	it('/cookies declara la cookie de sesión y la del tema', async () => {
 		const result = await send(baseUrl, '/cookies', { host, headers: { accept: 'text/html' } });
 
 		expect(result.text).toContain('better-auth.session_token');
 		expect(result.text).toContain('mdm_theme');
-		expect(result.text).toContain('mdm_effects');
+		expect(result.text).not.toContain('mdm_effects');
 	});
 
 	it('una app que no existe responde 404', async () => {

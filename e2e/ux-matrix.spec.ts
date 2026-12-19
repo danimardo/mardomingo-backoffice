@@ -15,14 +15,16 @@ const EFFECTS = ['normales', 'reducidos'] as const;
 
 type Page = import('@playwright/test').Page;
 
+/**
+ * «Reducidos»: transparencia del dispositivo por CDP (solo Chromium); el movimiento va en `reducedMotion` (DS-11 retiró el
+ * ajuste propio). Devuelve si la transparencia quedó reducida, para saber si el cristal debe ser opaco.
+ */
 async function applyEffects(
 	page: import('@playwright/test').Page,
-	effects: (typeof EFFECTS)[number]
-) {
-	await page.evaluate((value) => {
-		if (value === 'reducidos') document.documentElement.setAttribute('data-effects', 'reduced');
-		else document.documentElement.removeAttribute('data-effects');
-	}, effects);
+	effects: (typeof EFFECTS)[number],
+	testInfo: import('@playwright/test').TestInfo
+): Promise<boolean> {
+	return effects === 'reducidos' ? emulateReducedTransparency(page, testInfo) : false;
 }
 
 /** Elementos con transición o animación de duración positiva, según los estilos calculados (T358). */
@@ -66,7 +68,7 @@ async function visibleActions(page: Page): Promise<string[]> {
 	);
 }
 
-/** Superficies `data-surface="glass"` con su desenfoque y su fondo calculados (UX-EFECTOS/CA2; T357). */
+/** Superficies `data-surface="glass"` con su desenfoque y su fondo calculados (UX-EFECTOS/CA3; T357). */
 async function glassSurfaces(page: Page): Promise<{ backdrop: string; background: string }[]> {
 	return page.locator('[data-surface="glass"]').evaluateAll((elements) =>
 		elements.map((element) => {
@@ -111,7 +113,7 @@ for (const scheme of ['light', 'dark'] as const) {
 					await page.goto(route);
 					if (effects === 'reducidos') await page.waitForLoadState('networkidle');
 					const actionsBefore = effects === 'reducidos' ? await visibleActions(page) : [];
-					await applyEffects(page, effects);
+					const transparencyReduced = await applyEffects(page, effects, testInfo);
 
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -132,7 +134,9 @@ for (const scheme of ['light', 'dark'] as const) {
 							await visibleActions(page),
 							'las acciones visibles cambian con efectos reducidos'
 						).toEqual(actionsBefore);
-						for (const surface of await glassSurfaces(page)) expectOpaqueGlass(surface);
+						if (transparencyReduced) {
+							for (const surface of await glassSurfaces(page)) expectOpaqueGlass(surface);
+						}
 						expect(await movingElements(page), 'elementos con transición o animación').toEqual([]);
 					}
 
@@ -165,7 +169,7 @@ for (const route of KEY_PAGES) {
 		if (applied) recordUx(testInfo, 'prefers-reduced-transparency', 'comprobado', route);
 	});
 
-	// Movimiento (T358; UX-EFECTOS CA3–CA4): con `prefers-reduced-motion: reduce` la página no tiene transiciones ni
+	// Movimiento (T358; UX-EFECTOS CA3): con `prefers-reduced-motion: reduce` la página no tiene transiciones ni
 	// animaciones, comprobado con los estilos calculados de cada elemento.
 	test(`@UX-16 ${route} con movimiento reducido por el sistema no tiene transiciones ni animaciones`, async ({
 		page
@@ -178,14 +182,13 @@ for (const route of KEY_PAGES) {
 		recordUx(testInfo, 'reduced-motion', 'comprobado', route);
 	});
 
-	// El ajuste propio solo reduce: con «normales» el sistema sigue mandando y el movimiento no vuelve (T358; CA4).
-	test(`@UX-16 ${route} con el ajuste «normales» no reactiva el movimiento que pide el sistema`, async ({
+	// Con efectos «normales» el sistema sigue mandando: el movimiento que pide reducir no vuelve (T358).
+	test(`@UX-16 ${route} con efectos «normales» no reactiva el movimiento que pide el sistema`, async ({
 		page
 	}, testInfo) => {
 		await emulate(page, { reducedMotion: 'reduce' });
 		await page.goto(route);
 		await page.waitForLoadState('networkidle');
-		await applyEffects(page, 'normales');
 
 		expect(await movingElements(page), 'elementos con transición o animación').toEqual([]);
 		recordUx(testInfo, 'reduced-motion-propio', 'comprobado', route);

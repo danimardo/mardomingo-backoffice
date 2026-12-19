@@ -11,33 +11,30 @@ function jar(values: Readonly<Record<string, string>>): (name: string) => string
 }
 
 describe('appearanceFromCookies', () => {
-	it('sin cookies, sistema y normal', () => {
+	it('sin cookies, tema del sistema', () => {
 		expect(appearanceFromCookies(jar({}))).toEqual(DEFAULT_APPEARANCE);
 	});
 
-	it('lee tema claro u oscuro y efectos reducidos', () => {
-		expect(appearanceFromCookies(jar({ mdm_theme: 'dark', mdm_effects: 'reduced' }))).toEqual({
-			theme: 'dark',
-			effects: 'reduced'
-		});
+	it('lee tema claro u oscuro', () => {
+		expect(appearanceFromCookies(jar({ mdm_theme: 'dark' }))).toEqual({ theme: 'dark' });
+	});
+
+	it('la cookie retirada de efectos ya no se lee', () => {
+		expect(appearanceFromCookies(jar({ mdm_effects: 'reduced' }))).toEqual(DEFAULT_APPEARANCE);
 	});
 
 	it('un valor inválido se ignora', () => {
-		expect(appearanceFromCookies(jar({ mdm_theme: 'verde', mdm_effects: 'algo' }))).toEqual(
-			DEFAULT_APPEARANCE
-		);
+		expect(appearanceFromCookies(jar({ mdm_theme: 'verde' }))).toEqual(DEFAULT_APPEARANCE);
 	});
 });
 
 describe('appearanceAttributes', () => {
-	it('sistema y normal no añaden atributos', () => {
+	it('el tema del sistema no añade atributos', () => {
 		expect(appearanceAttributes(DEFAULT_APPEARANCE)).toBe('');
 	});
 
-	it('pinta data-theme y data-effects solo cuando hay preferencia', () => {
-		expect(appearanceAttributes({ theme: 'light', effects: 'reduced' })).toBe(
-			'data-theme="light" data-effects="reduced"'
-		);
+	it('pinta data-theme solo cuando hay preferencia', () => {
+		expect(appearanceAttributes({ theme: 'light' })).toBe('data-theme="light"');
 	});
 });
 

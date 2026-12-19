@@ -3,6 +3,7 @@
 // El cristal de la tarjeta de saldo no se da por bueno con axe: queda como «pendiente DS-09» (medición manual).
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
+import { emulateReducedTransparency } from './fixtures/ux-emulation';
 
 const PANEL_ROUTES = [
 	'/panel',
@@ -48,11 +49,8 @@ test.describe('matriz de UX del saldo del panel (16.11)', () => {
 						reducedMotion: effects === 'reducidos' ? 'reduce' : 'no-preference'
 					});
 					await page.goto('/panel');
-					if (effects === 'reducidos') {
-						await page.evaluate(() => {
-							document.documentElement.setAttribute('data-effects', 'reduced');
-						});
-					}
+					// «Reducidos»: movimiento (reducedMotion) y transparencia (CDP, solo Chromium) del dispositivo; DS-11 retiró el ajuste propio.
+					if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - document.documentElement.clientWidth
