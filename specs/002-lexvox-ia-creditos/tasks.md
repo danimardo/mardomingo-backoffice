@@ -65,7 +65,7 @@ description: 'Lista de tareas de la funcionalidad 002: LexVox como app cliente d
 
 ### Fase 2 — contrato y visión
 
-- [ ] T015 [US1] [F2] [Opus] Contrato primero: aplicar `contracts/api-v1-delta.md` §1 y §2 en `docs/api/api-v1.md` y regenerar `docs/api/openapi-v1.json` (`maxOutputTokens`, `usage`, `details` de `INSUFFICIENT_BALANCE` y `PAYLOAD_TOO_LARGE`, `Retry-After`), con los ejemplos de error de cada código; el test de contrato actual debe pasar.
+- [ ] T015 [US1] [F2] [Opus] Contrato primero: aplicar `contracts/api-v1-delta.md` §1, §2 y §3 (estado público: `schemaVersion`, `operations`, `pricing`, `limits`) en `docs/api/api-v1.md` y regenerar `docs/api/openapi-v1.json` (`maxOutputTokens`, `usage`, `details` de `INSUFFICIENT_BALANCE` y `PAYLOAD_TOO_LARGE`, `Retry-After`), con los ejemplos de error de cada código; el test de contrato actual debe pasar.
 - [ ] T016 [US1] [F2] [Sonnet] T-INT Prueba de visión: `vision_balanced` con una imagen JPEG ≤ 2 MB devuelve descripción y cobra, y una imagen mayor que `max_image_mb` se rechaza con 413, en `src/lib/server/features/ai/image-chat.int.test.ts` (reutiliza el simulador de OpenRouter con imagen si existe; si no, ampliar `adapters/openrouter/fake.ts`).
 
 ---
