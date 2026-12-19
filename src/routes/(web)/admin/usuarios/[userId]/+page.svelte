@@ -8,6 +8,7 @@
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
 	import * as m from '$lib/paraglide/messages.js';
@@ -89,17 +90,16 @@
 			label={m.movements_to_label()}
 			value={data.filters.hasta}
 		/>
-		<div class="field">
-			<label for="ficha-orden">{m.movements_order_label()}</label>
-			<select id="ficha-orden" name="orden">
-				<option value="desc" selected={data.filters.orden !== 'asc'}
-					>{m.movements_order_desc()}</option
-				>
-				<option value="asc" selected={data.filters.orden === 'asc'}
-					>{m.movements_order_asc()}</option
-				>
-			</select>
-		</div>
+		<Select
+			id="ficha-orden"
+			name="orden"
+			label={m.movements_order_label()}
+			options={[
+				{ value: 'desc', label: m.movements_order_desc() },
+				{ value: 'asc', label: m.movements_order_asc() }
+			]}
+			value={data.filters.orden === 'asc' ? 'asc' : 'desc'}
+		/>
 		<Button type="submit" variant="secondary">{m.movements_apply()}</Button>
 	</fieldset>
 </form>
