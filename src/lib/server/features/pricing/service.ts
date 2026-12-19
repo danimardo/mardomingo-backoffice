@@ -25,6 +25,8 @@ import type { IdGenerator } from '$lib/server/shared/ids';
 import { AppError } from '$lib/server/shared/errors';
 import { requireReason } from '$lib/server/shared/reason';
 import { computeCharge, marginFor } from './domain/charge';
+import type { ModelPrice } from './domain/estimate';
+import { publishedTariffOf, tariffVersionOf, type PublishedTariff } from './domain/tariff';
 import {
 	currentFx,
 	currentRowOf,
@@ -288,6 +290,47 @@ export function chargeFor(
 		creditsPerEurUsage: numberSetting(deps, 'credits_per_eur_usage')
 	});
 	return { chargeMicro, fxRateId: fx.fxRateId };
+}
+
+export interface PublishedPricing {
+	/** Cambia solo cuando cambia algún precio publicado. */
+	readonly version: string;
+	readonly operations: Readonly<Record<string, PublishedTariff & { readonly kind: 'chat' }>>;
+}
+
+/**
+ * Tarifa que se publica en el estado de la app (spec 002, LV-FR-12): por operación de chat, el precio por millón de tokens
+ * de entrada y de salida con la misma fórmula del cobro (comisión, tipo vigente, margen de la operación y créditos por euro).
+ * Una operación sin ningún precio de modelo conocido no aparece: no se inventa un precio.
+ */
+export function publishedPricingOf(
+	deps: PricingDeps,
+	operations: readonly {
+		readonly key: string;
+		readonly marginPpm: number;
+		readonly prices: readonly ModelPrice[];
+	}[]
+): PublishedPricing {
+	const providerFeePpm = numberSetting(deps, 'provider_fee_pct_openrouter');
+	const creditsPerEurUsage = numberSetting(deps, 'credits_per_eur_usage');
+	const fxUsdEurPpm = getCurrentFxRate(deps).usdEurPpm;
+	const entries: [string, PublishedTariff][] = [];
+	for (const operation of operations) {
+		const tariff = publishedTariffOf(operation.prices, {
+			providerFeePpm,
+			fxUsdEurPpm,
+			marginPpm: operation.marginPpm,
+			creditsPerEurUsage
+		});
+		if (tariff !== null) entries.push([operation.key, tariff]);
+	}
+	const tariffs = Object.fromEntries(entries);
+	return {
+		version: tariffVersionOf(tariffs),
+		operations: Object.fromEntries(
+			entries.map(([key, tariff]) => [key, { kind: 'chat' as const, ...tariff }])
+		)
+	};
 }
 
 /** Tipo USD→EUR (ppm) con el que se hizo una operación, por su `fx_rate_id` (T316). Nulo si no existe. */

@@ -562,9 +562,10 @@ Campos nuevos, todos opcionales para el cliente (los actuales se mantienen):
 - `schemaVersion` (entero; `1`).
 - `limits`: además de `maxAudioSeconds`, `requestsPerMinute`, `maxConcurrent` (`null` = sin límite), `maxTextChars` y `maxImageMb`.
 - `operations.<key>`: además de `timeoutMs`, `kind`, `supportsImageInput`, `supportsMaxOutputTokens`, `maxOutputTokens` y `maxCostMicro`.
-- `pricing`: `{ version, operations: { <key>: { kind: "chat", inputPerMTokMicro, outputPerMTokMicro, minChargeMicro } } }`.
+- `pricing`: `{ version, operations: { <key>: { kind: "chat", inputPerMTokMicro, outputPerMTokMicro, roundingMicro } } }`.
   Tarifa derivada del modelo más caro entre principal y respaldos y del margen aplicable, redondeada al alza. `version`
   cambia solo si cambia algún precio. Si una operación no tiene precio de modelo, no aparece (no se inventa). El
   importe cobrado no supera `inputPerMTokMicro × tokens de entrada + outputPerMTokMicro × tokens de salida` más el
-  redondeo de 1 µc.
+  `roundingMicro` por cobro (el redondeo al alza del coste en micro-USD). Es la garantía **por precio de catálogo**: el coste real
+  lo informa el proveedor y puede diferir del catálogo, así que la app debe tratarla como una cota de estimación, no como un tope de cobro.
 - Sigue siendo público (`X-App-Id`), sin sesión y sin bloqueo por mantenimiento. Nunca incluye modelo ni proveedor.

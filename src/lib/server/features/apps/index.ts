@@ -12,6 +12,8 @@ export {
 	appStatusOf,
 	type AnnouncementDto,
 	type AppStatusDto,
+	type OperationStatusDto,
+	APP_STATUS_SCHEMA_VERSION,
 	chatOperationOf,
 	type AppAccess,
 	largestAudioMbOf,

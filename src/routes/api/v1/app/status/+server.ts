@@ -6,14 +6,14 @@ import { apiErrorResponse, validationErrorResponse } from '$lib/server/api/error
 import { jsonResponse } from '$lib/server/api/headers';
 import { requireApp } from '$lib/server/api/session';
 import { getComposition } from '$lib/server/composition.cache';
-import { appStatusOf } from '$lib/server/features/apps';
+import { publicAppStatusOf } from '$lib/server/api/app-status';
 
 export const GET = apiRoute((event) => {
 	const app = requireApp(event);
 	if ([...event.url.searchParams.keys()].length > 0) return validationErrorResponse('query');
 
 	const composition = getComposition();
-	const status = appStatusOf(composition.apps, {
+	const status = publicAppStatusOf(composition, {
 		appId: app.id,
 		version: app.version,
 		now: composition.clock.now(),

@@ -1006,13 +1006,24 @@ function operationTotalMsOf(operation: OperationRow): number {
 }
 
 /** Tiempo máximo total de cada operación activa (T193). */
-function operationTimeouts(
-	deps: AppsDeps,
-	appId: string
-): Record<string, { readonly timeoutMs: number }> {
+function operationStatuses(deps: AppsDeps, appId: string): Record<string, OperationStatusDto> {
 	const entries = listOperations(deps.db, deps.logger, appId)
 		.filter((operation) => operation.active)
-		.map((operation) => [operation.key, { timeoutMs: operationTotalMsOf(operation) }] as const);
+		.map(
+			(operation) =>
+				[
+					operation.key,
+					{
+						timeoutMs: operationTotalMsOf(operation),
+						kind: operation.kind,
+						supportsImageInput: operation.capabilities.image_input,
+						// Solo el chat admite el tope de salida por petición (spec 002, LV-FR-05).
+						supportsMaxOutputTokens: operation.kind === 'chat',
+						maxOutputTokens: operation.kind === 'chat' ? operation.maxOutputTokens : null,
+						maxCostMicro: operation.maxCostMicro
+					}
+				] as const
+		);
 	return Object.fromEntries(entries);
 }
 
@@ -1027,13 +1038,35 @@ export function minHoldTtlSecondsOf(deps: Pick<AppsDeps, 'db' | 'logger'>): numb
 	return minHoldTtlSeconds(totals);
 }
 
+/** Operación publicada en el estado de la app. Solo `timeoutMs` es anterior a la spec 002; el resto es aditivo. */
+export interface OperationStatusDto {
+	readonly timeoutMs: number;
+	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly supportsImageInput: boolean;
+	readonly supportsMaxOutputTokens: boolean;
+	readonly maxOutputTokens: number | null;
+	/** Coste máximo por petición (µc): lo que se reserva como máximo y el tope de la operación. */
+	readonly maxCostMicro: number;
+}
+
+/** Versión del esquema del estado público (spec 002, B-15): sube cuando se añaden campos. Los existentes no cambian. */
+export const APP_STATUS_SCHEMA_VERSION = 1;
+
 export interface AppStatusDto {
+	readonly schemaVersion: number;
 	readonly app: { readonly id: string; readonly name: string };
 	readonly minAppVersion: string | null;
 	readonly recommendedAppVersion: string | null;
 	readonly maintenance: { readonly active: boolean; readonly message: string };
-	readonly limits: { readonly maxAudioSeconds: number };
-	readonly operations: Readonly<Record<string, { readonly timeoutMs: number }>>;
+	readonly limits: {
+		readonly maxAudioSeconds: number;
+		readonly requestsPerMinute: number;
+		/** `null`: no hay límite de peticiones en vuelo por cuenta (solo de transcripciones concurrentes). */
+		readonly maxConcurrent: number | null;
+		readonly maxTextChars: number;
+		readonly maxImageMb: number;
+	};
+	readonly operations: Readonly<Record<string, OperationStatusDto>>;
 	readonly links: Readonly<
 		Record<
 			| 'register'
@@ -1071,15 +1104,21 @@ export function appStatusOf(
 	const maintenance = access.globalMaintenance.active
 		? access.globalMaintenance
 		: { active: access.maintenance.active, message: access.maintenance.message };
+	const settings = getEffectiveConfig(deps, { appId: input.appId }).settings;
 	return {
+		schemaVersion: APP_STATUS_SCHEMA_VERSION,
 		app: { id: app.slug, name: app.name },
 		minAppVersion: access.minAppVersion,
 		recommendedAppVersion: access.recommendedAppVersion,
 		maintenance: { active: maintenance.active, message: maintenance.message },
 		limits: {
-			maxAudioSeconds: getEffectiveConfig(deps, { appId: input.appId }).settings.max_audio_seconds
+			maxAudioSeconds: settings.max_audio_seconds,
+			requestsPerMinute: settings.ai_requests_per_minute,
+			maxConcurrent: null,
+			maxTextChars: settings.max_text_chars,
+			maxImageMb: settings.max_image_mb
 		},
-		operations: operationTimeouts(deps, input.appId),
+		operations: operationStatuses(deps, input.appId),
 		links: {
 			register: `${web}/registro?app=${encodeURIComponent(app.slug)}`,
 			forgotPassword: `${web}/recuperar`,
