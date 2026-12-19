@@ -11,7 +11,7 @@
 		name: string;
 		label: string;
 		value?: string;
-		type?: 'text' | 'email' | 'password' | 'search';
+		type?: 'text' | 'email' | 'password' | 'search' | 'date';
 		autocomplete?: HTMLInputAttributes['autocomplete'];
 		/** Teclado que sugiere el móvil (UXEF FORM-008): `numeric` para importes y códigos, `email`, etc. No cambia el tipo. */
 		inputmode?: HTMLInputAttributes['inputmode'];

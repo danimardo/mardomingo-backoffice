@@ -453,6 +453,7 @@
 	"admin_notice_saved": "Cambio guardado.",
 	"admin_notice_audit_link": "Ver la entrada en la auditoría",
 	"admin_audit_intro": "Registro de las acciones de administración. Las entradas no se pueden editar ni borrar.",
+	"admin_audit_filters_legend": "Filtrar el registro",
 	"admin_audit_filter_entity": "Entidad",
 	"admin_audit_filter_action": "Acción",
 	"admin_audit_filter_from": "Desde",

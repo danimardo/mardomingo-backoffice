@@ -13,6 +13,14 @@ describe('TextField', () => {
 		expect(input.getAttribute('type')).toBe('email');
 	});
 
+	it('admite el tipo date para filtros por fecha (control nativo del navegador)', () => {
+		render(TextField, {
+			props: { id: 'desde', name: 'desde', label: 'Desde', type: 'date', width: 'medium' }
+		});
+
+		expect(screen.getByLabelText('Desde').getAttribute('type')).toBe('date');
+	});
+
 	it('el error se enlaza con aria-describedby y marca aria-invalid', () => {
 		render(TextField, {
 			props: { id: 'email', name: 'email', label: 'Correo', error: 'Revisa este campo.' }
