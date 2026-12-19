@@ -71,3 +71,31 @@ describe('documentos legales', () => {
 		expect(result.status).toBe(404);
 	});
 });
+
+describe('SEO mínimo de seguridad', () => {
+	it('robots.txt bloquea lo privado y anuncia el sitemap', async () => {
+		const result = await send(baseUrl, '/robots.txt', { host });
+		expect(result.status).toBe(200);
+		expect(result.text).toContain('Disallow: /panel');
+		expect(result.text).toContain('Disallow: /admin');
+		expect(result.text).toContain('Disallow: /api');
+		expect(result.text).toMatch(/Sitemap: https?:\/\/.+\/sitemap\.xml/);
+	});
+
+	it('sitemap.xml solo contiene páginas públicas', async () => {
+		const result = await send(baseUrl, '/sitemap.xml', { host });
+		expect(result.status).toBe(200);
+		expect(result.text).toContain('/precios');
+		expect(result.text).not.toContain('/panel');
+	});
+
+	it.each(['/panel', '/login', '/registro'])('%s lleva noindex', async (path) => {
+		const result = await send(baseUrl, path, { host, headers: { accept: 'text/html' } });
+		expect(result.headers['x-robots-tag']).toBe('noindex, nofollow');
+	});
+
+	it('las páginas públicas no llevan noindex', async () => {
+		const result = await send(baseUrl, '/precios', { host, headers: { accept: 'text/html' } });
+		expect(result.headers['x-robots-tag']).toBeUndefined();
+	});
+});

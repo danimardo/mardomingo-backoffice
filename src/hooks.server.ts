@@ -33,6 +33,7 @@ import { seedDefaults } from '$lib/server/seed';
 import { createRootLogger, type LogContext } from '$lib/server/logging/logger';
 import { createLogSink } from '$lib/server/logging/outputs';
 import { APP_VERSION } from '$lib/version';
+import { robotsTagOf } from '$lib/server/web/seo';
 
 const API_PREFIX = '/api/v1/';
 const HEALTH_PATH = '/api/v1/health';
@@ -171,7 +172,7 @@ const requestContext: Handle = async ({ event, resolve }) => {
 		const response = await resolve(event);
 		httpStatus = response.status;
 		response.headers.set('x-request-id', requestId);
-		setSecurityHeaders(response);
+		setSecurityHeaders(response, event.url.pathname);
 		return response;
 	} catch (cause) {
 		if (isHttpError(cause) || isRedirect(cause)) {
@@ -191,7 +192,7 @@ const requestContext: Handle = async ({ event, resolve }) => {
 			? apiErrorResponse('INTERNAL_ERROR')
 			: unexpectedErrorResponse(requestId);
 		response.headers.set('x-request-id', requestId);
-		setSecurityHeaders(response);
+		setSecurityHeaders(response, event.url.pathname);
 		return response;
 	} finally {
 		const isHealth = event.url.pathname === HEALTH_PATH;
@@ -480,11 +481,13 @@ const turnstileCsp: Handle = async ({ event, resolve }) => {
 };
 
 /** Cabeceras de seguridad de toda respuesta (la CSP de página la pone SvelteKit en las páginas). */
-function setSecurityHeaders(response: Response): void {
+function setSecurityHeaders(response: Response, pathname: string): void {
 	response.headers.set('strict-transport-security', 'max-age=31536000');
 	response.headers.set('x-content-type-options', 'nosniff');
 	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
 	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+	const robots = robotsTagOf(pathname);
+	if (robots !== null) response.headers.set('x-robots-tag', robots);
 }
 
 export const handle: Handle = sequence(
