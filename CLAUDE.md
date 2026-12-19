@@ -90,6 +90,8 @@ Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.8.1.
 - Para desplegar en producción (Coolify, NPM, claves reales, Litestream, acceso restringido): `docs/operaciones/puesta-en-produccion.md`.
 - Procedimientos de operación en `docs/operaciones/`: `restauracion.md` (simulacro de restauración de Litestream, T372) y
   `verificacion-staging.md` (proxy e IP real, T373, y verificaciones manuales; sin staging, se hacen en producción cerrada, ADR 0011).
+- LexVox (spec 002): `lexvox-configuracion.md` (alta de la app y de sus 15 operaciones) y `privacidad-ia.md` (verificación de privacidad, con lo que
+  sigue sin verificar).
 - Antes de tocar migraciones o pagos: `docs/operaciones/migraciones.md` (orden de despliegue, consulta previa y vuelta atrás de
   cada migración) y `docs/operaciones/pagos.md` (tratamiento manual de los reembolsos anteriores a la migración 0018).
 - Tras cada despliegue, `e2e/smoke.spec.ts` contra la URL desplegada (solo lectura, sin crear datos en producción) más

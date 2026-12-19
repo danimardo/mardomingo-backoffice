@@ -132,6 +132,18 @@ sin que te rechacen. No devuelve `MAINTENANCE` ni `UPGRADE_REQUIRED`. Las URL de
 app para llevar al usuario a **registrarse o comprar créditos en la web**. `operations.<clave>.timeoutMs` es el tiempo
 máximo total que debes esperar a esa operación.
 
+**Campos añadidos por la spec 002 (solo aditivos; los de arriba no cambian) [Verificado en pruebas, no en una instancia desplegada]:**
+
+- `schemaVersion` (entero, hoy `1`): sube cuando se añaden campos.
+- `limits`: además de `maxAudioSeconds`, `requestsPerMinute`, `maxTextChars`, `maxImageMb` y `maxConcurrent` (`null` = no hay límite de
+  peticiones en vuelo por cuenta).
+- Por operación: `kind` (`chat`, `transcription` o `image`), `supportsImageInput`, `supportsMaxOutputTokens`, `maxOutputTokens`
+  (`null` si no es de chat) y `maxCostMicro` (lo máximo que se reserva por petición).
+- `pricing`: `{version, operations:{<clave>:{kind:"chat", inputPerMTokMicro, outputPerMTokMicro, roundingMicro}}}`, el precio en
+  micro-créditos por millón de tokens. El cobro por precio de catálogo nunca supera `tokens × tarifa` más `roundingMicro`; el coste real
+  lo informa el proveedor, así que úsalo como estimación, no como tope de cobro. Una operación sin precio conocido no aparece. Nunca
+  incluye modelo ni proveedor.
+
 ### 5.2 Iniciar sesión — `POST /auth/login` (público)
 
 ```text
@@ -176,6 +188,13 @@ POST $B/ai/chat   Idempotency-Key: <uuid>
 - `response_format` y `tools`/`tool_choice` solo se aceptan si la operación los admite **[Contrato]**.
 - El cobro del ejemplo es 776 480 µcréditos (0,77648 créditos) y el saldo bajó exactamente esa cantidad.
 - Un resultado `structuredValid: false` se cobra igualmente **[Contrato]**.
+- `maxOutputTokens` (opcional, entero ≥ 1, spec 002): tope de salida de esta petición. Si supera el de la operación, `400
+VALIDATION_ERROR` con `details.field: "maxOutputTokens"`. La reserva usa la entrada real más ese tope, así que un tope ajustado deja
+  pasar más peticiones simultáneas con el mismo saldo.
+- La respuesta incluye `usage: {inputTokens, outputTokens}` (tokens del proveedor, sin modelo).
+- Un texto o una imagen por encima del límite efectivo dan `413 PAYLOAD_TOO_LARGE` con `details.maxChars` o `details.maxMb`.
+- Si el proveedor rechaza el contenido (moderación): `502 PROVIDER_ERROR` con `details.retryable: false` (decisión D-02, pendiente de
+  confirmar por el propietario): no se cobra y no merece reintento.
 
 ### 5.5 Otras operaciones de IA **[Contrato; no ejecutadas]**
 
@@ -248,28 +267,28 @@ Formato único (**[Verificado]**). Las filas marcadas **[Verificado]** se vieron
 { "error": { "code": "UNAUTHENTICATED", "message": "Texto en español", "details": {} } }
 ```
 
-| HTTP | `code`                                                             | Qué significa y qué debe hacer tu app                                                                                            |
-| ---- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`                                                 | Petición mal formada, clave desconocida u operación inexistente. `details.field` dice dónde. No reintentes igual.                |
-| 400  | `UNKNOWN_APP`                                                      | `X-App-Id` ausente o desconocido (**[Verificado]**).                                                                             |
-| 401  | `UNAUTHENTICATED`                                                  | Sin token, caducado, revocado o de otra app (**[Verificado]**). Vuelve a iniciar sesión.                                         |
-| 401  | `INVALID_CREDENTIALS`                                              | Email o contraseña incorrectos (**[Verificado]**).                                                                               |
-| 402  | `INSUFFICIENT_BALANCE`                                             | Saldo disponible insuficiente o deuda. `details` trae `requiredMicro` y `availableMicro`. Lleva al usuario a `links.buyCredits`. |
-| 402  | `DAILY_FREE_LIMIT_REACHED`                                         | Cuenta sin compras reales que alcanza su tope diario gratuito.                                                                   |
-| 403  | `EMAIL_NOT_VERIFIED`                                               | Solo en login. Ofrece `POST /auth/resend-verification`.                                                                          |
-| 403  | `ACCOUNT_BLOCKED`                                                  | Solo en login. Cuenta bloqueada: dirige a soporte (`supportEmail`).                                                              |
-| 403  | `TERMS_ACCEPTANCE_REQUIRED`                                        | Hay documentos legales pendientes. Muéstralos y llama a `/me/accept-terms`.                                                      |
-| 403  | `ORIGIN_NOT_ALLOWED`                                               | Solo apps web: el `Origin` no está en la lista de la app.                                                                        |
-| 404  | `NOT_FOUND`                                                        | Ruta inexistente (**[Verificado]**). 405 `METHOD_NOT_ALLOWED` si el método no existe.                                            |
-| 409  | `REQUEST_IN_PROGRESS` / `DUPLICATE_REQUEST`                        | Ver apartado 6.                                                                                                                  |
-| 412  | `SYNC_CONFLICT`                                                    | `If-Match` no coincide (**[Verificado]**). Relee, fusiona y reintenta.                                                           |
-| 413  | `PAYLOAD_TOO_LARGE` / `AUDIO_TOO_LONG` / `OPERATION_TOO_EXPENSIVE` | Contenido demasiado grande o coste máximo estimado por encima del tope.                                                          |
-| 426  | `UPGRADE_REQUIRED`                                                 | Tu `X-App-Version` es menor que la mínima. La app debe actualizarse.                                                             |
-| 429  | `RATE_LIMITED` / `LOGIN_TEMPORARILY_LOCKED`                        | Demasiadas peticiones. **Espera `Retry-After` segundos** antes de reintentar.                                                    |
-| 502  | `PROVIDER_ERROR` / `TRANSCRIPTION_FAILED`                          | Falló el proveedor de IA. No se cobra. Reintenta con la misma `Idempotency-Key`, con espera creciente.                           |
-| 504  | `PROVIDER_TIMEOUT`                                                 | Se agotó el tiempo de la operación. No se cobra.                                                                                 |
-| 500  | `INTERNAL_ERROR`                                                   | Error interno. Anota el `X-Request-Id` y repórtalo.                                                                              |
-| 503  | `MAINTENANCE` / `SERVICE_LIMITED` / `APP_DISABLED`                 | Mantenimiento (`message` es el texto del administrador), freno global de gasto o app deshabilitada. Espera.                      |
+| HTTP | `code`                                                             | Qué significa y qué debe hacer tu app                                                                                                                                                                                                                           |
+| ---- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`                                                 | Petición mal formada, clave desconocida u operación inexistente. `details.field` dice dónde. No reintentes igual.                                                                                                                                               |
+| 400  | `UNKNOWN_APP`                                                      | `X-App-Id` ausente o desconocido (**[Verificado]**).                                                                                                                                                                                                            |
+| 401  | `UNAUTHENTICATED`                                                  | Sin token, caducado, revocado o de otra app (**[Verificado]**). Vuelve a iniciar sesión.                                                                                                                                                                        |
+| 401  | `INVALID_CREDENTIALS`                                              | Email o contraseña incorrectos (**[Verificado]**).                                                                                                                                                                                                              |
+| 402  | `INSUFFICIENT_BALANCE`                                             | Saldo disponible insuficiente o deuda. `details` trae `requiredMicro`, `availableMicro`, `totalMicro`, `reservedMicro`, `debtMicro` y `reason` (`balance`, `reserve` por saldo retenido por otras peticiones, o `debt`). Lleva al usuario a `links.buyCredits`. |
+| 402  | `DAILY_FREE_LIMIT_REACHED`                                         | Cuenta sin compras reales que alcanza su tope diario gratuito.                                                                                                                                                                                                  |
+| 403  | `EMAIL_NOT_VERIFIED`                                               | Solo en login. Ofrece `POST /auth/resend-verification`.                                                                                                                                                                                                         |
+| 403  | `ACCOUNT_BLOCKED`                                                  | Solo en login. Cuenta bloqueada: dirige a soporte (`supportEmail`).                                                                                                                                                                                             |
+| 403  | `TERMS_ACCEPTANCE_REQUIRED`                                        | Hay documentos legales pendientes. Muéstralos y llama a `/me/accept-terms`.                                                                                                                                                                                     |
+| 403  | `ORIGIN_NOT_ALLOWED`                                               | Solo apps web: el `Origin` no está en la lista de la app.                                                                                                                                                                                                       |
+| 404  | `NOT_FOUND`                                                        | Ruta inexistente (**[Verificado]**). 405 `METHOD_NOT_ALLOWED` si el método no existe.                                                                                                                                                                           |
+| 409  | `REQUEST_IN_PROGRESS` / `DUPLICATE_REQUEST`                        | Ver apartado 6.                                                                                                                                                                                                                                                 |
+| 412  | `SYNC_CONFLICT`                                                    | `If-Match` no coincide (**[Verificado]**). Relee, fusiona y reintenta.                                                                                                                                                                                          |
+| 413  | `PAYLOAD_TOO_LARGE` / `AUDIO_TOO_LONG` / `OPERATION_TOO_EXPENSIVE` | Contenido demasiado grande o coste máximo estimado por encima del tope.                                                                                                                                                                                         |
+| 426  | `UPGRADE_REQUIRED`                                                 | Tu `X-App-Version` es menor que la mínima. La app debe actualizarse.                                                                                                                                                                                            |
+| 429  | `RATE_LIMITED` / `LOGIN_TEMPORARILY_LOCKED`                        | Demasiadas peticiones. **Espera `Retry-After` segundos** antes de reintentar.                                                                                                                                                                                   |
+| 502  | `PROVIDER_ERROR` / `TRANSCRIPTION_FAILED`                          | Falló el proveedor de IA. No se cobra. Reintenta con la misma `Idempotency-Key`, con espera creciente.                                                                                                                                                          |
+| 504  | `PROVIDER_TIMEOUT`                                                 | Se agotó el tiempo de la operación. No se cobra.                                                                                                                                                                                                                |
+| 500  | `INTERNAL_ERROR`                                                   | Error interno. Anota el `X-Request-Id` y repórtalo.                                                                                                                                                                                                             |
+| 503  | `MAINTENANCE` / `SERVICE_LIMITED` / `APP_DISABLED`                 | Mantenimiento (`message` es el texto del administrador), freno global de gasto o app deshabilitada. Espera.                                                                                                                                                     |
 
 Orden en el que se evalúan las comprobaciones (el primer fallo manda): app conocida → app activa → origen → límite por IP
 → sesión → versión → mantenimiento → freno global → documentos pendientes → idempotencia → validación → frecuencia
