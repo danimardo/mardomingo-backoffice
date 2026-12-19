@@ -18,7 +18,7 @@ Cuenta Mardomingo ofrece una cuenta y un saldo comunes a las aplicaciones de la 
 
 ## 3. Datos que tratamos
 
-**3.1. Datos de la cuenta.** Email; su forma normalizada (en minúsculas, sin el sufijo «+etiqueta» y, en Gmail, sin puntos), que sirve para evitar que el saldo de bienvenida se conceda dos veces; contraseña, guardada solo como resumen (hash), que no permite recuperarla; estado de verificación; fechas de creación y de última actividad.
+**3.1. Datos de la cuenta.** Email; su forma normalizada (en minúsculas, sin el sufijo «+etiqueta» y, en Gmail, sin puntos), que sirve para evitar que cualquier saldo de bienvenida (hoy no se concede ninguno) se conceda dos veces; contraseña, guardada solo como resumen (hash), que no permite recuperarla; estado de verificación; fechas de creación y de última actividad.
 
 **3.2. Aceptaciones legales.** Versión y fecha de cada documento que aceptas, incluida la declaración de edad y, en cada compra, la renuncia al derecho de desistimiento. También la dirección IP desde la que aceptas.
 
@@ -67,7 +67,7 @@ No enviamos publicidad. Los emails de la plataforma son de servicio.
 - **IP de registro y de aceptaciones legales:** mientras exista la cuenta y después durante el plazo de prescripción aplicable. [PENDIENTE ABOGADO: plazo de prescripción aplicable a la prueba del consentimiento. La especificación no fija un número.]
 - **Metadatos de operaciones de IA:** 24 meses. Después se anonimizan y solo quedan como datos agregados. [PENDIENTE ABOGADO: validar el plazo de 24 meses.]
 - **Movimientos de saldo, pagos y facturas:** plazo legal mercantil y fiscal, orientativamente 6 años. Al borrar la cuenta quedan sin datos personales y con un identificador opaco. [PENDIENTE ABOGADO y gestoría: confirmar el plazo.]
-- **Resumen (hash) del email para el saldo de bienvenida:** se conserva también después de borrar la cuenta, para que no se conceda dos veces. [PENDIENTE ABOGADO: base legal y plazo de esta conservación, que la especificación deja sin límite.]
+- **Resumen (hash) del email para el saldo de bienvenida:** solo existe si se concede un saldo de bienvenida (hoy no se concede, por lo que no se crea); si se concediera, se conserva también después de borrar la cuenta, para que no se conceda dos veces. [PENDIENTE ABOGADO: base legal y plazo de esta conservación, que la especificación deja sin límite.]
 - **Registros de auditoría de las acciones del administrador:** [PENDIENTE ABOGADO: plazo; la especificación no lo fija.]
 - **IP y contadores de intentos de acceso:** [PENDIENTE ABOGADO: plazo; la especificación solo los describe como de vida corta.]
 - **Registros técnicos (logs):** en la versión inicial salen a la salida estándar del servidor y los conserva la rotación de Docker. [PENDIENTE ABOGADO: plazo. La especificación fija 30 días para un sistema de logs que aún no existe y no fija plazo para la rotación actual.]

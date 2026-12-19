@@ -30,7 +30,7 @@ g) vulnerar derechos de propiedad intelectual o de privacidad de terceros, ni tr
 
 ## 3. Uso de la cuenta y de la API
 
-3.1. **Una cuenta por persona.** El saldo de bienvenida se concede una sola vez por persona. Comparamos la forma normalizada de tu email (sin el sufijo «+etiqueta» y, en Gmail, sin puntos) para detectar cuentas duplicadas. No puedes crear varias cuentas para obtener varios saldos de bienvenida.
+3.1. **Una cuenta por persona.** Una cuenta corresponde a una persona. Comparamos la forma normalizada de tu email (sin el sufijo «+etiqueta» y, en Gmail, sin puntos) para detectar cuentas duplicadas. No puedes crear varias cuentas para obtener varias veces cualquier saldo gratuito que se ofrezca (hoy no se ofrece ningún saldo de bienvenida).
 
 3.2. **Credenciales.** No compartas tu contraseña ni tu sesión. No uses sesiones o tokens de otra persona ni de otra aplicación.
 

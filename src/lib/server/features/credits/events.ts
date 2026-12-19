@@ -16,7 +16,7 @@ export interface CreditsLogFields {
 		kind: 'free' | 'paid';
 		source: 'welcome' | 'purchase' | 'adjustment';
 	};
-	'credits.welcome.denied': { reason: 'hash_granted' | 'account_has_welcome' };
+	'credits.welcome.denied': { reason: 'hash_granted' | 'account_has_welcome' | 'disabled' };
 	'credits.adjustment.applied': { direction: 'credit' | 'debit'; kind: 'free' | 'paid' };
 	'credits.adjustment.rejected': { reason: 'exceeds_available' | 'exceeds_kind' };
 	'credits.expiry.applied': { count: number };

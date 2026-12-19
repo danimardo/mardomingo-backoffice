@@ -19,6 +19,8 @@ export function seedDefaults(
 		readonly registrationsPerIp24h?: number | undefined;
 		readonly loginsPerIp15min?: number | undefined;
 		readonly signupAttemptsPerIpHour?: number | undefined;
+		/** Solo para pruebas: sustituye el valor por defecto (0, sin regalo) de `welcome_credits`. */
+		readonly welcomeCredits?: number | undefined;
 	} = {}
 ): void {
 	immediateTransaction(db, (tx) => {
@@ -32,7 +34,8 @@ export function seedDefaults(
 				: { login_per_ip_15min: options.loginsPerIp15min }),
 			...(options.signupAttemptsPerIpHour === undefined
 				? {}
-				: { signup_attempts_per_ip_hour: options.signupAttemptsPerIpHour })
+				: { signup_attempts_per_ip_hour: options.signupAttemptsPerIpHour }),
+			...(options.welcomeCredits === undefined ? {} : { welcome_credits: options.welcomeCredits })
 		});
 		seedSync(tx, now);
 		seedPayments(tx, now);

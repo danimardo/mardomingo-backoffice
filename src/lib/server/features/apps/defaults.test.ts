@@ -1,7 +1,12 @@
 // Valores aprobados de las operaciones de `secretario` (T079, 2026-10-11): cada grupo tiene su modelo, su respaldo y sus
 // topes, y ninguna operación repite el modelo principal como respaldo (regla de `operationRuleIssues`).
 import { describe, expect, it } from 'vitest';
-import { SECRETARIO_OPERATIONS, SECRETARIO_SYNC_SCHEMA, approvedOperationOf } from './defaults';
+import {
+	DEFAULT_SETTINGS,
+	SECRETARIO_OPERATIONS,
+	SECRETARIO_SYNC_SCHEMA,
+	approvedOperationOf
+} from './defaults';
 
 describe('approvedOperationOf', () => {
 	it('cubre las once operaciones de secretario sin dejar ninguna fuera', () => {
@@ -80,5 +85,11 @@ describe('SECRETARIO_SYNC_SCHEMA (D14)', () => {
 			.map(([name]) => name);
 
 		expect(personal).toEqual(['prompts']);
+	});
+});
+
+describe('DEFAULT_SETTINGS', () => {
+	it('no regala saldo de bienvenida en ninguna app (spec 002, LV-FR-03)', () => {
+		expect(DEFAULT_SETTINGS.welcome_credits).toBe(0);
 	});
 });

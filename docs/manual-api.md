@@ -705,8 +705,8 @@ Todos los errores tienen la misma forma:
 
 ## 18. Preguntas frecuentes
 
-**¿Cuántos créditos me regalan al empezar?** Una cuenta nueva recibe un saldo de bienvenida. La cantidad la fija la
-administración y puede cambiar. Los créditos de bienvenida caducan.
+**¿Cuántos créditos me regalan al empezar?** Ninguno: desde el 2026-12-19 el saldo de bienvenida está a 0 en todas las apps. La
+administración puede cambiarlo (ajuste «créditos de bienvenida») y, si lo hiciera, esos créditos caducan.
 
 **¿Por qué me cobran ahora menos de lo que reservó?** Porque primero se aparta el máximo posible y después se cobra solo el coste
 real. Lo que sobra vuelve al saldo disponible.
@@ -772,8 +772,9 @@ mirar su dinero, comprar créditos y mandar sobre sus datos. Ese sitio es el **p
    aceptable) y declarar que tiene la edad mínima. Un sistema anti-robots (Turnstile) comprueba que es una persona.
 2. Le llega un **email de verificación**. Hasta que pulse el enlace, la cuenta no está activa. Si no lo confirma en una semana, la
    cuenta se borra sola.
-3. Al verificar, recibe su **saldo de bienvenida** (créditos gratuitos que caducan) y ve la página de **bienvenida**, que le explica
-   los siguientes pasos: descargar la app, iniciar sesión con el mismo email.
+3. Al verificar, ve la página de **bienvenida**, que le explica los siguientes pasos: descargar la app, iniciar sesión con el mismo
+   email. Con el ajuste por defecto (0) no recibe saldo de bienvenida y debe comprar créditos; si la administración lo subiera,
+   recibiría créditos gratuitos que caducan.
 4. Entra al panel (`/panel`) con su email y contraseña. Si se le olvida la contraseña, puede pedir un enlace de recuperación.
 
 **Seguridad que no se ve, pero está:** tras varios intentos fallidos con una contraseña, el acceso se bloquea unos minutos (exista o
@@ -872,7 +873,7 @@ La portada del panel. Muestra:
 - **Qué ocurre**: se cierran todas las sesiones, se anula el saldo (queda anotado en el libro de movimientos), se borran los datos
   personales, los datos fiscales y lo sincronizado, y la cuenta se anonimiza. Se conservan, **sin datos personales**, los registros
   contables obligatorios (movimientos, pagos y facturas).
-- **Después**: la persona puede volver a registrarse con el mismo email, pero **no recibirá otra vez el saldo de bienvenida**.
+- **Después**: la persona puede volver a registrarse con el mismo email, pero **no recibirá otra vez el saldo de bienvenida** (si se ofreciera uno).
 - **Importante**: la deuda, si la hubiera, **no se perdona** con el borrado.
 
 ## 29. Facturas · `/panel/facturas`

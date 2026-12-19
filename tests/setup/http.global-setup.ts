@@ -117,7 +117,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
 			BODY_SIZE_LIMIT: '10M',
 			// Como detrás del proxy de producción: la IP del cliente es la de X-Forwarded-For, a un salto (T208, T209).
 			ADDRESS_HEADER: 'x-forwarded-for',
-			XFF_DEPTH: '1'
+			XFF_DEPTH: '1',
+			// Producción no regala saldo (spec 002); las pruebas de la API parten de la bienvenida de 1.000 créditos.
+			E2E_WELCOME_CREDITS: '1000000000'
 		},
 		stdio: 'ignore'
 	});

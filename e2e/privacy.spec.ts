@@ -182,7 +182,7 @@ test('@critical @BE-FR-07 @UX-07 borrar la cuenta pierde el saldo, cierra la ses
 		await request.dispose();
 	}
 	await login(page);
-	await expect(page.getByText(/no tiene bolsa de bienvenida/)).toBeVisible();
+	await expect(page.getByText(/no incluye créditos de bienvenida/)).toBeVisible();
 	await page.waitForLoadState('networkidle');
 });
 
