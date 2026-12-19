@@ -32,6 +32,7 @@ const TEST_ONLY_KEYS = Object.freeze([
 	'E2E_REGISTRATIONS_PER_IP_24H',
 	'E2E_LOGINS_PER_IP_15MIN',
 	'E2E_SIGNUP_ATTEMPTS_PER_IP_HOUR',
+	'E2E_WELCOME_CREDITS',
 	'MOCK_GITHUB_URL',
 	'EMAIL_OUTBOX_DIR',
 	'CAPTCHA_FAKE'
@@ -105,6 +106,8 @@ const baseSchema = z.object({
 	E2E_LOGINS_PER_IP_15MIN: z.coerce.number().int().positive().max(1000).optional(),
 	/** Intentos de registro por IP y hora del servidor de E2E: todos llegan desde 127.0.0.1 (solo APP_ENV=test, C-36). */
 	E2E_SIGNUP_ATTEMPTS_PER_IP_HOUR: z.coerce.number().int().positive().max(1000).optional(),
+	/** Saldo de bienvenida (µc) del servidor de pruebas: producción lo tiene a 0 (spec 002), pero muchos flujos parten de saldo (solo APP_ENV=test). */
+	E2E_WELCOME_CREDITS: z.coerce.number().int().nonnegative().max(1_000_000_000_000).optional(),
 	MOCK_GITHUB_URL: z.url().optional(),
 	EMAIL_OUTBOX_DIR: z.string().min(1).optional(),
 	CAPTCHA_FAKE: booleanFromEnv.optional()

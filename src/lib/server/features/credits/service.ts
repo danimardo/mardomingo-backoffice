@@ -93,17 +93,26 @@ function idsOf(deps: CreditsDeps, prefix: IdKind): () => string {
 
 export type WelcomeOutcome =
 	| { readonly status: 'granted'; readonly amountMicro: number; readonly expiresAt: EpochMs }
-	| { readonly status: 'denied'; readonly reason: 'hash_granted' | 'account_has_welcome' };
+	| {
+			readonly status: 'denied';
+			readonly reason: 'hash_granted' | 'account_has_welcome' | 'disabled';
+	  };
 
 /**
  * Concede la bolsa de bienvenida al verificar (BE-FR-12). `emailNormalizedHash` es el HMAC del email normalizado
  * (`EMAIL_HASH_KEY`): una forma ya concedida no vuelve a recibirla, aunque sea otra cuenta (CA1 de BE-FR-11.5).
+ * Con `welcome_credits` a 0 (valor por defecto desde la spec 002, LV-FR-03) no hay regalo: no se crea bolsa ni movimiento y
+ * tampoco se consume la forma normalizada, así que si la administración lo subiera más adelante, esa persona aún podría recibirlo.
  */
 export function grantWelcome(
 	deps: CreditsDeps,
 	input: { readonly userId: string; readonly emailNormalizedHash: string }
 ): WelcomeOutcome {
 	return immediateTransaction(deps.db, (tx) => {
+		if (numberSetting(deps, 'welcome_credits') === 0) {
+			deps.logger.emit('credits.welcome.denied', { reason: 'disabled' });
+			return { status: 'denied', reason: 'disabled' };
+		}
 		const decision = canGrantWelcome({
 			hashGranted: hasWelcomeGrant(tx, input.emailNormalizedHash),
 			accountHasWelcome: accountHasWelcome(tx, input.userId)

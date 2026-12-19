@@ -31,7 +31,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
 	provider_fee_pct_mistral: 0,
 	// Tarifa de Voxtral por minuto (Mistral, 0,003 USD; anuncio de 4-feb-2026), aprobada el 2026-10-11 (T079).
 	voxtral_price_per_minute_usd: 3_000,
-	welcome_credits: 1_000_000_000,
+	// Sin regalo de bienvenida en ninguna app (decisión del propietario, 2026-12-19; spec 002, LV-FR-03). Una BD que ya tiene la
+	// clave la conserva: el valor vigente se cambia en administración (Economía), no desde aquí.
+	welcome_credits: 0,
 	free_credits_expiry_days: 30,
 	free_expiry_warning_days: 7,
 	min_balance_to_operate: 5_000_000,

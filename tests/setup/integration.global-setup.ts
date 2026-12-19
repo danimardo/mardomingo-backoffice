@@ -37,7 +37,9 @@ export default async function setup(): Promise<() => void> {
 	});
 	// La plantilla se siembra con el reloj de las pruebas (TEST_NOW): las versiones legales quedan vigentes en ese instante.
 	// Con el reloj real, cualquier fecha fija de las pruebas anterior a hoy dejaba la versión sin publicar (LEGAL_VERSION_CHANGED).
-	seedDefaults(db, fixedClock(), createIdGenerator());
+	// La producción no regala saldo (`welcome_credits` = 0, spec 002 LV-FR-03), pero la mayoría de las pruebas de datos se financian
+	// con la bolsa de bienvenida: la plantilla la fija a 1.000 créditos y las pruebas del caso 0 la ponen a 0 en su BD.
+	seedDefaults(db, fixedClock(), createIdGenerator(), { welcomeCredits: 1_000_000_000 });
 	sqlite.pragma('wal_checkpoint(TRUNCATE)');
 	sqlite.close();
 	return () => {

@@ -81,7 +81,10 @@ export function seedApps(
 	overrides: Readonly<
 		Partial<
 			Record<
-				'registrations_per_ip_24h' | 'login_per_ip_15min' | 'signup_attempts_per_ip_hour',
+				| 'registrations_per_ip_24h'
+				| 'login_per_ip_15min'
+				| 'signup_attempts_per_ip_hour'
+				| 'welcome_credits',
 				number
 			>
 		>

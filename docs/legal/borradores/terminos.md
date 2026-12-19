@@ -40,7 +40,7 @@ Solo puede crear una cuenta quien declare tener al menos 18 años en el momento 
 
 5.2. **Tipos de créditos.**
 
-- De bienvenida: se conceden una vez por persona al verificar el email. Por defecto son 1.000 créditos y caducan a los 30 días. Te avisaremos 7 días antes de la caducidad si todavía tienes saldo.
+- De bienvenida: **actualmente no se conceden** (el valor por defecto es 0). Si en el futuro se ofrecieran, se concederían una vez por persona al verificar el email, con la caducidad y el aviso previo que se indiquen entonces. [DECISIÓN DEL PROPIETARIO 2026-12-19: sin regalo de bienvenida en ninguna app; confirmar si se mantiene este tipo en los términos o se elimina.]
 - Comprados: no caducan.
 - Ajustes del servicio: pueden ser gratuitos (con caducidad) o comprados. Cada ajuste tiene un motivo registrado.
 

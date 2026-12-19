@@ -57,7 +57,7 @@ Para la política de reembolsos, consulta la sección 6 de los términos de uso.
 
 - si la información previa al pago y la casilla bastan para el consentimiento expreso que exige la ley;
 - si el régimen de personas consumidoras aplica a quien compra con datos fiscales de empresa (tipo `business`);
-- si la renuncia puede aplicarse a créditos de bienvenida o gratuitos, que no se pagan.]
+- si la renuncia puede aplicarse a créditos gratuitos (por ejemplo, ajustes de la administración), que no se pagan; hoy no hay créditos de bienvenida.]
 
 ## 8. Versión inicial
 

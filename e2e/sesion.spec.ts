@@ -113,7 +113,7 @@ test('@critical una segunda cuenta con el mismo buzón de gmail no recibe la bie
 	await page.waitForLoadState('networkidle');
 
 	await expect(page).toHaveURL(/\/panel\/bienvenida$/);
-	await expect(page.getByText('Tu cuenta no recibe créditos de bienvenida')).toBeVisible();
+	await expect(page.getByText('Tu cuenta no incluye créditos de bienvenida')).toBeVisible();
 	await page.mouse.move(0, 0);
 	await page.waitForLoadState('networkidle');
 });
