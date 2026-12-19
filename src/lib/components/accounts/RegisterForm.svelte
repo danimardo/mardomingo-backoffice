@@ -25,10 +25,20 @@
 		passwordRule: { readonly min: number; readonly max: number };
 		/** Clave pública de Turnstile; vacía cuando el captcha no se carga (pruebas). */
 		turnstileSiteKey: string;
+		/** Valores no secretos del intento anterior (email y casillas), para repintarlos tras un fallo, también sin JavaScript. */
+		values?: Readonly<Record<string, string | boolean>>;
 	}
 
-	let { errors, formError, originSlug, legal, minAge, passwordRule, turnstileSiteKey }: Props =
-		$props();
+	let {
+		errors,
+		formError,
+		originSlug,
+		legal,
+		minAge,
+		passwordRule,
+		turnstileSiteKey,
+		values = {}
+	}: Props = $props();
 
 	let busy = $state(false);
 	const submit = singleSubmit((value) => {
@@ -60,6 +70,7 @@
 		type="email"
 		label={m.accounts_email_label()}
 		autocomplete="email"
+		value={typeof values.email === 'string' ? values.email : ''}
 		required
 		error={errors.email ?? ''}
 	/>
@@ -78,16 +89,36 @@
 
 	<fieldset>
 		<legend>{m.accounts_legal_legend()}</legend>
-		<Checkbox id="acceptTerms" name="acceptTerms" error={errors.acceptTerms ?? ''}>
+		<Checkbox
+			id="acceptTerms"
+			name="acceptTerms"
+			checked={values.acceptTerms === true}
+			error={errors.acceptTerms ?? ''}
+		>
 			{m.accounts_accept_terms({ version: versionOf('terms') })}
 		</Checkbox>
-		<Checkbox id="acceptPrivacy" name="acceptPrivacy" error={errors.acceptPrivacy ?? ''}>
+		<Checkbox
+			id="acceptPrivacy"
+			name="acceptPrivacy"
+			checked={values.acceptPrivacy === true}
+			error={errors.acceptPrivacy ?? ''}
+		>
 			{m.accounts_accept_privacy({ version: versionOf('privacy') })}
 		</Checkbox>
-		<Checkbox id="acceptAup" name="acceptAup" error={errors.acceptAup ?? ''}>
+		<Checkbox
+			id="acceptAup"
+			name="acceptAup"
+			checked={values.acceptAup === true}
+			error={errors.acceptAup ?? ''}
+		>
 			{m.accounts_accept_aup({ version: versionOf('aup') })}
 		</Checkbox>
-		<Checkbox id="ageDeclaration" name="ageDeclaration" error={errors.ageDeclaration ?? ''}>
+		<Checkbox
+			id="ageDeclaration"
+			name="ageDeclaration"
+			checked={values.ageDeclaration === true}
+			error={errors.ageDeclaration ?? ''}
+		>
 			{m.accounts_age_declaration({ age: String(minAge) })}
 		</Checkbox>
 		<!-- Enlaces a los textos que se aceptan (BE-FR-70 CA2). Pestaña nueva: así no se pierde lo escrito, ni sin JavaScript. -->

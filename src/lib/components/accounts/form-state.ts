@@ -14,6 +14,8 @@ export interface FormState {
 	readonly success: boolean;
 	/** Dirección a la que se envió el email, en el registro. */
 	readonly sentTo: string | null;
+	/** Valores no secretos que el servidor devuelve tras un fallo, para repintarlos (UXEF FORM-005), también sin JavaScript. */
+	readonly values: Readonly<Record<string, string | boolean>>;
 }
 
 const STATE = z.object({
@@ -21,7 +23,8 @@ const STATE = z.object({
 	formError: z.string().optional(),
 	retryAfterMinutes: z.number().optional(),
 	success: z.boolean().optional(),
-	sentTo: z.string().optional()
+	sentTo: z.string().optional(),
+	values: z.record(z.string(), z.union([z.string(), z.boolean()]).optional()).optional()
 });
 
 const EMPTY: FormState = Object.freeze({
@@ -29,7 +32,8 @@ const EMPTY: FormState = Object.freeze({
 	code: '',
 	formError: '',
 	success: false,
-	sentTo: null
+	sentTo: null,
+	values: {}
 });
 
 export function formStateOf(form: unknown): FormState {
@@ -42,6 +46,11 @@ export function formStateOf(form: unknown): FormState {
 		code,
 		formError: code === '' ? '' : formErrorText(code, data.retryAfterMinutes),
 		success: data.success === true,
-		sentTo: data.sentTo ?? null
+		sentTo: data.sentTo ?? null,
+		values: Object.fromEntries(
+			Object.entries(data.values ?? {}).filter(
+				(entry): entry is [string, string | boolean] => entry[1] !== undefined
+			)
+		)
 	};
 }

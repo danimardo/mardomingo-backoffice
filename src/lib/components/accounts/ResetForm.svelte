@@ -16,6 +16,8 @@
 		errors: Readonly<Record<string, string>>;
 		/** Texto del error de negocio, o vacío. */
 		formError: string;
+		/** Valores no secretos del intento anterior (el email en la petición del enlace). */
+		values?: Readonly<Record<string, string | boolean>>;
 	} & ({ mode: 'request' } | { mode: 'confirm'; token: string; passwordRule: PasswordRule });
 
 	const props: Props = $props();
@@ -36,6 +38,7 @@
 			type="email"
 			label={m.accounts_email_label()}
 			autocomplete="email"
+			value={typeof props.values?.email === 'string' ? props.values.email : ''}
 			required
 			error={props.errors.email ?? ''}
 		/>

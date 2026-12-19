@@ -37,6 +37,7 @@
 		<RegisterForm
 			errors={formState.errors}
 			formError={formState.formError}
+			values={formState.values}
 			originSlug={data.originApp?.slug ?? null}
 			legal={data.legal}
 			minAge={data.minAge}

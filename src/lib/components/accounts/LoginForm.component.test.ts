@@ -88,4 +88,18 @@ describe('LoginForm', () => {
 			'true'
 		);
 	});
+
+	it('[UXEF FORM-005] repinta el email del intento anterior y nunca la contraseña', () => {
+		render(LoginForm, {
+			props: {
+				errors: {},
+				formError: '',
+				redirectTo: '/panel',
+				values: { email: 'juan@ejemplo.es' }
+			}
+		});
+
+		expect(screen.getByLabelText(/email/i)).toHaveValue('juan@ejemplo.es');
+		expect(screen.getByLabelText(/contraseña/i)).toHaveValue('');
+	});
 });

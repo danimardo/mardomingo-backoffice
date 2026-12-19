@@ -35,6 +35,7 @@
 	<LoginForm
 		errors={formState.errors}
 		formError={formState.formError}
+		values={formState.values}
 		redirectTo={data.redirectTo}
 	/>
 

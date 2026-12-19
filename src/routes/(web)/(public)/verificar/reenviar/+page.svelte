@@ -46,6 +46,7 @@
 				type="email"
 				label={m.accounts_email_label()}
 				autocomplete="email"
+				value={typeof formState.values.email === 'string' ? formState.values.email : ''}
 				required
 				error={errors.email ?? ''}
 			/>

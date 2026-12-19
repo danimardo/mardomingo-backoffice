@@ -49,6 +49,32 @@ async function signInPanelWithoutJs(page: import('@playwright/test').Page): Prom
 	await page.waitForURL(/\/panel$/);
 }
 
+test('@UX-16 [UXEF FORM-005] el login sin JavaScript conserva el email y vacía la contraseña tras un fallo', async ({
+	page
+}) => {
+	await page.goto('/login');
+	await page.getByLabel('Email').fill('no-existe@ejemplo.es');
+	await page.getByLabel('Contraseña', { exact: true }).fill('contraseña-incorrecta-123');
+	await page.getByRole('button', { name: 'Entrar' }).click();
+
+	await expect(page.getByLabel('Email')).toHaveValue('no-existe@ejemplo.es');
+	await expect(page.getByLabel('Contraseña', { exact: true })).toHaveValue('');
+});
+
+test('@UX-16 [UXEF FORM-005] el registro sin JavaScript conserva el email y las casillas marcadas tras un error', async ({
+	page
+}) => {
+	await page.goto('/registro');
+	await page.getByLabel('Email').fill('nueva.persona@ejemplo.es');
+	await page.getByLabel('Contraseña', { exact: true }).fill('contraseña-segura-123');
+	await page.locator('#acceptTerms').check();
+	await page.getByRole('button', { name: 'Crear cuenta' }).click();
+
+	await expect(page.getByLabel('Email')).toHaveValue('nueva.persona@ejemplo.es');
+	await expect(page.locator('#acceptTerms')).toBeChecked();
+	await expect(page.locator('#acceptPrivacy')).not.toBeChecked();
+});
+
 test.describe('panel sin JavaScript', () => {
 	test('@critical @UX-16 el login válido sin JavaScript entra en el panel', async ({ page }) => {
 		await signInPanelWithoutJs(page);

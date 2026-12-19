@@ -9,7 +9,8 @@ describe('formStateOf', () => {
 			code: '',
 			formError: '',
 			success: false,
-			sentTo: null
+			sentTo: null,
+			values: {}
 		});
 		expect(formStateOf(null)).toMatchObject({ success: false, code: '' });
 	});
@@ -53,5 +54,15 @@ describe('formStateOf', () => {
 			success: false,
 			code: ''
 		});
+	});
+
+	it('[UXEF FORM-005] devuelve los valores no secretos del intento anterior', () => {
+		const state = formStateOf({
+			errors: { email: 'Obligatorio.' },
+			values: { email: 'juan@ejemplo.es', acceptTerms: true, nota: undefined }
+		});
+
+		expect(state.values).toEqual({ email: 'juan@ejemplo.es', acceptTerms: true });
+		expect(formStateOf(null).values).toEqual({});
 	});
 });

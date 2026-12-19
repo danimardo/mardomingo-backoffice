@@ -122,4 +122,15 @@ describe('RegisterForm', () => {
 		expect(form.querySelector('.cf-turnstile')).toHaveAttribute('data-sitekey', 'clave-publica');
 		expect(form.querySelector('.cf-turnstile')).toHaveAttribute('data-action', 'register');
 	});
+
+	it('[UXEF FORM-005] repinta el email y las casillas marcadas del intento anterior', () => {
+		render(RegisterForm, {
+			props: { ...base, values: { email: 'juan@ejemplo.es', acceptTerms: true, acceptAup: false } }
+		});
+
+		expect(screen.getByLabelText(/email/i)).toHaveValue('juan@ejemplo.es');
+		expect(document.getElementById('acceptTerms')).toBeChecked();
+		expect(document.getElementById('acceptAup')).not.toBeChecked();
+		expect(document.getElementById('acceptPrivacy')).not.toBeChecked();
+	});
 });

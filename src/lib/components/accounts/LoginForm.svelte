@@ -16,9 +16,11 @@
 		formError: string;
 		/** Página a la que volver tras entrar, ya saneada en el servidor. */
 		redirectTo: string;
+		/** Valores no secretos del intento anterior (el email), para no obligar a escribirlos otra vez. */
+		values?: Readonly<Record<string, string | boolean>>;
 	}
 
-	let { errors, formError, redirectTo }: Props = $props();
+	let { errors, formError, redirectTo, values = {} }: Props = $props();
 
 	let busy = $state(false);
 	const submit = singleSubmit((value) => {
@@ -36,6 +38,7 @@
 		type="email"
 		label={m.accounts_email_label()}
 		autocomplete="email"
+		value={typeof values.email === 'string' ? values.email : ''}
 		required
 		error={errors.email ?? ''}
 	/>

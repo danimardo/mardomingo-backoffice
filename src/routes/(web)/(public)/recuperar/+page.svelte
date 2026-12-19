@@ -23,6 +23,11 @@
 		</Notice>
 	{:else}
 		<p>{m.accounts_reset_intro()}</p>
-		<ResetForm mode="request" errors={formState.errors} formError={formState.formError} />
+		<ResetForm
+			mode="request"
+			errors={formState.errors}
+			formError={formState.formError}
+			values={formState.values}
+		/>
 	{/if}
 </AuthCard>
