@@ -203,7 +203,7 @@ Hay un freno global de gasto para cuentas sin compras reales (`503 SERVICE_LIMIT
 
 Para las descripciones breves de prompts personalizados y de textos rápidos **no reutilices `improve` ni `custom-prompt`**:
 tienen topes pensados para tareas grandes (12 y 100 créditos de reserva) y mezclan este gasto con el de las tareas
-principales. Recomendamos **dos operaciones propias**:
+principales. Recomendamos **dos operaciones propias** (valores **confirmados por el propietario el 2026-12-20**; se crean en el panel al abrir producción):
 
 | Clave propuesta    | Para qué                                     | Tipo | Modo  | Temperatura | `maxOutputTokens` | Tope de coste (`maxCostMicro`) | Límite de texto de entrada |
 | ------------------ | -------------------------------------------- | ---- | ----- | ----------- | ----------------- | ------------------------------ | -------------------------- |
@@ -417,15 +417,15 @@ producción por error.
 
 ## 7. Decisiones que necesitamos del propietario
 
-| N.º | Decisión                                                                                                                               | Recomendación                                                |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1   | Calendario del inicio de sesión por navegador (spec 003) y prioridad frente a LexVox.                                                  | Fijarlo cuando exista el plan de la spec 003.                |
-| 2   | Fecha de apertura de producción y si habrá un entorno de pruebas accesible por Internet (hoy no, ADR 0011).                            | Mantener sin _staging_ y probar con la instancia local.      |
-| 3   | Versión mínima definitiva de Secretario (hoy 4.0.0 con comprobación activa).                                                           | Confirmarla antes del lanzamiento.                           |
-| 4   | Operaciones que se activan al lanzar (las 11 se siembran inactivas) y los modelos definitivos.                                         | Activar solo las que use la versión publicada.               |
-| 5   | Precios definitivos y margen por operación; publicar `pricing` en `/app/status` (requiere precios de modelo en la caché).              | Publicarlos y revisarlos al elegir los modelos.              |
-| 6   | Crear `describe_prompt` y `describe_snippet` (claves, temperatura 0,3, salida 80 tokens, tope 0,5 créditos, entrada 4 000 caracteres). | Crearlas con los valores propuestos y ajustarlas tras medir. |
-| 7   | Añadir `login`, `movements`, `usage` y `account` a `links` de `GET /app/status`.                                                       | Sí (cambio pequeño y aditivo).                               |
-| 8   | Cargar los valores predeterminados de Secretario para `/defaults` y `/sync` (hoy vacíos).                                              | Cargarlos antes del lanzamiento.                             |
-| 9   | Confirmar que `welcome_credits = 0` se aplica en la base de producción (la semilla no sobrescribe valores existentes).                 | Comprobarlo en Economía al desplegar.                        |
-| 10  | Preparar un fichero de ejemplos de respuesta por código de error para quien integra.                                                   | Sí, junto al contrato de la spec 003.                        |
+| N.º | Decisión                                                                                                                               | Recomendación                                                                                               |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Calendario del inicio de sesión por navegador (spec 003) y prioridad frente a LexVox.                                                  | Fijarlo cuando exista el plan de la spec 003.                                                               |
+| 2   | Fecha de apertura de producción y si habrá un entorno de pruebas accesible por Internet (hoy no, ADR 0011).                            | Mantener sin _staging_ y probar con la instancia local.                                                     |
+| 3   | Versión mínima definitiva de Secretario (hoy 4.0.0 con comprobación activa).                                                           | Confirmarla antes del lanzamiento.                                                                          |
+| 4   | Operaciones que se activan al lanzar (las 11 se siembran inactivas) y los modelos definitivos.                                         | Activar solo las que use la versión publicada.                                                              |
+| 5   | Precios definitivos y margen por operación; publicar `pricing` en `/app/status` (requiere precios de modelo en la caché).              | Publicarlos y revisarlos al elegir los modelos.                                                             |
+| 6   | Crear `describe_prompt` y `describe_snippet` (claves, temperatura 0,3, salida 80 tokens, tope 0,5 créditos, entrada 4 000 caracteres). | **Decidido** (2026-12-20): valores confirmados; pendiente solo de crearlas en el panel al abrir producción. |
+| 7   | Añadir `login`, `movements`, `usage` y `account` a `links` de `GET /app/status`.                                                       | Sí (cambio pequeño y aditivo).                                                                              |
+| 8   | Cargar los valores predeterminados de Secretario para `/defaults` y `/sync` (hoy vacíos).                                              | Cargarlos antes del lanzamiento.                                                                            |
+| 9   | Confirmar que `welcome_credits = 0` se aplica en la base de producción (la semilla no sobrescribe valores existentes).                 | Comprobarlo en Economía al desplegar.                                                                       |
+| 10  | Preparar un fichero de ejemplos de respuesta por código de error para quien integra.                                                   | Sí, junto al contrato de la spec 003.                                                                       |
