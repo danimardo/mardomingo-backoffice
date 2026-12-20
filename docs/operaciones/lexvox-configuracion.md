@@ -240,7 +240,7 @@ Lista de lo que depende del propietario o de quien administre el servidor, por o
    por 1.000 caracteres) para no tener que repreciar tres días después de abrir.
 3. Alta de la app `lexvox` y sus 18 operaciones, con los modelos que elijas (secciones 3 y 7.2), el margen de 1,5 de la voz y todo **inactivo hasta
    comprobar**; las dos de Secretario (`describe_prompt`, `describe_snippet`) en su app.
-4. Claves reales de proveedores en Coolify (`OPENROUTER_API_KEY`, `GEMINI_API_KEY`); `OPENAI_API_KEY` ya no hace falta para voz (ADR 0014).
+4. Claves reales de proveedores en Coolify (plantilla en `docs/operaciones/produccion.env.example`; `OPENROUTER_API_KEY`, `GEMINI_API_KEY`); `OPENAI_API_KEY` ya no hace falta para voz (ADR 0014).
 5. Documentos legales (cuatro borradores sin publicar) y la decisión de Q-07 revisada por un abogado; Q-09 sin responder.
 6. Verificación de privacidad del proxy, OpenObserve y Litestream (T052) y de las condiciones de pago de Gemini y OpenRouter (T053): **sin hacer**.
 7. Acceso a producción: solo con la guía `docs/operaciones/puesta-en-produccion.md` (fichero tuyo, aún sin versionar).
