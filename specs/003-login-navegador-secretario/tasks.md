@@ -1,0 +1,130 @@
+---
+description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y registro de apps de escritorio mediante el navegador'
+---
+
+# Tasks: Inicio de sesión y registro de apps de escritorio mediante el navegador
+
+**Input**: `specs/003-login-navegador-secretario/` (`spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/api-v1-delta.md`, `quickstart.md`), `ARCHITECTURE.md`, constitución v3.3.0, `Historias.md` y `docs/adr/0013` (Propuesto)
+
+**Tests**: obligatorios (constitución V). Cada tarea de código empieza por su prueba, que debe fallar antes de implementar.
+
+**Organization**: por historia de usuario. Todo es código y documentación; no hay fase de «solo configuración». La activación en producción (ajuste por app) es un paso de despliegue, no una tarea de código.
+
+## Format: `[ID] [P?] [Story] [Modelo] Descripción con ruta`
+
+- **[P]**: se puede hacer en paralelo (ficheros distintos, sin depender de tareas incompletas).
+- Historias: **US1** iniciar sesión desde la app por el navegador (P1), **US2** crear cuenta desde la app (P1), **US3** sesión web existente y confirmación clara (P2), **US4** rechazo de autorizaciones inválidas o atacadas (P2), **US5** cierre, revocación y caducidad (P3).
+- Etiquetas de prueba (`Historias.md` 15.28): `T-UNIT`, `T-INT`, `T-HTTP`, `T-ARCH`, `T-E2E`, `T-A11Y`. Trazabilidad con `OA-FR-xx` de `spec.md`.
+
+## Reglas transversales
+
+- Contrato primero: T001 actualiza `docs/api/api-v1.md` y `docs/api/openapi-v1.json` antes de cualquier ruta (constitución VI).
+- Importar solo el `index.ts` de funcionalidades anteriores; no se toca la frontera de `accounts` (plan, «Architecture Check»).
+- **Nunca** se registra `code`, `code_verifier`, `state`, token ni `redirect_uri` (OA-FR-13): cada tarea que escribe logs lo respeta y T033 lo prueba.
+- Sin commit sin autorización del propietario; cada bloque verificado se comitea por separado. No se declara terminado lo no ejecutado.
+- Las rutas web usan form actions y funcionan sin JavaScript; sin colores literales; componentes de `src/lib/components/{ui,layout}` (consultar antes `src/lib/design-catalog/INDICE.md`).
+- Valores exactos (de `data-model.md` y `spec.md`): código 60 s; solicitud 10 min; purga 24 h; `state` 8–512 caracteres `[A-Za-z0-9._~-]`; `code_challenge` 43 caracteres base64url; verificador 43–128 `[A-Za-z0-9._~-]`; `device_name` ≤ 64; puerto 1024–65535; límites `oauth_authorize` 20/min por IP y `oauth_token` 10 fallos/15 min por IP y app.
+
+---
+
+## Phase 1: Setup
+
+- [ ] T001 [Opus] Contrato primero: aplicar `contracts/api-v1-delta.md` en `docs/api/api-v1.md` (nueva entrada para `POST /auth/token`, sección de la página de autorización, `INVALID_GRANT` en la tabla de códigos de error) y regenerar `docs/api/openapi-v1.json`; con ejemplos sintéticos de petición y respuesta; el test de contrato actual debe seguir pasando (OA-FR-16).
+- [ ] T002 [P] [Sonnet] Anotar en `Historias.md` los `BE-FR` de la funcionalidad 003 (siguiente número libre tras los de la 002) con sus `CA` a partir de `spec.md` y trazarlos con `OA-FR-01..16`; subir la «Versión del documento» a la siguiente de la vigente, añadir la decisión a la sección 13 y copiar literalmente a `F:\Apps\secretario2\docs\v4-backend-spec.md` comprobando con `cmp` (reglas de `.claude/rules/documentos.md`).
+- [ ] T003 [P] [Sonnet] Añadir en `docs/operaciones/migraciones.md` la entrada de la migración de esta funcionalidad (tabla nueva `oauth_authorizations` y recreación de `auth_rate_limits`): orden de despliegue, consulta previa (`SELECT COUNT(*) FROM auth_rate_limits`) y vuelta atrás.
+- [ ] T004 [P] [Sonnet] T-TEST Crear `tests/builders/desktop-client.ts`: cliente que simula una app de escritorio (genera verificador de 43–128 caracteres y desafío S256, abre un servidor en `127.0.0.1:<puerto libre>` con el camino de retorno, construye la URL de `/autorizar`, extrae `code` y `state` de la redirección y llama a `POST /api/v1/auth/token`); lo usan T-INT, T-HTTP y T-E2E.
+
+## Phase 2: Foundational (bloquea todas las historias)
+
+- [ ] T005 [P] [Opus] T-UNIT Prueba **primero** de `src/lib/server/features/accounts/domain/redirect-uri.test.ts`: acepta `http://127.0.0.1:49731/callback` y `http://[::1]:49731/callback`; rechaza `localhost`, `https`, `0.0.0.0`, puerto < 1024 o > 65535 o ausente, camino distinto o con barra final/`..`/`%2e`, consulta, fragmento, credenciales, subdominios y comodines, IPv4 mapeada en IPv6 y URLs mal formadas (OA-FR-03). Implementar `domain/redirect-uri.ts` (puro; `new URL` y comparación por componentes; sin expresiones regulares sobre la cadena completa).
+- [ ] T006 [P] [Opus] T-UNIT Prueba **primero** de `domain/pkce.test.ts` con los vectores de RFC 7636 (Apéndice B) y casos límite (verificador de 42, 43, 128 y 129 caracteres; caracteres no permitidos; método `plain` rechazado): implementar `domain/pkce.ts` (`challengeOf(verifier)` = base64url(SHA-256), `matches(challenge, verifier)` con `timingSafeEqual`, `isValidVerifier`, `isValidChallenge`) con `node:crypto` (OA-FR-04, OA-FR-07).
+- [ ] T007 [P] [Opus] T-UNIT Prueba **primero** de `domain/oauth-state.test.ts`: transiciones `pending → approved|denied`, `approved → redeemed|revoked`, `redeemed → revoked`; ninguna otra; caducidad de solicitud (10 min) y de código (60 s) con reloj inyectado. Implementar `domain/oauth-state.ts` (puro) (OA-FR-06, OA-FR-08).
+- [ ] T008 [Opus] T-INT Prueba **primero**, luego esquema y migración: en `src/lib/server/features/accounts/schema.ts` añadir `oauthAuthorizations` con las columnas exactas de `data-model.md` (`request_hash` y `code_hash` únicos; `intent` enum `login|register`; `status` enum `pending|approved|denied|redeemed|revoked`; `device_name` ≤ 64; `state` ≤ 512; FKs `app_id` restrict y `user_id` cascade; `session_id` sin FK) y añadir `oauth_authorize` y `oauth_token` a `AUTH_RATE_SCOPES`; generar la migración con `pnpm drizzle-kit generate` y **editarla** para recrear `auth_rate_limits` (copiar, borrar, renombrar) con el `CHECK` ampliado, conservando las filas; test de migración con datos previos.
+- [ ] T009 [P] [Sonnet] T-UNIT Ajustes por app en `src/lib/server/features/apps/`: claves `browser_login_enabled` (boolean, `false`) y `browser_login_redirect_path` (texto que empieza por `/`, sin consulta, ≤ 100 caracteres, `/callback`) con lectores tipados por `numberSetting`/helpers existentes; prueba **primero**; exportar desde `apps/index.ts`.
+- [ ] T010 [Opus] T-INT Extraer la emisión de la sesión de app de `POST /auth/login` a una función interna compartida (`issueAppSession`) en `accounts/service.ts` o `sessions.ts`, **sin cambiar** contrato ni comportamiento: antes de tocar nada, ejecutar `pnpm test:related src/lib/server/features/accounts` y fijar una prueba de compatibilidad de las respuestas de `/auth/login` (`tests/http/` o `accounts/`) que debe pasar antes y después (OA-FR-14, SC-006).
+- [ ] T011 [P] [Sonnet] T-UNIT Eventos `accounts.oauth.authorize_started|authorize_rejected|approved|denied|token_issued|token_rejected|code_replayed` en `accounts/events.ts` con sus tipos de campos permitidos (`appId`, `reason`, conteos; nunca `code`, `state`, `code_verifier`, token ni `redirect_uri`), y prueba que el tipo no admite esos campos (OA-FR-13).
+- [ ] T012 [Opus] T-INT Repositorio `accounts/oauth-repository.ts`: crear solicitud (guarda `sha256` del identificador), buscar por resumen, aprobar (genera `code_hash` y `code_expires_at`), cancelar, canjear **en una transacción sin `await`** (condiciona el `UPDATE` a `status='approved'` y no caducado; si no afecta a ninguna fila, falla), marcar `revoked`, contar solicitudes y fallos por ventana y purgar con más de 24 h; prueba **primero** con SQLite real, incluidos dos canjes simultáneos (solo uno gana).
+
+**Checkpoint**: T005–T012 en verde antes de ninguna ruta.
+
+## Phase 3: User Story 1 — Iniciar sesión desde la app por el navegador (P1) 🎯 MVP
+
+**Goal**: una persona con cuenta autoriza a la app y esta obtiene un token válido. **Independent test**: el cliente de pruebas (T004) obtiene un token y `GET /me` responde.
+
+- [ ] T013 [US1] [Opus] T-INT Servicio `accounts/oauth.ts` — `startAuthorization(query)`: valida con Zod (`AuthorizeQuery` en `contract.ts`: `response_type='code'`, `client_id` con el patrón de slug, `redirect_uri`, `state`, `code_challenge`, `code_challenge_method='S256'`, `intent` opcional `login|register`, `device_name` ≤ 64 recortado y sin caracteres de control), comprueba la app (existe, no deshabilitada, `browser_login_enabled`), el retorno (T005) contra `browser_login_redirect_path`, y crea la solicitud (10 min) devolviendo su identificador opaco (32 bytes CSPRNG, base64url); prueba **primero** (OA-FR-01..04).
+- [ ] T014 [US1] [Opus] T-INT `approve(requestId, userId, acceptedDocs)` y `deny(requestId)`: `approve` exige solicitud `pending` y no caducada, cuenta verificada y no bloqueada, y los documentos pendientes aceptados (reutiliza la API de `legal`); genera el código (32 bytes CSPRNG, base64url, 60 s) y guarda solo su resumen; devuelve el destino `redirect_uri?code=…&state=…` (o `error=access_denied`); prueba **primero** (OA-FR-05, OA-FR-06, OA-FR-10).
+- [ ] T015 [US1] [Opus] T-INT `redeem({code, verifier, redirectUri, appId, appVersion, deviceName})`: transacción única que valida (resumen del código, app, retorno idéntico, `matches` de PKCE en tiempo constante, no caducado, estado `approved`), marca `redeemed`, llama a `issueAppSession` (T010) y devuelve `{token, expiresAt, user, pendingAcceptances}`; **un único error `INVALID_GRANT`** para todas las causas; prueba **primero** con cada causa (OA-FR-07, OA-FR-08).
+- [ ] T016 [US1] [Sonnet] T-HTTP `POST /api/v1/auth/token` en `src/routes/api/v1/auth/token/+server.ts`: cuerpo `strictObject` `{grant_type:'authorization_code', code, code_verifier, redirect_uri}` (Zod, `TokenRequestBody`), cabeceras de app como el login, límite `oauth_token`, respuesta idéntica a `/auth/login`, `INVALID_GRANT` (400), `Retry-After` en `429`; exportarlo desde `accounts/index.ts`; prueba **primero** en `tests/http/` con el cliente de pruebas y comprobando que `GET /me` acepta el token (OA-FR-07, OA-FR-12).
+- [ ] T017 [US1] [Sonnet] T-INT Exponer en `accounts/index.ts` solo las funciones necesarias (`startAuthorization`, `approveAuthorization`, `denyAuthorization`, `redeemAuthorization`, `authorizationOf`) y ampliar el test de arquitectura si la regla de fronteras lo requiere; `pnpm test tests/architecture`.
+- [ ] T018 [US1] [Sonnet] Ruta `GET /autorizar` en `src/routes/(web)/(public)/autorizar/+page.server.ts`: ejecuta `startAuthorization`, límite `oauth_authorize`, redirige 303 a `/autorizar/<id>`; ante error de validación **no redirige al retorno**: devuelve la página de error con mensaje genérico (`messages/es.json`, español); prueba **primero** en `tests/http/` (OA-FR-01, OA-FR-03).
+- [ ] T019 [US1] [Opus] Ruta `/autorizar/[id]` (`+page.server.ts` y `+page.svelte`): sin sesión web → redirige a `/login?next=/autorizar/<id>` con `safeRedirect`; con sesión → muestra la confirmación (nombre de la app de nuestra base; nombre de equipo escapado y marcado «sin verificar»; qué se concede; documentos pendientes con casilla); acciones `?/permitir` y `?/cancelar` con `parseForm`/`formStateOf`; responde **200** con la página intermedia (enlace «Volver a la app» y `<meta http-equiv="refresh">`) hacia el destino (research D-08). Usar `AuthCard` y componentes de `components/ui`; foco inicial en el título; sin JavaScript; tokens, sin colores literales (OA-FR-05, OA-FR-06, OA-FR-15).
+- [ ] T020 [US1] [Sonnet] T-E2E `e2e/oauth.spec.ts` flujo feliz en Chromium: el cliente de pruebas lanza `/autorizar`, el navegador entra (login con la cuenta sembrada), confirma, llega al servidor local con `code` y `state` y canjea; sin JavaScript también (`javaScriptEnabled: false`) (SC-001).
+
+**Checkpoint US1**: T013–T020 en verde; `pnpm test:http` sin regresiones.
+
+## Phase 4: User Story 2 — Crear cuenta desde la app (P1)
+
+**Goal**: una persona nueva se registra desde el navegador y, tras verificar su email, inicia sesión en la app. **Independent test**: registro + verificación con simuladores y autorización posterior.
+
+- [ ] T021 [US2] [Sonnet] T-INT `/autorizar` con `intent=register` y sin sesión web redirige a `/registro?app=<slug>&next=/autorizar/<id>` (el `next` por `safeRedirect`); con sesión web se ignora la intención; prueba **primero** (OA-FR-11).
+- [ ] T022 [US2] [Sonnet] T-INT Cuenta sin verificar o bloqueada no obtiene código: `approve` devuelve error con mensaje claro («verifica tu email») sin emitir nada; la verificación posterior de email no reanuda la solicitud (research D-14); prueba **primero** (OA-FR-10, OA-FR-11).
+- [ ] T023 [US2] [Opus] T-E2E En `e2e/oauth.spec.ts`: registro desde la app con los simuladores de captcha y email → verificación por el enlace → nuevo `/autorizar` → canje correcto; el registro muestra la marca y los pasos de la app de origen (BE-FR-64) (SC-002).
+
+## Phase 5: User Story 3 — Sesión web existente y confirmación clara (P2)
+
+**Goal**: con sesión abierta no se vuelve a teclear la contraseña, pero siempre se confirma. **Independent test**: con sesión, aparece la confirmación y sin pulsar nada no se emite código.
+
+- [ ] T024 [US3] [Sonnet] T-INT La confirmación se muestra siempre aunque haya sesión web y nunca se emite código sin la acción `permitir` (un `GET` repetido no aprueba); prueba **primero** (OA-FR-05).
+- [ ] T025 [US3] [Sonnet] T-INT `cancelar` redirige con `error=access_denied` y el `state` original; la solicitud queda `denied` y su código (si lo había) no existe; prueba **primero** (OA-FR-06).
+- [ ] T026 [US3] [Sonnet] T-UNIT/T-INT El nombre de equipo con HTML, caracteres de control, emojis o más de 64 caracteres se muestra escapado y recortado, y marcado «sin verificar»; el canje usa `X-Device-Name` y, si falta, el de la solicitud; prueba **primero** (OA-FR-05, OA-FR-09).
+- [ ] T027 [US3] [Sonnet] T-INT Documentos legales pendientes: la confirmación los lista, exige la casilla y los acepta con la regla de `POST /me/accept-terms` antes de emitir el código; `pendingAcceptances` del canje queda vacío; prueba **primero** (OA-FR-10).
+- [ ] T028 [US3] [Sonnet] T-A11Y `e2e/a11y.spec.ts` y `e2e/ux-matrix.spec.ts`: las páginas de confirmación, de error, de caducidad y la intermedia, en claro y oscuro, sin infracciones serias ni críticas, a 320 px sin desbordamiento, con efectos reducidos y `forced-colors` (OA-FR-15, SC-007).
+
+## Phase 6: User Story 4 — Rechazar autorizaciones inválidas o atacadas (P2)
+
+**Goal**: batería de seguridad completa. **Independent test**: cada petición inválida falla sin emitir token.
+
+- [ ] T029 [US4] [Opus] T-HTTP Batería de rechazos de `/autorizar`: retorno no loopback, `localhost`, `https`, puerto bajo, camino distinto, falta `state`, falta o `plain` en el desafío, app desconocida, app con el flujo desactivado, app deshabilitada; en todos, **sin redirección al retorno** y sin crear solicitud (OA-FR-03, OA-FR-04, OA-FR-02, SC-003).
+- [ ] T030 [US4] [Opus] T-INT Batería de rechazos del canje: código repetido (el segundo falla y **revoca la sesión emitida**, `accounts.oauth.code_replayed`), caducado (reloj inyectado a 61 s), verificador incorrecto, retorno distinto, otra app, código de otra solicitud; todos devuelven `INVALID_GRANT` con el mismo mensaje y `details` (OA-FR-08, SC-004).
+- [ ] T031 [US4] [Opus] T-INT Un canje con verificador incorrecto **invalida** la solicitud (`revoked`): un atacante que interceptó el código no puede probar verificadores (RFC 9700); prueba **primero** (OA-FR-08).
+- [ ] T032 [US4] [Sonnet] T-INT Límites: 21.ª solicitud de la misma IP en un minuto → `429` con `Retry-After`; 11.º canje fallido en 15 min por IP y app → `429`; un canje correcto no cuenta como fallo; los umbrales son ajustes con su valor por defecto, no constantes sueltas (OA-FR-12).
+- [ ] T033 [US4] [Opus] T-INT «Sin secretos en registros»: ejecutar el flujo completo y todos los rechazos capturando el logger y la auditoría; ninguna línea contiene `code`, `code_verifier`, `state`, token ni `redirect_uri` (OA-FR-13, SC-005).
+- [ ] T034 [US4] [Sonnet] T-INT Cuenta bloqueada entre la aprobación y el canje: el canje devuelve `ACCOUNT_BLOCKED` sin emitir sesión; app deshabilitada entre ambos pasos: `APP_DISABLED` (OA-FR-10).
+
+## Phase 7: User Story 5 — Cierre, revocación y caducidad (P3)
+
+**Goal**: la sesión por navegador se comporta como cualquier sesión de app. **Independent test**: tras cerrar desde el panel, la siguiente llamada devuelve `UNAUTHENTICATED`.
+
+- [ ] T035 [US5] [Sonnet] T-INT La sesión emitida por el canje: `POST /auth/logout` la cierra; aparece en el panel de sesiones con la versión y el nombre del equipo; cerrarla desde el panel invalida el token; 30 días sin uso la caducan (reloj inyectado); prueba **primero** (OA-FR-09).
+- [ ] T036 [US5] [Sonnet] T-INT Un cambio de contraseña, el bloqueo de la cuenta y el borrado de la cuenta revocan también las sesiones por navegador y eliminan las filas de `oauth_authorizations` del usuario (cascada); prueba **primero** (OA-FR-09).
+- [ ] T037 [US5] [Sonnet] T-HTTP Compatibilidad: `POST /auth/login`, `POST /auth/logout`, `GET /me` y `GET /app/status` responden igual con el flujo activado y desactivado; la prueba de T010 sigue pasando (OA-FR-14, SC-006).
+
+## Phase 8: Polish y verificación
+
+- [ ] T038 [Sonnet] Purga nocturna: enganchar la limpieza de `oauth_authorizations` (más de 24 h, en cualquier estado) a la tarea de retención existente de `accounts` y probarla con SQLite real (OA-FR-13).
+- [ ] T039 [Sonnet] Panel de administración: sección «Inicio de sesión por navegador» en la ficha de la app con los dos ajustes (T009), form action con validación Zod y E2E breve; `TextField` y `Select`/casilla del sistema; ayuda con el camino por defecto y el aviso «activa esto solo para apps de escritorio».
+- [ ] T040 [Sonnet] T-E2E Página intermedia en Chromium, Firefox y WebKit (`pnpm test:e2e:cross-browser` filtrado a `e2e/oauth.spec.ts`): el navegador llega al servidor local con `code` y `state`. **Si falla en algún motor**, aplicar el plan B del ADR (ampliar `form-action` solo en estas rutas), registrarlo en `research.md` D-08 y volver a probar. Resultado en `tasks.md` con sus límites (research D-08).
+- [ ] T041 [P] [Sonnet] Actualizar `docs/guia-agente-pruebas-api.md` con el flujo de autorización para un agente (cliente de pruebas, ejemplos sintéticos, errores) y la dirección de `/autorizar`.
+- [ ] T042 [P] [Sonnet] Escribir `docs/operaciones/login-navegador.md`: activar el flujo para una app (panel), camino de retorno por defecto, límites, qué mirar en los registros (solo eventos), qué hacer si una app informa de `INVALID_GRANT`, y **la verificación manual pendiente en Tauri 2** (Windows y Linux; cortafuegos, puerto libre, apertura del navegador).
+- [ ] T043 [Opus] `pnpm validate` completo, `pnpm test:e2e:a11y` y `pnpm test:trace` (cada `CA` de OA-FR con test); actualizar el estado del ADR 0013 a «Aceptado» **solo si el propietario lo aprueba**.
+
+---
+
+## Dependencias y orden de ejecución
+
+- **Phase 1** → **Phase 2** (T005–T007 y T009, T011 en paralelo; T008 antes de T012; T010 independiente) → **Phase 3 (US1)** → resto.
+- US2 (T021–T023) depende de US1 (T013–T019). US3 y US4 dependen de US1. US5 depende de T015 y T016.
+- T016 y T018/T019 pueden desarrollarse en paralelo tras T015 y T014 (ficheros distintos).
+- Phase 8 al final; T040 necesita T019 y T020.
+
+## Estrategia de implementación
+
+1. **MVP = Phase 1 + 2 + US1** (T001–T020): flujo de extremo a extremo y contrato publicado; activable por app.
+2. Seguridad (US4) **antes de activar el ajuste en producción**; es condición de despliegue, no opcional.
+3. US2, US3 y US5 después, en ese orden; Polish y verificación en navegadores al final.
+4. El ajuste `browser_login_enabled` queda en `false` hasta completar T029–T034 y T040.
+
+## No verificable desde este repositorio
+
+- Tauri 2 en Windows y Linux (apertura del navegador, cortafuegos, puerto libre, recepción de la redirección).
+- Comportamiento real de la página intermedia con extensiones de navegador y en Safari de escritorio (WebKit de Playwright es solo una aproximación).
