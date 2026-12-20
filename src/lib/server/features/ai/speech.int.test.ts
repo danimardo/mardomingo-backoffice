@@ -72,7 +72,7 @@ describe('voz (/ai/speech)', () => {
 		const expected = chargeFor(f.deps.pricing, {
 			appId: SEEDED_APP_ID,
 			operationKey: KEY,
-			costMicroUsd: Math.ceil((characters * 20_000) / 1000),
+			costMicroUsd: Math.ceil((characters * 40_000) / 1000),
 			provider: 'gemini'
 		}).chargeMicro;
 

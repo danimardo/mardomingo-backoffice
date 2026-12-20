@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 	voxtral_price_per_minute_usd: 3_000,
 	// Tarifa de la voz por 1.000 caracteres (micro-USD). VALORES DE PARTIDA SIN VERIFICAR con la tarifa vigente de cada
 	// proveedor (Gemini factura por tokens de audio; OpenAI por caracteres o minutos según el modelo): revisar en Economía.
-	tts_gemini_price_per_1k_chars_usd: 20_000,
+	tts_gemini_price_per_1k_chars_usd: 40_000,
 	tts_openai_price_per_1k_chars_usd: 15_000,
 	// Sin regalo de bienvenida en ninguna app (decisión del propietario, 2026-12-19; spec 002, LV-FR-03). Una BD que ya tiene la
 	// clave la conserva: el valor vigente se cambia en administración (Economía), no desde aquí.

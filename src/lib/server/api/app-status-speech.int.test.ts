@@ -75,7 +75,7 @@ describe('voz en el estado público', () => {
 
 		for (const [key, provider, setting] of [
 			['speech_eco', 'openai', 15_000],
-			['speech_balanced', 'gemini', 20_000]
+			['speech_balanced', 'gemini', 40_000]
 		] as const) {
 			const tariff = pricing.operations[key];
 			expect(tariff?.kind).toBe('speech');

@@ -112,7 +112,7 @@ producción, el propietario ejecuta `scripts/verify-speech-providers.mjs` con su
 
 - Variables de entorno (opcionales, sin ellas el proveedor figura como no configurado y sus operaciones responden `PROVIDER_ERROR`
   sin cobro y sin reservar): `GEMINI_API_KEY` y `OPENAI_API_KEY`, en `.env.example` y en las variables de Coolify.
-- Ajustes globales (`/admin/predeterminados`, Economía): `tts_gemini_price_per_1k_chars_usd` (partida 20.000 µUSD) y
+- Ajustes globales (`/admin/predeterminados`, Economía): `tts_gemini_price_per_1k_chars_usd` (partida 40.000 µUSD desde el 2026-12-20: cubre la tarifa de Flash-Lite de enero de 2027 (≈ 36.600), sin verificar la de Flash TTS) y
   `tts_openai_price_per_1k_chars_usd` (partida 15.000 µUSD), y las comisiones `provider_fee_pct_gemini` y `provider_fee_pct_openai`
   (partida 0). **Los importes de partida son una estimación sin verificar**: ajustarlos a la tarifa vigente de cada proveedor antes
   de activar las operaciones.
