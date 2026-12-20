@@ -33,11 +33,11 @@ function namesOf(open: OpenedDatabase, type: 'table' | 'trigger'): string[] {
 }
 
 describe('migraciones sobre una BD vacía', () => {
-	it('crean las 37 tablas de las funcionalidades, los 8 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
+	it('crean las 38 tablas de las funcionalidades, los 8 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
 		opened = openDatabase(join(dir, 'app.db'));
 		migrate(opened.db, { migrationsFolder: 'drizzle' });
 
-		expect(namesOf(opened, 'table')).toHaveLength(37);
+		expect(namesOf(opened, 'table')).toHaveLength(38);
 		expect(namesOf(opened, 'trigger')).toEqual([
 			'admin_audit_no_delete',
 			'admin_audit_no_update',
@@ -457,5 +457,79 @@ describe('T038 (spec 002, fase 3): la migración 0021 admite la voz sin perder o
 		expect(() => {
 			insertAi('a3', 'otro');
 		}).toThrow(/provider_enum/);
+	});
+});
+
+describe('T008 (spec 003): la migración 0022 añade las autorizaciones y amplía los límites de autenticación', () => {
+	function seedBefore(open: OpenedDatabase): void {
+		insertApp(open, 'secretario', {});
+		open.sqlite.exec(`
+			INSERT INTO auth_rate_limits (scope, ip, count, window_start) VALUES ('login', '203.0.113.7', 3, 5000);
+			INSERT INTO auth_rate_limits (scope, ip, count, window_start) VALUES ('signup', '203.0.113.8', 1, 6000);
+		`);
+	}
+
+	it('conserva los contadores existentes y admite los dos ámbitos nuevos, sin claves rotas', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0021_voz_speech') });
+		seedBefore(open);
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(open.sqlite.pragma('foreign_key_check')).toEqual([]);
+		expect(
+			open.sqlite.prepare('SELECT scope, ip, count FROM auth_rate_limits ORDER BY scope').all()
+		).toEqual([
+			{ scope: 'login', ip: '203.0.113.7', count: 3 },
+			{ scope: 'signup', ip: '203.0.113.8', count: 1 }
+		]);
+		const insert = (scope: string): void => {
+			open.sqlite
+				.prepare(
+					"INSERT INTO auth_rate_limits (scope, ip, count, window_start) VALUES (?, 'x', 1, 1)"
+				)
+				.run(scope);
+		};
+		expect(() => {
+			insert('oauth_authorize');
+			insert('oauth_token');
+		}).not.toThrow();
+		expect(() => {
+			insert('otro');
+		}).toThrow(/scope_enum/);
+		// El índice de ventana sigue existiendo tras recrear la tabla.
+		expect(
+			open.sqlite
+				.prepare("SELECT name FROM sqlite_master WHERE name = 'auth_rate_limits_window_idx'")
+				.all()
+		).toHaveLength(1);
+	});
+
+	it('la tabla de autorizaciones valida estados e intenciones y exige resumen único', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+		insertApp(open, 'secretario', {});
+		const insert = (id: string, hash: string, status: string, intent = 'login'): void => {
+			open.sqlite
+				.prepare(
+					`INSERT INTO oauth_authorizations (id, request_hash, app_id, redirect_uri, state, code_challenge, intent, status, expires_at, created_at)
+					 VALUES (?, ?, 'app_secretario', 'http://127.0.0.1:49731/callback', 'estado-de-prueba', ?, ?, ?, 2000, 1000)`
+				)
+				.run(id, hash, 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', intent, status);
+		};
+		expect(() => {
+			insert('o1', 'h1', 'pending');
+		}).not.toThrow();
+		expect(() => {
+			insert('o2', 'h1', 'pending');
+		}).toThrow(/UNIQUE/);
+		expect(() => {
+			insert('o3', 'h3', 'otro');
+		}).toThrow(/status_enum/);
+		expect(() => {
+			insert('o4', 'h4', 'pending', 'otra');
+		}).toThrow(/intent_enum/);
 	});
 });

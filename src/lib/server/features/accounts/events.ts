@@ -18,14 +18,22 @@ export interface AccountsLogFields {
 	'accounts.email.dispatch_failed': { err: unknown };
 	'accounts.verification.rejected': { reason: 'expired' | 'used' | 'invalid' };
 	'accounts.verification.resend_requested': { status: 'sent' | 'suppressed' };
-	'accounts.login.succeeded': { status: 'web' | 'app' };
+	// `browser`: sesión de app emitida al canjear un código del login por navegador (spec 003; origen de la sesión, OA-FR-09).
+	'accounts.login.succeeded': { status: 'web' | 'app' | 'browser' };
 	'accounts.login.failed': {
 		reason: 'invalid_credentials' | 'not_verified' | 'blocked';
 		errorCode: string;
 	};
 	'accounts.login.locked': { reason: 'too_many_failures'; count: number };
 	'accounts.rate_limit.exceeded': {
-		reason: 'login' | 'signup' | 'resend_verification' | 'password_reset' | 'email_change';
+		reason:
+			| 'login'
+			| 'signup'
+			| 'resend_verification'
+			| 'password_reset'
+			| 'email_change'
+			| 'oauth_authorize'
+			| 'oauth_token';
 	};
 	'accounts.session.rejected': {
 		reason:
@@ -42,7 +50,8 @@ export interface AccountsLogFields {
 			| 'email_changed'
 			| 'blocked'
 			| 'account_deleted'
-			| 'admin_closed';
+			| 'admin_closed'
+			| 'code_replayed';
 		count: number;
 	};
 	'accounts.password.reset_requested': { status: 'sent' | 'suppressed' };
@@ -64,7 +73,30 @@ export interface AccountsLogFields {
 	'accounts.unverified.purge_skipped': { err: unknown };
 	'accounts.disposable_domains.refreshed': { count: number };
 	'accounts.disposable_domains.refresh_failed': { httpStatus: number };
+	// Login de apps de escritorio por el navegador (spec 003, OA-FR-13). Nunca llevan `code`, `state`, `code_verifier`, token ni
+	// `redirect_uri`: solo la app, el motivo o un recuento.
+	'accounts.oauth.authorize_started': { appId: string; intent: 'login' | 'register' };
+	'accounts.oauth.authorize_rejected': { reason: OAuthAuthorizeRejectReason; appId?: string };
+	'accounts.oauth.approved': { appId: string };
+	'accounts.oauth.denied': { appId: string };
+	'accounts.oauth.token_issued': { appId: string };
+	'accounts.oauth.token_rejected': { reason: OAuthTokenRejectReason; appId: string };
+	'accounts.oauth.code_replayed': { appId: string; count: number };
 }
+
+export type OAuthAuthorizeRejectReason =
+	| 'validation'
+	| 'unknown_app'
+	| 'app_disabled'
+	| 'flow_disabled'
+	| 'redirect_invalid'
+	| 'expired_or_used'
+	| 'not_verified'
+	| 'blocked'
+	| 'terms_required';
+
+export type OAuthTokenRejectReason =
+	'invalid_grant' | 'verifier_mismatch' | 'blocked' | 'app_disabled' | 'flow_disabled';
 
 export const ACCOUNTS_LOG_EVENTS = Object.freeze({
 	'accounts.signup.completed': { level: 'info', msg: 'Cuenta registrada' },
@@ -115,5 +147,15 @@ export const ACCOUNTS_LOG_EVENTS = Object.freeze({
 	'accounts.disposable_domains.refresh_failed': {
 		level: 'warn',
 		msg: 'No se pudo actualizar la lista de dominios desechables'
-	}
+	},
+	'accounts.oauth.authorize_started': { level: 'info', msg: 'Autorización por navegador iniciada' },
+	'accounts.oauth.authorize_rejected': {
+		level: 'info',
+		msg: 'Autorización por navegador rechazada'
+	},
+	'accounts.oauth.approved': { level: 'info', msg: 'Autorización por navegador aprobada' },
+	'accounts.oauth.denied': { level: 'info', msg: 'Autorización por navegador cancelada' },
+	'accounts.oauth.token_issued': { level: 'info', msg: 'Sesión de app emitida por navegador' },
+	'accounts.oauth.token_rejected': { level: 'warn', msg: 'Canje de código rechazado' },
+	'accounts.oauth.code_replayed': { level: 'warn', msg: 'Código de autorización reutilizado' }
 } as const satisfies Record<keyof AccountsLogFields, LogEventMeta>);

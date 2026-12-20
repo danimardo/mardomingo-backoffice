@@ -32,7 +32,10 @@ export const AUTH_RATE_SCOPES = Object.freeze([
 	'signup',
 	'resend_verification',
 	'password_reset',
-	'email_change'
+	'email_change',
+	// Spec 003 (login por navegador): solicitudes de autorización por IP y canjes fallidos por IP y app.
+	'oauth_authorize',
+	'oauth_token'
 ] as const);
 
 export const user = sqliteTable(
@@ -203,5 +206,51 @@ export const userAppActivity = sqliteTable(
 	(table) => [
 		primaryKey({ columns: [table.userId, table.appId] }),
 		index('user_app_activity_app_idx').on(table.appId, table.firstLoginAt)
+	]
+);
+
+export const OAUTH_INTENTS = Object.freeze(['login', 'register'] as const);
+export const OAUTH_AUTHORIZATION_STATUSES = Object.freeze([
+	'pending',
+	'approved',
+	'denied',
+	'redeemed',
+	'revoked'
+] as const);
+
+// Solicitudes de autorización de apps de escritorio por el navegador (spec 003; ADR 0013; data-model.md). Guarda solo el
+// resumen (`sha256`) del identificador de la solicitud y del código: ninguno de los dos se puede recuperar de la base.
+export const oauthAuthorizations = sqliteTable(
+	'oauth_authorizations',
+	{
+		id: text('id').primaryKey(),
+		requestHash: text('request_hash').notNull().unique(),
+		appId: text('app_id')
+			.notNull()
+			.references(() => apps.id, { onDelete: 'restrict' }),
+		redirectUri: text('redirect_uri').notNull(),
+		state: text('state').notNull(),
+		codeChallenge: text('code_challenge').notNull(),
+		intent: text('intent', { enum: OAUTH_INTENTS }).notNull(),
+		deviceName: text('device_name'),
+		userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+		status: text('status', { enum: OAUTH_AUTHORIZATION_STATUSES }).notNull(),
+		codeHash: text('code_hash').unique(),
+		codeExpiresAt: epochMs('code_expires_at'),
+		expiresAt: epochMs('expires_at').notNull(),
+		// Sin clave foránea: borrar la sesión no debe dejar colgada la fila (sirve para revocarla si el código se reutiliza).
+		sessionId: text('session_id'),
+		createdAt: epochMs('created_at').notNull(),
+		redeemedAt: epochMs('redeemed_at')
+	},
+	(table) => [
+		check('oauth_authorizations_intent_enum', enumCheck(table.intent.name, OAUTH_INTENTS)),
+		check(
+			'oauth_authorizations_status_enum',
+			enumCheck(table.status.name, OAUTH_AUTHORIZATION_STATUSES)
+		),
+		index('oauth_authorizations_expires_idx').on(table.expiresAt),
+		index('oauth_authorizations_app_created_idx').on(table.appId, table.createdAt),
+		index('oauth_authorizations_user_idx').on(table.userId)
 	]
 );

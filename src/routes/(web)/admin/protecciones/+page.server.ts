@@ -33,6 +33,8 @@ const PROTECTION_LIMITS = Object.freeze([
 	'password_reset_per_email_hour',
 	'ai_requests_per_minute',
 	'max_concurrent_transcriptions',
+	'oauth_authorize_per_ip_minute',
+	'oauth_token_failures_per_15min',
 	'global_daily_free_cost_brake_eur'
 ] as const);
 

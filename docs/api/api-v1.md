@@ -627,3 +627,53 @@ Si el cliente se desconecta antes de recibir el audio, la operación queda `canc
 - `operations.<key>.kind` puede ser `"speech"`.
 - `operations.<key>.speech` (solo en operaciones de voz): `maxSpeakers` (1 o 2), `maxCharsPerRequest`, `maxTurnsPerRequest`, `supportsSpeed`, `sampleRate` (24000), `languages` y `voices: [{ id, name, description }]`. La voz se elige por `id`; el identificador del proveedor no se publica.
 - `pricing.operations.<key>`: `{ kind: "speech", perThousandCharsMicro, roundingMicro }`. Un cobro real no supera `caracteres × perThousandCharsMicro / 1000` más `roundingMicro`.
+
+## 11. Enmienda de la spec `003-login-navegador-secretario` (inicio de sesión por el navegador)
+
+**Fecha**: 2026-12-20. Aditivo: solo se añaden una ruta, una página web y un código de error; ningún campo ni ruta existente cambia.
+Fuente: `specs/003-login-navegador-secretario/contracts/api-v1-delta.md` y ADR 0013 (OAuth 2.0 Authorization Code con PKCE,
+cliente público, retorno por loopback).
+
+### 11.1 Página de autorización _(web, no es `/api/v1`)_ — OA-FR-01 a OA-FR-06, OA-FR-10, OA-FR-11
+
+**`GET /autorizar`** (pública). Parámetros: `response_type=code`, `client_id` (slug de la app), `redirect_uri`
+(`http://127.0.0.1:<1024–65535><camino de la app>` o `http://[::1]:…`; exacta), `state` (8–512 caracteres `[A-Za-z0-9._~-]`),
+`code_challenge` (43 caracteres base64url), `code_challenge_method=S256`, `intent` (`login` por defecto o `register`) y
+`device_name` (≤ 64 caracteres, sin verificar). Crea una solicitud de 10 minutos y redirige `303` a `/autorizar/<id>`. Si algo
+no valida, muestra una página de error **sin redirigir al retorno**. Límite `oauth_authorize` (`429` con `Retry-After`).
+
+**`GET /autorizar/<id>`**: sin sesión web, redirige a `/login?next=/autorizar/<id>` (o a `/registro` si `intent=register`).
+Con sesión, muestra la confirmación (siempre; nunca se concede sin pulsar «Permitir»).
+
+**`?/permitir`** y **`?/cancelar`** (formularios, sin JavaScript necesario): responden `200` con una página intermedia
+«Volviendo a la app» (enlace y `<meta http-equiv="refresh">`) hacia `redirect_uri?code=<código>&state=<state>` o
+`redirect_uri?error=access_denied&state=<state>`. El código dura 60 s y es de un solo uso. La CSP `form-action 'self'` impide
+redirigir un formulario a otro origen, de ahí la página intermedia (ADR 0013).
+
+### 11.2 E16 · `POST /auth/token` _(pública; `X-App-Id`)_ — OA-FR-07, OA-FR-08, OA-FR-12, OA-FR-13
+
+- **Cabeceras**: las de 1.2 (`X-App-Id`, `X-App-Version`, `X-Device-Name`). Sin `Authorization`.
+- **Entrada** (`strictObject`, `application/json`): `grant_type` (literal `"authorization_code"`), `code` (43 caracteres
+  base64url), `code_verifier` (43–128 caracteres `[A-Za-z0-9._~-]`) y `redirect_uri` (idéntico al de la solicitud).
+- **Salida 200**: idéntica a `POST /auth/login`: `{ token, expiresAt, user: { email, roles }, pendingAcceptances }`. Token opaco,
+  ligado a la app, con caducidad deslizante de 30 días. No hay token de refresco.
+- **Errores**: `400 VALIDATION_ERROR`; `400 INVALID_GRANT` (código desconocido, caducado, ya usado, de otra app, con otro
+  retorno o verificador que no corresponde: **mismo mensaje y mismos `details` en todos los casos**); `400 UNKNOWN_APP`;
+  `403 ACCOUNT_BLOCKED` (bloqueada entre la aprobación y el canje); `429 RATE_LIMITED` con `Retry-After` (10 canjes fallidos
+  en 15 minutos por IP y app); `503 APP_DISABLED`.
+- **Idempotencia**: no. El código se consume en la primera llamada correcta; una segunda llamada devuelve `INVALID_GRANT` y
+  **revoca la sesión emitida** con ese código. Un verificador incorrecto invalida la solicitud.
+- **Eventos**: `accounts.oauth.token_issued`, `accounts.oauth.token_rejected`, `accounts.oauth.code_replayed`. Ningún registro
+  lleva `code`, `code_verifier`, `state`, token ni `redirect_uri`.
+
+### 11.3 Códigos de error (tabla de la §2)
+
+| HTTP | `code`          | Cuándo                                                                        | Ruta               |
+| ---- | --------------- | ----------------------------------------------------------------------------- | ------------------ |
+| 400  | `INVALID_GRANT` | Canje con código inválido, caducado, reutilizado o con verificador incorrecto | `POST /auth/token` |
+
+### 11.4 Ajustes por app
+
+`browser_login_enabled` (booleano, `false` por defecto) y `browser_login_redirect_path` (texto que empieza por `/`, sin consulta,
+≤ 100 caracteres, `/callback` por defecto). Con el flujo desactivado, `GET /autorizar` muestra la página de error y
+`POST /auth/token` responde `INVALID_GRANT`.

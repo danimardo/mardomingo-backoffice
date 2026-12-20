@@ -11,6 +11,8 @@ import type { Db } from '$lib/server/db/client';
 import { account, session, user, verification } from './schema';
 
 const DAY_SECONDS = 86_400;
+/** Vigencia de una sesión de app: 30 días, deslizantes (BE-FR-04). La usa también el canje del login por navegador. */
+export const SESSION_EXPIRES_IN_SECONDS = 30 * DAY_SECONDS;
 
 export interface AuthDeps {
 	readonly db: Db;
@@ -44,7 +46,7 @@ export function createAuth(deps: AuthDeps) {
 		},
 		session: {
 			// 30 días, deslizantes: se renuevan si han pasado más de 24 h desde la última renovación (BE-FR-04).
-			expiresIn: 30 * DAY_SECONDS,
+			expiresIn: SESSION_EXPIRES_IN_SECONDS,
 			updateAge: DAY_SECONDS,
 			additionalFields: {
 				appId: { type: 'string', required: false, input: false },

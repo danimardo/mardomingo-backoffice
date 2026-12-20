@@ -6,6 +6,8 @@ export const ERROR_CODES = Object.freeze({
 	// API (Historias.md 7.2)
 	VALIDATION_ERROR: 400,
 	UNKNOWN_APP: 400,
+	// Spec 003 (login por navegador): código de autorización inválido, caducado, repetido o con verificador incorrecto.
+	INVALID_GRANT: 400,
 	UNAUTHENTICATED: 401,
 	INVALID_CREDENTIALS: 401,
 	INSUFFICIENT_BALANCE: 402,

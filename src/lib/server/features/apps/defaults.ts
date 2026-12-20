@@ -81,7 +81,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
 	price_reference_window_days: 30,
 	price_reference_min_samples: 50,
 	flagged_ops_alert_per_day: 3,
-	support_email: 'soporte@mardomingo.com'
+	support_email: 'soporte@mardomingo.com',
+	// Login por navegador (spec 003, OA-FR-12): 20 solicitudes por IP y minuto; 10 canjes fallidos por IP y app en 15 minutos.
+	oauth_authorize_per_ip_minute: 20,
+	oauth_token_failures_per_15min: 10
 } satisfies Record<SettingKey, SettingValue>);
 
 /** Paquete de créditos por defecto (BE-FR-23). El bono se expresa en ppm: 5 % → 50.000. */

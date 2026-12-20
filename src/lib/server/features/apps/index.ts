@@ -43,6 +43,12 @@ export {
 	type UpdateSettingInput
 } from './service';
 export { isValidSlug } from './domain/slug';
+export {
+	browserLoginByIdOf,
+	browserLoginOf,
+	DEFAULT_BROWSER_LOGIN_PATH,
+	type BrowserLoginApp
+} from './browser-login';
 export type { AppSettings, CeilingConflict } from './config';
 export { ceilingConflictsOf } from './config';
 export { DEFAULT_PACKS, DEFAULT_SETTINGS, type DefaultPack } from './defaults';
