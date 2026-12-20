@@ -11,7 +11,8 @@
 2. **Saldo de bienvenida a 0 para todas las apps**: es un ajuste global de administración; no hay regalo en ninguna app.
 3. **Precios publicados como tarifa derivada** del modelo y del margen, por entrada y por salida, con versión y redondeo al alza.
 4. **Trabajo por fases**: 1) configuración sin código; 2) código del proxy de texto y visión; 3) voz.
-5. Fuera de alcance salvo orden expresa: estimación en el servidor (D-06), muestras de voz estáticas (D-08), valor del crédito en euros (D-04), endpoint para reportar una operación fallida (Q-13), audio comprimido o binario (D-03) y la versión opaca por operación (D-02).
+5. Decisiones de 2026-12-20: rechazo de contenido como `PROVIDER_ERROR` con `retryable:false`; se publica `roundingMicro` (no hay cargo mínimo); el propietario elige los modelos de las 15 operaciones en el panel; `ai_requests_per_minute` ≥ 120 es un paso de despliegue.
+6. Fuera de alcance salvo orden expresa: estimación en el servidor (D-06), muestras de voz estáticas (D-08), valor del crédito en euros (D-04), endpoint para reportar una operación fallida (Q-13), audio comprimido o binario (D-03) y la versión opaca por operación (D-02).
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -44,7 +45,7 @@ LexVox lanza hasta 16 peticiones a la vez por trabajo. Para no recibir rechazos 
 
 1. **Given** una petición con tope de salida opcional, **When** el backend calcula la reserva, **Then** usa la entrada real más ese tope (y, sin tope, el máximo de la operación); un tope superior al de la operación se rechaza con error de validación.
 2. **Given** saldo insuficiente, **When** se rechaza la petición, **Then** el detalle incluye saldo total, reservado, deuda y el motivo (`balance`, `reserve` o `debt`).
-3. **Given** que el proveedor rechaza el contenido por moderación, **When** responde, **Then** el error es `CONTENT_REJECTED`, no reintentable, sin cobro y sin nombrar al proveedor; un proveedor caído sigue siendo `PROVIDER_ERROR`.
+3. **Given** que el proveedor rechaza el contenido por moderación, **When** responde, **Then** el error es `PROVIDER_ERROR` con `details.retryable: false` (no reintentable), sin cobro y sin nombrar al proveedor; un proveedor caído sigue siendo `PROVIDER_ERROR` reintentable.
 4. **Given** una petición mayor que el límite, **When** se rechaza, **Then** el error 413 indica el máximo permitido (caracteres o MB).
 5. **Given** respuestas 409 por petición en curso y 503, **When** se devuelven, **Then** llevan `Retry-After`.
 6. **Given** una respuesta correcta de IA, **When** se entrega, **Then** incluye el consumo en tokens (o caracteres en voz) sin revelar el modelo.
@@ -110,7 +111,7 @@ El propietario promete a las personas que «no se guarda nada» de sus libros. E
 
 - **LV-FR-05** (B-06): `POST /ai/chat` admite `maxOutputTokens` opcional; la reserva usa entrada real + ese valor; sin él, el máximo de la operación; un valor por encima del máximo de la operación se rechaza.
 - **LV-FR-06** (B-07): `INSUFFICIENT_BALANCE` añade saldo total, reservado, deuda y `reason` (`balance` | `reserve` | `debt`).
-- **LV-FR-07** (B-10): el rechazo de contenido por el proveedor se devuelve como `CONTENT_REJECTED`, sin cobro, sin revelar proveedor ni modelo, y sin confundirse con `PROVIDER_ERROR`.
+- **LV-FR-07** (B-10): el rechazo de contenido por el proveedor se devuelve como `PROVIDER_ERROR` (502) con `details.retryable: false`, sin cobro y sin revelar proveedor ni modelo; un proveedor caído sigue siendo `PROVIDER_ERROR` reintentable (`retryable` ausente o `true`). _Decisión del propietario, 2026-12-20 (D-02 cerrada): no se usa un código nuevo para no cambiar el contrato de los clientes actuales; `CONTENT_REJECTED` queda registrado sin usar._
 - **LV-FR-08** (B-11): `PAYLOAD_TOO_LARGE` incluye `details.maxChars` o `details.maxMb` según el caso.
 - **LV-FR-09** (D-01): las respuestas de IA incluyen `usage` (tokens de entrada y salida; caracteres en voz).
 - **LV-FR-10** (D-05): `409 REQUEST_IN_PROGRESS` y los `503` (`MAINTENANCE`, `SERVICE_LIMITED`, `APP_DISABLED`) llevan `Retry-After`; los `429` lo mantienen.

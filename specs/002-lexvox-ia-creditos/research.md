@@ -11,13 +11,11 @@ Resuelve las dudas del plan. Cada decisión indica qué se comprobó en el códi
 - **Alternativas**: recortar en silencio (descartada: oculta errores del cliente); permitir superar el de la operación (descartada: rompe `OPERATION_TOO_EXPENSIVE`).
 - **Marca publicada**: cada operación expone `supportsMaxOutputTokens` (B-15). En esta fase es `true` en `chat` y `false` en `transcription` e `image`.
 
-## D-02 · Contenido rechazado (LV-FR-07) — **decisión del propietario pendiente**
+## D-02 · Contenido rechazado (LV-FR-07) — **cerrada el 2026-12-20**
 
-- **Hecho**: hoy la moderación del proveedor marca la operación (`flagged`) y responde `PROVIDER_ERROR` genérico, sin cobro (`settleFlagged`, BE-FR-82). Los clientes actuales (Secretario AI) ven `502 PROVIDER_ERROR`.
-- **Decisión de partida (la de la spec)**: código nuevo `CONTENT_REJECTED` (HTTP 422, sin cobro, sin revelar proveedor) para **todas las apps**. Los tests y `Historias.md` BE-FR-82 CA se enmiendan.
-- **Riesgo**: es un cambio visible para clientes existentes. Si Secretario AI trata `PROVIDER_ERROR` como «reintentable», pasaría a recibir un 422 no reintentable (más correcto, pero distinto).
-- **Alternativa conservadora**: mantener `PROVIDER_ERROR` y añadir `details.retryable: false` (compatible con cualquier cliente). Cuesta lo mismo y no rompe nada.
-- **Recomendación**: implementar el código nuevo **solo si el propietario confirma** que Secretario AI no depende del 502; si no, usar la alternativa. La tarea de código queda parametrizada por esa decisión. Mientras no se decida, el plan asume la alternativa conservadora para no bloquear.
+- **Decisión del propietario**: mantener `PROVIDER_ERROR` (502) y añadir `details.retryable: false` cuando el proveedor rechaza el contenido por moderación. Sin cobro, sin nombrar proveedor ni modelo. Un proveedor caído sigue siendo `PROVIDER_ERROR` reintentable (`retryable` ausente o `true`).
+- **Por qué**: es aditivo; no cambia lo que ven los clientes actuales (Secretario AI) y LexVox distingue el caso leyendo `details.retryable`.
+- **Alternativa descartada**: código nuevo `CONTENT_REJECTED` (422). Queda registrado en `errors.ts` sin usar y la constante `CONTENT_REJECTION_MODE = 'retryable-false'` lo permite activar más adelante con una decisión nueva (y enmienda de BE-FR-82).
 
 ## D-03 · Detalle de `INSUFFICIENT_BALANCE` (LV-FR-06)
 
@@ -91,7 +89,7 @@ Resuelve las dudas del plan. Cada decisión indica qué se comprobó en el códi
 
 ## Decisiones que quedan para el propietario
 
-1. **D-02**: ¿`CONTENT_REJECTED` nuevo para todas las apps o `details.retryable: false`? (el plan asume lo segundo hasta que decida).
+1. ~~**D-02**~~: cerrada el 2026-12-20 (`details.retryable: false`).
 2. **Fase 3**: autorizar la implementación de la voz y aportar claves de prueba y los catálogos de voces (30 + 9).
 3. **Q-07** (responsable y encargado del tratamiento) y **Q-08** (dirección y fecha de apertura): del propietario; no bloquean el código.
 4. Redacción final de los **borradores legales** tras poner la bienvenida a 0.

@@ -21,7 +21,7 @@ description: 'Lista de tareas de la funcionalidad 002: LexVox como app cliente d
 - Contrato primero: la primera tarea de cada fase de código actualiza `docs/api/api-v1.md` y `docs/api/openapi-v1.json` (constitución VI).
 - Importar solo el `index.ts` de funcionalidades anteriores; los datos de funcionalidades posteriores llegan **por parámetro** (plan, «Architecture Check»).
 - Sin commit sin autorización; cada bloque verificado se comitea por separado. No se declara terminado lo no ejecutado.
-- **Decisión D-02 (parametrizada)**: la tarea T027 implementa el rechazo de contenido detrás de la constante `CONTENT_REJECTION_MODE` (`'retryable-false'` por defecto, `'new-code'` tras decisión del propietario). Nada más depende de ella.
+- **Decisión D-02 (cerrada el 2026-12-20)**: rechazo de contenido = `PROVIDER_ERROR` con `details.retryable:false`; `CONTENT_REJECTION_MODE = 'retryable-false'` y `CONTENT_REJECTED` queda registrado sin usar.
 
 ---
 
@@ -29,7 +29,7 @@ description: 'Lista de tareas de la funcionalidad 002: LexVox como app cliente d
 
 - [x] T001 [F1] [Sonnet] Crear el borrador del procedimiento `docs/operaciones/lexvox-configuracion.md` (esqueleto: app, 15 operaciones, límites, tiempos, bienvenida, comprobaciones de `quickstart.md` fase 1) y enlazarlo desde `docs/operaciones/` y `CLAUDE.md` solo si hay índice existente. **Hecho: `docs/operaciones/lexvox-configuracion.md` y enlace en `CLAUDE.md`.**
 - [x] T002 [P] [F1] [Sonnet] Crear el esqueleto `docs/operaciones/privacidad-ia.md` con la tabla «punto de verificación / evidencia / cumple, no cumple o no verificado» (proxy de Coolify, OpenObserve, Litestream, OpenRouter, modelos de respaldo, Gemini, OpenAI) con todo en «no verificado». **Hecho: `docs/operaciones/privacidad-ia.md` con la tabla (la mayoría «no verificado»).**
-- [ ] T003 [P] [F1] [Sonnet] Anotar en `Historias.md` (solo la lista de requisitos nuevos, sin tocar el resto) los `BE-FR` correspondientes a LV-FR-01..19 a partir de `BE-FR-88`, con sus `CA`; subir la «Versión del documento» (2.19 → 2.20), añadir la decisión en la sección 13 y copiarlo literalmente a `F:\Apps\secretario2\docs\v4-backend-spec.md` comprobando con `cmp` (regla de `.claude/rules/documentos.md`). _Se hace al final de F2 si el propietario prefiere un solo cambio de versión; aquí solo se prepara el texto._ **NO hecho: `Historias.md` lo edita también la rama de bienvenida a 0; se integra al unir ramas.**
+- [x] T003 [P] [F1] [Sonnet] Anotar en `Historias.md` (solo la lista de requisitos nuevos, sin tocar el resto) los `BE-FR` correspondientes a LV-FR-01..19 a partir de `BE-FR-88`, con sus `CA`; subir la «Versión del documento» (2.20 → 2.21), añadir la decisión en la sección 13 y copiarlo literalmente a `F:\Apps\secretario2\docs\v4-backend-spec.md` comprobando con `cmp` (regla de `.claude/rules/documentos.md`). _Se hace al final de F2 si el propietario prefiere un solo cambio de versión; aquí solo se prepara el texto._ **Hecho 2026-12-20: sección 5.16 con BE-FR-88 a 97 (con CA y trazados a LV-FR-01..19), fila en la trazabilidad de 15, decisión en la sección 13 y versión 2.21; copiado a `F:\Apps\secretario2\docs\v4-backend-spec.md` y `cmp` idéntico.**
 
 ## Phase 2: Foundational (bloquea todas las historias)
 
@@ -95,7 +95,7 @@ description: 'Lista de tareas de la funcionalidad 002: LexVox como app cliente d
 
 - [x] T026 [US2] [F2] [Sonnet] Añadir a `src/lib/server/shared/errors.ts` los códigos `CONTENT_REJECTED: 422` y `VOICE_UNAVAILABLE: 422` (solo registrados, sin usar todavía), sus mensajes en `src/lib/server/api/error-messages.ts` sin nombrar proveedor ni modelo y el ejemplo en `docs/api/`; prueba de que el test de códigos de `Historias.md` 7.2 y el OpenAPI siguen coherentes. **Hecho.**
 - [x] T027 [US2] [F2] [Opus] T-INT Implementar el rechazo de contenido en `ai/service.ts` (`settleFlagged`) según `CONTENT_REJECTION_MODE` en `src/lib/server/features/ai/domain/content-rejection.ts`: `'retryable-false'` → `PROVIDER_ERROR` con `details.retryable: false`; `'new-code'` → `CONTENT_REJECTED`. En ambos: sin cobro, sin nombrar proveedor, operación `flagged`; pruebas `chat.int.test.ts` y `privacy.int.test.ts` de los dos modos y de que un proveedor caído sigue siendo `PROVIDER_ERROR` con `retryable` ausente o `true`. **Hecho con `CONTENT_REJECTION_MODE = 'retryable-false'`.**
-- [ ] T028 [US2] [F2] [Opus] **Decisión D-02**: si el propietario confirma `'new-code'`, cambiar la constante a `'new-code'`, enmendar `BE-FR-82` y sus `CA` en `Historias.md` (T003) y actualizar `docs/api/`; si no, dejar `'retryable-false'` y anotarlo. Tarea de decisión: no implementar sin respuesta. **Pendiente de la decisión del propietario; hoy sigue `'retryable-false'`.**
+- [x] T028 [US2] [F2] [Opus] **Decisión D-02**: si el propietario confirma `'new-code'`, cambiar la constante a `'new-code'`, enmendar `BE-FR-82` y sus `CA` en `Historias.md` (T003) y actualizar `docs/api/`; si no, dejar `'retryable-false'` y anotarlo. Tarea de decisión: no implementar sin respuesta. **Cerrada el 2026-12-20: el propietario confirma `'retryable-false'`; no hay enmienda de BE-FR-82 ni cambio de contrato. Nada que hacer.**
 
 ### Consumo (LV-FR-09)
 
@@ -159,6 +159,7 @@ description: 'Lista de tareas de la funcionalidad 002: LexVox como app cliente d
 
 - [x] T055 [F2] [Sonnet] Actualizar `docs/guia-agente-pruebas-api.md` con los campos y errores nuevos de F2 (y de F3 cuando se implemente). **Hecho para F2; F3 pendiente.**
 - [ ] T056 [F2] [Opus] Checkpoint de F2: `pnpm check`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, `pnpm test:http`, `pnpm test:trace`, tiempos anotados; `quickstart.md` fases 1 y 2 ejecutadas y resultado («comprobado»/«no verificado») en este fichero; sin rebajar umbrales.
+- [ ] T058 [US3] [F3] [Sonnet] Crear `scripts/verify-speech-providers.mjs`: lee `GEMINI_API_KEY` y `OPENAI_API_KEY` del `.env` local (sin imprimirlas), pide una frase corta a cada proveedor, comprueba que el audio no está vacío ni en silencio y anota «verificado con el proveedor» en `docs/operaciones/lexvox-configuracion.md` §7. Lo ejecuta el propietario.
 - [ ] T057 [F3] [Opus] Checkpoint de F3 (solo tras autorización): lo anterior más `quickstart.md` fase 3 y `pnpm validate` completo.
 
 ---

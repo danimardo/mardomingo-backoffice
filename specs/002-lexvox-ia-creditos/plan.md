@@ -9,10 +9,10 @@
 LexVox (app de escritorio) usa el backend como proxy de IA con créditos. El plan separa tres fases:
 
 1. **Fase 1 — configuración, sin código** (LV-FR-01..04): app `lexvox`, 15 operaciones de chat libre, límites y tiempos por app y saldo de bienvenida a 0, hechos desde el panel de administración, con un procedimiento escrito y comprobado contra el build. Incluye revisar los textos que prometen el regalo, también los borradores legales (decisión del propietario).
-2. **Fase 2 — código de texto y visión** (LV-FR-05..13): `maxOutputTokens` por petición, detalle de `INSUFFICIENT_BALANCE`, `CONTENT_REJECTED`, `413` con detalle, `usage`, `Retry-After`, y un `/app/status` ampliado (límites, capacidades, coste máximo, precios derivados y `schemaVersion`). Contrato primero (`docs/api/`).
+2. **Fase 2 — código de texto y visión** (LV-FR-05..13): `maxOutputTokens` por petición, detalle de `INSUFFICIENT_BALANCE`, rechazo de contenido (`PROVIDER_ERROR` con `retryable:false`), `413` con detalle, `usage`, `Retry-After`, y un `/app/status` ampliado (límites, capacidades, coste máximo, precios derivados y `schemaVersion`). Contrato primero (`docs/api/`).
 3. **Fase 3 — voz, solo planificada** (LV-FR-14..18): `POST /ai/speech`, operaciones `speech_*`, dos adaptadores de proveedor con simuladores, catálogo de voces propio, validación de audio y entorno de pruebas. No se implementa hasta que el propietario lo autorice.
 
-Todo es **aditivo** sobre `/api/v1`, con una excepción que decide el propietario: el código devuelto cuando el proveedor modera el contenido (ver «Decisiones pendientes» en `research.md`, D-02).
+Todo es **aditivo** sobre `/api/v1`, sin excepciones: el rechazo por moderación sigue siendo `PROVIDER_ERROR` con `details.retryable:false` (D-02 cerrada el 2026-12-20, `research.md`).
 
 ## Technical Context
 
@@ -53,7 +53,7 @@ _GATE: pasa antes de la Fase 0 y se revalida tras el diseño (Fase 1)._
 | XI. Registro sin contenido         | **Cumple.** Nuevos eventos de log solo con operación, instante, importes y conteos.                                                                                                                                                                                                                                                                           |
 | XII. Validación en las fronteras   | **Cumple.** `maxOutputTokens`, `turns`, `voices` y `speed` se validan con Zod; las capacidades de la operación, en `domain/`.                                                                                                                                                                                                                                 |
 
-Resultado: sin violaciones. **Riesgo registrado** (no violación): el cambio de código para el rechazo por moderación afecta a clientes actuales (ver D-02).
+Resultado: sin violaciones. Sin riesgos abiertos: D-02 se cerró con la opción aditiva.
 
 ## Architecture Check
 
@@ -105,7 +105,7 @@ specs/002-lexvox-ia-creditos/
 src/lib/server/features/
 ├── ai/
 │   ├── contract.ts            # + maxOutputTokens, usage, SpeechRequestBody/ResponseBody (fase 3)
-│   ├── service.ts             # reserva con tope por petición, detalle de saldo, CONTENT_REJECTED, usage
+│   ├── service.ts             # reserva con tope por petición, detalle de saldo, rechazo de contenido (retryable:false), usage
 │   ├── speech.ts              # fase 3: orquestación de /ai/speech
 │   ├── domain/
 │   │   ├── output-cap.ts      # tope de salida efectivo (puro)

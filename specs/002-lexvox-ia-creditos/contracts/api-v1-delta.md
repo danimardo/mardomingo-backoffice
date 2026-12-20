@@ -24,7 +24,7 @@ Se omite si el proveedor no informa de los tokens de entrada. Nunca incluye el m
 | ------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `INSUFFICIENT_BALANCE`                           | 402  | `details` añade `totalMicro`, `reservedMicro`, `debtMicro` y `reason`: `"balance"` (no hay saldo), `"reserve"` (hay saldo reservado por otras peticiones), `"debt"` (deuda abierta). Se mantienen `requiredMicro` y `availableMicro`. |
 | `PAYLOAD_TOO_LARGE`                              | 413  | `details` añade `maxChars` o `maxMb` (valor efectivo de la app).                                                                                                                                                                      |
-| `CONTENT_REJECTED`                               | 422  | **Nuevo, sujeto a la decisión D-02.** Moderación del proveedor: sin cobro, sin nombrar proveedor, no reintentable. Alternativa conservadora: `PROVIDER_ERROR` (502) con `details.retryable: false`.                                   |
+| `CONTENT_REJECTED`                               | 422  | **Registrado, sin usar (D-02 cerrada el 2026-12-20).** Antes se planteó para la moderación del proveedor; se usa en su lugar: `PROVIDER_ERROR` (502) con `details.retryable: false`.                                                  |
 | `REQUEST_IN_PROGRESS` (409)                      | 409  | Cabecera `Retry-After: 2` y `details.retryAfterSeconds`.                                                                                                                                                                              |
 | `MAINTENANCE`, `SERVICE_LIMITED`, `APP_DISABLED` | 503  | Cabecera `Retry-After` (300 s; en mantenimiento con fin previsto, el menor entre lo que queda y 300 s) y `details.retryAfterSeconds`.                                                                                                 |
 
@@ -59,7 +59,7 @@ Se mantienen todos los campos actuales con su forma. Campos nuevos, todos opcion
 				"kind": "chat",
 				"inputPerMTokMicro": 450000,
 				"outputPerMTokMicro": 1800000,
-				"minChargeMicro": 1000
+				"roundingMicro": 1
 			}
 		}
 	}
@@ -112,5 +112,5 @@ Errores: los de `/ai/chat` más `VOICE_UNAVAILABLE` (422: voz inexistente o reti
 ## 5. Compatibilidad
 
 - Ningún campo existente cambia de nombre ni de tipo. Un test de contrato lo comprueba.
-- Excepción posible: el código de moderación (D-02). Si el propietario elige la alternativa conservadora, no hay ninguna.
+- Sin excepciones: D-02 se cerró el 2026-12-20 con `PROVIDER_ERROR` + `details.retryable: false`, aditivo para todos los clientes.
 - OpenAPI: se regenera desde los esquemas Zod (`src/lib/server/api/openapi.ts`); los ejemplos de error de cada código nuevo se añaden a `docs/api/`.

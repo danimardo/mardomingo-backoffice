@@ -65,7 +65,7 @@ Reglas: `maxSpeakers ∈ {1,2}`; `maxTurnsPerRequest ≥ 1`; `maxCharsPerRequest
 
 ### Tarifa publicada (calculada, no persistida)
 
-Por operación de chat: `inputPerMTokMicro`, `outputPerMTokMicro`, `perImageMicro` (si procede), `minChargeMicro`. Por operación de voz: `perThousandCharsMicro`. Más `version` (hash corto de la tabla publicada). Derivada de: precio por token del modelo más caro entre principal y respaldos × margen (global → app → operación), con redondeo al alza.
+Por operación de chat: `inputPerMTokMicro`, `outputPerMTokMicro`, `perImageMicro` (si procede), `roundingMicro` (el redondeo máximo de un cobro; no existe cargo mínimo). Por operación de voz: `perThousandCharsMicro`. Más `version` (hash corto de la tabla publicada). Derivada de: precio por token del modelo más caro entre principal y respaldos × margen (global → app → operación), con redondeo al alza.
 
 ### Operación en curso (existente: `ai_operations`)
 

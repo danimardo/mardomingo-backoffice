@@ -13,8 +13,10 @@ se ejecuta primero contra una instancia local con simuladores y solo después, c
 
 ## 2. Ajuste global previo
 
-`ai_requests_per_minute` global debe ser **≥ 120** (valor por defecto: 30): una app no puede superar el global. Subirlo con motivo en
-`/admin/predeterminados` (queda en la auditoría). Afecta a todas las apps hasta que cada una fije el suyo.
+**Paso de despliegue (decisión del 2026-12-20: no cambia código ni el valor por defecto).** `ai_requests_per_minute` global debe ser
+**≥ 120** (valor por defecto: 30): una app no puede superar el global. Subirlo con motivo en `/admin/predeterminados` (queda en la
+auditoría) **antes de dar de alta la app `lexvox`**. Afecta a todas las apps hasta que cada una fije el suyo; si se quiere que
+Secretario AI conserve 30, se fija ese valor en su propia app tras subir el global.
 
 ## 3. Crear la app
 
@@ -52,8 +54,31 @@ Claves: `{translate, glossary, vision, script, layout}_{eco, balanced, max}`.
 | `script`    | 0,7         | 6 000             | no                |
 | `layout`    | 0,2         | 4 000             | no                |
 
-Modelo principal y de respaldo por nivel (propuesta, sin aprobar): `eco` Mistral Small → respaldo GPT-5.6 Luna; `balanced` GPT-5.6
-Luna → respaldo Mistral Small; `max` Claude Haiku 5.5 → respaldo GPT-5.6 Luna. El respaldo de `vision_*` debe admitir imagen.
+Modelo principal y de respaldo (**propuesta de partida; el propietario elige los definitivos en el panel**, decisión del 2026-12-20.
+Nada de esta tabla se activa sola: hasta que él los asigne no hay modelo ni precio publicado). Cómo se obtiene el precio publicado de
+cada fila: del **más caro entre principal y respaldos** (USD por millón de tokens, de `model_cache`) × tipo de cambio `fx_usd_eur`
+(0,92 por defecto) × margen (×2,0 por defecto: global → app → operación) × 1.000 créditos por euro, **redondeado al alza**, por
+entrada y por salida. Las columnas de coste y precio se rellenan al elegir los modelos, con las cifras que muestre el panel.
+
+| Operación            | Modelo principal | Respaldo                   | Coste USD/MTok (entrada / salida) | Precio publicado µc/MTok (entrada / salida) |
+| -------------------- | ---------------- | -------------------------- | --------------------------------- | ------------------------------------------- |
+| `translate_eco`      | Mistral Small    | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `translate_balanced` | GPT-5.6 Luna     | Mistral Small              | pendiente de `model_cache`        | pendiente                                   |
+| `translate_max`      | Claude Haiku 5.5 | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `glossary_eco`       | Mistral Small    | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `glossary_balanced`  | GPT-5.6 Luna     | Mistral Small              | pendiente de `model_cache`        | pendiente                                   |
+| `glossary_max`       | Claude Haiku 5.5 | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `vision_eco`         | Mistral Small    | GPT-5.6 Luna (con imagen)  | pendiente de `model_cache`        | pendiente                                   |
+| `vision_balanced`    | GPT-5.6 Luna     | Mistral Small (con imagen) | pendiente de `model_cache`        | pendiente                                   |
+| `vision_max`         | Claude Haiku 5.5 | GPT-5.6 Luna (con imagen)  | pendiente de `model_cache`        | pendiente                                   |
+| `script_eco`         | Mistral Small    | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `script_balanced`    | GPT-5.6 Luna     | Mistral Small              | pendiente de `model_cache`        | pendiente                                   |
+| `script_max`         | Claude Haiku 5.5 | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `layout_eco`         | Mistral Small    | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+| `layout_balanced`    | GPT-5.6 Luna     | Mistral Small              | pendiente de `model_cache`        | pendiente                                   |
+| `layout_max`         | Claude Haiku 5.5 | GPT-5.6 Luna               | pendiente de `model_cache`        | pendiente                                   |
+
+El respaldo de `vision_*` debe admitir imagen.
 
 ## 5. Comprobaciones
 
@@ -71,3 +96,14 @@ Equivalen a `quickstart.md`, fase 1:
   desde las dos apps (`src/lib/server/features/accounts/lexvox-login.int.test.ts`).
 - **No verificado**: los pasos del panel de administración recorridos a mano en una instancia local; el saldo 0 de una cuenta nueva
   (depende de LV-FR-03); los modelos reales y su precio en `model_cache`.
+
+## 7. Claves de voz (fase 3, LV-FR-14 a LV-FR-17)
+
+La voz usa dos proveedores. Sus claves van en el `.env` **local** o en las variables de Coolify, nunca en el repositorio:
+`GEMINI_API_KEY` y `OPENAI_API_KEY` (ambas vacías en `.env.example`; solo cuentas de **pago**, cuyas condiciones no usan el contenido
+para entrenar; la verificación de esas condiciones sigue sin hacer, T053).
+
+- Sin las claves, las pruebas usan los simuladores de voz y los adaptadores reales quedan marcados «no verificado con el proveedor».
+- Para comprobarlas con los proveedores reales, el propietario ejecutará `node scripts/verify-speech-providers.mjs`, que leerá el `.env`
+  por sí solo y pedirá una frase corta a cada proveedor sin mostrar las claves. **Ese script aún no existe**: se crea con la fase 3
+  (T058).
