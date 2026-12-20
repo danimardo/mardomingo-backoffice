@@ -1108,8 +1108,12 @@ export interface AppStatusDto {
 	readonly links: Readonly<
 		Record<
 			| 'register'
+			| 'login'
 			| 'forgotPassword'
 			| 'panel'
+			| 'account'
+			| 'movements'
+			| 'usage'
 			| 'buyCredits'
 			| 'prices'
 			| 'terms'
@@ -1159,8 +1163,12 @@ export function appStatusOf(
 		operations: operationStatuses(deps, input.appId),
 		links: {
 			register: `${web}/registro?app=${encodeURIComponent(app.slug)}`,
+			login: `${web}/login`,
 			forgotPassword: `${web}/recuperar`,
 			panel: `${web}/panel`,
+			account: `${web}/panel/perfil`,
+			movements: `${web}/panel/movimientos`,
+			usage: `${web}/panel/consumo`,
 			buyCredits: `${web}/panel/comprar`,
 			prices: `${web}/precios`,
 			terms: `${web}/terminos`,

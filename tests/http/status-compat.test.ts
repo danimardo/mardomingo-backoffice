@@ -74,8 +74,12 @@ describe('GET /api/v1/app/status: compatibilidad de campos', () => {
 		}
 		for (const name of [
 			'register',
+			'login',
 			'forgotPassword',
 			'panel',
+			'account',
+			'movements',
+			'usage',
 			'buyCredits',
 			'prices',
 			'terms',

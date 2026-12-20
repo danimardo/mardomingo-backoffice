@@ -261,24 +261,25 @@ actualizarse.
 | -------------------------- | ----------------------------------- | -------------------------------------------- |
 | Registro                   | `register`                          | `/registro?app=secretario`                   |
 | Recuperación de contraseña | `forgotPassword`                    | `/recuperar`                                 |
+| Inicio de sesión web       | `login`                             | `/login`                                     |
 | Panel de cuenta            | `panel`                             | `/panel`                                     |
+| Gestión de cuenta (datos)  | `account`                           | `/panel/perfil`                              |
+| Movimientos                | `movements`                         | `/panel/movimientos`                         |
+| Consumo                    | `usage`                             | `/panel/consumo`                             |
 | Compra de créditos         | `buyCredits`                        | `/panel/comprar`                             |
 | Precios orientativos       | `prices`                            | `/precios`                                   |
 | Términos, privacidad y uso | `terms`, `privacy`, `acceptableUse` | `/terminos`, `/privacidad`, `/uso-aceptable` |
 
-Existen en la web, pero **no se publican hoy en `links`** (la ruta es la real **[Verificado]** en `src/routes`; no son parte
-del contrato de la API y podrían cambiar):
+Existen en la web y **no se publican en `links`** (la ruta es la real **[Verificado]** en `src/routes`; no son parte del contrato
+de la API y podrían cambiar):
 
 | Para qué                   | Ruta en la web                                                                                            |
 | -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Inicio de sesión web       | `/login`                                                                                                  |
-| Movimientos                | `/panel/movimientos`                                                                                      |
-| Consumo                    | `/panel/consumo`                                                                                          |
-| Gestión de cuenta          | `/panel/perfil` (datos), `/panel/sesiones` (sesiones), `/panel/facturas`, `/panel/apps`                   |
+| Gestión de cuenta          | `/panel/sesiones` (sesiones), `/panel/facturas`, `/panel/apps`                                            |
 | Compra con paquete elegido | `/panel/comprar?paquete=<id>` (los ids sembrados son `pck_seed_5eur`, `pck_seed_10eur`, `pck_seed_25eur`) |
 
-**[Decide el propietario]**: si se añaden `login`, `movements`, `usage` y `account` a `links` de `GET /app/status` (un
-cambio pequeño y aditivo) para que Secretario pueda abrirlos sin construir URL. Recomendado: sí.
+**[Hecho el 2026-12-20, decidido por el propietario]**: `login`, `movements`, `usage` y `account` ya se publican en `links` de
+`GET /app/status` (cambio aditivo; `schemaVersion` sigue en 1), para que Secretario los abra sin construir URL.
 
 **Importante**: la sesión de la web (cookie) y el token de la API **son independientes**. Abrir `/panel` en el navegador
 pide iniciar sesión en la web; el token de Secretario no sirve ahí, y la API no lee cookies.
@@ -425,7 +426,7 @@ producción por error.
 | 4   | Operaciones que se activan al lanzar (las 11 se siembran inactivas) y los modelos definitivos.                                         | Activar solo las que use la versión publicada.                                                              |
 | 5   | Precios definitivos y margen por operación; publicar `pricing` en `/app/status` (requiere precios de modelo en la caché).              | Publicarlos y revisarlos al elegir los modelos.                                                             |
 | 6   | Crear `describe_prompt` y `describe_snippet` (claves, temperatura 0,3, salida 80 tokens, tope 0,5 créditos, entrada 4 000 caracteres). | **Decidido** (2026-12-20): valores confirmados; pendiente solo de crearlas en el panel al abrir producción. |
-| 7   | Añadir `login`, `movements`, `usage` y `account` a `links` de `GET /app/status`.                                                       | Sí (cambio pequeño y aditivo).                                                                              |
+| 7   | ~~Añadir `login`, `movements`, `usage` y `account` a `links` de `GET /app/status`.~~ **Hecho.**                                        | Sí (cambio pequeño y aditivo).                                                                              |
 | 8   | Cargar los valores predeterminados de Secretario para `/defaults` y `/sync` (hoy vacíos).                                              | Cargarlos antes del lanzamiento.                                                                            |
 | 9   | Confirmar que `welcome_credits = 0` se aplica en la base de producción (la semilla no sobrescribe valores existentes).                 | Comprobarlo en Economía al desplegar.                                                                       |
 | 10  | Preparar un fichero de ejemplos de respuesta por código de error para quien integra.                                                   | Sí, junto al contrato de la spec 003.                                                                       |

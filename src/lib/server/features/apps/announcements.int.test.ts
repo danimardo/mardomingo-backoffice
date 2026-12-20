@@ -133,7 +133,11 @@ describe('appStatusOf', () => {
 			operations: { transcription: { timeoutMs: 254_000 } },
 			links: {
 				register: `${WEB}/registro?app=secretario`,
+				login: `${WEB}/login`,
 				forgotPassword: `${WEB}/recuperar`,
+				account: `${WEB}/panel/perfil`,
+				movements: `${WEB}/panel/movimientos`,
+				usage: `${WEB}/panel/consumo`,
 				acceptableUse: `${WEB}/uso-aceptable`
 			}
 		});
