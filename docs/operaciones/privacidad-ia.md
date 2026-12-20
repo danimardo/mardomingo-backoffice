@@ -26,6 +26,8 @@ propietario (sección 3).
 
 ## 3. Preguntas del propietario pendientes (sin responder)
 
-- **Q-07**: responsable y encargado del tratamiento de los datos de LexVox.
+- **Q-07 (decidido como punto de partida el 2026-12-20)**: el propietario de Mardomingo es el **responsable** del tratamiento y el backend actúa
+  como tal; los proveedores de IA (OpenRouter, Google) son **encargados**, con sus acuerdos de tratamiento de datos. **Pendiente de revisión por un
+  abogado**: no se ha redactado ningún texto legal ni se ha verificado que las condiciones de cada proveedor cubran el encargo.
 - **Q-08**: dirección y fecha de apertura que constan en los documentos legales.
 - **Q-09**: retención de la IP.
