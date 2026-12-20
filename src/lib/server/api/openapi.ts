@@ -29,12 +29,62 @@ export const apiErrorSchema = z
 /** Estado público de la app (E01; BE-FR-48 CA2, BE-FR-77 CA4): la forma de `AppStatusDto`. */
 export const AppStatusSchema = z
 	.object({
+		schemaVersion: z
+			.number()
+			.int()
+			.meta({
+				description: 'Versión del esquema; sube cuando se añaden campos (los existentes no cambian)'
+			}),
 		app: z.object({ id: z.string(), name: z.string() }),
 		minAppVersion: z.string().nullable(),
 		recommendedAppVersion: z.string().nullable(),
 		maintenance: z.object({ active: z.boolean(), message: z.string() }),
-		limits: z.object({ maxAudioSeconds: z.number().int() }),
-		operations: z.record(z.string(), z.object({ timeoutMs: z.number().int() })),
+		limits: z.object({
+			maxAudioSeconds: z.number().int(),
+			requestsPerMinute: z.number().int(),
+			maxConcurrent: z
+				.number()
+				.int()
+				.nullable()
+				.meta({ description: 'null: sin límite de peticiones en vuelo por cuenta' }),
+			maxTextChars: z.number().int(),
+			maxImageMb: z.number().int()
+		}),
+		operations: z.record(
+			z.string(),
+			z.object({
+				timeoutMs: z.number().int(),
+				kind: z.enum(['chat', 'transcription', 'image']),
+				supportsImageInput: z.boolean(),
+				supportsMaxOutputTokens: z.boolean(),
+				maxOutputTokens: z.number().int().nullable(),
+				maxCostMicro: z
+					.number()
+					.int()
+					.meta({ description: 'Coste máximo por petición, en micro-créditos' })
+			})
+		),
+		pricing: z
+			.object({
+				version: z
+					.string()
+					.meta({ description: 'Cambia solo cuando cambia algún precio publicado' }),
+				operations: z.record(
+					z.string(),
+					z.object({
+						kind: z.literal('chat'),
+						inputPerMTokMicro: z.number().int(),
+						outputPerMTokMicro: z.number().int(),
+						roundingMicro: z
+							.number()
+							.int()
+							.meta({
+								description: 'Máximo que puede sumar el redondeo de un cobro, en micro-créditos'
+							})
+					})
+				)
+			})
+			.meta({ description: 'Tarifa derivada del catálogo y del margen; sin modelo ni proveedor' }),
 		links: z.object({
 			register: z.url(),
 			forgotPassword: z.url(),

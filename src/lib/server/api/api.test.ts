@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { ERROR_CODE_LIST, AppError } from '$lib/server/shared/errors';
 import { createFakeLogger, eventsNamed } from '../../../../tests/builders/fake-logger';
 import { makeApiEvent } from '../../../../tests/builders/request-event';
@@ -79,6 +80,42 @@ describe('formato de error 7.1', () => {
 		const body = apiErrorBody('MAINTENANCE', { message: 'Volvemos a las 18:00.' });
 
 		expect(body.error.message).toBe('Volvemos a las 18:00.');
+	});
+});
+
+const apiErrorBodySchema = z.object({
+	error: z.object({ details: z.record(z.string(), z.unknown()) })
+});
+
+describe('Retry-After de los errores transitorios (spec 002, LV-FR-10)', () => {
+	it.each([
+		['REQUEST_IN_PROGRESS', 409, 2],
+		['MAINTENANCE', 503, 300],
+		['SERVICE_LIMITED', 503, 300],
+		['APP_DISABLED', 503, 300]
+	] as const)('%s lleva Retry-After y details.retryAfterSeconds', async (code, status, seconds) => {
+		const response = apiErrorResponse(code);
+		const body = apiErrorBodySchema.parse(await response.json());
+
+		expect(response.status).toBe(status);
+		expect(response.headers.get('retry-after')).toBe(String(seconds));
+		expect(body.error.details).toEqual({ retryAfterSeconds: seconds });
+	});
+
+	it('un mantenimiento con mensaje del administrador también lleva la cabecera', () => {
+		const response = appErrorResponse(
+			new AppError('MAINTENANCE', { message: 'Volvemos a las 18:00.' })
+		);
+
+		expect(response.headers.get('retry-after')).toBe('300');
+	});
+
+	it('el 429 mantiene su propio valor y los demás errores no llevan la cabecera', () => {
+		const limited = appErrorResponse(new AppError('RATE_LIMITED', { retryAfterSeconds: 17 }));
+		const other = apiErrorResponse('PROVIDER_ERROR');
+
+		expect(limited.headers.get('retry-after')).toBe('17');
+		expect(other.headers.get('retry-after')).toBeNull();
 	});
 });
 

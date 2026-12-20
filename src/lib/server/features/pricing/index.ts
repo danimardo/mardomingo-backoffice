@@ -1,6 +1,8 @@
 // API pública de `pricing` (ARCHITECTURE.md §4). Las demás funcionalidades y las rutas solo importan este fichero.
 export {
 	chargeFor,
+	publishedPricingOf,
+	type PublishedPricing,
 	clearManualFx,
 	getCurrentFxRate,
 	previewManualFx,

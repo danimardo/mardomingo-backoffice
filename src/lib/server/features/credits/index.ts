@@ -57,6 +57,7 @@ export { movementRowsOf, type MovementFact };
 import type { EpochMs } from '$lib/shared/time';
 
 export { balanceDto, welcomeDto, type BalanceDto, type WelcomeDto } from './presenters';
+export { balanceReasonOf, type BalanceReason } from './domain/balance-reason';
 export { CREDITS_LOG_EVENTS, type CreditsLogFields } from './events';
 export type {
 	BucketView,

@@ -53,6 +53,9 @@ import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { ChatRequestBody, ChatResponseBody } from './contract';
 import { decideIdempotency, type IdempotencyDecision } from './domain/idempotency';
 import { planAttempts, type PlannedAttempt } from './domain/fallback';
+import { contentRejectionOf } from './domain/content-rejection';
+import { effectiveOutputCap } from './domain/output-cap';
+import { reserveRejection } from './balance-details';
 import {
 	charCountOf,
 	checkChatInput,
@@ -457,8 +460,22 @@ export async function runChat(
 			body.operation,
 			check.code === 'PAYLOAD_TOO_LARGE' ? 'payload_too_large' : 'validation',
 			check.code,
-			{ field: check.field }
+			{
+				field: check.field,
+				...(check.maxChars !== undefined ? { maxChars: check.maxChars } : {}),
+				...(check.maxMb !== undefined ? { maxMb: check.maxMb } : {})
+			}
 		);
+	}
+
+	// Tope de salida de la petición (LV-FR-05): nunca por encima del de la operación.
+	const outputCap = effectiveOutputCap({
+		requested: body.maxOutputTokens,
+		operationCap: eop.maxOutputTokens,
+		defaultCap: DEFAULT_MAX_OUTPUT_TOKENS
+	});
+	if (!outputCap.ok) {
+		reject(deps, body.operation, 'validation', 'VALIDATION_ERROR', { field: outputCap.field });
 	}
 
 	let messages: readonly ChatMessage[];
@@ -475,8 +492,13 @@ export async function runChat(
 			reject(deps, body.operation, 'validation', 'VALIDATION_ERROR', { field: variables.field });
 		}
 		messages = renderTemplate(template.messages, values, defs);
-		if (!checkMessageSizes(messages, view.limits).ok) {
-			reject(deps, body.operation, 'payload_too_large', 'PAYLOAD_TOO_LARGE', { field: 'messages' });
+		const rendered = checkMessageSizes(messages, view.limits);
+		if (!rendered.ok) {
+			reject(deps, body.operation, 'payload_too_large', 'PAYLOAD_TOO_LARGE', {
+				field: 'messages',
+				...(rendered.maxChars !== undefined ? { maxChars: rendered.maxChars } : {}),
+				...(rendered.maxMb !== undefined ? { maxMb: rendered.maxMb } : {})
+			});
 		}
 		responseFormat = template.responseFormat ?? undefined;
 		tools = template.tools?.tools;
@@ -501,7 +523,7 @@ export async function runChat(
 					imageCount: imageCountOf(messages),
 					charsPerToken: numberSetting(deps, 'chars_per_token_estimate'),
 					imageTokens: numberSetting(deps, 'image_input_token_estimate'),
-					maxOutputTokens: eop.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+					maxOutputTokens: outputCap.reserveTokens,
 					models: prices
 				})
 			: op.estimatedMaxCostMicroUsd;
@@ -551,14 +573,8 @@ export async function runChat(
 	if (!reserved.ok) {
 		// El rechazo por saldo lo registra `credits` (`credits.hold.rejected`); el contrato no lo lista como rechazo de ai.
 		const failure = reserved.outcome;
-		const details =
-			failure.reason === 'insufficient_balance'
-				? { requiredMicro: failure.requiredMicro, availableMicro: failure.availableMicro }
-				: {};
-		throw new AppError(
-			failure.reason === 'daily_free_limit' ? 'DAILY_FREE_LIMIT_REACHED' : 'INSUFFICIENT_BALANCE',
-			details
-		);
+		const rejection = reserveRejection(failure);
+		throw new AppError(rejection.code, rejection.details);
 	}
 	deps.logger.emit('ai.operation.started', { operationId, operation: body.operation });
 
@@ -568,7 +584,7 @@ export async function runChat(
 	try {
 		result = await callProvider(deps, ctx, operationId, eop, {
 			messages,
-			maxTokens: eop.maxOutputTokens,
+			maxTokens: outputCap.providerMaxTokens ?? null,
 			temperature: op.temperatureMilli / 1000,
 			responseFormat,
 			tools,
@@ -646,11 +662,12 @@ export async function settleFlagged(
 	holdId: string | null,
 	now: EpochMs
 ): Promise<never> {
+	const rejection = contentRejectionOf();
 	immediateTransaction(deps.db, (tx) => {
 		updateOperation(tx, operationId, {
 			status: 'provider_error',
 			flagged: true,
-			errorCode: 'PROVIDER_ERROR',
+			errorCode: rejection.code,
 			completedAt: now
 		});
 	});
@@ -665,7 +682,7 @@ export async function settleFlagged(
 			detail: String(count)
 		});
 	}
-	throw new AppError('PROVIDER_ERROR');
+	throw new AppError(rejection.code, rejection.details);
 }
 
 /** Todos los intentos fallaron: sin cobro, reserva liberada, y el error genérico que ve el cliente. */
@@ -942,7 +959,8 @@ async function settleOk(
 			reservedMicro: view.reservedMicro,
 			availableMicro: view.availableMicro,
 			debtMicro: view.debtMicro
-		}
+		},
+		usage: { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }
 	};
 }
 

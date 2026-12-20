@@ -70,7 +70,9 @@ export const ChatRequestBody = z.strictObject({
 	variables: z.record(VariableName, z.string().max(2_000_000)).optional(),
 	response_format: ResponseFormat.optional(),
 	tools: z.array(Tool).min(1).optional(),
-	tool_choice: ToolChoice.optional()
+	tool_choice: ToolChoice.optional(),
+	/** Tope de salida opcional (spec 002, LV-FR-05): la reserva usa la entrada real más este valor. Máximo: el de la operación. */
+	maxOutputTokens: z.number().int().min(1).optional()
 });
 export type ChatRequestBody = z.infer<typeof ChatRequestBody>;
 
@@ -92,6 +94,8 @@ export interface ChatResponseBody {
 		readonly availableMicro: number;
 		readonly debtMicro: number;
 	};
+	/** Consumo en tokens de la petición (spec 002, LV-FR-09). Opcional para el cliente; nunca revela el modelo. */
+	readonly usage?: { readonly inputTokens: number; readonly outputTokens: number };
 }
 
 /** Lee la cabecera opcional de idempotencia. Un valor que no es UUID es un error de validación del campo. */

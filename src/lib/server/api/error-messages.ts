@@ -26,6 +26,8 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, () => string>> = Object.
 	RATE_LIMITED: m.errors_rate_limited,
 	LOGIN_TEMPORARILY_LOCKED: m.errors_login_temporarily_locked,
 	INTERNAL_ERROR: m.errors_internal_error,
+	CONTENT_REJECTED: m.errors_content_rejected,
+	VOICE_UNAVAILABLE: m.errors_voice_unavailable,
 	PROVIDER_ERROR: m.errors_provider_error,
 	TRANSCRIPTION_FAILED: m.errors_transcription_failed,
 	MAINTENANCE: m.errors_maintenance,
