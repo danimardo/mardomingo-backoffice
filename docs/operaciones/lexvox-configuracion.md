@@ -193,4 +193,6 @@ Qué cambiar y cuándo (decisiones de Economía, no de código):
   debajo del coste real desde esa fecha. Hay que revisarla en cuanto cambie.
 - El ajuste de OpenAI es correcto para `tts-1`; para `gpt-4o-mini-tts` hay que medir los tokens de audio por segundo.
 - `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` figuran como obsoletos con apagado previsto el 2027-01-06: decidir el modelo antes de activar.
-- El margen lo fija la comisión del proveedor (`provider_fee_pct_gemini` y `provider_fee_pct_openai`, hoy 0). Ver la pregunta pendiente al propietario.
+- El precio al usuario es el coste × el margen (`margin_global`, hoy **2,0**, o el margen propio de la operación); no lo fija la comisión del
+  proveedor. `provider_fee_pct_gemini` y `provider_fee_pct_openai` (0) son el recargo que el propio proveedor añadiría al coste, y las dos
+  APIs directas no lo cobran. Con 2,0, un podcast de 100.000 caracteres cuesta al usuario unos 3–4 USD frente a 1,5–2 USD de coste.
