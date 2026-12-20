@@ -29,12 +29,9 @@ export const apiErrorSchema = z
 /** Estado público de la app (E01; BE-FR-48 CA2, BE-FR-77 CA4): la forma de `AppStatusDto`. */
 export const AppStatusSchema = z
 	.object({
-		schemaVersion: z
-			.number()
-			.int()
-			.meta({
-				description: 'Versión del esquema; sube cuando se añaden campos (los existentes no cambian)'
-			}),
+		schemaVersion: z.number().int().meta({
+			description: 'Versión del esquema; sube cuando se añaden campos (los existentes no cambian)'
+		}),
 		app: z.object({ id: z.string(), name: z.string() }),
 		minAppVersion: z.string().nullable(),
 		recommendedAppVersion: z.string().nullable(),
@@ -75,12 +72,9 @@ export const AppStatusSchema = z
 						kind: z.literal('chat'),
 						inputPerMTokMicro: z.number().int(),
 						outputPerMTokMicro: z.number().int(),
-						roundingMicro: z
-							.number()
-							.int()
-							.meta({
-								description: 'Máximo que puede sumar el redondeo de un cobro, en micro-créditos'
-							})
+						roundingMicro: z.number().int().meta({
+							description: 'Máximo que puede sumar el redondeo de un cobro, en micro-créditos'
+						})
 					})
 				)
 			})

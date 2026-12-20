@@ -62,7 +62,16 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	};
 };
 
-const FIELDS = ['appId', 'nivel', 'mensaje', 'enlace', 'inicio', 'fin', 'minVersion', 'maxVersion'];
+const FIELDS = Object.freeze([
+	'appId',
+	'nivel',
+	'mensaje',
+	'enlace',
+	'inicio',
+	'fin',
+	'minVersion',
+	'maxVersion'
+]);
 
 /** Lo escrito en el formulario, con prefijo del formulario (`crear.` o `guardar.`), para repintarlo sin JavaScript tras un fallo (UXEF FORM-005). */
 function valuesOf(form: FormData, prefix: 'crear' | 'guardar'): Record<string, string> {
