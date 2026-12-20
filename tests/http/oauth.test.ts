@@ -98,7 +98,7 @@ beforeEach(() => {
 });
 
 describe('GET /autorizar', () => {
-	it('con una petición válida crea la solicitud y redirige 303 a /autorizar/<id> sin el desafío en la URL', async () => {
+	it('[BE-FR-98/CA1] con una petición válida crea la solicitud[BE-FR-98/CA1]  y redirige 303 a /autorizar/<id> sin el desafío en la URL', async () => {
 		const before = authorizations();
 		const result = await authorize(query());
 
@@ -136,7 +136,7 @@ describe('GET /autorizar', () => {
 		expect(authorizations()).toBe(before);
 	});
 
-	it('con el flujo desactivado en la app responde igual: nada se crea', async () => {
+	it('[BE-FR-98/CA1] con el flujo desactivado en la app responde igual: nada se crea', async () => {
 		setOverrides('{}');
 		try {
 			const before = authorizations();
@@ -149,7 +149,7 @@ describe('GET /autorizar', () => {
 		}
 	});
 
-	it('la solicitud 21 de la misma IP en un minuto responde 429 con Retry-After', async () => {
+	it('[BE-FR-100/CA1] la solicitud 21 de la misma IP en un minuto responde 429 con Retry-After', async () => {
 		const ip = '203.0.113.50';
 		for (let i = 0; i < 20; i += 1) await authorize(query(), ip);
 		const result = await authorize(query(), ip);
@@ -284,7 +284,7 @@ function approvedGrant(): { code: string; verifier: string } {
 }
 
 describe('POST /api/v1/auth/token', () => {
-	it('canjea un código válido por una sesión de app que sirve en /me, y no se puede reutilizar', async () => {
+	it('[BE-FR-99/CA1] [BE-FR-99/CA2] canjea un código válido por una sesión de app que sirve en /me, y no se puede reutilizar', async () => {
 		const grant = approvedGrant();
 		const body = tokenBody({ code: grant.code, code_verifier: grant.verifier });
 
@@ -384,7 +384,7 @@ describe('POST /api/v1/auth/token', () => {
 		expect(result.status).toBe(405);
 	});
 
-	it('el canje fallido 11 de la misma IP y app responde 429 con Retry-After', async () => {
+	it('[BE-FR-100/CA1] el canje fallido 11 de la misma IP y app responde 429 con Retry-After', async () => {
 		const ip = { 'x-forwarded-for': '203.0.113.60' };
 		for (let i = 0; i < 10; i += 1) {
 			expect(errorOf((await redeem(tokenBody(), ip)).text).code).toBe('INVALID_GRANT');
@@ -411,7 +411,7 @@ describe('compatibilidad de /auth/login con el flujo activado y desactivado (T03
 			body: JSON.stringify({ email: 'nadie@ejemplo.es', password: 'contraseña-mal-escrita' })
 		});
 
-	it('responde lo mismo con el flujo activado que con el flujo desactivado', async () => {
+	it('[BE-FR-99/CA3] responde lo mismo con el flujo activado que con el flujo desactivado', async () => {
 		const enabled = await login();
 		setOverrides('{}');
 		try {

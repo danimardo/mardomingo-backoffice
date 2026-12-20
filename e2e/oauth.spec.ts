@@ -74,7 +74,7 @@ async function redeem(
 }
 
 test.describe('con JavaScript', () => {
-	test('@critical iniciar sesión desde la app: entrar, confirmar y canjear el código (SC-001)', async ({
+	test('@critical [BE-FR-98/CA2] [BE-FR-99/CA1] iniciar sesión desde la app: entrar, confirmar y canjear el código (SC-001)', async ({
 		page,
 		request,
 		baseURL
@@ -237,7 +237,7 @@ test.describe('sin JavaScript', () => {
 	});
 });
 
-test('@critical crear cuenta desde la app: registro, verificación del email y canje (SC-002)', async ({
+test('@critical [BE-FR-98/CA3] crear cuenta desde la app: registro, verificación del email y canje (SC-002)', async ({
 	page,
 	request,
 	baseURL

@@ -128,7 +128,7 @@ function rows() {
 }
 
 describe('inicio de la autorización (T013, T029)', () => {
-	it('crea una solicitud pendiente y guarda solo el resumen del identificador', () => {
+	it('[BE-FR-98/CA1] crea una solicitud pendiente y guarda solo el resumen del identificador', () => {
 		const started = start();
 		const [row] = rows();
 		expect(row).toMatchObject({ status: 'pending', intent: 'login', appId: SEEDED_APP_ID });
@@ -210,7 +210,7 @@ describe('inicio de la autorización (T013, T029)', () => {
 });
 
 describe('confirmación (T014, T022, T024–T027)', () => {
-	it('«Permitir» devuelve el retorno con código y state, y guarda solo el resumen del código', () => {
+	it('[BE-FR-98/CA2] «Permitir» devuelve el retorno con código y state, y guarda solo el resumen del código', () => {
 		const flow = authorize({ state: 'estado-0123456789' });
 		expect(flow.target.origin + flow.target.pathname).toBe('http://127.0.0.1:49731/callback');
 		expect(flow.code).toMatch(/^[A-Za-z0-9_-]{43}$/);
@@ -265,7 +265,7 @@ describe('confirmación (T014, T022, T024–T027)', () => {
 		expect(rows()[0]).toMatchObject({ status: 'pending', codeHash: null });
 	});
 
-	it('una cuenta bloqueada no obtiene código', () => {
+	it('[BE-FR-98/CA3] una cuenta bloqueada no obtiene código', () => {
 		blockAccount(fixture.config, { userId, reason: 'chargeback' });
 		const started = start();
 		expect(approve(started)).toEqual({ kind: 'rejected', reason: 'blocked' });
@@ -303,7 +303,7 @@ describe('confirmación (T014, T022, T024–T027)', () => {
 });
 
 describe('canje correcto (T015, T035)', () => {
-	it('devuelve la misma respuesta que /auth/login y una sesión de app válida', async () => {
+	it('[BE-FR-99/CA1] devuelve la misma respuesta que /auth/login y una sesión de app válida', async () => {
 		const flow = authorize();
 		const issued = redeem(flow);
 		const login = await accounts.loginFromApp(appLogin());
@@ -362,7 +362,7 @@ describe('rechazos del canje (T030, T031)', () => {
 		expectGrantError(() => redeem({ ...flow, code: 'A'.repeat(43) }));
 	});
 
-	it('el código repetido falla y revoca la sesión emitida con él', async () => {
+	it('[BE-FR-99/CA2] el código repetido falla y revoca la sesión emitida con él', async () => {
 		const flow = authorize();
 		const first = redeem(flow);
 		expectGrantError(() => redeem(flow));
@@ -492,7 +492,7 @@ describe('límites (T032)', () => {
 		).toBe('started');
 	});
 
-	it('el umbral sale del ajuste y no de una constante', () => {
+	it('[BE-FR-100/CA1] el umbral sale del ajuste y no de una constante', () => {
 		db().update(authRateLimits).set({ count: 0 }).run();
 		fixture.database.sqlite
 			.prepare("UPDATE settings SET value = '5' WHERE key = 'oauth_authorize_per_ip_minute'")
@@ -537,7 +537,7 @@ describe('límites (T032)', () => {
 });
 
 describe('sin secretos en los registros (T033)', () => {
-	it('ningún evento del flujo completo ni de los rechazos contiene código, state, verificador, token ni retorno', () => {
+	it('[BE-FR-100/CA2] ningún evento del flujo completo ni de los rechazos contiene código, state, verificador, token ni retorno', () => {
 		const flow = authorize({ state: 'estado-secreto-0123456789' });
 		const issued = redeem(flow);
 		invalidGrant(() => redeem(flow));

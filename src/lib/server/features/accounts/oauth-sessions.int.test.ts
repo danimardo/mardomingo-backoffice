@@ -146,7 +146,7 @@ describe('revocación y borrado (T036)', () => {
 		expect(await accounts.readSession(bearer(issued.token))).toBeNull();
 	});
 
-	it('el borrado de la cuenta cierra la sesión y elimina sus autorizaciones', async () => {
+	it('[BE-FR-99/CA2] el borrado de la cuenta cierra la sesión y elimina sus autorizaciones', async () => {
 		const issued = browserSession();
 		expect(fixture.database.db.select().from(oauthAuthorizations).all()).toHaveLength(1);
 
@@ -169,7 +169,7 @@ describe('revocación y borrado (T036)', () => {
 });
 
 describe('purga de las autorizaciones (T038)', () => {
-	it('la retención diaria borra las de más de 24 h en cualquier estado y conserva las recientes', () => {
+	it('[BE-FR-100/CA2] la retención diaria borra las de más de 24 h en cualquier estado y conserva las recientes', () => {
 		browserSession();
 		const db = fixture.database.db;
 		const base = {

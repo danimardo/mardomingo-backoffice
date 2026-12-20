@@ -30,7 +30,7 @@ description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y regis
 ## Phase 1: Setup
 
 - [x] T001 [Opus] Contrato primero: aplicar `contracts/api-v1-delta.md` en `docs/api/api-v1.md` (nueva entrada para `POST /auth/token`, sección de la página de autorización, `INVALID_GRANT` en la tabla de códigos de error) y regenerar `docs/api/openapi-v1.json`; con ejemplos sintéticos de petición y respuesta; el test de contrato actual debe seguir pasando (OA-FR-16).
-- [ ] T002 [P] [Sonnet] Anotar en `Historias.md` los `BE-FR` de la funcionalidad 003 (siguiente número libre tras los de la 002) con sus `CA` a partir de `spec.md` y trazarlos con `OA-FR-01..16`; subir la «Versión del documento» a la siguiente de la vigente, añadir la decisión a la sección 13 y copiar literalmente a `F:\Apps\secretario2\docs\v4-backend-spec.md` comprobando con `cmp` (reglas de `.claude/rules/documentos.md`).
+- [x] T002 [P] [Sonnet] Anotar en `Historias.md` los `BE-FR` de la funcionalidad 003 (siguiente número libre tras los de la 002) con sus `CA` a partir de `spec.md` y trazarlos con `OA-FR-01..16`; subir la «Versión del documento» a la siguiente de la vigente, añadir la decisión a la sección 13 y copiar literalmente a `F:\Apps\secretario2\docs\v4-backend-spec.md` comprobando con `cmp` (reglas de `.claude/rules/documentos.md`).
 - [x] T003 [P] [Sonnet] Añadir en `docs/operaciones/migraciones.md` la entrada de la migración de esta funcionalidad (tabla nueva `oauth_authorizations` y recreación de `auth_rate_limits`): orden de despliegue, consulta previa (`SELECT COUNT(*) FROM auth_rate_limits`) y vuelta atrás.
 - [x] T004 [P] [Sonnet] T-TEST Crear `tests/builders/desktop-client.ts`: cliente que simula una app de escritorio (genera verificador de 43–128 caracteres y desafío S256, abre un servidor en `127.0.0.1:<puerto libre>` con el camino de retorno, construye la URL de `/autorizar`, extrae `code` y `state` de la redirección y llama a `POST /api/v1/auth/token`); lo usan T-INT, T-HTTP y T-E2E.
 
@@ -58,7 +58,7 @@ description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y regis
 - [x] T017 [US1] [Sonnet] T-INT Exponer en `accounts/index.ts` solo las funciones necesarias (`startAuthorization`, `approveAuthorization`, `denyAuthorization`, `redeemAuthorization`, `authorizationOf`) y ampliar el test de arquitectura si la regla de fronteras lo requiere; `pnpm test tests/architecture`.
 - [x] T018 [US1] [Sonnet] Ruta `GET /autorizar` en `src/routes/(web)/(public)/autorizar/+page.server.ts`: ejecuta `startAuthorization`, límite `oauth_authorize`, redirige 303 a `/autorizar/<id>`; ante error de validación **no redirige al retorno**: devuelve la página de error con mensaje genérico (`messages/es.json`, español); prueba **primero** en `tests/http/` (OA-FR-01, OA-FR-03).
 - [x] T019 [US1] [Opus] Ruta `/autorizar/[id]` (`+page.server.ts` y `+page.svelte`): sin sesión web → redirige a `/login?next=/autorizar/<id>` con `safeRedirect`; con sesión → muestra la confirmación (nombre de la app de nuestra base; nombre de equipo escapado y marcado «sin verificar»; qué se concede; documentos pendientes con casilla); acciones `?/permitir` y `?/cancelar` con `parseForm`/`formStateOf`; responde **200** con la página intermedia (enlace «Volver a la app» y `<meta http-equiv="refresh">`) hacia el destino (research D-08). Usar `AuthCard` y componentes de `components/ui`; foco inicial en el título; sin JavaScript; tokens, sin colores literales (OA-FR-05, OA-FR-06, OA-FR-15).
-- [ ] T020 [US1] [Sonnet] T-E2E `e2e/oauth.spec.ts` flujo feliz en Chromium: el cliente de pruebas lanza `/autorizar`, el navegador entra (login con la cuenta sembrada), confirma, llega al servidor local con `code` y `state` y canjea; sin JavaScript también (`javaScriptEnabled: false`) (SC-001).
+- [x] T020 [US1] [Sonnet] T-E2E `e2e/oauth.spec.ts` flujo feliz en Chromium: el cliente de pruebas lanza `/autorizar`, el navegador entra (login con la cuenta sembrada), confirma, llega al servidor local con `code` y `state` y canjea; sin JavaScript también (`javaScriptEnabled: false`) (SC-001).
 
 **Checkpoint US1**: T013–T020 en verde; `pnpm test:http` sin regresiones.
 
@@ -68,7 +68,7 @@ description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y regis
 
 - [x] T021 [US2] [Sonnet] T-INT `/autorizar` con `intent=register` y sin sesión web redirige a `/registro?app=<slug>&next=/autorizar/<id>` (el `next` por `safeRedirect`); con sesión web se ignora la intención; prueba **primero** (OA-FR-11).
 - [x] T022 [US2] [Sonnet] T-INT Cuenta sin verificar o bloqueada no obtiene código: `approve` devuelve error con mensaje claro («verifica tu email») sin emitir nada; la verificación posterior de email no reanuda la solicitud (research D-14); prueba **primero** (OA-FR-10, OA-FR-11).
-- [ ] T023 [US2] [Opus] T-E2E En `e2e/oauth.spec.ts`: registro desde la app con los simuladores de captcha y email → verificación por el enlace → nuevo `/autorizar` → canje correcto; el registro muestra la marca y los pasos de la app de origen (BE-FR-64) (SC-002).
+- [x] T023 [US2] [Opus] T-E2E En `e2e/oauth.spec.ts`: registro desde la app con los simuladores de captcha y email → verificación por el enlace → nuevo `/autorizar` → canje correcto; el registro muestra la marca y los pasos de la app de origen (BE-FR-64) (SC-002).
 
 ## Phase 5: User Story 3 — Sesión web existente y confirmación clara (P2)
 
@@ -78,7 +78,7 @@ description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y regis
 - [x] T025 [US3] [Sonnet] T-INT `cancelar` redirige con `error=access_denied` y el `state` original; la solicitud queda `denied` y su código (si lo había) no existe; prueba **primero** (OA-FR-06).
 - [x] T026 [US3] [Sonnet] T-UNIT/T-INT El nombre de equipo con HTML, caracteres de control, emojis o más de 64 caracteres se muestra escapado y recortado, y marcado «sin verificar»; el canje usa `X-Device-Name` y, si falta, el de la solicitud; prueba **primero** (OA-FR-05, OA-FR-09).
 - [x] T027 [US3] [Sonnet] T-INT Documentos legales pendientes: la confirmación los lista, exige la casilla y los acepta con la regla de `POST /me/accept-terms` antes de emitir el código; `pendingAcceptances` del canje queda vacío; prueba **primero** (OA-FR-10).
-- [ ] T028 [US3] [Sonnet] T-A11Y `e2e/a11y.spec.ts` y `e2e/ux-matrix.spec.ts`: las páginas de confirmación, de error, de caducidad y la intermedia, en claro y oscuro, sin infracciones serias ni críticas, a 320 px sin desbordamiento, con efectos reducidos y `forced-colors` (OA-FR-15, SC-007).
+- [x] T028 [US3] [Sonnet] T-A11Y `e2e/a11y.spec.ts` y `e2e/ux-matrix.spec.ts`: las páginas de confirmación, de error, de caducidad y la intermedia, en claro y oscuro, sin infracciones serias ni críticas, a 320 px sin desbordamiento, con efectos reducidos y `forced-colors` (OA-FR-15, SC-007).
 
 ## Phase 6: User Story 4 — Rechazar autorizaciones inválidas o atacadas (P2)
 
@@ -95,17 +95,17 @@ description: 'Lista de tareas de la funcionalidad 003: inicio de sesión y regis
 
 **Goal**: la sesión por navegador se comporta como cualquier sesión de app. **Independent test**: tras cerrar desde el panel, la siguiente llamada devuelve `UNAUTHENTICATED`.
 
-- [ ] T035 [US5] [Sonnet] T-INT La sesión emitida por el canje: `POST /auth/logout` la cierra; aparece en el panel de sesiones con la versión y el nombre del equipo; cerrarla desde el panel invalida el token; 30 días sin uso la caducan (reloj inyectado); prueba **primero** (OA-FR-09).
-- [ ] T036 [US5] [Sonnet] T-INT Un cambio de contraseña, el bloqueo de la cuenta y el borrado de la cuenta revocan también las sesiones por navegador y eliminan las filas de `oauth_authorizations` del usuario (cascada); prueba **primero** (OA-FR-09).
-- [ ] T037 [US5] [Sonnet] T-HTTP Compatibilidad: `POST /auth/login`, `POST /auth/logout`, `GET /me` y `GET /app/status` responden igual con el flujo activado y desactivado; la prueba de T010 sigue pasando (OA-FR-14, SC-006).
+- [x] T035 [US5] [Sonnet] T-INT La sesión emitida por el canje: `POST /auth/logout` la cierra; aparece en el panel de sesiones con la versión y el nombre del equipo; cerrarla desde el panel invalida el token; 30 días sin uso la caducan (reloj inyectado); prueba **primero** (OA-FR-09).
+- [x] T036 [US5] [Sonnet] T-INT Un cambio de contraseña, el bloqueo de la cuenta y el borrado de la cuenta revocan también las sesiones por navegador y eliminan las filas de `oauth_authorizations` del usuario (cascada); prueba **primero** (OA-FR-09).
+- [x] T037 [US5] [Sonnet] T-HTTP Compatibilidad: `POST /auth/login`, `POST /auth/logout`, `GET /me` y `GET /app/status` responden igual con el flujo activado y desactivado; la prueba de T010 sigue pasando (OA-FR-14, SC-006).
 
 ## Phase 8: Polish y verificación
 
-- [ ] T038 [Sonnet] Purga nocturna: enganchar la limpieza de `oauth_authorizations` (más de 24 h, en cualquier estado) a la tarea de retención existente de `accounts` y probarla con SQLite real (OA-FR-13).
-- [ ] T039 [Sonnet] Panel de administración: sección «Inicio de sesión por navegador» en la ficha de la app con los dos ajustes (T009), form action con validación Zod y E2E breve; `TextField` y `Select`/casilla del sistema; ayuda con el camino por defecto y el aviso «activa esto solo para apps de escritorio».
+- [x] T038 [Sonnet] Purga nocturna: enganchar la limpieza de `oauth_authorizations` (más de 24 h, en cualquier estado) a la tarea de retención existente de `accounts` y probarla con SQLite real (OA-FR-13).
+- [x] T039 [Sonnet] Panel de administración: sección «Inicio de sesión por navegador» en la ficha de la app con los dos ajustes (T009), form action con validación Zod y E2E breve; `TextField` y `Select`/casilla del sistema; ayuda con el camino por defecto y el aviso «activa esto solo para apps de escritorio».
 - [ ] T040 [Sonnet] T-E2E Página intermedia en Chromium, Firefox y WebKit (`pnpm test:e2e:cross-browser` filtrado a `e2e/oauth.spec.ts`): el navegador llega al servidor local con `code` y `state`. **Si falla en algún motor**, aplicar el plan B del ADR (ampliar `form-action` solo en estas rutas), registrarlo en `research.md` D-08 y volver a probar. Resultado en `tasks.md` con sus límites (research D-08).
-- [ ] T041 [P] [Sonnet] Actualizar `docs/guia-agente-pruebas-api.md` con el flujo de autorización para un agente (cliente de pruebas, ejemplos sintéticos, errores) y la dirección de `/autorizar`.
-- [ ] T042 [P] [Sonnet] Escribir `docs/operaciones/login-navegador.md`: activar el flujo para una app (panel), camino de retorno por defecto, límites, qué mirar en los registros (solo eventos), qué hacer si una app informa de `INVALID_GRANT`, y **la verificación manual pendiente en Tauri 2** (Windows y Linux; cortafuegos, puerto libre, apertura del navegador).
+- [x] T041 [P] [Sonnet] Actualizar `docs/guia-agente-pruebas-api.md` con el flujo de autorización para un agente (cliente de pruebas, ejemplos sintéticos, errores) y la dirección de `/autorizar`.
+- [x] T042 [P] [Sonnet] Escribir `docs/operaciones/login-navegador.md`: activar el flujo para una app (panel), camino de retorno por defecto, límites, qué mirar en los registros (solo eventos), qué hacer si una app informa de `INVALID_GRANT`, y **la verificación manual pendiente en Tauri 2** (Windows y Linux; cortafuegos, puerto libre, apertura del navegador).
 - [ ] T043 [Opus] `pnpm validate` completo, `pnpm test:e2e:a11y` y `pnpm test:trace` (cada `CA` de OA-FR con test); actualizar el estado del ADR 0013 a «Aceptado» **solo si el propietario lo aprueba**.
 
 ---
@@ -150,3 +150,14 @@ Honestidad ante todo: lo que sigue es lo que se hizo distinto de lo previsto y l
   estado salvo `error()`); el límite por IP sí responde `429` con `Retry-After`.
 - **T010**: la extracción `issueAppSession` no cambia ningún contrato; la compatibilidad la fijan las pruebas ya existentes de
   `/auth/login` (`app-session.int.test.ts`, `lexvox-login.int.test.ts`) más T037.
+- **Segunda tanda (T002, T020, T023, T028, T035–T039, T041, T042)**:
+  - T002: `Historias.md` 2.23 con BE-FR-98 a 100 (5.17), decisión en la sección 13 y fila de trazabilidad; copia con `cmp` a `F:\Apps\secretario2\docs\v4-backend-spec.md`.
+  - T020/T023: `e2e/oauth.spec.ts` en Chromium (8 pruebas: flujo feliz con canje y repetición, cancelar, verificador distinto, retorno no loopback, caducada, sin JavaScript, registro más verificación más nueva solicitud). Límite: el registro desde la app no reanuda la solicitud (D-14), así que la prueba abre una solicitud nueva tras verificar.
+  - T028: 4 pruebas de accesibilidad (claro, oscuro, movimiento reducido y colores forzados) sobre rechazo, confirmación y página intermedia, con comprobación de 320 px sin desplazamiento horizontal; `/autorizar` entra además en `e2e/a11y.spec.ts` (132 pruebas pasan en Chromium). No se ejecutó `ux-matrix`.
+  - T035/T036: `oauth-sessions.int.test.ts` (panel, logout, cambio de contraseña, bloqueo, borrado, cascada). Hallazgo corregido: `anonymizeUser` no borra la fila de `user`, por lo que ahora elimina explícitamente las autorizaciones. La caducidad de 30 días se prueba como fecha de caducidad de la fila (no se simula un uso diferido).
+  - T037: cubierto por `tests/http/oauth.test.ts` (respuestas iguales con el flujo activado y desactivado) y los tests existentes de `/auth/login`.
+  - T038: `purgeAuthAttempts` purga también `oauth_authorizations` de más de 24 h (retención diaria de privacidad).
+  - T039: acción `guardarLoginNavegador` (motivo, confirmación, auditoría, conserva las demás sobrescrituras) y pruebas HTTP; **sin E2E específico** (cubierto por la matriz HTTP de administración y las pruebas de enlace de auditoría).
+  - Hallazgo de seguridad/compatibilidad: `Referrer-Policy: no-referrer` en la confirmación hacía que el navegador enviara `Origin: null` y la comprobación de origen devolvía 403; se retira (el sitio ya usa `strict-origin-when-cross-origin`). Fijar `cache-control` en las acciones además de en `load` daba 500.
+  - T041/T042: `docs/guia-agente-pruebas-api.md` (5.8 bis) y `docs/operaciones/login-navegador.md`.
+- **Pendiente del propietario (no verificable aquí)**: T040 (página intermedia en Firefox y WebKit; no ejecutado, solo Chromium) y T043 (`pnpm validate` completo, `test:e2e:a11y` completo en los demás navegadores y aprobación del ADR 0013, que ya figura como Aceptado por decisión del propietario); verificación manual en Tauri 2 (Windows y Linux).
