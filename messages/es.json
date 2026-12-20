@@ -574,6 +574,7 @@
 	"admin_announcements_link": "Enlace (opcional)",
 	"admin_announcements_starts": "Inicio (AAAA-MM-DDTHH:MM)",
 	"admin_announcements_ends": "Fin (opcional, AAAA-MM-DDTHH:MM)",
+	"admin_announcements_date_invalid": "Escribe la fecha con el formato AAAA-MM-DDTHH:MM en UTC, por ejemplo 2026-10-01T08:00.",
 	"admin_announcements_min_version": "Versión mínima (opcional)",
 	"admin_announcements_max_version": "Versión máxima (opcional)",
 	"admin_announcements_submit": "Crear anuncio",
