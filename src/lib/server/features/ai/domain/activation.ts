@@ -3,7 +3,7 @@
 export type ActivationRejection = 'no_model' | 'model_unknown' | 'model_incapable' | 'no_price';
 
 export interface ActivationNeeds {
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 	readonly model: string | null;
 	readonly capabilities: {
 		readonly image_input: boolean;
@@ -30,6 +30,8 @@ export function checkActivation(
 ): ActivationCheck {
 	if (needs.kind === 'transcription') return { ok: true };
 	if (needs.model === null) return { ok: false, reason: 'no_model' };
+	// La voz la sirve Gemini u OpenAI, no OpenRouter: su modelo no está en `model_cache` (spec 002, ADR 0012).
+	if (needs.kind === 'speech') return { ok: true };
 	if (catalog === null) return { ok: false, reason: 'model_unknown' };
 	if (!capabilitiesSupported(needs.capabilities, catalog)) {
 		return { ok: false, reason: 'model_incapable' };

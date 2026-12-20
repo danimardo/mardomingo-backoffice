@@ -30,23 +30,30 @@ export interface PricedOperationRow {
 	readonly appName: string;
 	readonly key: string;
 	readonly name: string;
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
+	/** Proveedor de una operación de voz; `null` en las demás. */
+	readonly speechProvider: 'gemini' | 'openai' | null;
 }
 
 /** Operaciones activas de apps activas, por app y por nombre: las que aparecen en los precios orientativos (W03). */
 export function activeOperationsForPrices(db: Pick<Db, 'select'>): PricedOperationRow[] {
-	return db
+	const rows = db
 		.select({
 			operationId: appOperations.id,
 			appId: apps.id,
 			appName: apps.name,
 			key: appOperations.key,
 			name: appOperations.name,
-			kind: appOperations.kind
+			kind: appOperations.kind,
+			speechConfig: appOperations.speechConfig
 		})
 		.from(appOperations)
 		.innerJoin(apps, eq(apps.id, appOperations.appId))
 		.where(and(eq(apps.status, 'active'), eq(appOperations.active, true)))
 		.orderBy(asc(apps.name), asc(appOperations.name))
 		.all();
+	return rows.map(({ speechConfig, ...row }) => ({
+		...row,
+		speechProvider: speechConfig?.provider ?? null
+	}));
 }

@@ -8,6 +8,7 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { openDatabase, type OpenedDatabase } from './client';
+import { applyMigrations } from './migrate';
 
 let dir: string;
 let opened: OpenedDatabase | undefined;
@@ -354,5 +355,107 @@ describe('T447 (C-56): la migración 0020 borra `settings.fx_usd_eur`, que ya no
 			migrate(open.db, { migrationsFolder: 'drizzle' });
 		}).not.toThrow();
 		expect(settingKeys(open)).toEqual(['max_debt']);
+	});
+});
+
+describe('T038 (spec 002, fase 3): la migración 0021 admite la voz sin perder operaciones ni catálogo', () => {
+	function seedBefore(open: OpenedDatabase): void {
+		insertApp(open, 'lexvox', { categories: {} });
+		open.sqlite.exec(`
+			INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000);
+			INSERT INTO app_operations (id, app_id, key, name, kind, model, max_cost_micro, timeout_ms, capabilities, active, created_at, updated_at)
+			VALUES ('aop1', 'app_lexvox', 'translate_eco', 'Traducir', 'chat', 'm/modelo', 1000, 180000,
+			        '{"image_input":false,"structured_output":false,"tools":false}', 1, 1000, 1000);
+			INSERT INTO ai_operations (id, user_id, app_id, app_operation_id, status, provider, model, charged_micro, hold_micro, created_at, completed_at)
+			VALUES ('op1', 'u1', 'app_lexvox', 'aop1', 'ok', 'openrouter', 'm/modelo', 250, NULL, 2000, 2100);
+		`);
+	}
+
+	it('conserva las filas con las claves foráneas activas, deja nulas las columnas nuevas y no deja claves rotas', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0020_settings_sin_fx_usd_eur') });
+		seedBefore(open);
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(open.sqlite.pragma('foreign_keys', { simple: true })).toBe(1);
+		expect(open.sqlite.pragma('foreign_key_check')).toEqual([]);
+		expect(
+			z
+				.object({ speech_config: z.null(), kind: z.literal('chat'), model: z.string() })
+				.parse(
+					open.sqlite
+						.prepare("SELECT speech_config, kind, model FROM app_operations WHERE id = 'aop1'")
+						.get()
+				)
+		).toMatchObject({ model: 'm/modelo' });
+		expect(
+			z
+				.object({
+					characters: z.null(),
+					charged_micro: z.literal(250),
+					provider: z.literal('openrouter')
+				})
+				.parse(
+					open.sqlite
+						.prepare(
+							"SELECT characters, charged_micro, provider FROM ai_operations WHERE id = 'op1'"
+						)
+						.get()
+				)
+		).toMatchObject({ charged_micro: 250 });
+	});
+
+	it('admite operaciones de voz con su configuración y proveedores gemini y openai, y rechaza combinaciones incoherentes', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0020_settings_sin_fx_usd_eur') });
+		seedBefore(open);
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		const insertOperation = (id: string, kind: string, speechConfig: string | null): void => {
+			open.sqlite
+				.prepare(
+					`INSERT INTO app_operations (id, app_id, key, name, kind, model, max_cost_micro, timeout_ms, capabilities, speech_config, active, created_at, updated_at)
+					 VALUES (?, 'app_lexvox', ?, 'Voz', ?, 'gemini/modelo', 1000, 120000,
+					         '{"image_input":false,"structured_output":false,"tools":false}', ?, 0, 1000, 1000)`
+				)
+				.run(id, `k_${id}`, kind, speechConfig);
+		};
+		const config = JSON.stringify({
+			provider: 'gemini',
+			maxSpeakers: 2,
+			maxTurnsPerRequest: 12,
+			maxCharsPerRequest: 2500,
+			supportsSpeed: false,
+			sampleRate: 24000,
+			languages: ['es']
+		});
+		expect(() => {
+			insertOperation('v1', 'speech', config);
+		}).not.toThrow();
+		expect(() => {
+			insertOperation('v2', 'speech', null);
+		}).toThrow(/speech_config_matches_kind/);
+		expect(() => {
+			insertOperation('v3', 'chat', config);
+		}).toThrow(/speech_config_matches_kind/);
+
+		const insertAi = (id: string, provider: string): void => {
+			open.sqlite
+				.prepare(
+					`INSERT INTO ai_operations (id, user_id, app_id, app_operation_id, status, provider, characters, created_at, completed_at)
+					 VALUES (?, 'u1', 'app_lexvox', 'v1', 'ok', ?, 120, 3000, 3100)`
+				)
+				.run(id, provider);
+		};
+		expect(() => {
+			insertAi('a1', 'gemini');
+			insertAi('a2', 'openai');
+		}).not.toThrow();
+		expect(() => {
+			insertAi('a3', 'otro');
+		}).toThrow(/provider_enum/);
 	});
 });

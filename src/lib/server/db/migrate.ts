@@ -36,7 +36,7 @@ export async function migrateDatabase(options: MigrateOptions): Promise<number> 
 			await backupBeforeMigrate(options);
 		}
 		if (existsSync(journalPath)) {
-			migrate(options.db, { migrationsFolder: options.migrationsFolder });
+			applyMigrations(options.sqlite, options.db, options.migrationsFolder);
 		}
 	} catch (error) {
 		options.logger.emit('app.db.migration_failed', { err: error });
@@ -48,6 +48,28 @@ export async function migrateDatabase(options: MigrateOptions): Promise<number> 
 		durationMs: Math.round(performance.now() - started)
 	});
 	return pending;
+}
+
+/**
+ * Aplica las migraciones con las claves foráneas desactivadas y comprueba `foreign_key_check` después. El migrador de drizzle
+ * corre dentro de una transacción, donde `PRAGMA foreign_keys=OFF` no tiene efecto: una migración que recrea una tabla con hijas
+ * `ON DELETE restrict` (SQLite no altera un `CHECK`; p. ej. `app_operations`, 0021) fallaría al borrar la antigua en cuanto
+ * hubiera filas hijas. El procedimiento oficial de SQLite es desactivarlas antes de la transacción y reactivarlas después. Si
+ * quedara alguna clave rota, lanza (la copia previa en `pre-migrate/` permite volver atrás).
+ */
+export function applyMigrations(sqlite: Database.Database, db: Db, migrationsFolder: string): void {
+	sqlite.pragma('foreign_keys = OFF');
+	try {
+		migrate(db, { migrationsFolder });
+		const broken = sqlite.pragma('foreign_key_check');
+		if (Array.isArray(broken) && broken.length > 0) {
+			throw new Error(
+				`Tras migrar quedan ${String(broken.length)} filas con una clave foránea rota`
+			);
+		}
+	} finally {
+		sqlite.pragma('foreign_keys = ON');
+	}
 }
 
 function countPending(sqlite: Database.Database, journalPath: string): number {

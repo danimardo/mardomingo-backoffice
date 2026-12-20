@@ -75,4 +75,14 @@ describe('checkActivation (W41)', () => {
 			ok: true
 		});
 	});
+
+	it('la voz exige modelo pero no está en el catálogo de OpenRouter', () => {
+		expect(checkActivation({ ...chat({ model: 'gemini/tts' }), kind: 'speech' }, null)).toEqual({
+			ok: true
+		});
+		expect(checkActivation({ ...chat({ model: null }), kind: 'speech' }, null)).toEqual({
+			ok: false,
+			reason: 'no_model'
+		});
+	});
 });

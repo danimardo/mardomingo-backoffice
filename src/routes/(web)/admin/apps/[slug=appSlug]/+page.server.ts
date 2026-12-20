@@ -83,7 +83,7 @@ function jsonField(form: FormData, key: string): unknown {
 	}
 }
 
-const KINDS = Object.freeze(['chat', 'transcription', 'image'] as const);
+const KINDS = Object.freeze(['chat', 'transcription', 'image', 'speech'] as const);
 
 /** Tipo de operación del formulario; uno que no existe se rechaza antes de llegar al servicio. */
 function kindOf(value: string): (typeof KINDS)[number] | null {
@@ -130,6 +130,7 @@ export const actions: Actions = {
 		if (kind === null) return fail(400, { errors: { tipo: 'validation_invalid' } });
 		const model = textOf(form, 'modelo');
 		const group = textOf(form, 'grupo');
+		const speechText = textOf(form, 'configuracionVoz');
 		let entryId: string;
 		try {
 			({ entryId } = createOperation(composition.apps, admin.id, app.id, {
@@ -141,6 +142,8 @@ export const actions: Actions = {
 				timeoutMs: Number(textOf(form, 'tiempoMs')),
 				maxCostMicro: Number(textOf(form, 'costeMaximoMicro')),
 				capabilities: jsonField(form, 'capacidades'),
+				// Solo las operaciones de voz llevan configuración (spec 002, ADR 0012): proveedor y capacidades por petición.
+				speechConfig: speechText === '' ? null : jsonField(form, 'configuracionVoz'),
 				active: false,
 				reason: textOf(form, 'motivo')
 			}));

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { computeCharge } from './charge';
-import { publishedTariffOf, tariffVersionOf, type TariffFactors } from './tariff';
+import {
+	publishedSpeechTariffOf,
+	publishedTariffOf,
+	tariffVersionOf,
+	type TariffFactors
+} from './tariff';
 
 const FACTORS: TariffFactors = {
 	providerFeePpm: 55_000,
@@ -84,5 +89,40 @@ describe('tariffVersionOf', () => {
 		expect(tariffVersionOf({ x: a })).not.toBe(
 			tariffVersionOf({ x: { ...a, outputPerMTokMicro: 21 } })
 		);
+	});
+});
+
+describe('publishedSpeechTariffOf (LV-FR-17)', () => {
+	it('es el cobro de 1.000 caracteres con la misma fórmula, y el redondeo es el de un micro-USD', () => {
+		const tariff = publishedSpeechTariffOf(20_000, FACTORS);
+
+		expect(tariff.perThousandCharsMicro).toBe(computeCharge({ ...FACTORS, costMicroUsd: 20_000 }));
+		expect(tariff.roundingMicro).toBe(computeCharge({ ...FACTORS, costMicroUsd: 1 }));
+	});
+
+	it('el cobro real nunca supera caracteres × tarifa más el redondeo', () => {
+		fc.assert(
+			fc.property(
+				fc.integer({ min: 1, max: 20_000 }),
+				fc.integer({ min: 1, max: 200_000 }),
+				(characters, price) => {
+					const tariff = publishedSpeechTariffOf(price, FACTORS);
+					const real = computeCharge({
+						...FACTORS,
+						costMicroUsd: Math.ceil((characters * price) / 1000)
+					});
+					expect(real).toBeLessThanOrEqual(
+						Math.ceil((characters * tariff.perThousandCharsMicro) / 1000) + tariff.roundingMicro
+					);
+				}
+			)
+		);
+	});
+
+	it('la versión cambia con la tarifa de voz y no mezcla una de voz con una de texto igual', () => {
+		const speech = publishedSpeechTariffOf(20_000, FACTORS);
+		const changed = publishedSpeechTariffOf(30_000, FACTORS);
+		expect(tariffVersionOf({ v: speech })).not.toBe(tariffVersionOf({ v: changed }));
+		expect(tariffVersionOf({ v: speech })).toBe(tariffVersionOf({ v: { ...speech } }));
 	});
 });

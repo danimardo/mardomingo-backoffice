@@ -55,7 +55,7 @@ export function appForAdmin(deps: { readonly db: Db }, slug: string): AdminAppRo
 export interface AdminOperationRow {
 	readonly id: string;
 	readonly key: string;
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 	readonly mode: 'libre' | 'plantilla';
 	readonly model: string | null;
 	readonly active: boolean;

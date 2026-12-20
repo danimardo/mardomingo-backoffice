@@ -81,6 +81,9 @@ const baseSchema = z.object({
 	OPENROUTER_API_KEY: z.string().default(''),
 	OPENROUTER_MANAGEMENT_KEY: z.string().optional(),
 	MISTRAL_API_KEY: z.string().default(''),
+	// Voz de LexVox (spec 002, fase 3). Opcionales también en producción: sin clave, las operaciones de ese proveedor no se sirven.
+	GEMINI_API_KEY: z.string().default(''),
+	OPENAI_API_KEY: z.string().default(''),
 	RESEND_API_KEY: z.string().default(''),
 	TURNSTILE_SECRET: z.string().default(''),
 	PAYMENTS_PROVIDER: z.enum(['simulated', 'stripe']).default('simulated'),
