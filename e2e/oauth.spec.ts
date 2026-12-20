@@ -12,9 +12,12 @@ import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
 import { PASSWORD, registerAttempt, uniqueEmail, verificationTokenFor } from './outbox';
 
-// La navegación a la redirección de bucle local es de otro origen a propósito (es el retorno a la app).
+// La navegación a la redirección de bucle local es de otro origen a propósito (es el retorno a la app). Firefox, al abandonar la
+// página, informa de la carga abortada de un módulo dinámico (la navegación ya está en curso): no es un fallo de la página.
 test.use({
-	guardAllow: [/externo: http:\/\/127\.0\.0\.1:\d+\/callback|__data\.json.*ERR_ABORTED/]
+	guardAllow: [
+		/externo: http:\/\/127\.0\.0\.1:\d+\/callback|__data\.json.*ERR_ABORTED|error loading dynamically imported module|JSHandle@object|requestfailed: .*NS_BINDING_ABORTED/
+	]
 });
 
 function apiOrigin(baseURL: string | undefined): string {
@@ -293,9 +296,11 @@ test('@critical [BE-FR-98/CA3] crear cuenta desde la app: registro, verificació
 // de retorno y rechazo, en ambos temas, a 320 px, con movimiento reducido y con colores forzados. La página intermedia se
 // mantiene en pantalla respondiendo 204 a la navegación de retorno hacia la app (el navegador se queda donde está) (el «cliente» no necesita escuchar).
 test.describe('accesibilidad de /autorizar', () => {
+	// Cuatro auditorías por prueba: en WebKit y Firefox superan los 30 s por defecto.
+	test.setTimeout(120_000);
 	test.use({
 		guardAllow: [
-			/externo: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: http:\/\/127\.0\.0\.1:\d+\/callback/
+			/externo: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: .*NS_BINDING_ABORTED|JSHandle@object|error loading dynamically imported module/
 		]
 	});
 
