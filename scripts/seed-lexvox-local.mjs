@@ -102,13 +102,14 @@ const SPEECH_TIMEOUT_MS = 120_000;
 /** Margen propio de la voz (decisión del propietario, 2026-12-20): multiplicador 1,5 = 1 500 000 ppm. */
 const SPEECH_MARGIN_PPM = 1_500_000;
 const SPEECH = {
+	// Solo Gemini (ADR 0014): los modelos de OpenAI de /audio/speech se retiran el 2027-01-06.
 	speech_eco: {
-		provider: 'openai',
-		model: 'gpt-4o-mini-tts',
-		maxSpeakers: 1,
-		maxTurns: 1,
-		maxChars: 4_000,
-		speed: true
+		provider: 'gemini',
+		model: 'gemini-3.8-flash-lite-tts',
+		maxSpeakers: 2,
+		maxTurns: 12,
+		maxChars: 2_500,
+		speed: false
 	},
 	speech_balanced: {
 		provider: 'gemini',

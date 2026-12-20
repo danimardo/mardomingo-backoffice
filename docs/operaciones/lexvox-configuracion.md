@@ -99,6 +99,11 @@ Equivalen a `quickstart.md`, fase 1:
 
 ## 7. Voz (fase 3: `POST /ai/speech`)
 
+> **Cambio del 2026-12-20 ([ADR 0014](../adr/0014-voz-solo-con-gemini-openai-obsoleto.md))**: la voz usa **solo Gemini**
+> (`gemini-3.8-flash-lite-tts` en `speech_eco`, `gemini-3.8-flash-tts` en `speech_balanced` y `speech_max`, ambos verificados con la clave real).
+> OpenAI retira `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` el 2027-01-06 y su reemplazo (`gpt-realtime-2.1-mini`) usa la API Realtime, que no está
+> implementada. Donde esta sección habla de OpenAI o de una voz de 4.000 caracteres, es histórico: no se da de alta ninguna operación con OpenAI.
+
 Spec 002, LV-FR-14 a LV-FR-18; ADR 0012. Todo lo de esta sección es **código nuevo sin verificar con los proveedores reales**: los
 adaptadores de Gemini y de OpenAI se probaron con `fetch` simulado y con el simulador de síntesis. Antes de activar nada en
 producción, el propietario ejecuta `scripts/verify-speech-providers.mjs` con sus claves (ver 7.4).
