@@ -660,7 +660,8 @@ export async function settleFlagged(
 	operationId: string,
 	operation: string,
 	holdId: string | null,
-	now: EpochMs
+	now: EpochMs,
+	provider = 'openrouter'
 ): Promise<never> {
 	const rejection = contentRejectionOf();
 	immediateTransaction(deps.db, (tx) => {
@@ -672,7 +673,7 @@ export async function settleFlagged(
 		});
 	});
 	if (holdId !== null) deps.credits.release({ holdId, reason: 'released' });
-	deps.logger.emit('ai.operation.flagged', { operationId, operation, provider: 'openrouter' });
+	deps.logger.emit('ai.operation.flagged', { operationId, operation, provider });
 
 	const count = countFlaggedSince(deps.db, ctx.userId, startOfMadridDay(now));
 	if (count === numberSetting(deps, 'flagged_ops_alert_per_day')) {

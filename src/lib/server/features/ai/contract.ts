@@ -124,6 +124,43 @@ export const ImageRequestBody = z.strictObject({
 });
 export type ImageRequestBody = z.infer<typeof ImageRequestBody>;
 
+/** `POST /ai/speech` (spec 002, LV-FR-14): diálogo de uno o dos hablantes con la voz de cada uno. La forma se valida aquí; las
+ *  capacidades de la operación (turnos, hablantes, caracteres, velocidad, idioma) las comprueba `domain/speech-input.ts`. */
+export const SpeechRequestBody = z.strictObject({
+	operation: OperationKey,
+	language: z
+		.string()
+		.regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
+		.max(16),
+	turns: z
+		.array(
+			z.strictObject({
+				speaker: z.enum(['A', 'B']),
+				text: z.string().min(1).max(100_000)
+			})
+		)
+		.min(1)
+		.max(1_000),
+	voices: z.strictObject({
+		A: z.string().min(1).max(32).optional(),
+		B: z.string().min(1).max(32).optional()
+	}),
+	speed: z.number().min(0.5).max(2).optional()
+});
+export type SpeechRequestBody = z.infer<typeof SpeechRequestBody>;
+
+/** Salida de `/ai/speech`: el audio en PCM s16le mono a 24 kHz, en base64. Nunca el modelo ni el proveedor. */
+export interface SpeechResponseBody {
+	readonly audio: string;
+	readonly format: 'pcm_s16le_24000_mono';
+	readonly durationMs: number;
+	readonly characters: number;
+	readonly operationId: string;
+	readonly chargedMicro: number;
+	readonly balance: ChatResponseBody['balance'];
+	readonly usage: { readonly characters: number };
+}
+
 /** Salida de E08 (api-v1 E08). Nunca el modelo ni el nombre del proveedor: solo `primary` o `backup`. */
 export interface TranscriptionResponseBody {
 	readonly text: string;

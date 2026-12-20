@@ -36,7 +36,11 @@ import type { CaptchaVerifier } from './adapters/turnstile/captcha-verifier';
 import { createAccounts, type Accounts, type AdminUsersDeps } from './features/accounts';
 import type { AiDeps } from './features/ai';
 import type { MediaDeps } from './features/ai/media';
+import type { SpeechDeps } from './features/ai/speech';
 import { createMistralTranscriber } from './adapters/mistral/transcriber';
+import { createFakeSynthesizer } from './adapters/speech/fake';
+import { createGeminiTts, GEMINI_ENDPOINT } from './adapters/gemini-tts/synthesizer';
+import { createOpenAiTts, OPENAI_ENDPOINT } from './adapters/openai-tts/synthesizer';
 import { createFfprobe } from './adapters/ffprobe/prober';
 import { createFfmpeg } from './adapters/ffmpeg/converter';
 import { tmpdir } from 'node:os';
@@ -85,6 +89,7 @@ export interface Composition {
 	readonly notifications: NotificationsDeps;
 	readonly ai: AiDeps;
 	readonly media: MediaDeps;
+	readonly speech: SpeechDeps;
 	close(): void;
 }
 
@@ -296,6 +301,26 @@ export function createComposition(
 		tempRoot: tmpdir()
 	};
 
+	// Voz: en las pruebas, sin clave, el simulador (nunca se llama a un proveedor real); en los demás entornos, cada proveedor solo
+	// existe si hay clave (spec 002, ADR 0012).
+	const fakeSpeech = config.APP_ENV === 'test';
+	const speech: SpeechDeps = {
+		synthesizers: {
+			gemini:
+				config.GEMINI_API_KEY !== ''
+					? createGeminiTts({ baseUrl: GEMINI_ENDPOINT, apiKey: config.GEMINI_API_KEY })
+					: fakeSpeech
+						? createFakeSynthesizer()
+						: null,
+			openai:
+				config.OPENAI_API_KEY !== ''
+					? createOpenAiTts({ baseUrl: OPENAI_ENDPOINT, apiKey: config.OPENAI_API_KEY })
+					: fakeSpeech
+						? createFakeSynthesizer()
+						: null
+		}
+	};
+
 	return {
 		config,
 		logger,
@@ -322,6 +347,7 @@ export function createComposition(
 		notifications,
 		ai,
 		media,
+		speech,
 		close: () => {
 			sqlite.close();
 		}

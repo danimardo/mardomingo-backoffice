@@ -21,7 +21,8 @@ export interface AiLogFields {
 			| 'request_in_progress'
 			| 'duplicate_request'
 			| 'audio_too_long'
-			| 'audio_unreadable';
+			| 'audio_unreadable'
+			| 'provider_not_configured';
 	};
 	'ai.operation.failed': {
 		operationId: string;
@@ -38,7 +39,10 @@ export interface AiLogFields {
 		reason: 'from_response' | 'from_generation_lookup';
 	};
 	'ai.operation.interrupted': { count: number };
-	'ai.provider.billing_error': { provider: 'mistral'; httpStatus: number | null };
+	'ai.provider.billing_error': {
+		provider: 'mistral' | 'gemini' | 'openai';
+		httpStatus: number | null;
+	};
 	'ai.transcription.backup_used': { operationId: string; provider: 'openrouter' };
 	'ai.temp_file.cleanup_failed': { operationId: string };
 	'ai.operation.flagged': { operationId: string; operation: string; provider: string };
