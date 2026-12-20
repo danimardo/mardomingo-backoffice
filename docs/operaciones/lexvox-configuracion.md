@@ -171,3 +171,26 @@ proveedor. Cada llamada cuesta unos céntimos. Hasta que no salga `OK` en los do
 LexVox necesita `ai_requests_per_minute` **≥ 120** (ver 2): una app no puede superar el global. No se cambia por código; es un paso
 de la puesta en marcha, con motivo, en `/admin/predeterminados`. Una síntesis larga ocupa una ranura de concurrencia (la misma
 que la transcripción, `max_concurrent_transcriptions`): con el valor por defecto, una cuenta no puede tener dos a la vez.
+
+### 7.6 Tarifas de los proveedores de voz (consultadas el 2026-12-20)
+
+Consultadas en la documentación oficial; **no** se ha cambiado ningún ajuste de cobro. Equivalencia a 1.000 caracteres con 15 caracteres
+por segundo de audio en español (2.500 caracteres ≈ 167 s, medido en el simulador; **la cifra real de cada proveedor no está medida**).
+
+| Proveedor y modelo                                                         | Tarifa oficial                                                                                                                                                    | Equivalente por 1.000 caracteres                                       | Ajuste actual                                                |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Gemini 3.8 Flash-Lite TTS (nivel «Priority», de pago)                      | entrada de texto 0,90 USD/M tokens y salida de audio 10,80 USD/M tokens hasta el 2026-12-31; **1,80 y 21,60 USD/M desde el 2027-01-01**; el audio son 25 tokens/s | ≈ 0,0183 USD hasta el 2026-12-31; **≈ 0,0366 USD desde el 2027-01-01** | `tts_gemini_price_per_1k_chars_usd` = 20.000 µUSD            |
+| Gemini 3.8 Flash TTS (el modelo probado con `verify-speech-providers.mjs`) | **No verificada**: la consulta solo devolvió la tabla de Flash-Lite. Hay que mirar la página de precios                                                           | sin calcular                                                           | igual que arriba                                             |
+| OpenAI `tts-1`                                                             | 15,00 USD por millón de caracteres                                                                                                                                | 0,015 USD                                                              | `tts_openai_price_per_1k_chars_usd` = 15.000 µUSD (coincide) |
+| OpenAI `tts-1-hd`                                                          | 30,00 USD por millón de caracteres                                                                                                                                | 0,030 USD                                                              | no coincide                                                  |
+| OpenAI `gpt-4o-mini-tts` (el modelo probado)                               | texto 0,60 USD/M tokens y audio 12,00 USD/M tokens; **tokens de audio por segundo no consultados**                                                                | sin calcular                                                           | 15.000 µUSD, **no comprobado**                               |
+
+Fuentes: <https://ai.google.dev/gemini-api/docs/pricing> y <https://developers.openai.com/api/docs/pricing>.
+
+Qué cambiar y cuándo (decisiones de Economía, no de código):
+
+- **Antes del 2027-01-01**: la tarifa de Gemini Flash-Lite se duplica. Si activas `speech_*` con Gemini, el ajuste de 20.000 µUSD quedaría por
+  debajo del coste real desde esa fecha. Hay que revisarla en cuanto cambie.
+- El ajuste de OpenAI es correcto para `tts-1`; para `gpt-4o-mini-tts` hay que medir los tokens de audio por segundo.
+- `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` figuran como obsoletos con apagado previsto el 2027-01-06: decidir el modelo antes de activar.
+- El margen lo fija la comisión del proveedor (`provider_fee_pct_gemini` y `provider_fee_pct_openai`, hoy 0). Ver la pregunta pendiente al propietario.
