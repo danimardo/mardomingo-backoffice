@@ -726,7 +726,7 @@ export interface BillingInput {
 	readonly now: EpochMs;
 	/** Reserva de la operación, que se usa si no hay coste conocido ni precio del modelo. */
 	readonly holdMicro: number;
-	readonly provider: 'openrouter' | 'mistral';
+	readonly provider: 'openrouter' | 'mistral' | 'gemini' | 'openai';
 	readonly model: string;
 	readonly usedFallback: boolean;
 	readonly inputTokens: number | null;
@@ -736,6 +736,8 @@ export interface BillingInput {
 	/** Coste real en micro-USD si lo conoce el llamante (Voxtral, o la respuesta del proveedor); `null` si hay que buscarlo. */
 	readonly costMicroUsd: number | null;
 	readonly audioMs: number | null;
+	/** Caracteres de una operación de voz (se cobran por ellos); opcional: las demás no lo informan. */
+	readonly characters?: number | null;
 }
 
 /**
@@ -823,6 +825,7 @@ export async function billAndClose(
 			inputTokens: input.inputTokens,
 			outputTokens: input.outputTokens,
 			audioMs: input.audioMs,
+			characters: input.characters ?? null,
 			costMicroUsd: toMicroUsd(costMicroUsd ?? 0),
 			costEstimated,
 			fxRateId,

@@ -6,7 +6,7 @@ import type { ChatContentPart, ChatMessage } from './template-variables';
 export interface ChatOperationView {
 	readonly appId: string;
 	readonly active: boolean;
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 	readonly mode: 'libre' | 'plantilla';
 	readonly capabilities: {
 		readonly image_input: boolean;

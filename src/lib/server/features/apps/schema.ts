@@ -29,11 +29,12 @@ import type {
 	TemplateMessages,
 	TemplateTools,
 	TemplateVariables,
+	SpeechConfig,
 	TranscriptionConfig
 } from './json-schemas';
 
 export const APP_STATUSES = Object.freeze(['active', 'disabled'] as const);
-export const OPERATION_KINDS = Object.freeze(['chat', 'transcription', 'image'] as const);
+export const OPERATION_KINDS = Object.freeze(['chat', 'transcription', 'image', 'speech'] as const);
 export const OPERATION_MODES = Object.freeze(['libre', 'plantilla'] as const);
 
 export const apps = sqliteTable(
@@ -110,6 +111,7 @@ export const appOperations = sqliteTable(
 			.notNull()
 			.default(sql`'{}'`),
 		transcriptionConfig: json<TranscriptionConfig>('transcription_config'),
+		speechConfig: json<SpeechConfig>('speech_config'),
 		groupLabel: text('group_label'),
 		active: bool('active').notNull().default(false),
 		createdAt: epochMs('created_at').notNull().default(nowMs),
@@ -131,6 +133,10 @@ export const appOperations = sqliteTable(
 			sql`${sql.identifier('temperature_milli')} BETWEEN 0 AND 2000`
 		),
 		check('app_operations_timeout_positive', sql`${sql.identifier('timeout_ms')} > 0`),
+		check(
+			'app_operations_speech_config_matches_kind',
+			sql`(${sql.identifier('kind')} = 'speech') = (${sql.identifier('speech_config')} IS NOT NULL)`
+		),
 		check(
 			'app_operations_transcription_config_matches_kind',
 			sql`(${sql.identifier('kind')} = 'transcription') = (${sql.identifier('transcription_config')} IS NOT NULL)`

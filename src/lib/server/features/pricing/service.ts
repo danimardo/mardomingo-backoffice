@@ -57,7 +57,7 @@ export interface PricingDeps {
 	readonly fxSource: FxSource;
 }
 
-export type Provider = 'openrouter' | 'mistral';
+export type Provider = 'openrouter' | 'mistral' | 'gemini' | 'openai';
 
 export type RefreshOutcome =
 	| { readonly status: 'updated'; readonly usdEurPpm: number }
@@ -259,6 +259,14 @@ export function clearManualFx(
 	return outcome;
 }
 
+/** Ajuste de la comisión indirecta de cada proveedor (`provider_fee_pct_*`). */
+const PROVIDER_FEE_KEYS = Object.freeze({
+	openrouter: 'provider_fee_pct_openrouter',
+	mistral: 'provider_fee_pct_mistral',
+	gemini: 'provider_fee_pct_gemini',
+	openai: 'provider_fee_pct_openai'
+} as const);
+
 /**
  * Cobro en créditos de un coste en micro-USD (BE-FR-19): comisión del proveedor, tipo vigente, margen de la operación
  * (o el global) y créditos por euro de consumo. Sirve al cobro real y a la estimación del coste máximo.
@@ -276,8 +284,7 @@ export function chargeFor(
 		appId: input.appId,
 		operationKey: input.operationKey
 	});
-	const feeKey =
-		input.provider === 'openrouter' ? 'provider_fee_pct_openrouter' : 'provider_fee_pct_mistral';
+	const feeKey = PROVIDER_FEE_KEYS[input.provider];
 	const fx = getCurrentFxRate(deps);
 	const chargeMicro = computeCharge({
 		costMicroUsd: input.costMicroUsd,

@@ -148,6 +148,13 @@
       "when": 1794995473748,
       "tag": "0020_settings_sin_fx_usd_eur",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1797755064365,
+      "tag": "0021_voz_speech",
+      "breakpoints": true
     }
   ]
 }

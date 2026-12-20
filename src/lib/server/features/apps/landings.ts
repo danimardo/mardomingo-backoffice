@@ -30,7 +30,7 @@ export interface PricedOperationRow {
 	readonly appName: string;
 	readonly key: string;
 	readonly name: string;
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 }
 
 /** Operaciones activas de apps activas, por app y por nombre: las que aparecen en los precios orientativos (W03). */
