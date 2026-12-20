@@ -19,7 +19,7 @@ function queryOf(url: URL): Record<string, string> {
 }
 
 export const load: PageServerLoad = ({ url, setHeaders, getClientAddress, locals }) => {
-	setHeaders({ 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' });
+	setHeaders({ 'cache-control': 'private, no-store' });
 	let result;
 	try {
 		result = getComposition().accounts.startAuthorization({

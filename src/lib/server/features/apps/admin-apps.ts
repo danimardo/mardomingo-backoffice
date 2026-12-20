@@ -2,7 +2,7 @@
 // `updateAppOverrides` y `createOperation`, que validan y auditan.
 import { and, asc, eq } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
-import type { Capabilities } from './json-schemas';
+import type { Capabilities, SettingsOverrides } from './json-schemas';
 import { apps, appOperations } from './schema';
 
 export interface AdminAppRow {
@@ -124,6 +124,8 @@ export interface AdminAppDetails {
 	readonly minAppVersion: string | null;
 	readonly recommendedAppVersion: string | null;
 	readonly enforceVersion: boolean;
+	/** Sobrescrituras guardadas: el formulario del login por navegador las completa sin perder las demás (spec 003). */
+	readonly settingsOverrides: SettingsOverrides;
 }
 
 export function appDetailsForAdmin(
@@ -143,7 +145,8 @@ export function appDetailsForAdmin(
 				syncSchema: apps.syncSchema,
 				minAppVersion: apps.minAppVersion,
 				recommendedAppVersion: apps.recommendedAppVersion,
-				enforceVersion: apps.enforceVersion
+				enforceVersion: apps.enforceVersion,
+				settingsOverrides: apps.settingsOverrides
 			})
 			.from(apps)
 			.where(eq(apps.slug, slug))

@@ -2,7 +2,9 @@
 // registrarse, si la app lo pidió); con sesión, siempre pide confirmación: nunca se emite un código por mirar la página.
 // «Permitir» y «Cancelar» son formularios normales **sin `use:enhance`**: la respuesta es una página intermedia con la
 // dirección de retorno, porque la CSP (`form-action 'self'`) impide que el formulario redirija a `127.0.0.1` (ADR 0013).
-// El código solo viaja en esa respuesta, que no se guarda en caché; nunca se registra.
+// El código solo viaja en esa respuesta, que no se guarda en caché; nunca se registra. No se fija `Referrer-Policy: no-referrer`:
+// con ella el navegador envía `Origin: null` en el POST y la comprobación de origen del sitio rechaza el formulario (403); basta
+// la política del sitio (`strict-origin-when-cross-origin`), que hacia la app solo envía el origen, nunca la ruta ni el código.
 import { fail, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
@@ -19,9 +21,11 @@ function loginPath(id: string, view: { intent: 'login' | 'register'; appSlug: st
 }
 
 function noStore(setHeaders: (headers: Record<string, string>) => void): void {
-	setHeaders({ 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' });
+	setHeaders({ 'cache-control': 'private, no-store' });
 }
 
+// Las acciones no fijan cabeceras: tras ellas SvelteKit vuelve a ejecutar `load`, que ya pone `no-store`, y fijar la misma
+// cabecera dos veces lanza un error 500.
 export const load: PageServerLoad = ({ params, locals, setHeaders }) => {
 	noStore(setHeaders);
 	const accounts = getComposition().accounts;
@@ -56,8 +60,7 @@ function sessionUserOrLogin(locals: Locals, id: string) {
 }
 
 export const actions: Actions = {
-	permitir: async ({ params, locals, request, getClientAddress, setHeaders }) => {
-		noStore(setHeaders);
+	permitir: async ({ params, locals, request, getClientAddress }) => {
 		const user = sessionUserOrLogin(locals, params.id);
 		const accounts = getComposition().accounts;
 		const view = accounts.authorizationOf(params.id);
@@ -81,8 +84,7 @@ export const actions: Actions = {
 				return fail(410, { formError: 'GONE' });
 		}
 	},
-	cancelar: ({ params, locals, setHeaders }) => {
-		noStore(setHeaders);
+	cancelar: ({ params, locals }) => {
 		sessionUserOrLogin(locals, params.id);
 		const accounts = getComposition().accounts;
 		const view = accounts.authorizationOf(params.id);

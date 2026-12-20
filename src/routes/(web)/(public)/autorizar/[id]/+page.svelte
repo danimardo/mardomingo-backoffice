@@ -43,7 +43,6 @@
 	{:else if data.state === 'ready'}
 		<title>{m.oauth_consent_title({ app: data.appName })}</title>
 	{/if}
-	<meta name="referrer" content="no-referrer" />
 </svelte:head>
 
 {#if handoff !== null}

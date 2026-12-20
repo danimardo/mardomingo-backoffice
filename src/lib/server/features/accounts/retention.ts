@@ -5,6 +5,7 @@ import { and, eq, isNotNull, isNull, lt, lte, notLike, or, sql } from 'drizzle-o
 import { immediateTransaction } from '$lib/server/db/tx';
 import { DAY_MS } from '$lib/shared/dates';
 import type { EpochMs } from '$lib/shared/time';
+import { purgeAuthorizations } from './oauth-repository';
 import { authRateLimits, loginAttempts, session, user, verification } from './schema';
 import type { AccountsBase } from './service';
 
@@ -63,7 +64,8 @@ export function purgeExpiredSessions(deps: Deps, before: EpochMs): number {
 
 /**
  * Contadores de límites por IP y de intentos fallidos de inicio de sesión de más de 24 h. Un bloqueo todavía vigente se
- * conserva aunque su ventana sea antigua: borrarlo desbloquearía la cuenta antes de tiempo (BE-FR-67).
+ * conserva aunque su ventana sea antigua: borrarlo desbloquearía la cuenta antes de tiempo (BE-FR-67). También las
+ * autorizaciones del login por navegador creadas hace más de 24 h, en cualquier estado (spec 003, OA-FR-13).
  */
 export function purgeAuthAttempts(deps: Deps, before: EpochMs): number {
 	const now = deps.clock.now();
@@ -78,7 +80,8 @@ export function purgeAuthAttempts(deps: Deps, before: EpochMs): number {
 				)
 			)
 			.run();
-		return limits.changes + attempts.changes;
+		const authorizations = purgeAuthorizations(tx, before);
+		return limits.changes + attempts.changes + authorizations;
 	});
 }
 

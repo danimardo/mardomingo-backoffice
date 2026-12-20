@@ -41,6 +41,11 @@ const CASES: readonly Case[] = [
 		action: 'guardarSobrescrituras',
 		fields: { sobrescrituras: '{}' }
 	},
+	{
+		path: '/admin/apps/secretario',
+		action: 'guardarLoginNavegador',
+		fields: { activo: 'true', camino: '/callback' }
+	},
 	// C-57: el alta de una operación también exige el motivo (sin él, este cuerpo crearía la operación).
 	{
 		path: '/admin/apps/secretario',

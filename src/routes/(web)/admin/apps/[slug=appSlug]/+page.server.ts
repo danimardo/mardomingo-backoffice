@@ -60,6 +60,10 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 			syncSchema: JSON.stringify(details.syncSchema, null, 2)
 		},
 		staleDefaults: staleDefaultCategories(composition.sync, app.id),
+		browserLogin: {
+			enabled: details.settingsOverrides.browser_login_enabled === true,
+			redirectPath: details.settingsOverrides.browser_login_redirect_path ?? ''
+		},
 		versions: {
 			minAppVersion: details.minAppVersion ?? '',
 			recommendedAppVersion: details.recommendedAppVersion ?? '',
@@ -228,6 +232,46 @@ export const actions: Actions = {
 			});
 		} catch (cause) {
 			if (cause instanceof AppError) return failureOf(cause);
+			throw cause;
+		}
+		redirect(303, savedRedirect(`/admin/apps/${encodeURIComponent(params.slug)}`, entryId));
+	},
+	// Inicio de sesión por navegador (spec 003, OA-FR-02/03): activa o desactiva el flujo de la app y fija su camino de retorno.
+	// Completa las sobrescrituras guardadas sin tocar las demás y deja la misma auditoría que el resto de cambios.
+	guardarLoginNavegador: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
+		const composition = getComposition();
+		const app = appForAdmin(composition.apps, params.slug);
+		if (app === null) error(404);
+		const details = appDetailsForAdmin({ db: composition.db }, params.slug);
+		if (details === null) error(404);
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: 'guardarLoginNavegador' });
+		if (rejected !== null) return rejected;
+		const others = { ...details.settingsOverrides };
+		delete others.browser_login_enabled;
+		delete others.browser_login_redirect_path;
+		const path = textOf(form, 'camino').trim();
+		const overrides = {
+			...others,
+			browser_login_enabled: textOf(form, 'activo') === 'true',
+			...(path === '' ? {} : { browser_login_redirect_path: path })
+		};
+		let entryId: string;
+		try {
+			entryId = updateAppOverrides(composition.apps, {
+				actorId: admin.id,
+				appId: app.id,
+				overrides,
+				reason: textOf(form, 'motivo')
+			});
+		} catch (cause) {
+			if (cause instanceof AppError) {
+				return cause.code === 'VALIDATION_ERROR'
+					? fail(400, { errors: { camino: 'validation_invalid' } })
+					: failureOf(cause);
+			}
 			throw cause;
 		}
 		redirect(303, savedRedirect(`/admin/apps/${encodeURIComponent(params.slug)}`, entryId));

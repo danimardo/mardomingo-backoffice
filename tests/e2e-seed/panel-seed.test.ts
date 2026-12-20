@@ -75,6 +75,11 @@ describe.skipIf(!existsSync(REQUEST_FILE))('siembra del panel para el E2E (T250)
 			setLimit.run(String(E2E_REGISTRATIONS_PER_IP_24H), 'registrations_per_ip_24h');
 			setLimit.run(String(E2E_LOGINS_PER_IP_15MIN), 'login_per_ip_15min');
 			setLimit.run(String(E2E_SIGNUP_ATTEMPTS_PER_IP_HOUR), 'signup_attempts_per_ip_hour');
+			// Login por navegador (spec 003): activo para `secretario` en la base E2E, con un límite por IP que no estorbe a la matriz.
+			setLimit.run('200', 'oauth_authorize_per_ip_minute');
+			db.prepare(
+				`UPDATE apps SET settings_overrides = '{"browser_login_enabled":true}' WHERE slug = 'secretario'`
+			).run();
 			const row = db
 				.prepare('SELECT COUNT(*) AS total FROM credit_buckets WHERE user_id = ?')
 				.pluck()
