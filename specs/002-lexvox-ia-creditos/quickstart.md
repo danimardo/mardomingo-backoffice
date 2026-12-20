@@ -10,6 +10,9 @@
 
 ## Fase 1 — configuración
 
+> Atajo para pruebas locales: `pnpm lexvox:seed --db <ruta> --migrate --activate --with-users` crea la app y las 18 operaciones (ver
+> `docs/operaciones/lexvox-configuracion.md`, sección 8). No sustituye al alta real en el panel.
+
 1. Entrar como administrador y seguir `docs/operaciones/lexvox-configuracion.md` (crear la app, las 15 operaciones, los límites y `welcome_credits = 0`).
 2. `GET /api/v1/app/status` con `X-App-Id: lexvox` devuelve 200 con las 15 operaciones y `timeoutMs`.
 3. Registrar una cuenta nueva y verificarla: el saldo es 0 y no hay bolsa de bienvenida (`GET /me`).

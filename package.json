@@ -41,6 +41,7 @@
 		"test:mutation": "node tools/mutacion/node_modules/@stryker-mutator/core/bin/stryker.js run",
 		"perf:seed": "node scripts/perf-seed.mjs",
 		"perf:load": "node scripts/perf-load.mjs",
+		"lexvox:seed": "node scripts/seed-lexvox-local.mjs",
 		"validate": "pnpm check && pnpm lint && pnpm test:coverage && pnpm build && pnpm test:e2e:validate",
 		"db:generate": "drizzle-kit generate",
 		"docs:api": "node scripts/docs-api.mjs",
