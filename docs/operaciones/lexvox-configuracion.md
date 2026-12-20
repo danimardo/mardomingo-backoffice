@@ -200,3 +200,28 @@ Qué cambiar y cuándo (decisiones de Economía, no de código):
 - El precio al usuario es el coste × el margen (`margin_global`, hoy **2,0**, o el margen propio de la operación); no lo fija la comisión del
   proveedor. `provider_fee_pct_gemini` y `provider_fee_pct_openai` (0) son el recargo que el propio proveedor añadiría al coste, y las dos
   APIs directas no lo cobran. Con 2,0, un podcast de 100.000 caracteres cuesta al usuario unos 3–4 USD frente a 1,5–2 USD de coste.
+
+## 8. Alta local con script (solo pruebas; no es para producción)
+
+`scripts/seed-lexvox-local.mjs` (`pnpm lexvox:seed`) da de alta la app `lexvox` y sus 18 operaciones en una base SQLite **local**, para probar
+LexVox contra una instancia real con simuladores sin recorrer el panel a mano. Usa los mismos servicios que el panel (`apps/index.ts`):
+valida y audita igual que un alta manual, con los valores de las secciones 3, 4 y 7.2 y el margen 1,5 de la voz.
+
+```bash
+pnpm build                                  # una vez: genera src/lib/paraglide, que el script necesita
+pnpm lexvox:seed --db data/lexvox-local.db --migrate --activate --with-users
+```
+
+| Opción         | Efecto                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--db <ruta>`  | Base local. **Obligatoria**: sin ella no hace nada. Sin `--migrate` debe existir y estar migrada.                          |
+| `--migrate`    | Crea la base si falta, aplica `drizzle/` y los datos iniciales (como al arrancar la app).                                  |
+| `--activate`   | Las operaciones nuevas nacen **activas** (para simuladores). Sin ella nacen inactivas.                                     |
+| `--with-users` | Tres cuentas verificadas con saldo 0, bajo (0,5 créditos) y normal (1 000 créditos); contraseña de prueba solo en la base. |
+
+Garantías: se niega a ejecutarse con `APP_ENV=production`; es **idempotente** (lo que ya existe no se duplica ni se modifica, tampoco se activa);
+sube `ai_requests_per_minute` global a 120 si es menor; solo imprime un resumen JSON, sin secretos. Prueba: `tests/scripts/seed-lexvox-local.test.ts`.
+
+Límites: los modelos son la propuesta de la sección 4, sin precio en `model_cache` (el estado público no publicará tarifa hasta cargarlo o
+usar el simulador de OpenRouter con `perf:seed`); la voz usa los modelos `gpt-4o-mini-tts` y `gemini-3.8-flash-tts`; no sustituye al alta
+real en el panel, que debe hacer el propietario con sus modelos y precios aprobados.
