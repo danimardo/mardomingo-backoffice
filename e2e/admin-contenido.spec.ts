@@ -496,6 +496,49 @@ test.describe('sin JavaScript', () => {
 		await expect(tras.getByLabel(/^Mensaje/)).toHaveValue(message);
 		await expect(tras.getByLabel(/^Nivel/)).toHaveValue('critical');
 		await expect(tras.getByLabel(/^Inicio/)).toHaveValue('2026-13-45T99:99');
+		await expect(tras.getByText(/Escribe la fecha con el formato AAAA-MM-DDTHH:MM/)).toBeVisible();
+	});
+
+	test('@BE-FR-85 una fecha de fin que no es una fecha se rechaza en su campo y no guarda el anuncio (F-019)', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		const message = 'Anuncio con fin inválido que no debe guardarse';
+		await page.goto('/admin/anuncios');
+		const nuevo = page.getByRole('region', { name: 'Nuevo anuncio' });
+		await nuevo.getByLabel(/^Mensaje/).fill(message);
+		await nuevo.getByLabel(/^Nivel/).selectOption('info');
+		await nuevo.getByLabel(/^Inicio/).fill('2026-10-01T08:00');
+		await nuevo.getByLabel(/^Fin/).fill('esto no es una fecha');
+		await nuevo.getByRole('button', { name: 'Crear anuncio' }).click();
+		await page.waitForLoadState('load');
+
+		const tras = page.getByRole('region', { name: 'Nuevo anuncio' });
+		// El error va a «Fin» (antes se mostraba bajo «Inicio») y el inicio válido no lleva error.
+		await expect(tras.getByLabel(/^Fin/)).toHaveAttribute('aria-invalid', 'true');
+		await expect(tras.getByLabel(/^Inicio/)).not.toHaveAttribute('aria-invalid', 'true');
+		await expect(tras.getByLabel(/^Fin/)).toHaveValue('esto no es una fecha');
+		await expect(tras.getByLabel(/^Mensaje/)).toHaveValue(message);
+		await page.goto('/admin/anuncios');
+		await expect(page.getByText(message)).toHaveCount(0);
+	});
+
+	test('@BE-FR-70 un documento legal rechazado conserva la versión y el contenido sin JavaScript (F-020)', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		await page.goto('/admin/legal');
+		await page.locator('input#documento').fill('documento-que-no-existe');
+		await page.getByLabel(/^Versión \(fecha de publicación\)/).fill('2026-12-02');
+		await page.getByLabel(/^Contenido en Markdown/).fill('# Texto que no debe perderse');
+		await page.getByLabel(/^Confirmo que quiero publicar esta versión/).check();
+		await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+		await page.waitForLoadState('load');
+
+		await expect(page.getByLabel(/^Contenido en Markdown/)).toHaveValue(
+			'# Texto que no debe perderse'
+		);
+		await expect(page.getByLabel(/^Versión \(fecha de publicación\)/)).toHaveValue('2026-12-02');
 	});
 });
 

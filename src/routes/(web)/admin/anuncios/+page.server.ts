@@ -18,6 +18,7 @@ import { AppError } from '$lib/server/shared/errors';
 import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/confirmation';
 import { reasonRejection } from '$lib/server/forms/reason';
 import { failureOf } from '$lib/server/web/actions';
+import { parseUtcMinute } from '$lib/server/web/datetime-field';
 import { toEpochMs } from '$lib/shared/time';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -34,13 +35,6 @@ function adminOrThrow(locals: App.Locals) {
 function textOf(form: FormData, key: string): string {
 	const value = form.get(key);
 	return typeof value === 'string' ? value : '';
-}
-
-/** Instante de un campo `AAAA-MM-DDTHH:MM` (UTC). Nulo si está vacío o no es una fecha. */
-function instantOf(value: string): number | null {
-	if (value === '') return null;
-	const ms = Date.parse(`${value}:00Z`);
-	return Number.isNaN(ms) ? Number.NaN : ms;
 }
 
 export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
@@ -78,21 +72,34 @@ function valuesOf(form: FormData, prefix: 'crear' | 'guardar'): Record<string, s
 	return Object.fromEntries(FIELDS.map((key) => [`${prefix}.${key}`, textOf(form, key)]));
 }
 
-/** Lee el anuncio del formulario (crear, previsualizar y guardar comparten campos). Devuelve `null` si una fecha no es válida. */
-function announcementOf(form: FormData): AnnouncementInput | null {
-	const startsAt = instantOf(textOf(form, 'inicio'));
-	const endsRaw = instantOf(textOf(form, 'fin'));
-	if (startsAt === null || Number.isNaN(startsAt) || Number.isNaN(endsRaw)) return null;
+/** Fechas mal escritas: el error va al campo que falla, con el formato esperado (F-019). */
+type DateErrors = Readonly<Record<string, string>>;
+
+/** Lee el anuncio del formulario (crear, previsualizar y guardar comparten campos). Devuelve los errores de fecha por campo si no son válidas. */
+function announcementOf(
+	form: FormData
+): { readonly input: AnnouncementInput } | { readonly errors: DateErrors } {
+	const start = parseUtcMinute(textOf(form, 'inicio'));
+	const end = parseUtcMinute(textOf(form, 'fin'));
+	const errors: Record<string, string> = {};
+	// El inicio es obligatorio: vacío también es un error.
+	if (start.kind !== 'ok') errors.inicio = 'date_invalid';
+	if (end.kind === 'invalid') errors.fin = 'date_invalid';
+	if (start.kind !== 'ok' || end.kind === 'invalid') return { errors };
+	const startsAt = start.ms;
+	const endsRaw = end.kind === 'ok' ? end.ms : null;
 	const appValue = textOf(form, 'appId');
 	return {
-		appId: appValue === '' ? null : appValue,
-		level: textOf(form, 'nivel'),
-		message: textOf(form, 'mensaje'),
-		link: textOf(form, 'enlace') || null,
-		startsAt: toEpochMs(startsAt),
-		endsAt: endsRaw === null ? null : toEpochMs(endsRaw),
-		minVersion: textOf(form, 'minVersion') || null,
-		maxVersion: textOf(form, 'maxVersion') || null
+		input: {
+			appId: appValue === '' ? null : appValue,
+			level: textOf(form, 'nivel'),
+			message: textOf(form, 'mensaje'),
+			link: textOf(form, 'enlace') || null,
+			startsAt: toEpochMs(startsAt),
+			endsAt: endsRaw === null ? null : toEpochMs(endsRaw),
+			minVersion: textOf(form, 'minVersion') || null,
+			maxVersion: textOf(form, 'maxVersion') || null
+		}
 	};
 }
 
@@ -100,12 +107,10 @@ export const actions: Actions = {
 	previsualizar: async ({ locals, request }) => {
 		adminOrThrow(locals);
 		const form = await request.formData();
-		const input = announcementOf(form);
-		if (input === null)
-			return fail(400, {
-				errors: { inicio: 'validation_invalid' },
-				values: valuesOf(form, 'crear')
-			});
+		const parsed = announcementOf(form);
+		if ('errors' in parsed)
+			return fail(400, { errors: parsed.errors, values: valuesOf(form, 'crear') });
+		const input = parsed.input;
 		try {
 			return { preview: validatedAnnouncement(input) };
 		} catch (cause) {
@@ -116,12 +121,10 @@ export const actions: Actions = {
 	guardar: async ({ locals, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
-		const input = announcementOf(form);
-		if (input === null)
-			return fail(400, {
-				errors: { inicio: 'validation_invalid' },
-				values: valuesOf(form, 'guardar')
-			});
+		const parsed = announcementOf(form);
+		if ('errors' in parsed)
+			return fail(400, { errors: parsed.errors, values: valuesOf(form, 'guardar') });
+		const input = parsed.input;
 		let entryId: string;
 		try {
 			entryId = updateAnnouncement(getComposition().adminAnnouncements, {
@@ -139,12 +142,10 @@ export const actions: Actions = {
 	crear: async ({ locals, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
-		const input = announcementOf(form);
-		if (input === null)
-			return fail(400, {
-				errors: { inicio: 'validation_invalid' },
-				values: valuesOf(form, 'crear')
-			});
+		const parsed = announcementOf(form);
+		if ('errors' in parsed)
+			return fail(400, { errors: parsed.errors, values: valuesOf(form, 'crear') });
+		const input = parsed.input;
 		let entryId: string;
 		try {
 			({ auditId: entryId } = createAnnouncement(getComposition().adminAnnouncements, {

@@ -4,13 +4,19 @@
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
+	import { formStateOf } from '$lib/components/accounts/form-state';
 	import { resolve } from '$app/paths';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	// Tras un fallo de la plantilla se vuelve a pintar lo escrito (también sin JavaScript) y el error se enlaza al campo.
+	const state = $derived(formStateOf(form));
+	const templateWritten = $derived(String(state.values.plantilla ?? ''));
+	const templateError = $derived(state.errors.plantilla ? m.validation_invalid() : '');
 </script>
 
 <svelte:head>
@@ -92,8 +98,15 @@
 		<h2 id="plantilla">{m.admin_operation_template()}</h2>
 		<p>{m.admin_operation_template_hint()}</p>
 		<form method="POST" action="?/guardarPlantilla">
-			<label for="plantilla-texto">{m.admin_operation_template_body()}</label>
-			<textarea id="plantilla-texto" name="plantilla" rows="16" required></textarea>
+			<Textarea
+				id="plantilla-texto"
+				name="plantilla"
+				label={m.admin_operation_template_body()}
+				rows={16}
+				required
+				value={templateWritten}
+				error={templateError}
+			/>
 			<Checkbox id="confirmado-plantilla" name="confirmado" value="true"
 				>{m.admin_operation_confirm_template()}</Checkbox
 			>

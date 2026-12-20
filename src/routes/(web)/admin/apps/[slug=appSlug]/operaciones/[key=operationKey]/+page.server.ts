@@ -172,11 +172,15 @@ export const actions: Actions = {
 		if (app === undefined) error(404);
 		const operation = operationForAdmin({ db: composition.db }, app.id, params.key);
 		if (operation === null) error(404);
+		const written = textOf(form, 'plantilla');
 		let body: unknown;
 		try {
-			body = JSON.parse(textOf(form, 'plantilla'));
+			body = JSON.parse(written);
 		} catch {
-			return fail(400, { errors: { plantilla: 'validation_invalid' } });
+			return fail(400, {
+				errors: { plantilla: 'validation_invalid' },
+				values: { plantilla: written }
+			});
 		}
 		let entryId: string;
 		try {
@@ -186,7 +190,7 @@ export const actions: Actions = {
 				body
 			}));
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) return failureOf(cause, { plantilla: written });
 			throw cause;
 		}
 		redirect(
