@@ -13,6 +13,8 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
+	// Lo escrito antes de un fallo, para no perderlo sin JavaScript (UXEF FORM-005): `crear.*` y `guardar.*` según el formulario.
+	const values = $derived<Readonly<Record<string, string>>>(form?.values ?? {});
 	const appNames = $derived(new Map(data.apps.map((app) => [app.id, app.name])));
 </script>
 
@@ -37,6 +39,7 @@
 		<Select
 			id="appId"
 			name="appId"
+			value={values['crear.appId'] ?? ''}
 			label={m.admin_announcements_app()}
 			options={[
 				{ value: '', label: m.admin_announcements_all_apps() },
@@ -46,6 +49,7 @@
 		<Select
 			id="nivel"
 			name="nivel"
+			value={values['crear.nivel'] || 'info'}
 			label={m.admin_announcements_level()}
 			options={[
 				{ value: 'info', label: 'Info' },
@@ -56,6 +60,7 @@
 		<TextField
 			id="mensaje"
 			name="mensaje"
+			value={values['crear.mensaje'] ?? ''}
 			label={m.admin_announcements_message()}
 			error={errors.message ?? ''}
 			required
@@ -63,26 +68,44 @@
 		<TextField
 			id="enlace"
 			name="enlace"
+			value={values['crear.enlace'] ?? ''}
 			label={m.admin_announcements_link()}
 			error={errors.link ?? ''}
 		/>
 		<TextField
 			id="inicio"
 			name="inicio"
+			width="medium"
+			autocomplete="off"
+			value={values['crear.inicio'] ?? ''}
 			label={m.admin_announcements_starts()}
 			error={errors.inicio ?? ''}
 			required
 		/>
-		<TextField id="fin" name="fin" label={m.admin_announcements_ends()} error={errors.fin ?? ''} />
+		<TextField
+			id="fin"
+			name="fin"
+			width="medium"
+			autocomplete="off"
+			value={values['crear.fin'] ?? ''}
+			label={m.admin_announcements_ends()}
+			error={errors.fin ?? ''}
+		/>
 		<TextField
 			id="minVersion"
 			name="minVersion"
+			width="short"
+			autocomplete="off"
+			value={values['crear.minVersion'] ?? ''}
 			label={m.admin_announcements_min_version()}
 			error={errors.minVersion ?? ''}
 		/>
 		<TextField
 			id="maxVersion"
 			name="maxVersion"
+			width="short"
+			autocomplete="off"
+			value={values['crear.maxVersion'] ?? ''}
 			label={m.admin_announcements_max_version()}
 			error={errors.maxVersion ?? ''}
 		/>
@@ -111,10 +134,17 @@
 	<h2 id="editar-anuncio">{m.admin_announcements_edit()}</h2>
 	<p>{m.admin_announcements_edit_hint()}</p>
 	<form method="POST" action="?/guardar">
-		<TextField id="editar-id" name="anuncioId" label={m.admin_announcements_id()} required />
+		<TextField
+			id="editar-id"
+			name="anuncioId"
+			value={values['guardar.anuncioId'] ?? ''}
+			label={m.admin_announcements_id()}
+			required
+		/>
 		<Select
 			id="editar"
 			name="appId"
+			value={values['guardar.appId'] ?? ''}
 			label={m.admin_announcements_app()}
 			options={[
 				{ value: '', label: m.admin_announcements_all_apps() },
@@ -124,6 +154,7 @@
 		<Select
 			id="editar-nivel"
 			name="nivel"
+			value={values['guardar.nivel'] || 'info'}
 			label={m.admin_announcements_level()}
 			options={[
 				{ value: 'info', label: 'Info' },
@@ -134,20 +165,47 @@
 		<TextField
 			id="editar-mensaje"
 			name="mensaje"
+			value={values['guardar.mensaje'] ?? ''}
 			label={m.admin_announcements_message()}
 			required
 		/>
-		<TextField id="editar-enlace" name="enlace" label={m.admin_announcements_link()} />
-		<TextField id="editar-inicio" name="inicio" label={m.admin_announcements_starts()} required />
-		<TextField id="editar-fin" name="fin" label={m.admin_announcements_ends()} />
+		<TextField
+			id="editar-enlace"
+			name="enlace"
+			value={values['guardar.enlace'] ?? ''}
+			label={m.admin_announcements_link()}
+		/>
+		<TextField
+			id="editar-inicio"
+			name="inicio"
+			width="medium"
+			autocomplete="off"
+			value={values['guardar.inicio'] ?? ''}
+			label={m.admin_announcements_starts()}
+			required
+		/>
+		<TextField
+			id="editar-fin"
+			name="fin"
+			width="medium"
+			autocomplete="off"
+			value={values['guardar.fin'] ?? ''}
+			label={m.admin_announcements_ends()}
+		/>
 		<TextField
 			id="editar-minVersion"
 			name="minVersion"
+			width="short"
+			autocomplete="off"
+			value={values['guardar.minVersion'] ?? ''}
 			label={m.admin_announcements_min_version()}
 		/>
 		<TextField
 			id="editar-maxVersion"
 			name="maxVersion"
+			width="short"
+			autocomplete="off"
+			value={values['guardar.maxVersion'] ?? ''}
 			label={m.admin_announcements_max_version()}
 		/>
 		<p><Button type="submit" variant="primary">{m.admin_announcements_save()}</Button></p>

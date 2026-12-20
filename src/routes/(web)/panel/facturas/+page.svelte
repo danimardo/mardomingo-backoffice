@@ -6,6 +6,7 @@
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
 	import type { ActionData, PageData } from './$types';
 	import { resolve } from '$app/paths';
 	import { formatEuros } from '$lib/components/payments/format';
@@ -58,31 +59,28 @@
 <form method="GET" action={resolve('/panel/facturas')}>
 	<fieldset>
 		<legend>{m.invoices_filters_legend()}</legend>
-		<div class="campo">
-			<label for="filtro-tipo">{m.invoices_kind_filter()}</label>
-			<select id="filtro-tipo" name="tipo">
-				<option value="" selected={data.filters.tipo === ''}>{m.invoices_kind_all()}</option>
-				<option value="full" selected={data.filters.tipo === 'full'}
-					>{m.invoices_kind_full()}</option
-				>
-				<option value="simplified" selected={data.filters.tipo === 'simplified'}
-					>{m.invoices_kind_simplified()}</option
-				>
-				<option value="corrective" selected={data.filters.tipo === 'corrective'}
-					>{m.invoices_kind_corrective()}</option
-				>
-			</select>
-		</div>
-		<div class="campo">
-			<label for="filtro-orden">{m.invoices_order()}</label>
-			<select id="filtro-orden" name="orden">
-				<option value="desc" selected={data.filters.orden === 'desc'}
-					>{m.invoices_order_desc()}</option
-				>
-				<option value="asc" selected={data.filters.orden === 'asc'}>{m.invoices_order_asc()}</option
-				>
-			</select>
-		</div>
+		<Select
+			id="filtro-tipo"
+			name="tipo"
+			label={m.invoices_kind_filter()}
+			options={[
+				{ value: '', label: m.invoices_kind_all() },
+				{ value: 'full', label: m.invoices_kind_full() },
+				{ value: 'simplified', label: m.invoices_kind_simplified() },
+				{ value: 'corrective', label: m.invoices_kind_corrective() }
+			]}
+			value={data.filters.tipo}
+		/>
+		<Select
+			id="filtro-orden"
+			name="orden"
+			label={m.invoices_order()}
+			options={[
+				{ value: 'desc', label: m.invoices_order_desc() },
+				{ value: 'asc', label: m.invoices_order_asc() }
+			]}
+			value={data.filters.orden === 'asc' ? 'asc' : 'desc'}
+		/>
 		<Button type="submit" variant="primary">{m.invoices_apply()}</Button>
 	</fieldset>
 </form>
@@ -105,14 +103,13 @@
 		<h2 id="factura-completa">{m.invoices_full_heading()}</h2>
 		<p>{m.invoices_full_intro()}</p>
 		<form method="POST" action="?/solicitarFacturaCompleta">
-			<div class="campo">
-				<label for="factura-compra">{m.invoices_full_purchase()}</label>
-				<select id="factura-compra" name="paymentId">
-					{#each data.purchases as purchase (purchase.id)}
-						<option value={purchase.id}>{purchase.label}</option>
-					{/each}
-				</select>
-			</div>
+			<Select
+				id="factura-compra"
+				name="paymentId"
+				label={m.invoices_full_purchase()}
+				options={data.purchases.map((purchase) => ({ value: purchase.id, label: purchase.label }))}
+				value={data.purchases[0]?.id ?? ''}
+			/>
 			<p><Button type="submit" variant="secondary">{m.invoices_full_submit()}</Button></p>
 		</form>
 	</section>

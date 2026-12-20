@@ -98,9 +98,12 @@
 	<TextField
 		id="cantidad"
 		name="cantidad"
-		inputmode="decimal"
+		inputmode="numeric"
+		autocomplete="off"
+		width="medium"
 		value={values.cantidad ?? ''}
 		label={m.admin_adjust_amount()}
+		hint={m.admin_adjust_amount_hint()}
 		error={fieldErrorText(errors.amountCredits)}
 		required
 	/>

@@ -2,6 +2,7 @@
 	// Datos fiscales de la factura completa (BE-FR-74). Sin JavaScript se rellenan y envían igual: son campos normales del
 	// formulario, con su error junto al campo.
 	import * as m from '$lib/paraglide/messages.js';
+	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 
 	type Values = Readonly<Record<string, string | undefined>>;
@@ -12,18 +13,17 @@
 
 <fieldset class="billing">
 	<legend>{m.payments_billing_heading()}</legend>
-	<p class="hint" id="billing-hint">{m.payments_billing_hint()}</p>
-	<div class="field">
-		<label for="billing-kind">{m.payments_billing_kind_label()}</label>
-		<select id="billing-kind" name="billingKind" aria-describedby="billing-hint">
-			<option value="individual" selected={values.kind !== 'business'}>
-				{m.payments_billing_individual()}
-			</option>
-			<option value="business" selected={values.kind === 'business'}>
-				{m.payments_billing_business()}
-			</option>
-		</select>
-	</div>
+	<Select
+		id="billing-kind"
+		name="billingKind"
+		label={m.payments_billing_kind_label()}
+		hint={m.payments_billing_hint()}
+		options={[
+			{ value: 'individual', label: m.payments_billing_individual() },
+			{ value: 'business', label: m.payments_billing_business() }
+		]}
+		value={values.kind === 'business' ? 'business' : 'individual'}
+	/>
 	<TextField
 		id="billing-legal-name"
 		name="legalName"
@@ -37,6 +37,8 @@
 		name="taxId"
 		label={m.payments_tax_id_label()}
 		value={values.taxId ?? ''}
+		autocomplete="off"
+		width="medium"
 		error={errors.taxId ?? ''}
 	/>
 	<TextField
@@ -53,6 +55,7 @@
 		label={m.payments_postal_code_label()}
 		value={values.postalCode ?? ''}
 		autocomplete="postal-code"
+		width="short"
 		error={errors.postalCode ?? ''}
 	/>
 	<TextField
@@ -61,6 +64,7 @@
 		label={m.payments_city_label()}
 		value={values.city ?? ''}
 		autocomplete="address-level2"
+		width="medium"
 		error={errors.city ?? ''}
 	/>
 	<TextField
@@ -69,6 +73,7 @@
 		label={m.payments_country_label()}
 		value={values.country ?? 'ES'}
 		autocomplete="country"
+		width="short"
 		error={errors.country ?? ''}
 	/>
 </fieldset>
@@ -80,11 +85,5 @@
 		border: 1px solid var(--border-subtle);
 		border-radius: 0.5rem;
 		padding: 1rem;
-	}
-	.hint {
-		color: var(--color-text-secondary);
-	}
-	select {
-		min-height: 44px;
 	}
 </style>

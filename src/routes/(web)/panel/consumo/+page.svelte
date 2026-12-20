@@ -7,6 +7,7 @@
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import { queryOfFilters } from '$lib/schemas/common/filters';
@@ -77,6 +78,9 @@
 			name="desde"
 			label={m.movements_from_label()}
 			value={data.echo.desde}
+			inputmode="numeric"
+			autocomplete="off"
+			width="short"
 			error={data.errors.desde ?? ''}
 		/>
 		<TextField
@@ -84,32 +88,28 @@
 			name="hasta"
 			label={m.movements_to_label()}
 			value={data.echo.hasta}
+			inputmode="numeric"
+			autocomplete="off"
+			width="short"
 			error={data.errors.hasta ?? ''}
 		/>
-		<div class="field">
-			<label for="consumo-app">{m.movements_app_label()}</label>
-			<select id="consumo-app" name="app">
-				<option value="" selected={data.filters?.app === null || data.filters === null}>
-					{m.movements_app_all()}
-				</option>
-				{#each data.appOptions as option (option.value)}
-					<option value={option.value} selected={data.filters?.app === option.value}>
-						{option.label}
-					</option>
-				{/each}
-			</select>
-		</div>
-		<div class="field">
-			<label for="consumo-orden">{m.movements_order_label()}</label>
-			<select id="consumo-orden" name="orden">
-				<option value="desc" selected={data.filters?.orden !== 'asc'}
-					>{m.movements_order_desc()}</option
-				>
-				<option value="asc" selected={data.filters?.orden === 'asc'}
-					>{m.movements_order_asc()}</option
-				>
-			</select>
-		</div>
+		<Select
+			id="consumo-app"
+			name="app"
+			label={m.movements_app_label()}
+			options={[{ value: '', label: m.movements_app_all() }, ...(data.appOptions ?? [])]}
+			value={data.filters?.app ?? ''}
+		/>
+		<Select
+			id="consumo-orden"
+			name="orden"
+			label={m.movements_order_label()}
+			options={[
+				{ value: 'desc', label: m.movements_order_desc() },
+				{ value: 'asc', label: m.movements_order_asc() }
+			]}
+			value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
+		/>
 		<Button type="submit" variant="primary">{m.movements_apply()}</Button>
 	</fieldset>
 </form>

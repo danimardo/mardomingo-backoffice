@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
+	import TextField from '$lib/components/ui/TextField.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -34,23 +35,44 @@
 <p>{m.admin_audit_intro()}</p>
 
 <form id="paginacion" method="GET" action={resolve('/admin/auditoria')}>
-	<div class="campo">
-		<label for="filtro-entidad">{m.admin_audit_filter_entity()}</label>
-		<input id="filtro-entidad" name="entidad" type="text" value={data.filters.entidad} />
-	</div>
-	<div class="campo">
-		<label for="filtro-accion">{m.admin_audit_filter_action()}</label>
-		<input id="filtro-accion" name="accion" type="text" value={data.filters.accion} />
-	</div>
-	<div class="campo">
-		<label for="filtro-desde">{m.admin_audit_filter_from()}</label>
-		<input id="filtro-desde" name="desde" type="date" value={data.filters.desde} />
-	</div>
-	<div class="campo">
-		<label for="filtro-hasta">{m.admin_audit_filter_to()}</label>
-		<input id="filtro-hasta" name="hasta" type="date" value={data.filters.hasta} />
-	</div>
-	<p><Button type="submit" variant="primary">{m.admin_audit_filter_submit()}</Button></p>
+	<fieldset>
+		<legend>{m.admin_audit_filters_legend()}</legend>
+		<TextField
+			id="filtro-entidad"
+			name="entidad"
+			label={m.admin_audit_filter_entity()}
+			value={data.filters.entidad}
+			autocomplete="off"
+			width="medium"
+		/>
+		<TextField
+			id="filtro-accion"
+			name="accion"
+			label={m.admin_audit_filter_action()}
+			value={data.filters.accion}
+			autocomplete="off"
+			width="medium"
+		/>
+		<TextField
+			id="filtro-desde"
+			name="desde"
+			type="date"
+			label={m.admin_audit_filter_from()}
+			value={data.filters.desde}
+			autocomplete="off"
+			width="medium"
+		/>
+		<TextField
+			id="filtro-hasta"
+			name="hasta"
+			type="date"
+			label={m.admin_audit_filter_to()}
+			value={data.filters.hasta}
+			autocomplete="off"
+			width="medium"
+		/>
+		<Button type="submit" variant="primary">{m.admin_audit_filter_submit()}</Button>
+	</fieldset>
 </form>
 
 {#if data.rows.length === 0}
