@@ -229,3 +229,31 @@ desde el panel.
 > el `INSERT … ON CONFLICT DO NOTHING` de `920000` (no se arrancó la imagen) y el `UPDATE` documentado repuso `935000`. Al
 > volver, `migrateDatabase` no aplica nada (0 pendientes), las lecturas de parámetros fallan antes del _seed_
 > (`INTERNAL_ERROR`, la clave desconocida) y funcionan después: el _seed_ borra la fila. **No ensayado en staging.**
+
+## 0021 · Voz de LexVox: operaciones `speech` y proveedores `gemini` y `openai` (spec 002, fase 3; T038)
+
+Recrea `app_operations` (nuevo valor `speech` en `kind`, columna `speech_config` y su `CHECK` de coherencia con el tipo) y
+`ai_operations` (nuevos valores `gemini` y `openai` en `provider`, columna `characters`), porque SQLite no altera un `CHECK`. Las
+filas existentes se copian tal cual; las columnas nuevas quedan en `NULL`. Ningún dato cambia.
+
+- **Orden de despliegue**: sin requisitos. La migración se aplica sola al arrancar, tras la copia en `pre-migrate/`.
+- **Claves foráneas**: el migrador de drizzle corre dentro de una transacción, donde `PRAGMA foreign_keys=OFF` no tiene efecto, y con
+  las claves activas no se puede borrar `app_operations` si hay operaciones de IA que la referencian (`ON DELETE restrict`).
+  `migrateDatabase` aplica ahora las migraciones con las claves desactivadas, ejecuta `PRAGMA foreign_key_check` al terminar (si
+  queda una fila rota, lanza) y las reactiva. La prueba de integración parte de una base en 0020 con una operación y una operación
+  de IA y comprueba que se conservan y que no queda ninguna clave rota.
+- **Consulta previa** (opcional, solo lectura): cuántas filas se recrean.
+
+  ```sql
+  SELECT (SELECT COUNT(*) FROM app_operations) AS operaciones, (SELECT COUNT(*) FROM ai_operations) AS consumos;
+  ```
+
+- **Volver a una imagen anterior**: la imagen anterior arranca con el esquema nuevo (los `CHECK` más amplios no estorban a lo que
+  ella escribe). Si ya se creó alguna operación `speech` o se cobró alguna con `gemini`/`openai`, la imagen anterior **no sabe
+  leerlas**: `app_operations.kind` o `ai_operations.provider` fuera de su enumeración harían fallar la lectura de esa fila.
+  Antes de volver, desactivar las operaciones de voz y, si hay consumos de voz, tener en cuenta que el panel de esa imagen no
+  los mostrará bien. Con un despliegue sin operaciones de voz creadas (el caso de la puesta en producción inicial) la vuelta
+  atrás es compatible.
+- **Claves nuevas de `settings`**: `provider_fee_pct_gemini`, `provider_fee_pct_openai`, `tts_gemini_price_per_1k_chars_usd` y
+  `tts_openai_price_per_1k_chars_usd` (51 en total). Ver «Claves nuevas de `settings` y vuelta a una imagen anterior (C-60)».
+  Las tarifas de voz de partida son **valores sin verificar** con la tarifa vigente de cada proveedor: revisarlas en Economía.

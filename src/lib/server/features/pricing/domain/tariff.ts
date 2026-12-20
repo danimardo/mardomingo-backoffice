@@ -19,6 +19,24 @@ export interface PublishedTariff {
 	readonly roundingMicro: number;
 }
 
+/** Tarifa publicada de una operación de voz (spec 002, LV-FR-17): créditos por cada 1.000 caracteres sintetizados. */
+export interface PublishedSpeechTariff {
+	readonly perThousandCharsMicro: number;
+	/** Máximo que puede sumar el redondeo de un cobro (un µUSD en µc), como en el texto. */
+	readonly roundingMicro: number;
+}
+
+/** Tarifa de voz con la misma fórmula del cobro: la tarifa del proveedor por 1.000 caracteres, con su comisión, tipo y margen. */
+export function publishedSpeechTariffOf(
+	pricePer1kCharsMicroUsd: number,
+	factors: TariffFactors
+): PublishedSpeechTariff {
+	return {
+		perThousandCharsMicro: computeCharge({ ...factors, costMicroUsd: pricePer1kCharsMicroUsd }),
+		roundingMicro: computeCharge({ ...factors, costMicroUsd: 1 })
+	};
+}
+
 /** Tarifa de una operación a partir de los precios de sus modelos; `null` si no hay ningún precio conocido. */
 export function publishedTariffOf(
 	prices: readonly ModelPrice[],
@@ -35,11 +53,16 @@ export function publishedTariffOf(
 }
 
 /** Versión de una tabla de tarifas: un resumen estable (FNV-1a de 32 bits) que cambia solo si cambia algún precio. */
-export function tariffVersionOf(tariffs: Readonly<Record<string, PublishedTariff>>): string {
+export function tariffVersionOf(
+	tariffs: Readonly<Record<string, PublishedTariff | PublishedSpeechTariff>>
+): string {
 	const canonical = Object.keys(tariffs)
 		.sort()
 		.map((key) => {
 			const tariff = tariffs[key];
+			if (tariff !== undefined && 'perThousandCharsMicro' in tariff) {
+				return `${key}:s:${String(tariff.perThousandCharsMicro)}:${String(tariff.roundingMicro)}`;
+			}
 			return `${key}:${String(tariff?.inputPerMTokMicro)}:${String(tariff?.outputPerMTokMicro)}:${String(tariff?.roundingMicro)}`;
 		})
 		.join('|');

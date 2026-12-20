@@ -26,7 +26,8 @@ const run = spawnSync(
 		'run',
 		'--project',
 		'unit',
-		'src/lib/server/api/export-openapi.test.ts'
+		'src/lib/server/api/export-openapi.test.ts',
+		'src/lib/server/api/error-examples.test.ts'
 	],
 	{ stdio: 'inherit' }
 );
@@ -44,6 +45,14 @@ spawnSync(pnpm, ['exec', 'prettier', '--write', join(out, 'openapi-v1.json')], {
 	stdio: 'ignore',
 	shell: process.platform === 'win32'
 });
+const examples = join(cache, 'ejemplos-errores.json');
+if (existsSync(examples)) {
+	copyFileSync(examples, join(out, 'ejemplos-errores.json'));
+	spawnSync(pnpm, ['exec', 'prettier', '--write', join(out, 'ejemplos-errores.json')], {
+		stdio: 'ignore',
+		shell: process.platform === 'win32'
+	});
+}
 copyFileSync(
 	join(root, 'specs', '001-cuenta-mardomingo-v4', 'contracts', 'api-v1.md'),
 	join(out, 'api-v1.md')

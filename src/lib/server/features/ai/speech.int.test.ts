@@ -9,6 +9,7 @@ import { chargeFor } from '$lib/server/features/pricing';
 import { toMicro } from '$lib/shared/money';
 import { eventsNamed } from '../../../../../tests/builders/fake-logger';
 import { chatFixture, type ChatFixture } from '../../../../../tests/builders/chat';
+import { addSpeechOperation } from '../../../../../tests/builders/speech';
 import { SEEDED_APP_ID } from '../../../../../tests/setup/integration.global-setup';
 import type { SpeechRequestBody } from './contract';
 import { aiOperations } from './schema';
@@ -27,31 +28,7 @@ function addOperation(
 	provider: 'gemini' | 'openai',
 	overrides: { maxSpeakers?: 1 | 2; timeoutMs?: number; maxChars?: number } = {}
 ): void {
-	f.base.db
-		.insert(appOperations)
-		.values({
-			id: `aop_${key}`,
-			appId: SEEDED_APP_ID,
-			key,
-			name: key,
-			kind: 'speech',
-			mode: 'libre',
-			model: `${provider}-tts-test`,
-			maxCostMicro: toMicro(500_000_000),
-			timeoutMs: overrides.timeoutMs ?? 5_000,
-			capabilities: { image_input: false, structured_output: false, tools: false },
-			speechConfig: {
-				provider,
-				maxSpeakers: overrides.maxSpeakers ?? 2,
-				maxTurnsPerRequest: 6,
-				maxCharsPerRequest: overrides.maxChars ?? 400,
-				supportsSpeed: provider === 'openai',
-				sampleRate: 24_000,
-				languages: ['es', 'en']
-			},
-			active: true
-		})
-		.run();
+	addSpeechOperation(f.base.db, key, provider, overrides);
 }
 
 beforeEach(() => {

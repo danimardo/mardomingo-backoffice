@@ -1,0 +1,443 @@
+{
+	"description": "Ejemplos de respuesta de error de /ai/*. `body` es el cuerpo exacto; los valores de `details` son ilustrativos.",
+	"examples": [
+		{
+			"code": "VALIDATION_ERROR",
+			"status": 400,
+			"when": "Campo inválido; `field` es la ruta, nunca el valor",
+			"body": {
+				"error": {
+					"code": "VALIDATION_ERROR",
+					"message": "Revisa los datos enviados.",
+					"details": {
+						"field": "turns"
+					}
+				}
+			}
+		},
+		{
+			"code": "VALIDATION_ERROR",
+			"status": 400,
+			"when": "Un hablante sin voz en /ai/speech",
+			"body": {
+				"error": {
+					"code": "VALIDATION_ERROR",
+					"message": "Revisa los datos enviados.",
+					"details": {
+						"field": "voices.B"
+					}
+				}
+			}
+		},
+		{
+			"code": "UNKNOWN_APP",
+			"status": 400,
+			"when": "X-App-Id desconocido",
+			"body": {
+				"error": {
+					"code": "UNKNOWN_APP",
+					"message": "La aplicación indicada no existe.",
+					"details": {
+						"field": "app"
+					}
+				}
+			}
+		},
+		{
+			"code": "UNAUTHENTICATED",
+			"status": 401,
+			"when": "Sin sesión válida para la app",
+			"body": {
+				"error": {
+					"code": "UNAUTHENTICATED",
+					"message": "Tu sesión no es válida. Vuelve a iniciar sesión.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "INSUFFICIENT_BALANCE",
+			"status": 402,
+			"when": "No hay saldo (`reason: \"balance\"`)",
+			"body": {
+				"error": {
+					"code": "INSUFFICIENT_BALANCE",
+					"message": "No tienes saldo suficiente para esta operación.",
+					"details": {
+						"requiredMicro": 1520000,
+						"availableMicro": 300000,
+						"totalMicro": 300000,
+						"reservedMicro": 0,
+						"debtMicro": 0,
+						"reason": "balance"
+					}
+				}
+			}
+		},
+		{
+			"code": "INSUFFICIENT_BALANCE",
+			"status": 402,
+			"when": "Hay saldo, pero lo reservan otras peticiones (`reason: \"reserve\"`)",
+			"body": {
+				"error": {
+					"code": "INSUFFICIENT_BALANCE",
+					"message": "No tienes saldo suficiente para esta operación.",
+					"details": {
+						"requiredMicro": 1520000,
+						"availableMicro": 200000,
+						"totalMicro": 2000000,
+						"reservedMicro": 1800000,
+						"debtMicro": 0,
+						"reason": "reserve"
+					}
+				}
+			}
+		},
+		{
+			"code": "INSUFFICIENT_BALANCE",
+			"status": 402,
+			"when": "Deuda abierta (`reason: \"debt\"`)",
+			"body": {
+				"error": {
+					"code": "INSUFFICIENT_BALANCE",
+					"message": "No tienes saldo suficiente para esta operación.",
+					"details": {
+						"requiredMicro": 1520000,
+						"availableMicro": 0,
+						"totalMicro": 0,
+						"reservedMicro": 0,
+						"debtMicro": 400000,
+						"reason": "debt"
+					}
+				}
+			}
+		},
+		{
+			"code": "DAILY_FREE_LIMIT_REACHED",
+			"status": 402,
+			"when": "Cuenta sin compra real que agota su tope gratuito diario",
+			"body": {
+				"error": {
+					"code": "DAILY_FREE_LIMIT_REACHED",
+					"message": "Has alcanzado el límite diario gratuito.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "EMAIL_NOT_VERIFIED",
+			"status": 403,
+			"when": "Cuenta sin verificar",
+			"body": {
+				"error": {
+					"code": "EMAIL_NOT_VERIFIED",
+					"message": "Debes verificar tu email antes de continuar.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "ACCOUNT_BLOCKED",
+			"status": 403,
+			"when": "Cuenta bloqueada por el administrador",
+			"body": {
+				"error": {
+					"code": "ACCOUNT_BLOCKED",
+					"message": "Tu cuenta está bloqueada. Contacta con soporte.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "TERMS_ACCEPTANCE_REQUIRED",
+			"status": 403,
+			"when": "Documentos legales pendientes de aceptar (POST /me/accept-terms)",
+			"body": {
+				"error": {
+					"code": "TERMS_ACCEPTANCE_REQUIRED",
+					"message": "Debes aceptar las condiciones actualizadas para continuar.",
+					"details": {
+						"pending": [
+							{
+								"document": "terms",
+								"version": "2026-12-01"
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"code": "REQUEST_IN_PROGRESS",
+			"status": 409,
+			"when": "La misma Idempotency-Key sigue en curso; reintenta tras `Retry-After`",
+			"headers": {
+				"Retry-After": "2"
+			},
+			"body": {
+				"error": {
+					"code": "REQUEST_IN_PROGRESS",
+					"message": "Ya hay una petición igual en curso.",
+					"details": {
+						"retryAfterSeconds": 2
+					}
+				}
+			}
+		},
+		{
+			"code": "DUPLICATE_REQUEST",
+			"status": 409,
+			"when": "La misma Idempotency-Key ya se entregó",
+			"body": {
+				"error": {
+					"code": "DUPLICATE_REQUEST",
+					"message": "Esta petición ya se procesó.",
+					"details": {
+						"operationId": "op_01HZX8K2"
+					}
+				}
+			}
+		},
+		{
+			"code": "PAYLOAD_TOO_LARGE",
+			"status": 413,
+			"when": "Texto por encima de `maxTextChars` o `maxCharsPerRequest`",
+			"body": {
+				"error": {
+					"code": "PAYLOAD_TOO_LARGE",
+					"message": "El contenido enviado es demasiado grande.",
+					"details": {
+						"maxChars": 100000
+					}
+				}
+			}
+		},
+		{
+			"code": "PAYLOAD_TOO_LARGE",
+			"status": 413,
+			"when": "Imagen por encima de `maxImageMb`",
+			"body": {
+				"error": {
+					"code": "PAYLOAD_TOO_LARGE",
+					"message": "El contenido enviado es demasiado grande.",
+					"details": {
+						"maxMb": 2
+					}
+				}
+			}
+		},
+		{
+			"code": "PAYLOAD_TOO_LARGE",
+			"status": 413,
+			"when": "Más turnos de los que admite la operación de voz",
+			"body": {
+				"error": {
+					"code": "PAYLOAD_TOO_LARGE",
+					"message": "El contenido enviado es demasiado grande.",
+					"details": {
+						"maxTurns": 100
+					}
+				}
+			}
+		},
+		{
+			"code": "PAYLOAD_TOO_LARGE",
+			"status": 413,
+			"when": "Más hablantes de los que admite la operación de voz",
+			"body": {
+				"error": {
+					"code": "PAYLOAD_TOO_LARGE",
+					"message": "El contenido enviado es demasiado grande.",
+					"details": {
+						"maxSpeakers": 1
+					}
+				}
+			}
+		},
+		{
+			"code": "AUDIO_TOO_LONG",
+			"status": 413,
+			"when": "Audio más largo que `maxAudioSeconds` más la tolerancia",
+			"body": {
+				"error": {
+					"code": "AUDIO_TOO_LONG",
+					"message": "El audio supera la duración máxima permitida.",
+					"details": {
+						"maxSeconds": 300
+					}
+				}
+			}
+		},
+		{
+			"code": "OPERATION_TOO_EXPENSIVE",
+			"status": 413,
+			"when": "El coste máximo estimado supera el tope de la operación",
+			"body": {
+				"error": {
+					"code": "OPERATION_TOO_EXPENSIVE",
+					"message": "Esta operación supera el coste máximo permitido.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "VOICE_UNAVAILABLE",
+			"status": 422,
+			"when": "Voz inexistente, retirada o de otro proveedor",
+			"body": {
+				"error": {
+					"code": "VOICE_UNAVAILABLE",
+					"message": "La voz elegida ya no está disponible. Elige otra.",
+					"details": {
+						"field": "voices"
+					}
+				}
+			}
+		},
+		{
+			"code": "UPGRADE_REQUIRED",
+			"status": 426,
+			"when": "La app está por debajo de la versión mínima",
+			"body": {
+				"error": {
+					"code": "UPGRADE_REQUIRED",
+					"message": "Necesitas actualizar la aplicación para continuar.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "RATE_LIMITED",
+			"status": 429,
+			"when": "Se supera `limits.requestsPerMinute`",
+			"headers": {
+				"Retry-After": "42"
+			},
+			"body": {
+				"error": {
+					"code": "RATE_LIMITED",
+					"message": "Has hecho demasiadas peticiones. Espera un momento.",
+					"details": {
+						"retryAfterSeconds": 42
+					}
+				}
+			}
+		},
+		{
+			"code": "INTERNAL_ERROR",
+			"status": 500,
+			"when": "Error interno inesperado",
+			"body": {
+				"error": {
+					"code": "INTERNAL_ERROR",
+					"message": "Algo no ha funcionado. Inténtalo de nuevo más tarde.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "PROVIDER_ERROR",
+			"status": 502,
+			"when": "El proveedor falló o devolvió una respuesta inválida; sin cobro",
+			"body": {
+				"error": {
+					"code": "PROVIDER_ERROR",
+					"message": "El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.",
+					"details": {}
+				}
+			}
+		},
+		{
+			"code": "PROVIDER_ERROR",
+			"status": 502,
+			"when": "El proveedor rechazó el contenido por moderación; sin cobro y sin reintento posible",
+			"body": {
+				"error": {
+					"code": "PROVIDER_ERROR",
+					"message": "El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.",
+					"details": {
+						"retryable": false
+					}
+				}
+			}
+		},
+		{
+			"code": "TRANSCRIPTION_FAILED",
+			"status": 502,
+			"when": "Fallaron la transcripción principal y la de respaldo",
+			"body": {
+				"error": {
+					"code": "TRANSCRIPTION_FAILED",
+					"message": "No se pudo transcribir el audio. Inténtalo de nuevo.",
+					"details": {
+						"primaryError": "timeout",
+						"backupError": "unavailable"
+					}
+				}
+			}
+		},
+		{
+			"code": "MAINTENANCE",
+			"status": 503,
+			"when": "Mantenimiento global o de la app",
+			"headers": {
+				"Retry-After": "300"
+			},
+			"body": {
+				"error": {
+					"code": "MAINTENANCE",
+					"message": "La aplicación está en mantenimiento. Inténtalo más tarde.",
+					"details": {
+						"retryAfterSeconds": 300
+					}
+				}
+			}
+		},
+		{
+			"code": "SERVICE_LIMITED",
+			"status": 503,
+			"when": "Freno global de gasto activo",
+			"headers": {
+				"Retry-After": "300"
+			},
+			"body": {
+				"error": {
+					"code": "SERVICE_LIMITED",
+					"message": "El servicio está limitado temporalmente. Inténtalo más tarde.",
+					"details": {
+						"retryAfterSeconds": 300
+					}
+				}
+			}
+		},
+		{
+			"code": "APP_DISABLED",
+			"status": 503,
+			"when": "La app está desactivada",
+			"headers": {
+				"Retry-After": "300"
+			},
+			"body": {
+				"error": {
+					"code": "APP_DISABLED",
+					"message": "Esta aplicación no está disponible en este momento.",
+					"details": {
+						"retryAfterSeconds": 300
+					}
+				}
+			}
+		},
+		{
+			"code": "PROVIDER_TIMEOUT",
+			"status": 504,
+			"when": "Se agotó el tiempo total de la operación; sin cobro",
+			"body": {
+				"error": {
+					"code": "PROVIDER_TIMEOUT",
+					"message": "El servicio de IA tardó demasiado en responder. Inténtalo de nuevo.",
+					"details": {}
+				}
+			}
+		}
+	]
+}

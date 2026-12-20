@@ -6,6 +6,9 @@ import { appOperations } from '$lib/server/features/apps/schema';
 import { SEEDED_APP_ID } from '../../../../../tests/setup/integration.global-setup';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runChat } from './service';
+import { runSpeech, type SpeechDeps } from './speech';
+import { createFakeSynthesizer } from '$lib/server/adapters/speech/fake';
+import { addSpeechOperation } from '../../../../../tests/builders/speech';
 import { chatBody, chatFixture, type ChatFixture } from '../../../../../tests/builders/chat';
 import {
 	markerInDatabase,
@@ -88,6 +91,31 @@ describe('marcador de privacidad (BE-FR-38)', () => {
 			f.gateway.chatCalls.some((call) => JSON.stringify(call.messages).includes(imagePayload))
 		).toBe(true);
 		for (const secret of [MARKER, imagePayload]) {
+			expect(markerInDatabase(f.base.database, secret)).toBe(false);
+			expect(markerInLogs(f.base.logger, secret)).toBe(false);
+		}
+	});
+
+	it('[LV-FR-19] con voz, ni el texto ni el audio se guardan ni se registran, ni al completarse, fallar o ser rechazada', async () => {
+		addSpeechOperation(f.base.db, 'speech_privacidad', 'gemini');
+		const gemini = createFakeSynthesizer();
+		const speech: SpeechDeps = { synthesizers: { gemini, openai: null } };
+		const speak = (text: string) =>
+			runSpeech(f.deps, speech, f.context(), {
+				operation: 'speech_privacidad',
+				language: 'es',
+				turns: [{ speaker: 'A', text }],
+				voices: { A: 'v01' }
+			});
+
+		const done = await speak(`${MARKER} y ya está, hola a todos.`);
+		await speak(`[[fail:provider]] ${MARKER} hola a todos.`).catch(() => undefined);
+		await speak(`[[fail:rejected]] ${MARKER} hola a todos.`).catch(() => undefined);
+
+		expect(gemini.calls.some((call) => JSON.stringify(call.turns).includes(MARKER))).toBe(true);
+		const audio = done?.audio ?? '';
+		expect(audio.length).toBeGreaterThan(100);
+		for (const secret of [MARKER, audio.slice(0, 200)]) {
 			expect(markerInDatabase(f.base.database, secret)).toBe(false);
 			expect(markerInLogs(f.base.logger, secret)).toBe(false);
 		}

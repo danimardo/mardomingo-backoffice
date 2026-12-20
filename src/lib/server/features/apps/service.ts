@@ -1017,6 +1017,18 @@ function operationTotalMsOf(operation: OperationRow): number {
 			});
 }
 
+/** Capacidades de voz publicables: el proveedor y su modelo nunca salen. */
+function speechCapabilitiesOf(config: SpeechConfig): SpeechCapabilitiesDto {
+	return {
+		maxSpeakers: config.maxSpeakers,
+		maxCharsPerRequest: config.maxCharsPerRequest,
+		maxTurnsPerRequest: config.maxTurnsPerRequest,
+		supportsSpeed: config.supportsSpeed,
+		sampleRate: config.sampleRate,
+		languages: config.languages
+	};
+}
+
 /** Tiempo máximo total de cada operación activa (T193). */
 function operationStatuses(deps: AppsDeps, appId: string): Record<string, OperationStatusDto> {
 	const entries = listOperations(deps.db, deps.logger, appId)
@@ -1032,7 +1044,10 @@ function operationStatuses(deps: AppsDeps, appId: string): Record<string, Operat
 						// Solo el chat admite el tope de salida por petición (spec 002, LV-FR-05).
 						supportsMaxOutputTokens: operation.kind === 'chat',
 						maxOutputTokens: operation.kind === 'chat' ? operation.maxOutputTokens : null,
-						maxCostMicro: operation.maxCostMicro
+						maxCostMicro: operation.maxCostMicro,
+						...(operation.speechConfig === null
+							? {}
+							: { speech: speechCapabilitiesOf(operation.speechConfig) })
 					}
 				] as const
 		);
@@ -1059,6 +1074,17 @@ export interface OperationStatusDto {
 	readonly maxOutputTokens: number | null;
 	/** Coste máximo por petición (µc): lo que se reserva como máximo y el tope de la operación. */
 	readonly maxCostMicro: number;
+	/** Capacidades de una operación de voz (spec 002, LV-FR-16); solo en ellas. Nunca el proveedor. */
+	readonly speech?: SpeechCapabilitiesDto;
+}
+
+export interface SpeechCapabilitiesDto {
+	readonly maxSpeakers: 1 | 2;
+	readonly maxCharsPerRequest: number;
+	readonly maxTurnsPerRequest: number;
+	readonly supportsSpeed: boolean;
+	readonly sampleRate: 24000;
+	readonly languages: readonly string[];
 }
 
 /** Versión del esquema del estado público (spec 002, B-15): sube cuando se añaden campos. Los existentes no cambian. */

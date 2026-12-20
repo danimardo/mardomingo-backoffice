@@ -146,7 +146,7 @@ describe('tarifa publicada (LV-FR-12)', () => {
 		for (const level of LEXVOX_LEVELS) {
 			const key = `translate_${level}`;
 			const tariff = pricing.operations[key];
-			if (tariff === undefined) throw new Error(`falta la tarifa de ${key}`);
+			if (tariff?.kind !== 'chat') throw new Error(`falta la tarifa de texto de ${key}`);
 			const prices = [LEXVOX_MODELS[level].model, LEXVOX_MODELS[level].fallback].map(
 				(id) => PRICES[id]
 			);

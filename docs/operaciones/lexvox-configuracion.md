@@ -71,3 +71,78 @@ Equivalen a `quickstart.md`, fase 1:
   desde las dos apps (`src/lib/server/features/accounts/lexvox-login.int.test.ts`).
 - **No verificado**: los pasos del panel de administración recorridos a mano en una instancia local; el saldo 0 de una cuenta nueva
   (depende de LV-FR-03); los modelos reales y su precio en `model_cache`.
+
+## 7. Voz (fase 3: `POST /ai/speech`)
+
+Spec 002, LV-FR-14 a LV-FR-18; ADR 0012. Todo lo de esta sección es **código nuevo sin verificar con los proveedores reales**: los
+adaptadores de Gemini y de OpenAI se probaron con `fetch` simulado y con el simulador de síntesis. Antes de activar nada en
+producción, el propietario ejecuta `scripts/verify-speech-providers.mjs` con sus claves (ver 7.4).
+
+### 7.1 Claves y ajustes
+
+- Variables de entorno (opcionales, sin ellas el proveedor figura como no configurado y sus operaciones responden `PROVIDER_ERROR`
+  sin cobro y sin reservar): `GEMINI_API_KEY` y `OPENAI_API_KEY`, en `.env.example` y en las variables de Coolify.
+- Ajustes globales (`/admin/predeterminados`, Economía): `tts_gemini_price_per_1k_chars_usd` (partida 20.000 µUSD) y
+  `tts_openai_price_per_1k_chars_usd` (partida 15.000 µUSD), y las comisiones `provider_fee_pct_gemini` y `provider_fee_pct_openai`
+  (partida 0). **Los importes de partida son una estimación sin verificar**: ajustarlos a la tarifa vigente de cada proveedor antes
+  de activar las operaciones.
+- **OpenAI**: la documentación del proveedor marca `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` como obsoletos con apagado previsto el
+  **2027-01-06**. Elegir un modelo vigente al configurar la operación.
+
+### 7.2 Crear las operaciones de voz
+
+En `/admin/apps/lexvox`, «Nueva operación», tipo **Voz**, con el modelo del proveedor (sin prefijo; el proveedor va en la
+configuración) y la **configuración de voz** en JSON:
+
+```json
+{
+	"provider": "gemini",
+	"maxSpeakers": 2,
+	"maxTurnsPerRequest": 12,
+	"maxCharsPerRequest": 2500,
+	"supportsSpeed": false,
+	"sampleRate": 24000,
+	"languages": ["es", "en"]
+}
+```
+
+Propuesta de partida (la elige el propietario): `speech_eco` y `speech_max` sobre el proveedor y el modelo que decida para cada
+nivel; el de dos voces es Gemini (`maxSpeakers: 2`) y el de una voz, OpenAI (`maxSpeakers: 1`, `maxCharsPerRequest: 4000`,
+`supportsSpeed: true`). Las operaciones se crean inactivas: activarlas solo cuando el modelo y la tarifa estén aprobados.
+
+### 7.3 Límite real de tiempo y tamaño de la respuesta (T048)
+
+Medido en local con el simulador de síntesis (que habla a 15 caracteres por segundo, ritmo parecido al real) y el flujo completo
+contra SQLite, sin red ni proxy:
+
+| Caracteres | Duración del audio | PCM    | JSON de la respuesta (base64) | Tiempo del servidor |
+| ---------: | -----------------: | ------ | ----------------------------- | ------------------- |
+|      1.000 |               67 s | 3,2 MB | 4,3 MB                        | 0,1 s               |
+|      2.500 |              167 s | 8,0 MB | 10,7 MB                       | 0,2 s               |
+|      3.000 |              200 s | 9,6 MB | 12,8 MB                       | 0,2 s               |
+
+Con 2.500 caracteres (el límite de Gemini en el ADR) la respuesta ronda los **10,7 MB**; con 4.000 (el de OpenAI), unos 17 MB. El
+formato PCM de 24 kHz es el que fija el tamaño (48.000 bytes por segundo, 64.000 en base64): no se comprime.
+
+- **Tiempo con el proveedor**: no medido. La operación tiene su propio `timeoutMs` (recomendado ≥ 120 s para voz); el servidor
+  reintenta una vez un fallo transitorio si queda margen.
+- **Proxy de Coolify (Traefik/NPM)**: **no verificado**. Hay que probar en producción cerrada que una respuesta de unos 11 a 17 MB no
+  se corta por tamaño ni por tiempo (`proxy_read_timeout`, límite de cuerpo de respuesta). Si se corta, la salida es reducir
+  `maxCharsPerRequest` (cada 1.000 caracteres son ≈ 4,3 MB) o pasar a un formato comprimido, que es un cambio de contrato.
+
+### 7.4 Verificar los proveedores reales
+
+El propietario, con sus claves en su `.env` local (el asistente nunca lo lee):
+
+```sh
+node --env-file=.env scripts/verify-speech-providers.mjs --gemini-model <modelo> --openai-model <modelo>
+```
+
+Imprime solo estado HTTP, bytes, duración y si el audio es plausible; nunca la clave, el texto, el audio ni el mensaje del
+proveedor. Cada llamada cuesta unos céntimos. Hasta que no salga `OK` en los dos, los adaptadores figuran como **no verificados**.
+
+### 7.5 Peticiones por minuto
+
+LexVox necesita `ai_requests_per_minute` **≥ 120** (ver 2): una app no puede superar el global. No se cambia por código; es un paso
+de la puesta en marcha, con motivo, en `/admin/predeterminados`. Una síntesis larga ocupa una ranura de concurrencia (la misma
+que la transcripción, `max_concurrent_transcriptions`): con el valor por defecto, una cuenta no puede tener dos a la vez.
