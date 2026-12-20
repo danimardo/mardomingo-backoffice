@@ -1,6 +1,6 @@
 # 0012 — Voz con dos proveedores y tarifa publicada derivada
 
-- **Estado:** Propuesto (2026-12-19). Pasa a «Aceptado» cuando el propietario lo apruebe y se implemente la fase 3 de `specs/002-lexvox-ia-creditos/`.
+- **Estado:** Aceptado (2026-12-20). Propuesto el 2026-12-19; el propietario lo aprobó tal cual el 2026-12-20, con la fase 3 de `specs/002-lexvox-ia-creditos/` implementada y probada con simuladores y con ambos proveedores reales (una voz).
 
 ## Contexto
 
@@ -31,7 +31,7 @@ LexVox (segunda app cliente) necesita texto → voz con créditos y conocer los 
 
 ## Hechos de la implementación (2026-12-20)
 
-Anotados sin cambiar el estado (sigue «Propuesto» hasta que el propietario lo apruebe):
+Anotados al implementar (el estado pasó a «Aceptado» el 2026-12-20):
 
 - La voz es una columna propia `app_operations.speech_config` (proveedor y capacidades), no un campo de `capabilities`: así el `CHECK`
   `(kind = 'speech') = (speech_config IS NOT NULL)` lo garantiza la base. El proveedor no se publica; las capacidades y las voces sí.
