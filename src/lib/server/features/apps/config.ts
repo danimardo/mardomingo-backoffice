@@ -1,6 +1,11 @@
 // Configuración efectiva de cada app (BE-FR-61 CA2): herencia global → app → operación, y las validaciones de
 // coherencia que el servicio aplica antes de guardar (BE-FR-61 CA4). Funciones puras: sin I/O ni estado.
-import type { OperationLimits, SettingsOverrides, TranscriptionConfig } from './json-schemas';
+import type {
+	OperationLimits,
+	SettingsOverrides,
+	SpeechConfig,
+	TranscriptionConfig
+} from './json-schemas';
 import { OVERRIDABLE_CEILINGS } from './json-schemas';
 
 /** Claves de `settings` que una app puede sobrescribir (data-model 3.2). */
@@ -128,12 +133,14 @@ export function overrideCeilingIssues(
 
 /** Datos de una operación necesarios para comprobar su coherencia (BE-FR-61 CA4, BE-FR-35, BE-FR-72). */
 export interface OperationRuleInput {
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 	readonly active: boolean;
 	readonly model: string | null;
 	readonly fallbackModels: readonly string[];
 	readonly maxOutputTokens: number | null;
 	readonly transcriptionConfig: TranscriptionConfig | null;
+	/** Opcional: las operaciones anteriores a la voz no la llevan. */
+	readonly speechConfig?: SpeechConfig | null;
 	readonly marginOverridePpm: number | null;
 }
 
@@ -151,6 +158,11 @@ export function operationRuleIssues(operation: OperationRuleInput): string[] {
 	}
 	if ((operation.kind === 'transcription') !== (operation.transcriptionConfig !== null)) {
 		issues.push('transcription_config solo puede existir en las operaciones de transcripción');
+	}
+	if ((operation.kind === 'speech') !== ((operation.speechConfig ?? null) !== null)) {
+		issues.push(
+			'speech_config solo puede existir en las operaciones de voz, y es obligatorio en ellas'
+		);
 	}
 	if (operation.active && operation.kind !== 'transcription' && operation.model === null) {
 		issues.push('una operación activa necesita un modelo principal');

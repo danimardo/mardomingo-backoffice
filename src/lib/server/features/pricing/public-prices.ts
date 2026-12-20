@@ -31,7 +31,10 @@ export function publicPricePage(deps: PricingDeps): PricePage {
 							appId: operation.appId,
 							operationKey: operation.key,
 							costMicroUsd: reference.typicalMicroUsd,
-							provider: operation.kind === 'transcription' ? 'mistral' : 'openrouter'
+							provider:
+								operation.kind === 'transcription'
+									? 'mistral'
+									: (operation.speechProvider ?? 'openrouter')
 						}).chargeMicro,
 			source: reference?.source ?? null
 		};

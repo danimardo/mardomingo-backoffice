@@ -19,10 +19,17 @@ const AdditiveStatus = z.object({
 	operations: z.record(
 		z.string(),
 		z.object({
-			kind: z.enum(['chat', 'transcription', 'image']),
+			kind: z.enum(['chat', 'transcription', 'image', 'speech']),
 			supportsImageInput: z.boolean(),
 			supportsMaxOutputTokens: z.boolean(),
-			maxCostMicro: z.number().int()
+			maxCostMicro: z.number().int(),
+			// Solo las operaciones de voz (spec 002, fase 3); opcional: no rompe a un cliente anterior.
+			speech: z
+				.object({
+					maxSpeakers: z.union([z.literal(1), z.literal(2)]),
+					voices: z.array(z.object({ id: z.string(), name: z.string(), description: z.string() }))
+				})
+				.optional()
 		})
 	),
 	pricing: z.object({

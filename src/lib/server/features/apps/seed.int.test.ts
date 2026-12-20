@@ -35,7 +35,7 @@ describe('datos iniciales', () => {
 
 		expect(counts(database.db)).toEqual(first);
 		// 47 parámetros: `fx_usd_eur` ya no se siembra (C-56).
-		expect(first).toEqual({ settings: 47, apps: 1, operations: 11, packs: 3 });
+		expect(first).toEqual({ settings: 51, apps: 1, operations: 11, packs: 3 });
 	});
 
 	it('no sobrescribe un parámetro que el administrador ya cambió', () => {

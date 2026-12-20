@@ -1,6 +1,6 @@
 # 0013 — Inicio de sesión de apps de escritorio con código de autorización y PKCE
 
-- **Estado:** Propuesto (2026-12-20). Pasa a «Aceptado» cuando el propietario lo apruebe y se implemente `specs/003-login-navegador-secretario/`.
+- **Estado:** Aceptado (2026-12-20). Propuesto el mismo día; el propietario lo aprobó el 2026-12-20 con la página intermedia de retorno (sin ampliar `form-action`). Su implementación sigue en `specs/003-login-navegador-secretario/`.
 
 ## Contexto
 

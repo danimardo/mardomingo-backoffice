@@ -89,3 +89,62 @@ export function seedLexvox(ctx: AppsTestContext): LexvoxSeed {
 	}
 	return { appId: app.id, operationIds };
 }
+
+/**
+ * Las tres operaciones de voz de LexVox (spec 002, fase 3; LV-FR-14 a LV-FR-17; T046). Son datos de prueba: el modelo y el
+ * proveedor de cada nivel los elige el administrador en el panel.
+ */
+export const LEXVOX_SPEECH: Readonly<
+	Record<
+		string,
+		{
+			provider: 'gemini' | 'openai';
+			model: string;
+			maxSpeakers: 1 | 2;
+			supportsSpeed: boolean;
+		}
+	>
+> = {
+	speech_eco: { provider: 'openai', model: 'openai-tts-test', maxSpeakers: 1, supportsSpeed: true },
+	speech_balanced: {
+		provider: 'gemini',
+		model: 'gemini-tts-test',
+		maxSpeakers: 2,
+		supportsSpeed: false
+	},
+	speech_max: {
+		provider: 'gemini',
+		model: 'gemini-tts-pro-test',
+		maxSpeakers: 2,
+		supportsSpeed: false
+	}
+};
+
+/** Añade las operaciones de voz a una app ya sembrada y devuelve su id por clave. */
+export function seedLexvoxSpeech(ctx: AppsTestContext, appId: string): Record<string, string> {
+	const ids: Record<string, string> = {};
+	for (const [key, spec] of Object.entries(LEXVOX_SPEECH)) {
+		ids[key] = addOperation(ctx, appId, {
+			key,
+			name: key,
+			kind: 'speech',
+			mode: 'libre',
+			model: spec.model,
+			maxCostMicro: 500_000_000,
+			timeoutMs: 120_000,
+			capabilities: { image_input: false, structured_output: false, tools: false },
+			speechConfig: {
+				provider: spec.provider,
+				maxSpeakers: spec.maxSpeakers,
+				maxTurnsPerRequest: 100,
+				maxCharsPerRequest: 20_000,
+				supportsSpeed: spec.supportsSpeed,
+				sampleRate: 24_000,
+				languages: ['es', 'en']
+			},
+			active: true,
+			reason: 'Alta de prueba de la voz de LexVox'
+		});
+	}
+	return ids;
+}

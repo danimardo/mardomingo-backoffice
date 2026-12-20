@@ -3,13 +3,18 @@
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
+	import { formStateOf } from '$lib/components/accounts/form-state';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
+	// Tras un fallo se vuelve a pintar lo escrito (también sin JavaScript).
+	const state = $derived(formStateOf(form));
+	const writtenContent = $derived(String(state.values.contenido ?? ''));
 </script>
 
 <svelte:head>
@@ -53,6 +58,7 @@
 			name="documento"
 			label={m.admin_legal_document()}
 			hint="terms, privacy, aup, cookies…"
+			value={String(state.values.documento ?? '')}
 			error={errors.documento ?? ''}
 			required
 		/>
@@ -61,11 +67,18 @@
 			name="version"
 			label={m.admin_legal_version()}
 			hint="AAAA-MM-DD"
+			value={String(state.values.version ?? '')}
 			required
 		/>
 		<!-- Id propio: `contenido` lo usa el <main> del layout (salto al contenido). -->
-		<label for="contenido-documento">{m.admin_legal_content()} *</label>
-		<textarea id="contenido-documento" name="contenido" rows="16" required></textarea>
+		<Textarea
+			id="contenido-documento"
+			name="contenido"
+			label={m.admin_legal_content()}
+			rows={16}
+			required
+			value={writtenContent}
+		/>
 		<Checkbox id="requiereReaceptacion" name="requiereReaceptacion" value="true"
 			>{m.admin_legal_require_reacceptance()}</Checkbox
 		>

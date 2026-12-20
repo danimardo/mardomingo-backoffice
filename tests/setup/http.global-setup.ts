@@ -23,6 +23,7 @@ import {
 	acceptCurrentLegal,
 	grantChatWelcome
 } from '../builders/chat-account';
+import { addSpeechOperation } from '../builders/speech';
 import { SEEDED_APP_ID } from './integration.global-setup';
 
 declare module 'vitest' {
@@ -34,6 +35,8 @@ declare module 'vitest' {
 		httpRateToken: string;
 		/** Token Bearer de una tercera cuenta propia, para el límite de la app (V14). */
 		httpAppLimitToken: string;
+		/** Token Bearer de una cuenta propia para `/ai/speech`, que no comparte saldo con la de chat (spec 002, T044). */
+		httpSpeechToken: string;
 		/** Simulador de OpenRouter que usa el servidor construido (T178). */
 		openrouterMockUrl: string;
 		/** Simulador de Voxtral que usa el servidor construido (T187). */
@@ -133,6 +136,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
 		try {
 			activateChatOperation(db);
 			prepareMediaOperations(db);
+			addSpeechOperation(db, 'speech_http', 'gemini');
 		} finally {
 			sqlite.close();
 		}
@@ -160,6 +164,14 @@ export default async function setup(project: TestProject): Promise<() => Promise
 		seed: 93
 	});
 	project.provide('httpAppLimitToken', appLimitToken);
+	const speechToken = randomBytes(32).toString('hex');
+	seedChatAccount(join(DIR, 'app.db'), speechToken, {
+		id: 'usr_http_speech',
+		email: 'speech@ejemplo.es',
+		sessionId: 'ses_http_speech',
+		seed: 94
+	});
+	project.provide('httpSpeechToken', speechToken);
 	project.provide('openrouterMockUrl', openrouter.url);
 	project.provide('mistralMockUrl', mistral.url);
 	project.provide('httpDatabasePath', join(DIR, 'app.db'));

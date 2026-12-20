@@ -21,6 +21,7 @@ import {
 	OperationLimits,
 	ResponseFormat,
 	SettingsOverrides,
+	SpeechConfig,
 	SyncSchema,
 	TemplateMessages,
 	TemplateTools,
@@ -158,6 +159,10 @@ function validatedOperation(row: OperationRow, logger: Logger): OperationRow {
 		),
 		capabilities: checked(Capabilities, row.capabilities, logger, 'app_operations', 'capabilities'),
 		limits: checked(OperationLimits, row.limits, logger, 'app_operations', 'limits'),
+		speechConfig:
+			row.speechConfig === null
+				? null
+				: checked(SpeechConfig, row.speechConfig, logger, 'app_operations', 'speech_config'),
 		transcriptionConfig:
 			row.transcriptionConfig === null
 				? null

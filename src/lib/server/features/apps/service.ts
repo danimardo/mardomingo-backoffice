@@ -42,6 +42,7 @@ import {
 	PromptTemplateBody,
 	SETTING_SCHEMAS,
 	SettingsOverrides,
+	SpeechConfig,
 	SyncSchema,
 	TranscriptionConfig,
 	isSettingKey,
@@ -218,6 +219,8 @@ export interface ChatOperation {
 	readonly limits: OperationLimits;
 	/** Configuración de transcripción (principal, respaldo y reintentos); `null` en las demás operaciones. */
 	readonly transcription: TranscriptionConfig | null;
+	/** Capacidades y proveedor de una operación de voz; `null` en las demás. */
+	readonly speech: SpeechConfig | null;
 	readonly template: ChatTemplate | null;
 }
 
@@ -260,6 +263,7 @@ export function chatOperationOf(
 		capabilities: row.capabilities,
 		limits: row.limits,
 		transcription: row.transcriptionConfig ?? null,
+		speech: row.speechConfig ?? null,
 		template
 	};
 }
@@ -741,6 +745,7 @@ export interface NewOperation {
 	readonly capabilities: unknown;
 	readonly limits?: unknown;
 	readonly transcriptionConfig?: unknown;
+	readonly speechConfig?: unknown;
 	readonly groupLabel?: string | null;
 	readonly active?: boolean;
 	/** Motivo del alta, de 1 a 500 caracteres tras recortar (BE-FR-55; C-57). */
@@ -765,6 +770,10 @@ export function createOperation(
 		input.transcriptionConfig === undefined || input.transcriptionConfig === null
 			? { success: true as const, data: null }
 			: TranscriptionConfig.safeParse(input.transcriptionConfig);
+	const speech =
+		input.speechConfig === undefined || input.speechConfig === null
+			? { success: true as const, data: null }
+			: SpeechConfig.safeParse(input.speechConfig);
 	const active = input.active ?? false;
 	const rules = operationRuleIssues({
 		kind: input.kind,
@@ -773,6 +782,7 @@ export function createOperation(
 		fallbackModels: fallbackModels.success ? fallbackModels.data : [],
 		maxOutputTokens: input.maxOutputTokens ?? null,
 		transcriptionConfig: transcription.success ? transcription.data : null,
+		speechConfig: speech.success ? speech.data : null,
 		marginOverridePpm: input.marginOverridePpm ?? null
 	});
 	// Los importes deben ser enteros seguros y no negativos antes de convertirlos a sus marcas (si no, lanzan).
@@ -790,6 +800,7 @@ export function createOperation(
 		!capabilities.success ||
 		!limits.success ||
 		!transcription.success ||
+		!speech.success ||
 		badAmount ||
 		rules.length > 0
 	)
@@ -821,6 +832,7 @@ export function createOperation(
 				capabilities: capabilities.data,
 				limits: limits.data,
 				transcriptionConfig: transcription.data,
+				speechConfig: speech.data,
 				groupLabel: input.groupLabel ?? null,
 				active,
 				createdAt: now,
@@ -1005,6 +1017,18 @@ function operationTotalMsOf(operation: OperationRow): number {
 			});
 }
 
+/** Capacidades de voz publicables: el proveedor y su modelo nunca salen. */
+function speechCapabilitiesOf(config: SpeechConfig): SpeechCapabilitiesDto {
+	return {
+		maxSpeakers: config.maxSpeakers,
+		maxCharsPerRequest: config.maxCharsPerRequest,
+		maxTurnsPerRequest: config.maxTurnsPerRequest,
+		supportsSpeed: config.supportsSpeed,
+		sampleRate: config.sampleRate,
+		languages: config.languages
+	};
+}
+
 /** Tiempo máximo total de cada operación activa (T193). */
 function operationStatuses(deps: AppsDeps, appId: string): Record<string, OperationStatusDto> {
 	const entries = listOperations(deps.db, deps.logger, appId)
@@ -1020,7 +1044,10 @@ function operationStatuses(deps: AppsDeps, appId: string): Record<string, Operat
 						// Solo el chat admite el tope de salida por petición (spec 002, LV-FR-05).
 						supportsMaxOutputTokens: operation.kind === 'chat',
 						maxOutputTokens: operation.kind === 'chat' ? operation.maxOutputTokens : null,
-						maxCostMicro: operation.maxCostMicro
+						maxCostMicro: operation.maxCostMicro,
+						...(operation.speechConfig === null
+							? {}
+							: { speech: speechCapabilitiesOf(operation.speechConfig) })
 					}
 				] as const
 		);
@@ -1041,12 +1068,23 @@ export function minHoldTtlSecondsOf(deps: Pick<AppsDeps, 'db' | 'logger'>): numb
 /** Operación publicada en el estado de la app. Solo `timeoutMs` es anterior a la spec 002; el resto es aditivo. */
 export interface OperationStatusDto {
 	readonly timeoutMs: number;
-	readonly kind: 'chat' | 'transcription' | 'image';
+	readonly kind: 'chat' | 'transcription' | 'image' | 'speech';
 	readonly supportsImageInput: boolean;
 	readonly supportsMaxOutputTokens: boolean;
 	readonly maxOutputTokens: number | null;
 	/** Coste máximo por petición (µc): lo que se reserva como máximo y el tope de la operación. */
 	readonly maxCostMicro: number;
+	/** Capacidades de una operación de voz (spec 002, LV-FR-16); solo en ellas. Nunca el proveedor. */
+	readonly speech?: SpeechCapabilitiesDto;
+}
+
+export interface SpeechCapabilitiesDto {
+	readonly maxSpeakers: 1 | 2;
+	readonly maxCharsPerRequest: number;
+	readonly maxTurnsPerRequest: number;
+	readonly supportsSpeed: boolean;
+	readonly sampleRate: 24000;
+	readonly languages: readonly string[];
 }
 
 /** Versión del esquema del estado público (spec 002, B-15): sube cuando se añaden campos. Los existentes no cambian. */

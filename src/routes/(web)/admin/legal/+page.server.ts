@@ -51,7 +51,13 @@ export const actions: Actions = {
 		const form = await request.formData();
 		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
 		const document = LEGAL_DOCUMENTS.find((item) => item === textOf(form, 'documento'));
-		if (document === undefined) return fail(400, { errors: { documento: 'validation_invalid' } });
+		const values = {
+			documento: textOf(form, 'documento'),
+			version: textOf(form, 'version'),
+			contenido: textOf(form, 'contenido')
+		};
+		if (document === undefined)
+			return fail(400, { errors: { documento: 'validation_invalid' }, values });
 		const requiresReacceptance = form.get('requiereReaceptacion') === 'true';
 		let entryId: string;
 		try {
@@ -63,7 +69,7 @@ export const actions: Actions = {
 				requiresReacceptance
 			}));
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) return failureOf(cause, values);
 			throw cause;
 		}
 		const back = resolve('/admin/legal');

@@ -26,7 +26,13 @@ import { AppError } from '$lib/server/shared/errors';
 import { requireReason } from '$lib/server/shared/reason';
 import { computeCharge, marginFor } from './domain/charge';
 import type { ModelPrice } from './domain/estimate';
-import { publishedTariffOf, tariffVersionOf, type PublishedTariff } from './domain/tariff';
+import {
+	publishedSpeechTariffOf,
+	publishedTariffOf,
+	tariffVersionOf,
+	type PublishedSpeechTariff,
+	type PublishedTariff
+} from './domain/tariff';
 import {
 	currentFx,
 	currentRowOf,
@@ -57,7 +63,7 @@ export interface PricingDeps {
 	readonly fxSource: FxSource;
 }
 
-export type Provider = 'openrouter' | 'mistral';
+export type Provider = 'openrouter' | 'mistral' | 'gemini' | 'openai';
 
 export type RefreshOutcome =
 	| { readonly status: 'updated'; readonly usdEurPpm: number }
@@ -259,6 +265,20 @@ export function clearManualFx(
 	return outcome;
 }
 
+/** Ajuste de la comisión indirecta de cada proveedor (`provider_fee_pct_*`). */
+const PROVIDER_FEE_KEYS = Object.freeze({
+	openrouter: 'provider_fee_pct_openrouter',
+	mistral: 'provider_fee_pct_mistral',
+	gemini: 'provider_fee_pct_gemini',
+	openai: 'provider_fee_pct_openai'
+} as const);
+
+/** Tarifa de la voz de cada proveedor por 1.000 caracteres, en micro-USD (`tts_*_price_per_1k_chars_usd`). */
+const SPEECH_PRICE_KEYS = Object.freeze({
+	gemini: 'tts_gemini_price_per_1k_chars_usd',
+	openai: 'tts_openai_price_per_1k_chars_usd'
+} as const);
+
 /**
  * Cobro en créditos de un coste en micro-USD (BE-FR-19): comisión del proveedor, tipo vigente, margen de la operación
  * (o el global) y créditos por euro de consumo. Sirve al cobro real y a la estimación del coste máximo.
@@ -276,8 +296,7 @@ export function chargeFor(
 		appId: input.appId,
 		operationKey: input.operationKey
 	});
-	const feeKey =
-		input.provider === 'openrouter' ? 'provider_fee_pct_openrouter' : 'provider_fee_pct_mistral';
+	const feeKey = PROVIDER_FEE_KEYS[input.provider];
 	const fx = getCurrentFxRate(deps);
 	const chargeMicro = computeCharge({
 		costMicroUsd: input.costMicroUsd,
@@ -295,7 +314,13 @@ export function chargeFor(
 export interface PublishedPricing {
 	/** Cambia solo cuando cambia algún precio publicado. */
 	readonly version: string;
-	readonly operations: Readonly<Record<string, PublishedTariff & { readonly kind: 'chat' }>>;
+	readonly operations: Readonly<
+		Record<
+			string,
+			| (PublishedTariff & { readonly kind: 'chat' })
+			| (PublishedSpeechTariff & { readonly kind: 'speech' })
+		>
+	>;
 }
 
 /**
@@ -309,7 +334,13 @@ export function publishedPricingOf(
 		readonly key: string;
 		readonly marginPpm: number;
 		readonly prices: readonly ModelPrice[];
-	}[]
+	}[],
+	/** Operaciones de voz (spec 002, LV-FR-17): su proveedor y su tarifa por 1.000 caracteres, en micro-USD. */
+	speech: readonly {
+		readonly key: string;
+		readonly marginPpm: number;
+		readonly provider: 'gemini' | 'openai';
+	}[] = []
 ): PublishedPricing {
 	const providerFeePpm = numberSetting(deps, 'provider_fee_pct_openrouter');
 	const creditsPerEurUsage = numberSetting(deps, 'credits_per_eur_usage');
@@ -324,13 +355,26 @@ export function publishedPricingOf(
 		});
 		if (tariff !== null) entries.push([operation.key, tariff]);
 	}
-	const tariffs = Object.fromEntries(entries);
-	return {
-		version: tariffVersionOf(tariffs),
-		operations: Object.fromEntries(
-			entries.map(([key, tariff]) => [key, { kind: 'chat' as const, ...tariff }])
-		)
-	};
+	const speechEntries: [string, PublishedSpeechTariff][] = speech.map((operation) => [
+		operation.key,
+		publishedSpeechTariffOf(numberSetting(deps, SPEECH_PRICE_KEYS[operation.provider]), {
+			providerFeePpm: numberSetting(deps, PROVIDER_FEE_KEYS[operation.provider]),
+			fxUsdEurPpm,
+			marginPpm: operation.marginPpm,
+			creditsPerEurUsage
+		})
+	]);
+	const tariffs: Record<string, PublishedTariff | PublishedSpeechTariff> = {};
+	const published: Record<string, PublishedPricing['operations'][string]> = {};
+	for (const [key, tariff] of entries) {
+		tariffs[key] = tariff;
+		published[key] = { kind: 'chat', ...tariff };
+	}
+	for (const [key, tariff] of speechEntries) {
+		tariffs[key] = tariff;
+		published[key] = { kind: 'speech', ...tariff };
+	}
+	return { version: tariffVersionOf(tariffs), operations: published };
 }
 
 /** Tipo USD→EUR (ppm) con el que se hizo una operación, por su `fx_rate_id` (T316). Nulo si no existe. */

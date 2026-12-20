@@ -1,6 +1,6 @@
 # 0012 — Voz con dos proveedores y tarifa publicada derivada
 
-- **Estado:** Propuesto (2026-12-19). Pasa a «Aceptado» cuando el propietario lo apruebe y se implemente la fase 3 de `specs/002-lexvox-ia-creditos/`.
+- **Estado:** Aceptado (2026-12-20). Propuesto el 2026-12-19; el propietario lo aprobó tal cual el 2026-12-20, con la fase 3 de `specs/002-lexvox-ia-creditos/` implementada y probada con simuladores y con ambos proveedores reales (una voz).
 
 ## Contexto
 
@@ -28,3 +28,16 @@ LexVox (segunda app cliente) necesita texto → voz con créditos y conocer los 
 - `/app/status` crece: hay que mantener la prueba de compatibilidad de campos existentes.
 - La tarifa publicada y el cobro comparten función de cálculo: un cambio de margen cambia ambos a la vez.
 - Verificación pendiente, no resuelta por este ADR: no retención y no entrenamiento de los proveedores de voz, tiempos del proxy para respuestas de ≈ 11,5 MB.
+
+## Hechos de la implementación (2026-12-20)
+
+Anotados al implementar (el estado pasó a «Aceptado» el 2026-12-20):
+
+- La voz es una columna propia `app_operations.speech_config` (proveedor y capacidades), no un campo de `capabilities`: así el `CHECK`
+  `(kind = 'speech') = (speech_config IS NOT NULL)` lo garantiza la base. El proveedor no se publica; las capacidades y las voces sí.
+- No hay conversión con ffmpeg: ambos proveedores entregan PCM s16le mono a 24 kHz; otro formato se trata como respuesta inválida.
+- El coste de una síntesis se conoce de antemano (caracteres × tarifa): se reserva y se cobra el mismo importe.
+- La concurrencia de una síntesis larga comparte ranura con la transcripción (`max_concurrent_transcriptions`).
+- Pendiente de verificar con los proveedores reales: formato y duración del audio, no retención y no entrenamiento, y los tiempos y el
+  tamaño de respuesta (≈ 11 a 17 MB) a través del proxy. Los modelos TTS de OpenAI `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` figuran
+  como obsoletos con apagado previsto el 2027-01-06.

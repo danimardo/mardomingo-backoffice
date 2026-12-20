@@ -6,6 +6,7 @@
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
 	import * as m from '$lib/paraglide/messages.js';
@@ -39,17 +40,18 @@
 {/if}
 
 <form method="POST" action="?/guardarPredeterminados">
-	<label for="datos">{m.admin_defaults_json()}</label>
-	<textarea id="datos" name="datos" rows="16" aria-invalid={errors.datos ? 'true' : undefined}
-		>{written}</textarea
-	>
-	{#if errors.datos}
-		<p role="alert">
-			{category
+	<Textarea
+		id="datos"
+		name="datos"
+		label={m.admin_defaults_json()}
+		rows={16}
+		value={written}
+		error={errors.datos
+			? category
 				? m.admin_defaults_json_category_invalid({ category })
-				: m.admin_defaults_json_invalid()}
-		</p>
-	{/if}
+				: m.admin_defaults_json_invalid()
+			: ''}
+	/>
 	<TextField
 		id="motivo"
 		name="motivo"

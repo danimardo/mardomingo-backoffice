@@ -26,7 +26,7 @@ export const AI_STATUSES = Object.freeze([
 	'interrupted',
 	'rejected'
 ] as const);
-export const AI_PROVIDERS = Object.freeze(['mistral', 'openrouter'] as const);
+export const AI_PROVIDERS = Object.freeze(['mistral', 'openrouter', 'gemini', 'openai'] as const);
 export const ABSORBED_REASONS = Object.freeze(['undelivered_replay', 'debt_cap'] as const);
 
 export const aiOperations = sqliteTable(
@@ -53,6 +53,8 @@ export const aiOperations = sqliteTable(
 		inputTokens: integer('input_tokens'),
 		outputTokens: integer('output_tokens'),
 		audioMs: integer('audio_ms'),
+		/** Caracteres sintetizados en una operación de voz (spec 002); `null` en las demás. Nunca el texto. */
+		characters: integer('characters'),
 		costMicroUsd: microUsd('cost_micro_usd').notNull().default(toMicroUsd(0)),
 		costEstimated: bool('cost_estimated').notNull().default(false),
 		fxRateId: text('fx_rate_id').references(() => fxRates.id, { onDelete: 'restrict' }),

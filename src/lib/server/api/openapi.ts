@@ -7,7 +7,7 @@ import {
 	AppLoginResponse,
 	ResendVerificationBody
 } from '$lib/server/features/accounts';
-import { ChatRequestBody, ImageRequestBody } from '$lib/server/features/ai';
+import { ChatRequestBody, ImageRequestBody, SpeechRequestBody } from '$lib/server/features/ai';
 import { AcceptTermsBody } from '$lib/server/features/legal';
 import {
 	DefaultsResponse,
@@ -51,14 +51,30 @@ export const AppStatusSchema = z
 			z.string(),
 			z.object({
 				timeoutMs: z.number().int(),
-				kind: z.enum(['chat', 'transcription', 'image']),
+				kind: z.enum(['chat', 'transcription', 'image', 'speech']),
 				supportsImageInput: z.boolean(),
 				supportsMaxOutputTokens: z.boolean(),
 				maxOutputTokens: z.number().int().nullable(),
 				maxCostMicro: z
 					.number()
 					.int()
-					.meta({ description: 'Coste máximo por petición, en micro-créditos' })
+					.meta({ description: 'Coste máximo por petición, en micro-créditos' }),
+				speech: z
+					.object({
+						maxSpeakers: z.union([z.literal(1), z.literal(2)]),
+						maxCharsPerRequest: z.number().int(),
+						maxTurnsPerRequest: z.number().int(),
+						supportsSpeed: z.boolean(),
+						sampleRate: z.literal(24000),
+						languages: z.array(z.string()),
+						voices: z
+							.array(z.object({ id: z.string(), name: z.string(), description: z.string() }))
+							.meta({
+								description: 'Voces que admite la operación; sin el identificador del proveedor'
+							})
+					})
+					.optional()
+					.meta({ description: 'Solo en las operaciones de voz' })
 			})
 		),
 		pricing: z
@@ -68,14 +84,24 @@ export const AppStatusSchema = z
 					.meta({ description: 'Cambia solo cuando cambia algún precio publicado' }),
 				operations: z.record(
 					z.string(),
-					z.object({
-						kind: z.literal('chat'),
-						inputPerMTokMicro: z.number().int(),
-						outputPerMTokMicro: z.number().int(),
-						roundingMicro: z.number().int().meta({
-							description: 'Máximo que puede sumar el redondeo de un cobro, en micro-créditos'
+					z.union([
+						z.object({
+							kind: z.literal('chat'),
+							inputPerMTokMicro: z.number().int(),
+							outputPerMTokMicro: z.number().int(),
+							roundingMicro: z.number().int().meta({
+								description: 'Máximo que puede sumar el redondeo de un cobro, en micro-créditos'
+							})
+						}),
+						z.object({
+							kind: z.literal('speech'),
+							perThousandCharsMicro: z
+								.number()
+								.int()
+								.meta({ description: 'Micro-créditos por cada 1.000 caracteres sintetizados' }),
+							roundingMicro: z.number().int()
 						})
-					})
+					])
 				)
 			})
 			.meta({ description: 'Tarifa derivada del catálogo y del margen; sin modelo ni proveedor' }),
@@ -215,6 +241,39 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 						'400': { description: 'Validación de la operación o de los campos' },
 						'402': { description: 'Saldo insuficiente' },
 						'502': { description: 'El modelo no devolvió imagen o falló' }
+					}
+				}
+			},
+			'/ai/speech': {
+				post: {
+					summary:
+						'Síntesis de voz de un diálogo de uno o dos hablantes (Bearer; Idempotency-Key opcional, UUID)',
+					requestBody: { content: { 'application/json': { schema: SpeechRequestBody } } },
+					responses: {
+						'200': {
+							description:
+								'Audio PCM s16le mono a 24 kHz en base64, duración, caracteres, saldo y créditos cobrados; nunca modelo ni proveedor'
+						},
+						'400': {
+							description:
+								'Validación de la operación, el idioma, los turnos, las voces, la velocidad o la cabecera Idempotency-Key'
+						},
+						'401': { description: 'Sin sesión válida para la app' },
+						'402': { description: 'Saldo insuficiente' },
+						'403': { description: 'Documentos legales pendientes' },
+						'409': { description: 'Petición en curso o ya entregada con esa clave' },
+						'413': {
+							description:
+								'Contenido por encima de las capacidades de la operación (details.maxChars, maxTurns o maxSpeakers) u operación demasiado cara'
+						},
+						'422': { description: 'VOICE_UNAVAILABLE: voz inexistente o retirada' },
+						'429': { description: 'Límite de frecuencia' },
+						'502': {
+							description:
+								'Error del proveedor, audio vacío o silencioso, o moderación (details.retryable: false); sin cobro'
+						},
+						'503': { description: 'Mantenimiento o app desactivada' },
+						'504': { description: 'Tiempo agotado con el proveedor' }
 					}
 				}
 			},

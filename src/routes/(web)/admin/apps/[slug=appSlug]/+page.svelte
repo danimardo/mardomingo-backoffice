@@ -165,7 +165,8 @@
 			options={[
 				{ value: 'chat', label: m.admin_apps_operation_kind_chat() },
 				{ value: 'transcription', label: m.admin_apps_operation_kind_transcription() },
-				{ value: 'image', label: m.admin_apps_operation_kind_image() }
+				{ value: 'image', label: m.admin_apps_operation_kind_image() },
+				{ value: 'speech', label: m.admin_apps_operation_kind_speech() }
 			]}
 		/>
 		<TextField id="op-modelo" name="modelo" label={m.admin_apps_operation_model()} />
@@ -183,6 +184,12 @@
 			label={m.admin_apps_operation_capabilities()}
 			hint={m.admin_apps_hint_json()}
 			required
+		/>
+		<TextField
+			id="op-voz"
+			name="configuracionVoz"
+			label={m.admin_apps_operation_speech_config()}
+			hint={m.admin_apps_operation_speech_config_hint()}
 		/>
 		<TextField
 			id="motivo-operacion"

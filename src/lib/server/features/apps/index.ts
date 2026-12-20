@@ -13,6 +13,7 @@ export {
 	type AnnouncementDto,
 	type AppStatusDto,
 	type OperationStatusDto,
+	type SpeechCapabilitiesDto,
 	APP_STATUS_SCHEMA_VERSION,
 	chatOperationOf,
 	type AppAccess,

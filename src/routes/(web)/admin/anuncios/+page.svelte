@@ -15,6 +15,12 @@
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
 	// Lo escrito antes de un fallo, para no perderlo sin JavaScript (UXEF FORM-005): `crear.*` y `guardar.*` según el formulario.
 	const values = $derived<Readonly<Record<string, string>>>(form?.values ?? {});
+	// Las fechas mal escritas se señalan en el formulario que se envió (crear o editar), con el formato esperado (F-019).
+	const editing = $derived('guardar.inicio' in values);
+	const dateError = (field: 'inicio' | 'fin', scope: 'crear' | 'guardar'): string =>
+		(scope === 'guardar') === editing && errors[field] === 'date_invalid'
+			? m.admin_announcements_date_invalid()
+			: '';
 	const appNames = $derived(new Map(data.apps.map((app) => [app.id, app.name])));
 </script>
 
@@ -79,7 +85,7 @@
 			autocomplete="off"
 			value={values['crear.inicio'] ?? ''}
 			label={m.admin_announcements_starts()}
-			error={errors.inicio ?? ''}
+			error={dateError('inicio', 'crear')}
 			required
 		/>
 		<TextField
@@ -89,7 +95,7 @@
 			autocomplete="off"
 			value={values['crear.fin'] ?? ''}
 			label={m.admin_announcements_ends()}
-			error={errors.fin ?? ''}
+			error={dateError('fin', 'crear')}
 		/>
 		<TextField
 			id="minVersion"
@@ -182,6 +188,7 @@
 			autocomplete="off"
 			value={values['guardar.inicio'] ?? ''}
 			label={m.admin_announcements_starts()}
+			error={dateError('inicio', 'guardar')}
 			required
 		/>
 		<TextField
@@ -191,6 +198,7 @@
 			autocomplete="off"
 			value={values['guardar.fin'] ?? ''}
 			label={m.admin_announcements_ends()}
+			error={dateError('fin', 'guardar')}
 		/>
 		<TextField
 			id="editar-minVersion"

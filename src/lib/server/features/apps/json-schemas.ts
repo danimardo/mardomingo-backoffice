@@ -104,7 +104,11 @@ export const SETTING_SCHEMAS = Object.freeze({
 	margin_global: z.int().min(1_000_000),
 	provider_fee_pct_openrouter: Ppm,
 	provider_fee_pct_mistral: Ppm,
+	provider_fee_pct_gemini: Ppm,
+	provider_fee_pct_openai: Ppm,
 	voxtral_price_per_minute_usd: MicroUsd,
+	tts_gemini_price_per_1k_chars_usd: MicroUsd,
+	tts_openai_price_per_1k_chars_usd: MicroUsd,
 	welcome_credits: Micro,
 	free_credits_expiry_days: PositiveInt,
 	free_expiry_warning_days: PositiveInt,
@@ -218,6 +222,24 @@ export const TranscriptionConfig = z
 		path: ['backup']
 	});
 export type TranscriptionConfig = z.infer<typeof TranscriptionConfig>;
+
+/**
+ * Configuración de una operación de voz (spec 002, T039; ADR 0012): qué proveedor la sirve (no se publica) y sus capacidades
+ * por petición, que sí se publican en el estado de la app. El modelo del proveedor es el `model` de la operación.
+ */
+export const SpeechConfig = z.strictObject({
+	provider: z.enum(['gemini', 'openai']),
+	maxSpeakers: z.union([z.literal(1), z.literal(2)]),
+	maxTurnsPerRequest: z.int().min(1).max(100),
+	maxCharsPerRequest: z.int().min(1).max(20_000),
+	supportsSpeed: z.boolean(),
+	sampleRate: z.literal(24_000),
+	languages: z
+		.array(z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/))
+		.min(1)
+		.refine(hasNoDuplicates, { message: 'languages no admite repetidos' })
+});
+export type SpeechConfig = z.infer<typeof SpeechConfig>;
 
 // Plantillas (3.5): mensajes, variables, formato de respuesta y herramientas.
 export const TemplateVariables = z

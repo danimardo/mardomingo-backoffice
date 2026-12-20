@@ -189,6 +189,7 @@ Notas:
 | 413  | `PAYLOAD_TOO_LARGE`         | Audio > `max_audio_mb`; texto de mensajes o variables > `max_text_chars`; imagen > `max_image_mb`; documento > `max_sync_doc_kb` (BE-FR-44, BE-FR-41)                                                                                                                                                                                                                                                                                                                                                                                             | —                                                                      | `/ai/*`, `PUT /sync`                                       |
 | 413  | `AUDIO_TOO_LONG`            | Duración medida con ffprobe > `max_audio_seconds` + `audio_duration_tolerance_seconds` (BE-FR-44)                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `maxSeconds`                                                           | `POST /ai/transcribe`                                      |
 | 413  | `OPERATION_TOO_EXPENSIVE`   | Coste máximo estimado > `max_cost_credits` de la operación (BE-FR-72 CA1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `estimatedMicro`, `maxMicro`                                           | `/ai/*`                                                    |
+| 422  | `VOICE_UNAVAILABLE`         | La voz pedida no existe, está retirada o no es del proveedor de la operación (spec 002, LV-FR-16)                                                                                                                                                                                                                                                                                                                                                                                                                                                 | —                                                                      | `/ai/speech`                                               |
 | 426  | `UPGRADE_REQUIRED`          | Petición autenticada de una app con `enforce_version` y `X-App-Version` < mínima o ausente (BE-FR-48 CA1)                                                                                                                                                                                                                                                                                                                                                                                                                                         | — (el cliente consulta `/app/status`)                                  | Autenticados                                               |
 | 429  | `RATE_LIMITED`              | Se supera `ai_requests_per_minute` o `max_concurrent_transcriptions` **de la cuenta** (suma de todas las apps) **o**, si la app tiene valor propio, **el de la app** (solo sus peticiones; no mayor que el global); se aplica el primero que se alcance (BE-FR-43, aclaración 2026-10-10). También el límite por IP de autenticación (BE-FR-45). Con `Retry-After`                                                                                                                                                                                | —                                                                      | `/ai/*`, `/auth/login`, `/auth/resend-verification` (D-19) |
 | 429  | `LOGIN_TEMPORARILY_LOCKED`  | `login_max_failures` fallos para el mismo email normalizado en 15 min, exista o no la cuenta (BE-FR-67). Con `Retry-After`                                                                                                                                                                                                                                                                                                                                                                                                                        | —                                                                      | `POST /auth/login`                                         |
@@ -535,7 +536,7 @@ caída. Siguen abiertos:
 
 **Fecha**: 2026-12-19. Todo es **aditivo**: ningún campo existente cambia de nombre ni de tipo (se comprueba en
 `tests/http/status-compat.test.ts`). Fuente: `specs/002-lexvox-ia-creditos/contracts/api-v1-delta.md` §1–§3. La voz
-(`POST /ai/speech`, §4 del delta) es la fase 3 y **no** forma parte de esta enmienda hasta que se implemente.
+(`POST /ai/speech`, §4 del delta) es la fase 3: ver §10.
 
 ### 9.1 E07 · `POST /ai/chat`
 
@@ -569,3 +570,59 @@ Campos nuevos, todos opcionales para el cliente (los actuales se mantienen):
   `roundingMicro` por cobro (el redondeo al alza del coste en micro-USD). Es la garantía **por precio de catálogo**: el coste real
   lo informa el proveedor y puede diferir del catálogo, así que la app debe tratarla como una cota de estimación, no como un tope de cobro.
 - Sigue siendo público (`X-App-Id`), sin sesión y sin bloqueo por mantenimiento. Nunca incluye modelo ni proveedor.
+
+## 10. Enmienda de la spec `002-lexvox-ia-creditos` (fase 3: voz)
+
+**Fecha**: 2026-12-20. Aditivo, como la §9. Fuente: `specs/002-lexvox-ia-creditos/contracts/api-v1-delta.md` §4 y ADR 0012.
+
+### 10.1 E15 · `POST /ai/speech` _(Bearer)_ — LV-FR-14 a LV-FR-18
+
+Síntesis de voz de un diálogo de uno o dos hablantes. `Idempotency-Key` opcional (UUID), con la ventana y el comportamiento del chat (§1.6).
+
+**Entrada** (`application/json`, campos desconocidos → `400 VALIDATION_ERROR`):
+
+| Campo       | Tipo                                   | Notas                                                                                                                   |
+| ----------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `operation` | texto                                  | Clave de una operación de voz activa de la app.                                                                         |
+| `language`  | texto (`es`, `en`…)                    | Debe estar en `speech.languages` de la operación.                                                                       |
+| `turns`     | lista de `{ speaker: "A"\|"B", text }` | De 1 al máximo de la operación (`maxTurnsPerRequest`). Un turno vacío o en blanco es un error de validación.            |
+| `voices`    | `{ A?: id, B?: id }`                   | Identificador propio de la voz (`v01`…) de cada hablante que interviene. Los de `/app/status`, nunca los del proveedor. |
+| `speed`     | número 0,5–2,0, opcional               | Solo si `speech.supportsSpeed`; si no, `400` con `details.field = "speed"`.                                             |
+
+**Salida 200**:
+
+```json
+{
+	"audio": "<base64>",
+	"format": "pcm_s16le_24000_mono",
+	"durationMs": 83250,
+	"characters": 2314,
+	"operationId": "op_…",
+	"chargedMicro": 1520000,
+	"balance": { "totalMicro": 0, "reservedMicro": 0, "availableMicro": 0, "debtMicro": 0 },
+	"usage": { "characters": 2314 }
+}
+```
+
+El audio es PCM de 16 bits con signo, little-endian, mono, a 24 kHz (sin cabecera): la app lo envuelve o lo convierte como necesite. Nunca se guarda el texto ni el audio; la fila de consumo lleva solo `characters` y la duración. Nunca incluye el modelo ni el proveedor.
+
+**Cobro**: los caracteres (puntos de código de todos los turnos) por la tarifa del proveedor, con la comisión, el tipo y el margen de la operación. El coste se conoce de antemano, así que se reserva ese importe y se cobra el mismo. `GET /app/status` publica la tarifa en `pricing.operations.<key>.perThousandCharsMicro`.
+
+**Errores** (los de `/ai/chat` más estos):
+
+| HTTP | `code`                    | Cuándo                                                                                                                                     |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 400  | `VALIDATION_ERROR`        | Forma, idioma, turnos vacíos, hablante sin voz (`details.field = "voices.A"`…) o velocidad no soportada.                                   |
+| 413  | `PAYLOAD_TOO_LARGE`       | `details.maxChars`, `details.maxTurns` o `details.maxSpeakers`: el límite de la operación que se superó.                                   |
+| 413  | `OPERATION_TOO_EXPENSIVE` | El coste exacto supera el tope de la operación.                                                                                            |
+| 422  | `VOICE_UNAVAILABLE`       | Voz inexistente, retirada o de otro proveedor.                                                                                             |
+| 502  | `PROVIDER_ERROR`          | Fallo del proveedor, audio vacío o silencioso, proveedor sin clave configurada, o moderación (`details.retryable = false`). **Sin cobro**. |
+| 504  | `PROVIDER_TIMEOUT`        | Tiempo agotado. Sin cobro.                                                                                                                 |
+
+Si el cliente se desconecta antes de recibir el audio, la operación queda `cancelled` (sin cobro) o `undelivered` (cobrada, porque el proveedor ya había respondido), como en el chat (§1.7).
+
+### 10.2 E01 · `GET /app/status`
+
+- `operations.<key>.kind` puede ser `"speech"`.
+- `operations.<key>.speech` (solo en operaciones de voz): `maxSpeakers` (1 o 2), `maxCharsPerRequest`, `maxTurnsPerRequest`, `supportsSpeed`, `sampleRate` (24000), `languages` y `voices: [{ id, name, description }]`. La voz se elige por `id`; el identificador del proveedor no se publica.
+- `pricing.operations.<key>`: `{ kind: "speech", perThousandCharsMicro, roundingMicro }`. Un cobro real no supera `caracteres × perThousandCharsMicro / 1000` más `roundingMicro`.

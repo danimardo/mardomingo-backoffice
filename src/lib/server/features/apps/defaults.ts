@@ -29,8 +29,15 @@ export const DEFAULT_SETTINGS = Object.freeze({
 	margin_global: 2_000_000,
 	provider_fee_pct_openrouter: 55_000,
 	provider_fee_pct_mistral: 0,
+	// Voz de LexVox (spec 002, fase 3): Gemini y OpenAI cobran directo, sin comisión de pasarela.
+	provider_fee_pct_gemini: 0,
+	provider_fee_pct_openai: 0,
 	// Tarifa de Voxtral por minuto (Mistral, 0,003 USD; anuncio de 4-feb-2026), aprobada el 2026-10-11 (T079).
 	voxtral_price_per_minute_usd: 3_000,
+	// Tarifa de la voz por 1.000 caracteres (micro-USD). VALORES DE PARTIDA SIN VERIFICAR con la tarifa vigente de cada
+	// proveedor (Gemini factura por tokens de audio; OpenAI por caracteres o minutos según el modelo): revisar en Economía.
+	tts_gemini_price_per_1k_chars_usd: 20_000,
+	tts_openai_price_per_1k_chars_usd: 15_000,
 	// Sin regalo de bienvenida en ninguna app (decisión del propietario, 2026-12-19; spec 002, LV-FR-03). Una BD que ya tiene la
 	// clave la conserva: el valor vigente se cambia en administración (Economía), no desde aquí.
 	welcome_credits: 0,
