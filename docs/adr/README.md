@@ -24,3 +24,4 @@ Registro de las decisiones importantes y difíciles de revertir (constitución, 
 | [0011](0011-sin-staging-produccion-cerrada.md)                | Sin staging: producción cerrada hasta el lanzamiento                     | Aceptado                                           |
 | [0012](0012-voz-con-dos-proveedores-y-tarifa-publicada.md)    | Voz con dos proveedores y tarifa publicada derivada                      | Aceptado                                           |
 | [0013](0013-login-de-apps-de-escritorio-con-codigo-y-pkce.md) | Inicio de sesión de apps de escritorio con código de autorización y PKCE | Aceptado                                           |
+| [0014](0014-voz-solo-con-gemini-openai-obsoleto.md)           | Voz solo con Gemini; el adaptador de OpenAI queda obsoleto               | Aceptado                                           |

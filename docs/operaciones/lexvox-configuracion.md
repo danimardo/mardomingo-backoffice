@@ -99,6 +99,11 @@ Equivalen a `quickstart.md`, fase 1:
 
 ## 7. Voz (fase 3: `POST /ai/speech`)
 
+> **Cambio del 2026-12-20 ([ADR 0014](../adr/0014-voz-solo-con-gemini-openai-obsoleto.md))**: la voz usa **solo Gemini**
+> (`gemini-3.8-flash-lite-tts` en `speech_eco`, `gemini-3.8-flash-tts` en `speech_balanced` y `speech_max`, ambos verificados con la clave real).
+> OpenAI retira `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` el 2027-01-06 y su reemplazo (`gpt-realtime-2.1-mini`) usa la API Realtime, que no está
+> implementada. Donde esta sección habla de OpenAI o de una voz de 4.000 caracteres, es histórico: no se da de alta ninguna operación con OpenAI.
+
 Spec 002, LV-FR-14 a LV-FR-18; ADR 0012. Todo lo de esta sección es **código nuevo sin verificar con los proveedores reales**: los
 adaptadores de Gemini y de OpenAI se probaron con `fetch` simulado y con el simulador de síntesis. Antes de activar nada en
 producción, el propietario ejecuta `scripts/verify-speech-providers.mjs` con sus claves (ver 7.4).
@@ -134,6 +139,10 @@ configuración) y la **configuración de voz** en JSON:
 Propuesta de partida (la elige el propietario): `speech_eco` y `speech_max` sobre el proveedor y el modelo que decida para cada
 nivel; el de dos voces es Gemini (`maxSpeakers: 2`) y el de una voz, OpenAI (`maxSpeakers: 1`, `maxCharsPerRequest: 4000`,
 `supportsSpeed: true`). Las operaciones se crean inactivas: activarlas solo cuando el modelo y la tarifa estén aprobados.
+
+**Margen de la voz (decisión del propietario, 2026-12-20)**: las tres operaciones de voz llevan un margen propio de **1,5** (en el campo de
+margen de la operación, que sustituye al `margin_global` de 2,0), de modo que el precio al usuario es el coste × 1,5. Con las tarifas de 7.6, un
+podcast de 100.000 caracteres queda en torno a 2,3–3,0 USD. Revisarlo cuando suba la tarifa de Gemini el 2027-01-01.
 
 ### 7.3 Límite real de tiempo y tamaño de la respuesta (T048)
 
@@ -171,3 +180,53 @@ proveedor. Cada llamada cuesta unos céntimos. Hasta que no salga `OK` en los do
 LexVox necesita `ai_requests_per_minute` **≥ 120** (ver 2): una app no puede superar el global. No se cambia por código; es un paso
 de la puesta en marcha, con motivo, en `/admin/predeterminados`. Una síntesis larga ocupa una ranura de concurrencia (la misma
 que la transcripción, `max_concurrent_transcriptions`): con el valor por defecto, una cuenta no puede tener dos a la vez.
+
+### 7.6 Tarifas de los proveedores de voz (consultadas el 2026-12-20)
+
+Consultadas en la documentación oficial; **no** se ha cambiado ningún ajuste de cobro. Equivalencia a 1.000 caracteres con 15 caracteres
+por segundo de audio en español (2.500 caracteres ≈ 167 s, medido en el simulador; **la cifra real de cada proveedor no está medida**).
+
+| Proveedor y modelo                                                         | Tarifa oficial                                                                                                                                                    | Equivalente por 1.000 caracteres                                       | Ajuste actual                                                |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Gemini 3.8 Flash-Lite TTS (nivel «Priority», de pago)                      | entrada de texto 0,90 USD/M tokens y salida de audio 10,80 USD/M tokens hasta el 2026-12-31; **1,80 y 21,60 USD/M desde el 2027-01-01**; el audio son 25 tokens/s | ≈ 0,0183 USD hasta el 2026-12-31; **≈ 0,0366 USD desde el 2027-01-01** | `tts_gemini_price_per_1k_chars_usd` = 20.000 µUSD            |
+| Gemini 3.8 Flash TTS (el modelo probado con `verify-speech-providers.mjs`) | **No verificada**: la consulta solo devolvió la tabla de Flash-Lite. Hay que mirar la página de precios                                                           | sin calcular                                                           | igual que arriba                                             |
+| OpenAI `tts-1`                                                             | 15,00 USD por millón de caracteres                                                                                                                                | 0,015 USD                                                              | `tts_openai_price_per_1k_chars_usd` = 15.000 µUSD (coincide) |
+| OpenAI `tts-1-hd`                                                          | 30,00 USD por millón de caracteres                                                                                                                                | 0,030 USD                                                              | no coincide                                                  |
+| OpenAI `gpt-4o-mini-tts` (el modelo probado)                               | texto 0,60 USD/M tokens y audio 12,00 USD/M tokens; **tokens de audio por segundo no consultados**                                                                | sin calcular                                                           | 15.000 µUSD, **no comprobado**                               |
+
+Fuentes: <https://ai.google.dev/gemini-api/docs/pricing> y <https://developers.openai.com/api/docs/pricing>.
+
+Qué cambiar y cuándo (decisiones de Economía, no de código):
+
+- **Antes del 2027-01-01**: la tarifa de Gemini Flash-Lite se duplica. Si activas `speech_*` con Gemini, el ajuste de 20.000 µUSD quedaría por
+  debajo del coste real desde esa fecha. Hay que revisarla en cuanto cambie.
+- El ajuste de OpenAI es correcto para `tts-1`; para `gpt-4o-mini-tts` hay que medir los tokens de audio por segundo.
+- `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` figuran como obsoletos con apagado previsto el 2027-01-06: decidir el modelo antes de activar.
+- El precio al usuario es el coste × el margen (`margin_global`, hoy **2,0**, o el margen propio de la operación); no lo fija la comisión del
+  proveedor. `provider_fee_pct_gemini` y `provider_fee_pct_openai` (0) son el recargo que el propio proveedor añadiría al coste, y las dos
+  APIs directas no lo cobran. Con 2,0, un podcast de 100.000 caracteres cuesta al usuario unos 3–4 USD frente a 1,5–2 USD de coste.
+
+## 8. Alta local con script (solo pruebas; no es para producción)
+
+`scripts/seed-lexvox-local.mjs` (`pnpm lexvox:seed`) da de alta la app `lexvox` y sus 18 operaciones en una base SQLite **local**, para probar
+LexVox contra una instancia real con simuladores sin recorrer el panel a mano. Usa los mismos servicios que el panel (`apps/index.ts`):
+valida y audita igual que un alta manual, con los valores de las secciones 3, 4 y 7.2 y el margen 1,5 de la voz.
+
+```bash
+pnpm build                                  # una vez: genera src/lib/paraglide, que el script necesita
+pnpm lexvox:seed --db data/lexvox-local.db --migrate --activate --with-users
+```
+
+| Opción         | Efecto                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--db <ruta>`  | Base local. **Obligatoria**: sin ella no hace nada. Sin `--migrate` debe existir y estar migrada.                          |
+| `--migrate`    | Crea la base si falta, aplica `drizzle/` y los datos iniciales (como al arrancar la app).                                  |
+| `--activate`   | Las operaciones nuevas nacen **activas** (para simuladores). Sin ella nacen inactivas.                                     |
+| `--with-users` | Tres cuentas verificadas con saldo 0, bajo (0,5 créditos) y normal (1 000 créditos); contraseña de prueba solo en la base. |
+
+Garantías: se niega a ejecutarse con `APP_ENV=production`; es **idempotente** (lo que ya existe no se duplica ni se modifica, tampoco se activa);
+sube `ai_requests_per_minute` global a 120 si es menor; solo imprime un resumen JSON, sin secretos. Prueba: `tests/scripts/seed-lexvox-local.test.ts`.
+
+Límites: los modelos son la propuesta de la sección 4, sin precio en `model_cache` (el estado público no publicará tarifa hasta cargarlo o
+usar el simulador de OpenRouter con `perf:seed`); la voz usa los modelos `gpt-4o-mini-tts` y `gemini-3.8-flash-tts`; no sustituye al alta
+real en el panel, que debe hacer el propietario con sus modelos y precios aprobados.

@@ -1203,11 +1203,27 @@
 								"type": "string",
 								"format": "uri"
 							},
+							"login": {
+								"type": "string",
+								"format": "uri"
+							},
 							"forgotPassword": {
 								"type": "string",
 								"format": "uri"
 							},
 							"panel": {
+								"type": "string",
+								"format": "uri"
+							},
+							"account": {
+								"type": "string",
+								"format": "uri"
+							},
+							"movements": {
+								"type": "string",
+								"format": "uri"
+							},
+							"usage": {
 								"type": "string",
 								"format": "uri"
 							},
@@ -1234,8 +1250,12 @@
 						},
 						"required": [
 							"register",
+							"login",
 							"forgotPassword",
 							"panel",
+							"account",
+							"movements",
+							"usage",
 							"buyCredits",
 							"prices",
 							"terms",

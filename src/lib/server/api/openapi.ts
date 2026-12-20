@@ -107,8 +107,12 @@ export const AppStatusSchema = z
 			.meta({ description: 'Tarifa derivada del catálogo y del margen; sin modelo ni proveedor' }),
 		links: z.object({
 			register: z.url(),
+			login: z.url(),
 			forgotPassword: z.url(),
 			panel: z.url(),
+			account: z.url(),
+			movements: z.url(),
+			usage: z.url(),
 			buyCredits: z.url(),
 			prices: z.url(),
 			terms: z.url(),
