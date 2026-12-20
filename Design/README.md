@@ -1,5 +1,7 @@
 # NetworkBench — sistema de diseño (v4, cierre de auditoría H1)
 
+> **Archivado en L01 (ADR 0007).** Esta carpeta es el prototipo original. La fuente canónica desde L01 es `src/lib/design-system/` (tokens) y `src/lib/components/{ui,layout}/` (componentes). Ver `src/ARCHIVADO.md`. No se importa desde la aplicación. **Actualización 2026-12-20 (T464):** el ADR 0007 fue sustituido por el [ADR 0009](../docs/adr/0009-sistema-de-diseno-becall-con-color-salvia.md) y DS-11 está resuelto: la interfaz vigente usa el sistema de diseño propio con verde salvia; lo que se describe aquí es el prototipo anterior y no manda.
+
 Entregable para el desarrollador de frontend: tokens, componentes Svelte 5 y
 las reglas de implementación necesarias para construir el resto de la
 interfaz sin tener que decidir nada de diseño por su cuenta. Si algo no está

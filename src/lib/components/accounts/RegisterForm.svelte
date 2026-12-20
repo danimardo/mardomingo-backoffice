@@ -1,0 +1,154 @@
+<script lang="ts">
+	// Formulario de registro (W08; BE-FR-01; UX-01, UX-02). Envía a `?/registrar` por POST. El captcha de Turnstile va
+	// dentro del formulario, para que su respuesta viaje con los demás campos; el script lo carga la página.
+	import { enhance } from '$app/forms';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
+	import Notice from '$lib/components/ui/Notice.svelte';
+	import PasswordField from '$lib/components/ui/PasswordField.svelte';
+	import TextField from '$lib/components/ui/TextField.svelte';
+	import * as m from '$lib/paraglide/messages.js';
+	import { REGISTER_CAPTCHA_ACTION } from '$lib/shared/captcha';
+	import { singleSubmit } from './submit';
+
+	interface Props {
+		/** Errores por campo, del resultado de la acción. */
+		errors: Readonly<Record<string, string>>;
+		/** Texto del error de negocio, o vacío. */
+		formError: string;
+		/** Slug de la app de origen (`?app=`), o `null`. Viaja como campo oculto. */
+		originSlug: string | null;
+		/** Versiones vigentes de los documentos legales, por tipo (`terms`, `privacy`, `aup`). */
+		legal: readonly { readonly kind: string; readonly version: string; readonly url: string }[];
+		minAge: number;
+		passwordRule: { readonly min: number; readonly max: number };
+		/** Clave pública de Turnstile; vacía cuando el captcha no se carga (pruebas). */
+		turnstileSiteKey: string;
+		/** Valores no secretos del intento anterior (email y casillas), para repintarlos tras un fallo, también sin JavaScript. */
+		values?: Readonly<Record<string, string | boolean>>;
+	}
+
+	let {
+		errors,
+		formError,
+		originSlug,
+		legal,
+		minAge,
+		passwordRule,
+		turnstileSiteKey,
+		values = {}
+	}: Props = $props();
+
+	let busy = $state(false);
+	const submit = singleSubmit((value) => {
+		busy = value;
+	});
+
+	const versionOf = (kind: string): string =>
+		legal.find((item) => item.kind === kind)?.version ?? '';
+	const LABELS: Readonly<Record<string, () => string>> = {
+		terms: m.legal_terms_title,
+		privacy: m.legal_privacy_title,
+		aup: m.legal_aup_title
+	};
+</script>
+
+<ErrorSummary {errors} {formError} />
+
+<form method="POST" action="?/registrar" use:enhance={submit} novalidate>
+	{#if originSlug !== null}
+		<input type="hidden" name="app" value={originSlug} />
+	{/if}
+	<input type="hidden" name="versionTerms" value={versionOf('terms')} />
+	<input type="hidden" name="versionPrivacy" value={versionOf('privacy')} />
+	<input type="hidden" name="versionAup" value={versionOf('aup')} />
+
+	<TextField
+		id="email"
+		name="email"
+		type="email"
+		label={m.accounts_email_label()}
+		autocomplete="email"
+		value={typeof values.email === 'string' ? values.email : ''}
+		required
+		error={errors.email ?? ''}
+	/>
+
+	<PasswordField
+		id="password"
+		name="password"
+		label={m.accounts_password_label()}
+		autocomplete="new-password"
+		hint={m.accounts_password_rule({
+			min: String(passwordRule.min),
+			max: String(passwordRule.max)
+		})}
+		error={errors.password ?? ''}
+	/>
+
+	<fieldset>
+		<legend>{m.accounts_legal_legend()}</legend>
+		<Checkbox
+			id="acceptTerms"
+			name="acceptTerms"
+			checked={values.acceptTerms === true}
+			error={errors.acceptTerms ?? ''}
+		>
+			{m.accounts_accept_terms({ version: versionOf('terms') })}
+		</Checkbox>
+		<Checkbox
+			id="acceptPrivacy"
+			name="acceptPrivacy"
+			checked={values.acceptPrivacy === true}
+			error={errors.acceptPrivacy ?? ''}
+		>
+			{m.accounts_accept_privacy({ version: versionOf('privacy') })}
+		</Checkbox>
+		<Checkbox
+			id="acceptAup"
+			name="acceptAup"
+			checked={values.acceptAup === true}
+			error={errors.acceptAup ?? ''}
+		>
+			{m.accounts_accept_aup({ version: versionOf('aup') })}
+		</Checkbox>
+		<Checkbox
+			id="ageDeclaration"
+			name="ageDeclaration"
+			checked={values.ageDeclaration === true}
+			error={errors.ageDeclaration ?? ''}
+		>
+			{m.accounts_age_declaration({ age: String(minAge) })}
+		</Checkbox>
+		<!-- Enlaces a los textos que se aceptan (BE-FR-70 CA2). Pestaña nueva: así no se pierde lo escrito, ni sin JavaScript. -->
+		<p>{m.legal_register_read()}</p>
+		<ul>
+			{#each legal as item (item.kind)}
+				<li>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- la ruta llega ya resuelta desde el servidor -->
+					<a href={item.url} target="_blank" rel="noopener"
+						>{m.legal_register_new_tab({ label: LABELS[item.kind]?.() ?? item.kind })}</a
+					>
+				</li>
+			{/each}
+		</ul>
+	</fieldset>
+
+	<noscript>
+		<Notice tone="warning">
+			<p>{m.accounts_captcha_noscript()}</p>
+		</Notice>
+	</noscript>
+	{#if turnstileSiteKey !== ''}
+		<div
+			class="cf-turnstile"
+			data-sitekey={turnstileSiteKey}
+			data-action={REGISTER_CAPTCHA_ACTION}
+		></div>
+	{/if}
+
+	<Button type="submit" variant="primary" {busy}>
+		{busy ? m.accounts_submit_busy() : m.accounts_register_submit()}
+	</Button>
+</form>

@@ -1,7 +1,8 @@
 # Cuenta Mardomingo (mardomingo-backoffice)
 
-Backend multi-app de IA: API `api.mardomingo.com` (apps cliente con token Bearer) y web
-`cuenta.mardomingo.com` (registro, panel de usuario, panel de administración). Primera app
+Backend multi-app de IA: API (apps cliente con token Bearer) y web
+(registro, panel de usuario, panel de administración), ambas en un solo dominio,
+`backend.mardomingo.com` (ADR 0010). Primera app
 cliente: Secretario AI. SvelteKit 2 + Svelte 5 + TypeScript, SQLite con Drizzle, Better Auth,
 desplegado con Docker en Coolify.
 
@@ -20,7 +21,9 @@ Si se contradicen, manda la primera:
 3. `ARCHITECTURE.md`: dónde va cada cosa, fronteras entre funcionalidades, flujos y el
    «Architecture Check» de cada plan. Las decisiones y sus alternativas, en `docs/adr/`.
 4. Sistema de diseño: hasta L01, `Design/`; desde L01, `src/lib/design-system/` y
-   `src/lib/components/{ui,layout}/` (ADR 0007). Adaptaciones pendientes en `Historias.md` 16.2.
+   `src/lib/components/{ui,layout}/` (ADR 0009). Adaptaciones pendientes en `Historias.md` 16.2.
+   Reglas de interfaz UXEF 1.0.0 en `docs/ui/uxef/` (carga selectiva: `CORE.md` e `INDEX.md`) y contrato de
+   regiones en `docs/ui/arquitectura-visual.md` (vinculante, principio XIII).
 5. `specs/NNN-*/`: especificación, plan y tareas de cada funcionalidad, generados con Spec Kit.
 
 Una contradicción no se resuelve en silencio: se informa y se enmienda uno de los documentos.
@@ -36,7 +39,7 @@ Una contradicción no se resuelve en silencio: se informa y se enmienda uno de l
 
 - Cada especificación cita los `BE-FR` que cubre. El trabajo va por lotes (L01–L16,
   `Historias.md` 15.6), y cada lote cierra con su checkpoint (15.29).
-- Ramas: `main` (producción), `staging` y ramas de trabajo `NNN-nombre-corto`, creadas por Spec
+- Ramas: `main` (producción, único entorno; ADR 0011) y ramas de trabajo `NNN-nombre-corto`, creadas por Spec
   Kit. Commits con Conventional Commits.
 
 ## Localizar el código
@@ -54,28 +57,45 @@ dependencias permitidas está en `ARCHITECTURE.md` (sección 3); dónde va cada 
 
 ## Comandos
 
-**Pendientes del scaffold (L01): todavía no existen `package.json` ni scripts.** Son los previstos
-en la constitución («Scripts estándar») y en `Historias.md` 15.25. Cuando existan, se comprueban,
-se mide cuánto tarda cada uno y se actualiza esta sección.
+Los scripts son los de la constitución («Scripts estándar») y `Historias.md` 15.25, ya creados en L01. Tiempos medidos el 2026-10-10 en Windows, en serie (T064, `specs/001-cuenta-mardomingo-v4/research.md`): `check` 19 s, `lint` 53 s, `lint:changed` 14 s (sin cambios), `lint:tokens` 1 s, `test` 23 s, `test:coverage` 25 s, `build` 22 s, `test:http` 10 s, `test:e2e:smoke` 8 s y `test:e2e:a11y` 12 s en Chromium. `pnpm validate` se ejecutará completo en el checkpoint de L01 (T066).
 
-| Script                                                                     | Uso                                                                                              |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `pnpm check`                                                               | `svelte-kit sync` + `svelte-check` sin avisos                                                    |
-| `pnpm lint`                                                                | Prettier + ESLint sin avisos (nivel historia, PR y CI)                                           |
-| `pnpm lint:changed`                                                        | ESLint solo sobre lo modificado (nivel lote)                                                     |
-| `pnpm lint:tokens`                                                         | Sin colores literales fuera de los tokens                                                        |
-| `pnpm test` / `pnpm test:coverage`                                         | Vitest: unit, componente e integración (sin `http`)                                              |
-| `pnpm test:related <ficheros>`                                             | Tests afectados por un cambio (nivel edición)                                                    |
-| `pnpm test:http`                                                           | Hooks y API contra el build                                                                      |
-| `pnpm test:trace`                                                          | Lista los `CA` y `UX-xx` sin test                                                                |
-| `pnpm test:e2e` / `test:e2e:smoke` / `test:e2e:critical` / `test:e2e:a11y` | Playwright contra el build                                                                       |
-| `pnpm build`                                                               | Build de producción (sin secretos)                                                               |
-| `pnpm validate`                                                            | `check`, `lint`, `test:coverage`, `build` y `test:e2e`, en ese orden, parando en el primer fallo |
+| Script                                                                     | Uso                                                                                                                 |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                               | `svelte-kit sync` + `svelte-check` sin avisos                                                                       |
+| `pnpm lint`                                                                | Prettier + ESLint sin avisos (nivel historia, PR y CI)                                                              |
+| `pnpm lint:changed`                                                        | ESLint solo sobre lo modificado (nivel lote)                                                                        |
+| `pnpm verify:batch`                                                        | Cierre de lote: Prettier, catálogo aislado, lint:changed, check, arquitectura, tests afectados y dominio            |
+| `pnpm lint:tokens`                                                         | Sin colores literales fuera de los tokens                                                                           |
+| `pnpm verify:catalog`                                                      | Nadie importa `src/lib/design-catalog/` y `ACTIVOS.md` coincide con lo promovido (<1 s; puerta 10 y `verify:batch`) |
+| `pnpm test` / `pnpm test:coverage`                                         | Vitest: unit, componente e integración (sin `http`)                                                                 |
+| `pnpm test:related <ficheros>`                                             | Tests afectados por un cambio (nivel edición)                                                                       |
+| `pnpm test:http`                                                           | Hooks y API contra el build                                                                                         |
+| `pnpm test:trace`                                                          | Lista los `CA` y `UX-xx` sin test                                                                                   |
+| `pnpm test:e2e` / `test:e2e:smoke` / `test:e2e:critical` / `test:e2e:a11y` | Playwright contra el build                                                                                          |
+| `pnpm build`                                                               | Build de producción (sin secretos)                                                                                  |
+| `pnpm validate`                                                            | `check`, `lint`, `test:coverage`, `build` y `test:e2e`, en ese orden, parando en el primer fallo                    |
+| `pnpm test:e2e:cross-browser`                                              | E2E en Chromium, Firefox, WebKit y WebKit móvil (la matriz completa de navegadores).                                |
+| `pnpm test:e2e:visual`                                                     | Regresión visual (8–10 capturas). **Solo dentro del contenedor oficial de Playwright**; nunca en Windows.           |
+| `pnpm test:mutation`                                                       | Stryker incremental sobre el dominio. Umbral de partida del 60 % (`stryker.config.mjs`). Tarda horas.               |
+| `pnpm perf:seed <ruta> [cuentas]`                                          | Prepara una base SQLite migrada con cuentas y bolsas de crédito, con semilla fija (T274).                           |
+| `pnpm perf:load <URL> [sesiones] [segundos] [pausa-ms]`                    | Carga de laboratorio: sesiones que recorren las páginas públicas; informa de p50, p95 y errores (T274).             |
 
 Qué ejecutar en cada nivel (edición, lote, historia o PR): `Historias.md` 15.24. El test de
 arquitectura se ejecuta siempre al cerrar un lote: `test:related` no lo selecciona.
 
 Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.8.1.
+
+### Operaciones y smoke tras despliegue
+
+- Para desplegar en producción (Coolify, NPM, claves reales, Litestream, acceso restringido): `docs/operaciones/puesta-en-produccion.md`.
+- Procedimientos de operación en `docs/operaciones/`: `restauracion.md` (simulacro de restauración de Litestream, T372) y
+  `verificacion-staging.md` (proxy e IP real, T373, y verificaciones manuales; sin staging, se hacen en producción cerrada, ADR 0011).
+- LexVox (spec 002): `lexvox-configuracion.md` (alta de la app y de sus 15 operaciones) y `privacidad-ia.md` (verificación de privacidad, con lo que
+  sigue sin verificar).
+- Antes de tocar migraciones o pagos: `docs/operaciones/migraciones.md` (orden de despliegue, consulta previa y vuelta atrás de
+  cada migración) y `docs/operaciones/pagos.md` (tratamiento manual de los reembolsos anteriores a la migración 0018).
+- Tras cada despliegue, `e2e/smoke.spec.ts` contra la URL desplegada (solo lectura, sin crear datos en producción) más
+  `GET /api/v1/health` (T374). En local, `pnpm test:e2e:smoke` contra el build.
 
 ## Reglas de trabajo
 
@@ -108,8 +128,9 @@ Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.8.1.
 ## Interfaz
 
 - Antes de crear un componente, busca en `components/ui/`, `components/layout/` y el sistema de
-  diseño; las variantes nuevas se añaden ahí.
-- Sin colores literales ni paleta de Tailwind: solo tokens. El cristal, solo en las zonas del
+  diseño, y en el catálogo `src/lib/design-catalog/` (`INDICE.md`): de ahí se **promueve** según
+  `ACTIVOS.md`; el catálogo nunca se importa. Las variantes nuevas se añaden ahí.
+- Sin colores literales ni paleta de Tailwind: solo tokens. El cristal, según el
   principio XIII. Iconos con el componente `Icon` del sistema de diseño.
 - Enlaces con `resolve()`, mutaciones con form actions y filtros por formulario GET. Prueba sin
   JavaScript: nada crítico depende de él salvo el captcha del registro.

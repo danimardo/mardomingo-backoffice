@@ -7,6 +7,7 @@
 /test-results/
 /e2e/.auth/
 /.stryker-tmp/
+/tools/mutacion/node_modules/
 /reports/
 /.outbox/
 
@@ -38,3 +39,9 @@ Thumbs.db
 
 # Código generado por Paraglide (se regenera en cada build)
 /src/lib/paraglide/
+
+# Temporales de las pruebas (HTTP, integración y depuración).
+/tests/.tmp/
+
+# Historial local de verificación (no se versiona)
+.local/

@@ -40,6 +40,9 @@ export default ts.config(
 	{
 		ignores: [
 			'Design/**',
+			// Catálogo del sistema de diseño copiado sin adaptar (ADR 0009, T453): no se comprueba. Lo que se promueve a
+			// components/ui o layout sí; `pnpm verify:catalog` vigila que nadie lo importe.
+			'src/lib/design-catalog/**',
 			'src/lib/paraglide/**',
 			'build/**',
 			'.svelte-kit/**',
@@ -110,6 +113,11 @@ export default ts.config(
 							group: ['$env', '$env/*'],
 							message:
 								'Solo $lib/server/config/env.ts lee el entorno (constitución, «Configuración»).'
+						},
+						{
+							regex: '^@lucide/svelte(/icons(/index)?)?$',
+							message:
+								'Importa cada icono por su ruta (@lucide/svelte/icons/<nombre>) en components/ui/icons.ts; nunca el índice (ADR 0009).'
 						}
 					]
 				}
@@ -119,18 +127,26 @@ export default ts.config(
 				{
 					selector: 'MemberExpression[object.name="process"][property.name="env"]',
 					message: 'Solo $lib/server/config/env.ts lee el entorno.'
+				},
+				{
+					selector: "CallExpression[callee.name='redirect'] Literal[value=/^\\//]",
+					message:
+						'redirect() con una ruta literal: usa resolve() de $app/paths (svelte/no-navigation-without-resolve no cubre redirect).'
 				}
 			]
 		}
 	},
 	{
 		// Los módulos de logging, la configuración del entorno y las herramientas
-		// de consola pueden usar sus propias primitivas.
+		// de consola pueden usar sus propias primitivas. Los ficheros de configuración de
+		// herramientas (drizzle, vite, Playwright) leen el entorno del proceso que las ejecuta.
 		files: [
 			'src/lib/server/logging/**',
 			'src/lib/logging/client.ts',
 			'scripts/**',
-			'drizzle.config.ts'
+			'drizzle.config.ts',
+			'vite.config.ts',
+			'playwright.config.ts'
 		],
 		rules: {
 			'no-console': 'off',
@@ -163,6 +179,11 @@ export default ts.config(
 						{
 							group: ['$lib/server/features/*/domain', '$lib/server/features/*/domain/*'],
 							message: 'Las rutas no importan el dominio; usa el index.ts de la funcionalidad.'
+						},
+						{
+							regex: '^@lucide/svelte(/icons(/index)?)?$',
+							message:
+								'Importa cada icono por su ruta (@lucide/svelte/icons/<nombre>) en components/ui/icons.ts; nunca el índice (ADR 0009).'
 						}
 					]
 				}
@@ -183,11 +204,22 @@ export default ts.config(
 						{
 							group: ['$lib/server', '$lib/server/*'],
 							message: 'Los componentes no importan código de servidor.'
+						},
+						{
+							regex: '^@lucide/svelte(/icons(/index)?)?$',
+							message:
+								'Importa cada icono por su ruta (@lucide/svelte/icons/<nombre>) en components/ui/icons.ts; nunca el índice (ADR 0009).'
 						}
 					]
 				}
 			]
 		}
+	},
+	{
+		// Los adaptadores son la frontera de E/S HTTP del servidor (Turnstile): ahí sí puede haber `fetch`. El resto
+		// del código sigue sin usarlo (la regla de arriba dice «usa un servicio o un adaptador»).
+		files: ['src/lib/server/adapters/**/*.ts'],
+		rules: { 'no-restricted-globals': 'off' }
 	},
 	{
 		// Dominio puro: sin I/O, sin entorno, sin reloj real y sin otras funcionalidades.

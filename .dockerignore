@@ -1,0 +1,27 @@
+# Lo que no entra en la imagen: dependencias locales, salidas de build y de pruebas, secretos y temporales.
+node_modules
+build
+.svelte-kit
+coverage
+test-results
+playwright-report
+reports
+.stryker-tmp
+.logs
+.outbox
+.git
+.github
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.db*
+Design
+docs
+specs
+e2e
+tests
+src/lib/paraglide
+# Catálogo del sistema de diseño sin adaptar (ADR 0009, T453): la app no lo importa y el build no lo necesita.
+src/lib/design-catalog

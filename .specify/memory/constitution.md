@@ -1,7 +1,7 @@
 # Constitución de Cuenta Mardomingo (mardomingo-backoffice)
 
-Marco innegociable del backend multi-app de IA «Cuenta Mardomingo»: API `api.mardomingo.com`, web
-`cuenta.mardomingo.com`, paneles de usuario y de administración. Toda especificación, plan, tarea
+Marco innegociable del backend multi-app de IA «Cuenta Mardomingo»: API y web con registro,
+paneles de usuario y de administración, todo en un solo dominio, `backend.mardomingo.com` (ADR 0010). Toda especificación, plan, tarea
 e implementación posterior DEBE cumplirla. La especificación funcional vive en `Historias.md`; esta
 constitución fija **cómo** se construye.
 
@@ -50,7 +50,7 @@ El saldo de los usuarios es dinero real. Ningún atajo justifica ponerlo en ries
   dominio), salvo Cloudflare Turnstile en el registro.
 - Los plazos de retención de BE-FR-83 se aplican de forma automática. Ningún dato personal se
   conserva más allá de su plazo.
-- Los datos de producción NUNCA se copian a staging ni a desarrollo.
+- Los datos de producción NUNCA se copian a desarrollo ni a ningún otro entorno.
 
 ### III. Seguridad por defecto (NO NEGOCIABLE)
 
@@ -66,10 +66,11 @@ El saldo de los usuarios es dinero real. Ningún atajo justifica ponerlo en ries
 - La web aplica CSP estricta (`kit.csp`), HSTS y cookies `Secure`/`HttpOnly`/`SameSite=Lax`.
 - **CSRF**: la comprobación de origen de SvelteKit se desactiva, porque rechaza los POST
   `multipart/form-data` sin `Origin` que envían las apps de escritorio a la API. En su lugar,
-  `handle` aplica una comprobación equivalente **solo en el host web**: todo POST, PUT, PATCH o
-  DELETE con tipo de contenido de formulario debe traer un `Origin` igual al de `PUBLIC_WEB_URL`;
-  si no, `403`. El host de la API usa solo el token Bearer y no lee cookies, así que no es
-  vulnerable a CSRF; aplica CORS por app (BE-FR-65). Ambas reglas tienen tests HTTP.
+  `handle` aplica una comprobación equivalente **solo a las rutas web** (las que no cuelgan de
+  `/api/v1/*`): todo POST, PUT, PATCH o DELETE con tipo de contenido de formulario debe traer un
+  `Origin` igual al de `PUBLIC_WEB_URL`; si no, `403`. Las rutas `/api/v1/*` usan solo el token
+  Bearer y no leen cookies, así que no son vulnerables a CSRF; aplican CORS por app (BE-FR-65).
+  Ambas reglas tienen tests HTTP.
 - La autorización se comprueba en el servidor y en cada endpoint o acción: rol, propiedad del
   recurso y pertenencia de la sesión a la app de `X-App-Id`. La interfaz no es una barrera de
   seguridad.
@@ -344,13 +345,12 @@ debe dar por hecho que un log existe para siempre: Docker rota sus ficheros y, e
 - `error`: fallo técnico que requiere atención (excepción no controlada, todos los proveedores
   caídos, discrepancia del ledger, tarea fallida, JSON corrupto en la BD).
 - `warn`: modo degradado o *fallback* (modelo de respaldo, backup de transcripción, coste
-  estimado, tipo de cambio antiguo, email no enviado, freno global, eventos descartados por el
-  Log Gateway, cuando exista, en la fase posterior) y señales de abuso.
+  estimado, tipo de cambio antiguo, email no enviado, freno global) y señales de abuso.
 - `info`: ciclo de vida, una línea por petición terminada (`http.request.completed`),
   operaciones completadas y **rechazos de negocio esperados** (saldo, límites, conflicto de
   sincronización, validación), siempre con `reason`.
 - `debug`: transiciones intermedias y reintentos.
-- `LOG_LEVEL`: `info` en producción, `debug` en staging y desarrollo. `/health` se registra en
+- `LOG_LEVEL`: `info` en producción, `debug` en desarrollo. `/health` se registra en
   `debug`.
 - Un rechazo de negocio **nunca** es `error`.
 
@@ -386,12 +386,8 @@ debe dar por hecho que un log existe para siempre: Docker rota sus ficheros y, e
 - Desarrollo: JSON en `.logs/app.log` (ignorado por Git y vaciado en cada arranque) y consola
   legible con `pino-pretty` (solo dependencia de desarrollo), con la hora en `Europe/Madrid`. El
   formato legible nunca sustituye al JSON.
-- Fase posterior (aplazada por la enmienda 2.2.0; no se implementa en la v4): al activar el Log
-  Gateway, staging y producción enviarán además lotes, mediante un *transport* de Pino en un
-  *worker thread*, al servicio `mardomingo_backoffice` (delante de OpenObserve), con `env` =
-  `APP_ENV` y una clave propia de **solo escritura**. Ese envío tendrá un búfer acotado: si el
-  Gateway falla, no bloqueará las peticiones, descartará los eventos más antiguos y registrará en
-  stdout `log.gateway.dropped` con el recuento. Activarlo exige enmendar esta sección.
+- El envío remoto de logs no forma parte del alcance del proyecto (decisión del propietario,
+  enmienda 2.3.0): no hay Log Gateway ni OpenObserve. Los logs son solo locales.
 - Test (`APP_ENV=test`): solo stdout, sin `.logs/` y sin envío remoto, con `LOG_LEVEL=debug` para que el
   marcador de privacidad vea todos los niveles. Los tests unitarios y de integración usan el
   registrador falso.
@@ -417,9 +413,6 @@ debe dar por hecho que un log existe para siempre: Docker rota sus ficheros y, e
 
 - En la v4, la retención de los logs la fija la rotación de Docker en el host. Se verifica en cada
   cambio de infraestructura, igual que su tamaño y número de ficheros.
-- Fase posterior (aplazada por la enmienda 2.2.0): OpenObserve conservará los logs 30 días
-  (BE-FR-83) y los consultará solo el propietario, a través del Log Gateway. La retención se
-  configurará en OpenObserve o en el Gateway, no en la app.
 
 **Catálogo y alertas**
 
@@ -504,34 +497,48 @@ Todo dato no confiable se valida con **Zod** al cruzar una frontera, y solo ahí
 
 ### XIII. Sistema de diseño, apariencia y rendimiento percibido
 
-- **Fuente canónica**: hasta L01, la carpeta `Design/` define la identidad, los tokens, los
-  materiales y los componentes base. **Desde L01** mandan el código de la app:
-  `src/lib/design-system/` (tokens y tema) y `src/lib/components/ui/` y `layout/`; `Design/`
-  queda como documentación de la identidad y de sus reglas, y apunta a ellos (`docs/adr/0007`).
-  Nunca hay dos ficheros de tokens. PROHIBIDO imponer la identidad de otro producto. Las
+- **Fuente canónica**: la base del sistema de diseño es el sistema propio del propietario
+  (`@becall/design-system`: estructura, tipografía, espacios, radios, movimiento y componentes),
+  adoptado por decisión del 2026-11-18 (`docs/adr/0009`, que sustituye al 0007). **Sin logotipos
+  ni nombre de BeCall**; la marca visible es la de Cuenta Mardomingo. El **color de marca es el
+  verde salvia**, generado con el script de tokens del sistema, con contraste WCAG 2.2 AA
+  verificado por script. Manda el código de la app: `src/lib/design-system/` (tokens y tema) y
+  `src/lib/components/ui/` y `layout/`; `Design/` queda como documentación y apunta a ellos.
+  Nunca hay dos ficheros de tokens. PROHIBIDO imponer la identidad visual de otro producto. Las
   adaptaciones pendientes (`Historias.md` 16.2, DS-xx) se resuelven en el sistema de diseño, de
   forma centralizada, nunca con estilos locales repetidos.
+- **Catálogo y componentes activos**: el catálogo completo del sistema se copia al repositorio en
+  una carpeta aparte (`src/lib/design-catalog/`), **excluida de ESLint, `svelte-check`, Vitest y
+  cobertura**, y no se importa desde la app. Un componente se **promueve** a
+  `src/lib/components/ui/` o `layout/` solo cuando una pantalla lo usa; desde ese momento se
+  comprueba y se testea como cualquier otro, sin dependencias de Tauri, funcionando con form
+  actions y sin JavaScript salvo el captcha del registro. Una lista de activos
+  (`src/lib/design-catalog/ACTIVOS.md`) la comprueba el CI.
+- **Tipografía e iconos**: Poppins (licencia OFL), **servida desde el propio servidor**, nunca
+  desde un tercero. Iconos con `@lucide/svelte` a través del componente `Icon`.
 - **Estilos**: las primitivas de `ui/` y `layout/` tienen su `<style>` con tokens; Tailwind se usa
   para componer en rutas y en `components/<f>/`, **solo con tokens**: la paleta por defecto de
   Tailwind está desactivada y se rechazan los colores arbitrarios (`bg-[#fff]`).
 - **Sin valores literales**: ningún componente ni ruta escribe colores, gradientes ni sombras de
   color literales; usa siempre los tokens (con pareja clara y oscura). Lo comprueba un script en
   el CI. Si falta un token, se añade al sistema antes de usarlo.
-- **Cristal selectivo** (lenguaje inspirado en Liquid Glass):
-  - Solo en navegación (cabecera, pie, lateral), superposiciones (diálogos, *toasts*, menús) y
-    tarjetas de resumen destacadas. Tablas, formularios, listas, gráficas, paso de compra, textos
-    legales y pantallas de datos de la administración son **siempre opacos**. Los emails, sin
+- **Cristal y fondo ambiental** (lenguaje inspirado en Liquid Glass):
+  - El fondo ambiental animado y el cristal se usan en **casi todas las zonas de la web**:
+    navegación (cabecera, pie, lateral), superposiciones (diálogos, *toasts*, menús), tarjetas,
+    paneles y bloques de contenido.
+  - Bajo **tablas, formularios, listas largas, gráficas, paso de compra, textos legales y
+    pantallas de datos de la administración** el cristal es **denso, casi opaco** (o directamente
+    opaco), de modo que el contraste de lectura no dependa del fondo animado. Los emails, sin
     cristal.
-  - Cada uso tiene una función concreta. PROHIBIDO anidar superficies de cristal o aplicarlo por
-    fila o por icono.
+  - PROHIBIDO anidar superficies de cristal o aplicarlo por fila o por icono.
   - Toda superficie de cristal tiene una **alternativa opaca** con las mismas acciones,
     información, jerarquía y foco. El material nunca sustituye a la semántica, al nombre
     accesible, al foco ni a los estados.
-- **Preferencias**: se respetan `prefers-reduced-transparency`, `prefers-reduced-motion`,
-  `prefers-contrast` y `forced-colors`. Además hay un ajuste propio **«Reducir transparencia y
-  movimiento»**, junto al selector de tema y guardado en una cookie técnica, que pasa todo a opaco
-  y retira el movimiento no esencial. El ajuste propio solo puede reducir efectos, nunca reactivar
-  lo que el sistema pide reducir. Tema y efectos son decisiones independientes.
+- **Preferencias del dispositivo**: se respetan siempre `prefers-reduced-transparency`,
+  `prefers-reduced-motion`, `prefers-contrast` y `forced-colors`: con cualquiera de ellas la web
+  pasa a superficies opacas y sin movimiento no esencial. **No hay ajuste propio** de «Reducir
+  transparencia y movimiento» en la interfaz (decisión del 2026-11-18). La elección de tema
+  (sistema, claro, oscuro) se mantiene y es independiente de los efectos.
 - **Temas**: el oscuro se diseña expresamente (no es una inversión del claro), con sus estados,
   foco, gráficas e imágenes. El contraste se mide sobre la **composición real** (cristal sobre el
   fondo, en ambos temas y con efectos reducidos), no solo entre pares de tokens.
@@ -543,6 +550,28 @@ Todo dato no confiable se valida con **Zod** al cruzar una frontera, y solo ahí
   `Historias.md` 16.8. No hay datos de campo (sin analítica de terceros) y los resultados se
   presentan como medidas de laboratorio. El cristal se compara con la versión de efectos
   reducidos; si supera los objetivos o perjudica la lectura, se simplifica o se retira.
+- **UXEF y arquitectura visual** (UXEF 1.0.0, copia versionada en `docs/ui/uxef/`; registro y
+  hashes en `docs/ui/uxef.lock.json`; referencia normativa `docs/ui/uxef/CORE.md` e `INDEX.md`):
+  - Toda funcionalidad con interfaz DEBE cumplir UXEF, la identidad visual y las obligaciones
+    aplicables de accesibilidad y seguridad. Antes de diseñar, identifica tareas, perfil, contexto
+    y patrones existentes y carga solo los módulos pertinentes del índice. Antes de entregar,
+    aporta pruebas de interacción, comportamiento adaptativo y revisión visual proporcionada al
+    riesgo.
+  - NO DEBE alterar la lógica de negocio, la API, el esquema, los permisos ni los límites
+    transaccionales por una mejora estética o de usabilidad sin un requisito aprobado.
+  - El incumplimiento de una regla MUST / MUST NOT de UXEF bloquea la entrega. Una desviación de
+    una regla SHOULD se justifica por escrito (motivo, alternativa y evidencia) en
+    `docs/ui/decisiones.md` o en el plan. Una regla UXEF no rebaja ninguna obligación de esta
+    constitución.
+  - La **arquitectura visual aprobada** (`docs/ui/arquitectura-visual.md` y `.yaml`: regiones,
+    contenido admitido, módulos y navegación) es vinculante. Cambiarla exige revisión y
+    aprobación del propietario, y actualizar ambos ficheros a la vez. El diseño de cada pantalla
+    de una funcionalidad nueva va en su `ui-spec.md`, sin repetir el contrato global.
+  - **Desviación aceptada UI-DEC-001**: no existe un control propio para reducir efectos, aunque
+    UX.md §11.1 y LG-05 lo piden cuando la detección no es fiable. Los efectos siguen solo las
+    preferencias del dispositivo, con alternativa opaca (`docs/ui/decisiones.md`; decisión del
+    2026-11-18, confirmada el 2026-12-19). Se revisa si la cobertura real de
+    `prefers-reduced-transparency` resulta insuficiente.
 
 ## Orden de prioridades
 
@@ -592,13 +621,14 @@ constitución.
 | i18n | `@inlang/paraglide-js` | **2.27.0** (solo `es`) |
 | Plugins de mensajes de Paraglide | `@inlang/plugin-message-format` / `@inlang/plugin-m-function-matcher` | **4.5.0** / **2.3.0** (devDependencies). `project.inlang/settings.json` los carga desde `node_modules`; el valor por defecto de Paraglide los descarga de jsDelivr en cada build, algo que queda PROHIBIDO |
 | Estilos | `tailwindcss` / `@tailwindcss/vite` | **4.3.3** / **4.3.3** |
+| Iconos | `@lucide/svelte` | **1.69.0** (licencia ISC; verificada en el registro de npm el 2026-11-18; el plan confirma el fijado exacto al instalar) |
 | Gráficas | `layerchart` | **2.6.1** |
 | Email | `resend` | **6.32.1** |
 | Tareas programadas | `croner` | **10.0.1** (zona `Europe/Madrid` explícita en cada tarea) |
-| Logs del servidor | `pino` | **10.4.0** (en `dependencies`). `pino-abstract-transport` 3.0.0 llega solo como dependencia de `pino`; no es dependencia directa de la v4 y solo se declararía al activar el Log Gateway (fase posterior) |
+| Logs del servidor | `pino` | **10.4.0** (en `dependencies`). `pino-abstract-transport` 3.0.0 llega solo como dependencia de `pino`; no es dependencia directa de la v4 |
 | Logs del navegador | `loglevel` | **1.9.2** |
 
-No se usa ninguna librería de componentes de UI: los componentes son propios, sobre Tailwind
+No se usa ninguna librería de componentes de UI de terceros: los componentes son propios (del sistema de diseño del propietario, copiado al repositorio), sobre Tailwind
 (ver principios IX y XIII).
 
 ### Calidad y tests
@@ -621,9 +651,8 @@ No se usa ninguna librería de componentes de UI: los componentes son propios, s
 
 | Servicio | Uso |
 |---|---|
-| Coolify | Despliegue (entornos `production` y `staging`). |
+| Coolify | Despliegue (entorno `production`, el único; ADR 0011). |
 | Backblaze B2 (EU Central) | Destino de Litestream. Bucket privado y clave limitada a ese bucket. |
-| Log Gateway + OpenObserve | Logs centralizados y monitorización (servicio `mardomingo_backoffice`). **Fase posterior**: no se usa en la v4 (enmienda 2.2.0). En la v4, los logs son stdout y la rotación de Docker. |
 | Resend | Emails transaccionales; dominio con SPF, DKIM y DMARC. |
 | Cloudflare Turnstile | Captcha del registro. |
 | Mistral API | Voxtral (`voxtral-mini-latest`) para transcripción. |
@@ -637,7 +666,7 @@ No se usa ninguna librería de componentes de UI: los componentes son propios, s
 - **Menores**: PR propio con el CI en verde y revisión de las notas de versión. Actualizan esta
   tabla con una enmienda PATCH.
 - **Mayores**: enmienda MINOR de esta constitución, con justificación y plan de migración probado
-  en staging.
+  en local y en el contenedor de prueba.
 - **Migración prevista**: SvelteKit 3 / adapter-node 6, cuando `better-auth` declare
   compatibilidad con `@sveltejs/kit@^3`. Hasta entonces, PROHIBIDA.
 
@@ -647,8 +676,8 @@ No se usa ninguna librería de componentes de UI: los componentes son propios, s
   `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000` y `synchronous=NORMAL`.
 - El esquema se define **solo** con Drizzle. Las migraciones generadas con `drizzle-kit generate`
   se versionan en el repositorio y no se editan después de aplicarse en un entorno. PROHIBIDO
-  `drizzle-kit push` contra staging o producción.
-- Las migraciones se aplican al arrancar, después de un backup. Se prueban primero en staging. Una
+  `drizzle-kit push` contra producción.
+- Las migraciones se aplican al arrancar, después de un backup. Se prueban antes en local y en el contenedor de prueba (`docker-compose.yml`). Una
   migración destructiva (borrar columnas o tablas) requiere una migración previa de compatibilidad
   y un despliegue intermedio.
 - **Tipos de fecha del proyecto** (sin dependencias nuevas):
@@ -686,13 +715,10 @@ framework.
   de `$app/paths`, que tipa la ruta y sus parámetros; la consulta se añade con
   `URLSearchParams`. PROHIBIDO saltarse esta regla con `eslint-disable`, `@ts-expect-error` o
   componentes envoltorio.
-- **Separación por host**, aplicada en `handle`:
-  - El host de la API (`PUBLIC_API_URL`) solo responde a `/api/v1/*`.
-  - El host de la web (`PUBLIC_WEB_URL`) solo responde a la web y a `/client-errors`.
-  - Cualquier otra combinación devuelve `404` sin ejecutar la ruta.
-  - Excepción: `/api/v1/health` responde con cualquier `Host`, porque el *healthcheck* de
-    Coolify llama al contenedor directamente.
-  - En desarrollo, si ambas URL comparten host, la separación se desactiva.
+- **Dominio único** (ADR 0010): la API y la web comparten host (`backend.mardomingo.com`), con
+  `PUBLIC_API_URL` y `PUBLIC_WEB_URL` iguales. La separación por host de `handle` queda inerte
+  cuando ambos hosts coinciden y solo se conserva por si se volvieran a separar. `/api/v1/health`
+  responde con cualquier `Host`, porque el *healthcheck* llama al contenedor directamente.
 - Opciones de página: `ssr = true` en todo el proyecto; `prerender = false` en la v4 (el
   contenido de landings, precios y legales sale de la BD); `trailingSlash` por defecto.
 - `handle` es un `sequence(...)` con este orden: contexto de la petición (`requestId`, logger) →
@@ -884,8 +910,8 @@ framework.
   - Los `load` no devuelven campos prohibidos: la función que compone el modelo de vista (en
     `presenters.ts` o en un `*.data.server.ts` de la ruta) se prueba con las claves exactas
     (`toStrictEqual`), porque los `load` no se llaman en los tests (`Historias.md` 15.2).
-  - La separación por host devuelve `404` en las combinaciones cruzadas, y `/api/v1/health`
-    responde con cualquier `Host`.
+  - `/api/v1/health` responde con cualquier `Host`, y con un dominio único no hay combinaciones
+    cruzadas que devuelvan `404` (si se separasen los hosts, la separación devolvería `404`).
 - **E2E** con Playwright y `javaScriptEnabled: false`: todos los recorridos críticos de
   «Mejora progresiva» se completan sin JavaScript.
 
@@ -913,7 +939,8 @@ framework.
   páginas prerenderizadas, `init` también se ejecuta en el build y `building` lo evita.
 - **Si falta configuración**: el proceso termina con código distinto de 0 y un error que
   enumera **los nombres** de las variables ausentes o inválidas, nunca sus valores.
-- `APP_ENV` admite `development`, `test`, `staging` y `production`. **Solo** con `APP_ENV=test`
+- `APP_ENV` admite `development`, `test`, `staging` y `production`. `staging` solo sigue admitido por el
+  esquema: no hay entorno asociado (ADR 0011). **Solo** con `APP_ENV=test`
   se aceptan las opciones de prueba: URL base de los servidores simulados, captcha falso, *outbox*
   de emails en fichero y secretos de prueba. `APP_ENV=test` no exige las variables de producción.
 - **Coherencia entre variables**, comprobada por el esquema:
@@ -928,7 +955,7 @@ framework.
   sintaxis de shell (`Historias.md` 15.22).
 - `.env` está en `.gitignore`. Se versiona `.env.example` con **todas** las variables, valores
   de ejemplo no sensibles y un comentario que indica si cada una es secreta.
-- **Cómo recibe el proceso las variables**: en desarrollo, Vite carga `.env`. En staging y
+- **Cómo recibe el proceso las variables**: en desarrollo, Vite carga `.env`. En
   producción, Coolify las inyecta al contenedor; adapter-node **no** carga `.env`. Cambiar una
   variable exige reiniciar el contenedor, nunca reconstruir la imagen.
 - El código privado vive solo en `src/lib/server/**` o en módulos `*.server.ts`. SvelteKit no
@@ -941,32 +968,32 @@ Además de las que enumera la sección 9 de `Historias.md`:
 | Variable | Valor | Notas |
 |---|---|---|
 | `ADMIN_EMAIL` | Email del administrador | La cuenta que se registra y **verifica** con ese email (normalizado) recibe el rol `admin`. Nunca hay más de una cuenta `admin`: si ya existe otra, no se promueve y se registra un error. Cambiar la variable no retira el rol al anterior; eso exige una acción explícita, auditada. |
-| `BETTER_AUTH_URL` y orígenes de confianza | Las URL de `cuenta.` y `api.` del entorno | Better Auth atiende los dos dominios. |
+| `BETTER_AUTH_URL` y orígenes de confianza | La URL única del entorno (`https://backend.mardomingo.com` en producción) | Better Auth atiende un solo origen (ADR 0010). |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Clave pública de Turnstile | No es secreta. |
 | `EMAIL_FROM` | `Cuenta Mardomingo <no-reply@mardomingo.com>` | Dominio con SPF, DKIM y DMARC. `Reply-To`: el email de soporte (`soporte@mardomingo.com`). |
-| `LOG_LEVEL` | `info` en producción; `debug` en staging y desarrollo | Valores de pino. |
+| `LOG_LEVEL` | `info` en producción; `debug` en desarrollo | Valores de pino. |
 | `CLIENT_LOG_LEVEL` | `warn` en producción; `debug` en desarrollo | No es secreta. Llega al navegador en los datos del layout raíz. |
-| `LOG_GATEWAY_URL` | URL de ingesta del Log Gateway | No se usa en la v4. Se define al activar el Log Gateway (fase posterior). |
-| `LOG_GATEWAY_KEY` | Clave de **solo escritura** del servicio `mardomingo_backoffice` | No se usa en la v4. Se define al activar el Log Gateway (fase posterior). **Secreta**, una por entorno. |
-| `PORT` | Producción **7311**, staging **7312** | Ver «Proxy, puerto e IP del cliente». |
+| `PORT` | Producción **7311** | Ver «Proxy, puerto e IP del cliente». |
 | `HOST` | `0.0.0.0` dentro del contenedor | La exposición se limita fuera del contenedor. |
 | `PROTOCOL_HEADER` | `x-forwarded-proto` | |
 | `ADDRESS_HEADER` | `x-forwarded-for` | |
 | `XFF_DEPTH` | `1` | |
-| `ORIGIN` | **No se define** | Admite un solo origen y la instancia sirve dos dominios. |
+| `ORIGIN` | **No se define** | SvelteKit deduce el origen de `Host` y `X-Forwarded-Proto`, y así sirve igual en cualquier dominio. |
 
 ### Proxy, puerto e IP del cliente
 
 - Cadena de proxies: cliente → **Nginx Proxy Manager** (mismo host que Coolify, termina TLS) →
   **directamente al puerto de la app**. Ningún otro proxy intermedio.
-- **Puerto no estándar**: la app escucha en **7311** (producción) y **7312** (staging). PROHIBIDO
+- **Puerto no estándar**: la app escucha en **7311** (producción). PROHIBIDO
   usar puertos habituales (80, 81, 443, 3000, 4173, 5173, 5080, 4317, 5432, 6001, 6002, 8000,
   8080, 8443, 9000…), porque en el host hay otras aplicaciones. Antes del primer despliegue se
   comprueba que el puerto está libre en el host (`ss -ltn`). Si estuviera ocupado, se elige otro
   del rango 7300–7399 y se actualiza esta tabla con una enmienda PATCH.
-- El puerto de la app **no** debe ser accesible desde fuera del host: solo desde Nginx Proxy
-  Manager (cortafuegos o publicación limitada a la interfaz o red que usa Nginx Proxy Manager).
-  Si fuera accesible, cualquiera podría saltarse el proxy y falsificar `X-Forwarded-For`.
+- El puerto de la app **no** debe ser accesible desde Internet ni desde equipos que no sean Nginx
+  Proxy Manager. Con Nginx Proxy Manager en otro equipo de la LAN, `docker-compose.yml` publica el
+  puerto en todas las interfaces del host (`HOST_PORT`, por defecto 7311) y el **cortafuegos del
+  servidor** lo limita a la IP de Nginx Proxy Manager. Si fuera accesible, cualquiera podría
+  saltarse el proxy y falsificar `X-Forwarded-For`.
 - Nginx Proxy Manager conserva la cabecera `Host` y añade `X-Forwarded-Proto` y
   `X-Forwarded-For`. Por eso basta con `PROTOCOL_HEADER`, `ADDRESS_HEADER` y `XFF_DEPTH=1`, sin
   `HOST_HEADER` ni `ORIGIN`.
@@ -974,12 +1001,12 @@ Además de las que enumera la sección 9 de `Historias.md`:
   IP (altas por IP, *rate limit* de autenticación, IP de sesiones y aceptaciones legales) usa esa
   fuente. Better Auth se configura para obtener la IP de forma coherente; nunca debe confiar en
   el valor más a la izquierda de `X-Forwarded-For`, que controla el cliente.
-- **Verificación obligatoria en staging** antes de dar por buenos los límites por IP:
+- **Verificación obligatoria en producción cerrada**, antes de abrirla a Internet y de dar por buenos los límites por IP:
   - Se registra la IP real del cliente.
-  - `url.origin` es `https://cuenta-staging.mardomingo.com` y los formularios de la web no reciben
+  - `url.origin` es `https://backend.mardomingo.com` y los formularios de la web no reciben
     un 403 de la comprobación de origen propia.
   - Un `X-Forwarded-For` falsificado por el cliente no cambia la IP registrada.
-  - El puerto 7312 no responde desde fuera del host.
+  - El puerto 7311 no responde a equipos distintos de Nginx Proxy Manager.
 
 ## Flujo de desarrollo y puertas de calidad
 
@@ -993,8 +1020,8 @@ Además de las que enumera la sección 9 de `Historias.md`:
 - Identificadores del código, nombres de tablas y columnas en **inglés**. Documentación, textos
   visibles y mensajes de commit en **español**.
 - Commits con **Conventional Commits** (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`).
-- Ramas: `main` (despliega a producción), `staging` (despliega a staging) y ramas de trabajo
-  `NNN-nombre-corto`, creadas por spec-kit. `main` y `staging` están protegidas: solo se integra
+- Ramas: `main` (despliega a producción) y ramas de trabajo
+  `NNN-nombre-corto`, creadas por spec-kit. `main` está protegida: solo se integra
   mediante PR con el CI en verde.
 
 ### Scripts estándar
@@ -1066,7 +1093,11 @@ el motivo). Los lotes cierran con la
 
 ### Despliegue
 
-- Primero se despliega a staging. A producción solo llega lo que se ha validado en staging.
+- No hay staging (ADR 0011): producción es el único entorno y permanece cerrada a Internet
+  (acceso restringido en Nginx Proxy Manager) hasta que el propietario decida abrirla.
+- Antes de desplegar, las migraciones se prueban en local y en el contenedor de prueba. Cada
+  despliegue va precedido de un backup, con Litestream activo desde el primer despliegue.
+- El humo posterior al despliegue (`e2e/smoke.spec.ts`, solo lectura) se ejecuta contra producción.
 - Despliegue con parada previa: nunca hay dos contenedores escribiendo en el mismo SQLite.
 
 ## Gobernanza (Governance)
@@ -1102,4 +1133,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 2.2.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-10-10
+**Version**: 3.3.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-19

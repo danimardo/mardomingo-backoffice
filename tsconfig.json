@@ -13,6 +13,9 @@
 		"types": ["node"]
 	},
 	"include": [
+		".svelte-kit/ambient.d.ts",
+		".svelte-kit/non-ambient.d.ts",
+		".svelte-kit/types/**/$types.d.ts",
 		"src/**/*.ts",
 		"src/**/*.js",
 		"src/**/*.svelte",
@@ -22,5 +25,5 @@
 		"*.config.js",
 		"svelte.config.js"
 	],
-	"exclude": ["Design", "node_modules", "src/lib/paraglide"]
+	"exclude": ["Design", "node_modules", "src/lib/paraglide", "src/lib/design-catalog"]
 }

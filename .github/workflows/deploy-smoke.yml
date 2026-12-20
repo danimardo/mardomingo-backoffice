@@ -1,0 +1,76 @@
+# Humo tras cada despliegue (T374; constitución, «Despliegue»): solo lectura contra la URL desplegada, sin crear datos.
+# Sin staging (ADR 0011): el humo va contra producción. Se dispara desde `ci.yml` (workflow_call, solo en `main` y con
+# PRODUCTION_SMOKE_ENABLED = true) o a mano (workflow_dispatch), siempre con la URL como entrada.
+name: deploy-smoke
+
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: URL pública de la web desplegada (https://...)
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL pública de la web desplegada (https://...)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24.21.0
+  PNPM_VERSION: 12.8.1
+
+jobs:
+  smoke:
+    name: humo del despliegue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: URL a verificar
+        id: destino
+        env:
+          ENTRADA_URL: ${{ inputs.url }}
+        run: |
+          URL="$ENTRADA_URL"
+          if [ -z "$URL" ]; then
+            echo "::error::Falta la URL a verificar: indica la URL de producción." >&2
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Coolify despliega por webhook: el health puede tardar en responder con la versión nueva. Se reintenta unos minutos.
+      - name: Health del despliegue (con reintentos)
+        env:
+          URL: ${{ steps.destino.outputs.url }}
+        run: |
+          for intento in $(seq 1 20); do
+            if curl --fail --silent --max-time 15 "$URL/api/v1/health" > /dev/null; then
+              echo "health correcto en el intento $intento"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "el health no responde tras 20 intentos"
+          exit 1
+      - name: Humo de la web desplegada
+        run: pnpm exec playwright test --project=smoke-desplegado
+        env:
+          E2E_BASE_URL: ${{ steps.destino.outputs.url }}
+      - name: Informe (siempre)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-smoke
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

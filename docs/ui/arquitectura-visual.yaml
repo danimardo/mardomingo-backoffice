@@ -1,0 +1,97 @@
+schema_version: '1.0'
+status: aprobado-2026-12-19
+profile: [web]
+regions:
+  - id: UI-REG-001
+    name: salto-al-contenido
+    responsibility: acceso-por-teclado-al-contenido
+    allowed_content: [enlace-saltar-al-contenido]
+  - id: UI-REG-002
+    name: fondo-ambiental
+    responsibility: decoracion
+    allowed_content: [degradados, manchas-difuminadas]
+    forbidden_content: [texto, acciones, informacion]
+  - id: UI-REG-003
+    name: cabecera
+    responsibility: marca-y-acceso
+    allowed_content: [marca, precios, entrar, crear-cuenta, menu-de-cuenta]
+    forbidden_content: [acciones-de-contenido]
+  - id: UI-REG-004
+    name: navegacion-de-seccion
+    responsibility: moverse-entre-secciones
+    allowed_content: [enlaces-de-seccion]
+    forbidden_content: [acciones-de-contenido]
+  - id: UI-REG-005
+    name: avisos-de-seccion
+    responsibility: avisos-globales-de-la-seccion
+    allowed_content: [documentos-pendientes, freno-global, alertas-activas]
+  - id: UI-REG-006
+    name: principal
+    responsibility: contenido-de-la-pagina-activa
+  - id: UI-REG-007
+    name: pie
+    responsibility: documentos-legales-soporte-y-tema
+    allowed_content: [enlaces-legales, soporte, selector-de-tema]
+modules:
+  - id: publico
+    routes:
+      [
+        '/',
+        '/precios',
+        '/apps/*',
+        '/terminos',
+        '/privacidad',
+        '/cookies',
+        '/uso-aceptable',
+        '/preferencias'
+      ]
+    regions: [UI-REG-001, UI-REG-002, UI-REG-003, UI-REG-006, UI-REG-007]
+  - id: cuenta
+    routes:
+      [
+        '/login',
+        '/registro',
+        '/recuperar',
+        '/recuperar/nueva',
+        '/verificar',
+        '/verificar/reenviar',
+        '/email/confirmar',
+        '/logout'
+      ]
+    regions: [UI-REG-001, UI-REG-002, UI-REG-003, UI-REG-006, UI-REG-007]
+    surface: opaca
+  - id: panel
+    routes:
+      [
+        '/panel',
+        '/panel/comprar',
+        '/panel/movimientos',
+        '/panel/consumo',
+        '/panel/sesiones',
+        '/panel/apps',
+        '/panel/facturas',
+        '/panel/perfil',
+        '/panel/bienvenida'
+      ]
+    regions: [UI-REG-001, UI-REG-002, UI-REG-003, UI-REG-004, UI-REG-005, UI-REG-006, UI-REG-007]
+  - id: administracion
+    routes:
+      [
+        '/admin',
+        '/admin/usuarios',
+        '/admin/apps',
+        '/admin/economia',
+        '/admin/facturacion',
+        '/admin/protecciones',
+        '/admin/anuncios',
+        '/admin/legal',
+        '/admin/auditoria',
+        '/admin/estadisticas'
+      ]
+    regions: [UI-REG-001, UI-REG-002, UI-REG-003, UI-REG-004, UI-REG-005, UI-REG-006, UI-REG-007]
+    role: admin
+    surface: opaca-bajo-datos
+design_system_refs:
+  tokens: src/lib/design-system/tokens.css
+  components: [src/lib/components/ui, src/lib/components/layout]
+decisions: [UI-DEC-001, UI-DEC-002]

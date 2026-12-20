@@ -1,0 +1,130 @@
+// W45 · `/admin/estadisticas` (contracts/web-routes.md W45; BE-FR-54; T319). Estadísticas de un periodo con filtro GET (`desde`, `hasta`).
+// Solo lectura, compuesta desde las API públicas de `payments`, `ai`, `credits`, `accounts` y `pricing`. Lo que todavía no tiene datos
+// (descargas, hasta L14) se muestra como «sin datos», nunca como cero. Requiere rol de administrador.
+import { error, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
+import { getComposition } from '$lib/server/composition.cache';
+import {
+	accessFor,
+	activeUsersBetween,
+	firstLoginsBetween,
+	signupsBetween
+} from '$lib/server/features/accounts';
+import { firstOperationsBetween, operationStatsBetween } from '$lib/server/features/ai';
+import { forfeitsBetween } from '$lib/server/features/credits';
+import { usdEurPpmOf } from '$lib/server/features/pricing';
+import {
+	releaseDownloadsBetween,
+	statsForPeriod,
+	type FunnelMode,
+	type StatsGrouping
+} from '$lib/server/features/stats';
+import { toCivilDate } from '$lib/shared/time';
+import { madridPeriodBounds } from '$lib/shared/dates';
+import type { PageServerLoad } from './$types';
+
+const GROUPINGS = Object.freeze([
+	'dia',
+	'app',
+	'operacion',
+	'usuario'
+] as const satisfies readonly StatsGrouping[]);
+
+/** Agrupación pedida en la query; un valor que no está en la lista vuelve a `dia`, como en el resto del panel. */
+function groupingOf(value: string | null): StatsGrouping {
+	const found = GROUPINGS.find((grouping) => grouping === value);
+	return found ?? 'dia';
+}
+
+const EMBUDOS = Object.freeze(['semanal', 'acumulado'] as const satisfies readonly FunnelMode[]);
+
+/** Modo del embudo pedido; un valor que no está en la lista vuelve a `semanal`. */
+function embudoOf(value: string | null): FunnelMode {
+	return EMBUDOS.find((mode) => mode === value) ?? 'semanal';
+}
+
+function bounds(desde: string, hasta: string): { fromMs: number; toMs: number } | null {
+	return madridPeriodBounds(desde, hasta);
+}
+
+export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
+	const access = accessFor(locals.user, 'admin');
+	if (access.kind === 'anonymous' || access.kind === 'blocked' || access.kind === 'unverified') {
+		const login = resolve('/login');
+		redirect(303, login);
+	}
+	if (access.kind !== 'allow') error(403);
+	setHeaders({ 'cache-control': 'private, no-store' });
+
+	const desde = url.searchParams.get('desde') ?? '';
+	const hasta = url.searchParams.get('hasta') ?? '';
+	const app = url.searchParams.get('app') ?? '';
+	const operacion = url.searchParams.get('operacion') ?? '';
+	const agrupacion = groupingOf(url.searchParams.get('agrupacion'));
+	const embudo = embudoOf(url.searchParams.get('embudo'));
+	const period = bounds(desde, hasta);
+	if (period === null) return { desde, hasta, app, operacion, agrupacion, embudo, stats: null };
+
+	const composition = getComposition();
+	const stats = statsForPeriod(
+		{
+			paymentFacts: (p) => composition.payments.paymentFactsBetween(p),
+			operationFacts: (p) => operationStatsBetween(composition.db, p),
+			forfeits: (p) => forfeitsBetween(composition.db, p),
+			signups: (p) => signupsBetween(composition.db, p),
+			firstLogins: (p) => firstLoginsBetween(composition.db, p),
+			activeUsers: (p) => activeUsersBetween(composition.db, p),
+			usdEurPpmOf: (id) => usdEurPpmOf(composition.pricing, id),
+			firstOperations: (p) => firstOperationsBetween(composition.db, p),
+			downloads: () =>
+				releaseDownloadsBetween(composition.db, {
+					fromDay: toCivilDate(desde),
+					toDay: toCivilDate(hasta)
+				})
+		},
+		period,
+		{
+			grouping: agrupacion,
+			embudo,
+			appId: app === '' ? undefined : app,
+			operationKey: operacion === '' ? undefined : operacion
+		}
+	);
+	return {
+		desde,
+		hasta,
+		app,
+		operacion,
+		agrupacion,
+		embudo,
+		stats: {
+			funnelWeeks: stats.funnelWeeks.map((row) => ({ week: row.week, counts: row.counts })),
+			groups: stats.groups.map((group) => ({
+				key: group.key,
+				operations: group.operations,
+				costEurCents: group.costEurCents,
+				unconverted: group.unconverted
+			})),
+			revenueEurCents: stats.totals.revenueEurCents,
+			costEurCents: stats.totals.costEurCents,
+			marginEurCents: stats.totals.marginEurCents,
+			cancellationCostEurCents: stats.totals.cancellationCostEurCents,
+			realPurchases: stats.totals.realPurchases,
+			simulatedPurchases: stats.totals.simulatedPurchases,
+			unconvertedOperations: stats.totals.unconvertedOperations,
+			absorbedDebtMicro: stats.totals.absorbedDebtMicro,
+			absorbedReplayMicro: stats.totals.absorbedReplayMicro,
+			forfeitedMicro: stats.totals.forfeitedMicro,
+			activeUsers: stats.totals.activeUsers,
+			signupsByApp: [...stats.totals.signupsByApp.entries()],
+			firstLoginsByApp: [...stats.totals.firstLoginsByApp.entries()],
+			funnel: stats.totals.funnel,
+			downloads: stats.totals.downloads,
+			days: stats.days.map((day) => ({
+				day: day.day,
+				revenueEurCents: day.revenueEurCents,
+				costEurCents: day.costEurCents
+			}))
+		}
+	};
+};

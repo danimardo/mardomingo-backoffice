@@ -1,0 +1,160 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1791670143305,
+      "tag": "0000_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1791670165227,
+      "tag": "0001_immutable-triggers-audit-templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1791726588076,
+      "tag": "0002_flaky_puppet_master",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1791726602563,
+      "tag": "0003_immutable-triggers-credit-movements",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1791733134570,
+      "tag": "0004_fair_gambit",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1791738561271,
+      "tag": "0005_clear_shriek",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1791776412872,
+      "tag": "0006_image_cap_200_creditos",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1791776600338,
+      "tag": "0007_anuncios_apps",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1791780399396,
+      "tag": "0008_protection_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1791802291137,
+      "tag": "0009_sync_documentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1791812236587,
+      "tag": "0010_facturacion_tablas",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1791812244416,
+      "tag": "0011_invoices_immutable",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1792182311937,
+      "tag": "0012_precios_estadisticas",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1792263679651,
+      "tag": "0013_tarea_diaria",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1792321482055,
+      "tag": "0014_legal_reaceptacion_inicial",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1792472025683,
+      "tag": "0015_white_adam_destine",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1793165007792,
+      "tag": "0016_refund_keys_reembolso",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1794978241263,
+      "tag": "0017_secretario_prompts_personal",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1794978591889,
+      "tag": "0018_refund_keys_importes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1794985506764,
+      "tag": "0019_sync_documents_cuenta_borrada",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1794995473748,
+      "tag": "0020_settings_sin_fx_usd_eur",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1797755064365,
+      "tag": "0021_voz_speech",
+      "breakpoints": true
+    }
+  ]
+}

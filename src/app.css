@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+/* El catálogo del sistema de diseño copiado sin adaptar no aporta clases (ADR 0009, T453): solo lo promovido a
+   components/ui o layout. Tailwind detecta las fuentes solo y, sin esto, generaría las utilidades del catálogo entero. */
+@source not './lib/design-catalog';
+@import './lib/design-system/tokens.css';
+
+/* Poppins propia (OFL, T455; DS-04): se sirve desde /fonts/poppins del propio servidor, nunca de terceros (principio XIII
+   y `font-src 'self'`). Solo el subconjunto latino y los pesos 400, 500, 600 y 700; `swap` evita texto invisible. */
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/poppins/poppins-latin-400-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/poppins/poppins-latin-500-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('/fonts/poppins/poppins-latin-600-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Poppins';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/poppins/poppins-latin-700-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fuente de reserva con las métricas de Poppins (T465; CLS de /panel): mientras llega Poppins se pinta Arial ensanchado un 112 %
+   (medido en Chromium: el texto de Poppins 400 ocupa 1,12 veces el de Arial) y con su altura de línea. Así el cambio de fuente no
+   reorganiza las líneas ni desplaza el contenido. Es una ayuda: si el sistema no tiene Arial, cae a la pila normal. */
+@font-face {
+	font-family: 'Poppins Fallback';
+	src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+	size-adjust: 112%;
+	ascent-override: 93.75%;
+	descent-override: 31.25%;
+	line-gap-override: 8.93%;
+}
+
+/* Sin paleta por defecto de Tailwind ni sombras genéricas: los colores y sombras son los de tokens.css (DS-08).
+   Los componentes usan var(--token); las utilidades arbitrarias con colores fuera de tokens.css se rechazan. */
+@theme {
+	--color-*: initial;
+	--shadow-*: initial;
+}
+
+/* Fuente de la interfaz para la utilidad `font-sans`, sin repetir el valor (DS-04). */
+@theme inline {
+	--font-sans: var(--font-ui);
+}
+
+/* Envoltorio de SvelteKit sin caja propia. Va en la hoja de estilos, no en un atributo `style`: la CSP lo bloquea. */
+.app-root {
+	display: contents;
+}
+
+@layer base {
+	/* Zona táctil de 44 px (T361; 16.5): enlaces y botones amplían su área de pulsación con un pseudo-elemento invisible
+	   que no cambia la maquetación ni el aspecto. */
+	a,
+	button {
+		position: relative;
+	}
+
+	/* La zona táctil mide 44 px de alto con independencia de la fuente: una caja de texto de 19 px más un margen fijo
+	   quedaba en 43 px en el CI (2026-10-26). */
+	a::before,
+	button::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		height: 44px;
+		transform: translateY(-50%);
+	}
+
+	html {
+		font-size: 100%;
+	}
+
+	body {
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-body);
+		line-height: 1.5;
+		color: var(--color-text-primary);
+		background: var(--color-bg-base);
+		/* Columna a toda la altura: `main` crece (flex: 1) y el pie queda abajo aunque la página tenga poco contenido. */
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
+
+	/* Tipografía y ritmo vertical base. El preflight de Tailwind deja títulos, párrafos y listas sin tamaño ni margen;
+	   los estilos de componente (sin capa) tienen prioridad sobre estos. Solo tokens. */
+	h1,
+	h2,
+	h3 {
+		line-height: 1.25;
+		margin-block: var(--space-6) var(--space-3);
+		color: var(--color-text-primary);
+	}
+
+	h1 {
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-title);
+	}
+
+	h2 {
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-subtitle);
+	}
+
+	h3 {
+		font-size: var(--font-size-lg);
+		font-weight: var(--font-weight-subtitle);
+	}
+
+	p {
+		margin-block: 0 var(--space-3);
+	}
+
+	main > section {
+		margin-block: var(--space-8);
+	}
+
+	main a {
+		color: var(--color-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	main a:hover {
+		color: var(--color-accent-hover);
+	}
+}

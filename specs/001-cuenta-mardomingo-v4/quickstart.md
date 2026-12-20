@@ -2,11 +2,10 @@
 
 **Funcionalidad**: `001-cuenta-mardomingo-v4` · **Fase**: 1 de `/speckit-plan` · **Fecha**: 2026-10-10
 
-> **Estado: comandos PENDIENTES DEL SCAFFOLD (L01).** El repositorio aún no tiene `package.json`, scripts,
-> suites ni servidores simulados. Los comandos de esta guía son los fijados por la constitución («Scripts
-> estándar») y por `Historias.md` 15.25; se crean en L01 (T-TEST-006) y se documentan en `CLAUDE.md`. Hasta
-> entonces, ningún escenario puede marcarse como **comprobado**. Los nombres de las variables exclusivas de
-> test (simuladores, _outbox_, captcha falso) los fija `env-schema.ts` en L01.
+> **Estado (2026-10-27): los scripts existen desde L01.** Todos los comandos de esta guía están en `package.json`
+> (comprobado con un cruce automático). Un escenario se marca **comprobado** solo si se ha ejecutado en la
+> fecha indicada; los que siguen sin ejecutar son **pendientes**. Los nombres de las variables exclusivas de
+> test (simuladores, _outbox_, captcha falso) los fija `env-schema.ts`.
 
 Esta guía **no** explica cómo implementar: describe cómo comprobar que la funcionalidad completa cumple la
 especificación. Cada escenario enlaza a los contratos:
@@ -46,22 +45,24 @@ T-TEST-008 (nunca el agente).
    con un conjunto mínimo de variables que generan ellas mismas (`webServer.env` o `globalSetup`), sin
    sintaxis de shell:
 
-   | Variable                                   | Valor en test                                                                          | Nota                                                                                                                |
-   | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-   | `APP_ENV`                                  | `test`                                                                                 | Único entorno que admite simuladores, captcha falso y _outbox_ en fichero; no exige las variables de producción     |
-   | `DATABASE_PATH`                            | Fichero temporal por ejecución                                                         | BD de test con migraciones y _seed_ (app `secretario`, ajustes, paquetes)                                           |
-   | `PUBLIC_WEB_URL` / `PUBLIC_API_URL`        | Dos hosts distintos (p. ej. `http://localhost:<puerto>` y `http://127.0.0.1:<puerto>`) | Ejercen la separación por host (15.27-8)                                                                            |
-   | `BETTER_AUTH_SECRET`                       | Aleatorio, generado al arrancar la suite                                               | Nunca un valor real                                                                                                 |
-   | `EMAIL_HASH_KEY`                           | Aleatorio, generado al arrancar la suite                                               | Clave del HMAC-SHA256 del email normalizado (D-11); en producción nunca se rota                                     |
-   | `OPENROUTER_MANAGEMENT_KEY`                | Ausente (salvo en el test de la alerta de saldo, contra el simulador)                  | Sin ella la alerta de saldo queda desactivada y se registra `ai.provider_balance.check_disabled` al arrancar (D-04) |
-   | `ADMIN_EMAIL`                              | `admin@example.test`                                                                   | Promoción del administrador al verificar                                                                            |
-   | `PAYMENTS_PROVIDER` / `INVOICING_PROVIDER` | `simulated` / `none`                                                                   | Únicos valores admitidos en la v4                                                                                   |
-   | `LOG_LEVEL`                                | `debug`                                                                                | El marcador de privacidad ve todos los niveles                                                                      |
-   | `PORT`                                     | Libre, elegido por la suite                                                            | En producción y staging, 7311 y 7312                                                                                |
-   | Simuladores, _outbox_, captcha falso       | URL base de `tests/mock-servers/`, carpeta `.outbox/`, captcha falso                   | Nombres definitivos en L01                                                                                          |
+   | Variable                                   | Valor en test                                                                                                                                                                                   | Nota                                                                                                                |
+   | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+   | `APP_ENV`                                  | `test`                                                                                                                                                                                          | Único entorno que admite simuladores, captcha falso y _outbox_ en fichero; no exige las variables de producción     |
+   | `DATABASE_PATH`                            | Fichero temporal por ejecución                                                                                                                                                                  | BD de test con migraciones y _seed_ (app `secretario`, ajustes, paquetes)                                           |
+   | `PUBLIC_WEB_URL` / `PUBLIC_API_URL`        | Dos hosts distintos (p. ej. `http://localhost:<puerto>` y `http://127.0.0.1:<puerto>`)                                                                                                          | Ejercen la separación por host (15.27-8)                                                                            |
+   | `BETTER_AUTH_SECRET`                       | Aleatorio, generado al arrancar la suite                                                                                                                                                        | Nunca un valor real                                                                                                 |
+   | `EMAIL_HASH_KEY`                           | Aleatorio, generado al arrancar la suite                                                                                                                                                        | Clave del HMAC-SHA256 del email normalizado (D-11); en producción nunca se rota                                     |
+   | `OPENROUTER_MANAGEMENT_KEY`                | Ausente (salvo en el test de la alerta de saldo, contra el simulador)                                                                                                                           | Sin ella la alerta de saldo queda desactivada y se registra `ai.provider_balance.check_disabled` al arrancar (D-04) |
+   | `ADMIN_EMAIL`                              | `admin@example.test`                                                                                                                                                                            | Promoción del administrador al verificar                                                                            |
+   | `PAYMENTS_PROVIDER` / `INVOICING_PROVIDER` | `simulated` / `none`                                                                                                                                                                            | Únicos valores admitidos en la v4                                                                                   |
+   | `LOG_LEVEL`                                | `debug`                                                                                                                                                                                         | El marcador de privacidad ve todos los niveles                                                                      |
+   | `PORT`                                     | Libre, elegido por la suite                                                                                                                                                                     | En producción y staging, 7311 y 7312                                                                                |
+   | Simuladores, _outbox_, captcha falso       | `MOCK_OPENROUTER_URL`, `MOCK_MISTRAL_URL`, `MOCK_RESEND_URL`, `MOCK_BCE_URL`, `MOCK_TURNSTILE_URL`, `MOCK_GITHUB_URL` (URL base), `EMAIL_OUTBOX_DIR` (carpeta `.outbox/`) y `CAPTCHA_FAKE=true` | Solo con `APP_ENV=test`; el resto de entornos los rechaza (`env-schema.ts`)                                         |
 
-   Para depurar a mano contra el build, se lanzan esas mismas variables en el proceso (`node build`), nunca
-   con claves reales de OpenRouter, Mistral, Resend o Turnstile.
+   Hosts en Windows y en el CI (decisión del propietario): `localhost` para la web y `127.0.0.1` para la API. `HOST` vale `0.0.0.0` por defecto (comprobado: `localhost` responde); `HOST=::` solo si hiciera falta IPv6.
+
+Para depurar a mano contra el build, se lanzan esas mismas variables en el proceso (`node build`), nunca
+con claves reales de OpenRouter, Mistral, Resend o Turnstile.
 
 3. Datos: cada test crea los suyos con _builders_ que llaman a los servicios (emails únicos
    `e2e-<worker>-<uuid>@example.test`). Los E2E reutilizan el `storageState` por rol (`anonymous`, `user`,
@@ -69,7 +70,7 @@ T-TEST-008 (nunca el agente).
 
 ## 3. Comandos
 
-Todos **pendientes de L01**.
+Todos existen en `package.json` desde L01 (2026-10-27).
 
 | Comando                                          | Qué valida                                                                                                                                                         | Cuándo (15.24)                   |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
@@ -77,6 +78,7 @@ Todos **pendientes de L01**.
 | `pnpm lint`                                      | `prettier --check .` y `eslint . --max-warnings 0` (fronteras, sin `as`, sin `$app/stores`, a11y de Svelte)                                                        | PR                               |
 | `pnpm lint:changed`                              | ESLint solo sobre lo cambiado (completo si cambia la configuración)                                                                                                | Durante el lote                  |
 | `pnpm lint:tokens`                               | Sin colores, gradientes ni sombras literales fuera de los tokens (puerta 10)                                                                                       | PR                               |
+| `pnpm verify:catalog`                            | Nadie importa `src/lib/design-catalog/` y su `ACTIVOS.md` coincide con lo promovido a `components/ui` y `layout` (puerta 10; ADR 0009, T453)                       | Lote (`verify:batch`) y PR       |
 | `pnpm test`                                      | Vitest `unit` + `component` + `integration` (sin `http`), incluido el test de arquitectura                                                                         | Lote y PR                        |
 | `pnpm test:unit` / `test:component` / `test:int` | Un proyecto de Vitest                                                                                                                                              | Bucle de desarrollo              |
 | `pnpm test:related <ficheros>`                   | `vitest related`                                                                                                                                                   | Bucle de desarrollo              |
@@ -147,7 +149,7 @@ Ningún informe declara un escenario como comprobado sin haberlo ejecutado.
   2. `POST /api/v1/auth/login` con `X-App-Id: secretario`, `X-App-Version: 4.0.0`,
      `X-Device-Name: PC-PRUEBA`.
   3. `POST /api/v1/ai/chat` `{ "operation": "fix", "messages": [...] }` con el Bearer; el proveedor simulado
-     devuelve `usage.cost = 0.0004` USD (valores por defecto: `fx_usd_eur = 0,92`, comisión 5,5 %, margen
+     devuelve `usage.cost = 0.0004` USD (valores por defecto: tipo USD→EUR 0,92 sin filas en `fx_rates`, comisión 5,5 %, margen
      2,0).
   4. `GET /api/v1/me`.
   5. Repetir 3 con el mismo token y `X-App-Id` de otra app sembrada en test.
@@ -403,6 +405,7 @@ Ningún informe declara un escenario como comprobado sin haberlo ejecutado.
   4. Intentar fijar en la app A un valor de 40 (mayor que el global).
 - **Resultado esperado**: 2. La sexta → `429 RATE_LIMITED` con `Retry-After` (`reason = rate_limited_app`). 3. La app B sigue funcionando hasta que la suma llega a 30; la siguiente → `429` (`reason =
  rate_limited_account`). 4. Rechazado al guardar con el error junto al campo.
+- **Estado (2026-10-12)**: pasos 2 y 3 automatizados. Por app: `tests/http/api-protections.test.ts` (sexta petición con límite de app 3, `429 RATE_LIMITED`). Por cuenta: `protections/limits.int.test.ts` (31.ª petición con reloj falso). Paso 1 parcial: el valor de la app se fija en la base de la prueba, no con la pantalla. **Paso 4 pendiente de L13** (la pantalla W40 que rechaza al guardar). Comprobación del proxy en staging: T209, bloqueo del primer despliegue.
 
 ### V15 · Ajuste del administrador que liquida deuda
 

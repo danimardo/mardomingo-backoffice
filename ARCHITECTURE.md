@@ -9,12 +9,12 @@ contradice. Las decisiones y sus alternativas están en `docs/adr/`.
 
 ## 1. Vista general
 
-Un **monolito modular** de SvelteKit 2 (una sola instancia, SQLite) que sirve dos hosts:
+Un **monolito modular** de SvelteKit 2 (una sola instancia, SQLite) que sirve la API y la web desde un único dominio (`backend.mardomingo.com`, ADR 0010):
 
 ```mermaid
 flowchart LR
-  Apps[Apps cliente<br/>Bearer + X-App-Id] -->|api.mardomingo.com/api/v1| Routes
-  Web[Navegador] -->|cuenta.mardomingo.com| Routes
+  Apps[Apps cliente<br/>Bearer + X-App-Id] -->|backend.mardomingo.com/api/v1| Routes
+  Web[Navegador] -->|backend.mardomingo.com| Routes
   subgraph SvelteKit [SvelteKit · una instancia]
     Hooks[hooks.server.ts<br/>requestId · host · preferencias · sesión] --> Routes[src/routes<br/>+server.ts · +page.server.ts]
     Routes --> Features[features/*/index.ts<br/>servicios y presenters]
@@ -64,7 +64,8 @@ src/
     schemas/common/          primitivas Zod (lista repetida, decimal español, dd/mm/aaaa)
     schemas/<f>/             esquemas de formularios compartidos con el cliente
     format/                  formato de importes, fechas y números (puro)
-    design-system/           tokens y tema: fuente canónica desde L01 (ADR 0007)
+    design-system/           tokens y tema: fuente canónica (ADR 0009)
+    design-catalog/          catálogo del sistema sin adaptar: no se importa ni se comprueba; ACTIVOS.md
     components/ui/           primitivas accesibles genéricas
     components/layout/       marco: cabecera, pie, navegación, menú de cuenta, tema y efectos
     components/<f>/          componentes de una funcionalidad
@@ -113,8 +114,9 @@ dentro de este margen.
 - Las claves foráneas hacia tablas de funcionalidades posteriores (p. ej. de `credits` o `audit` hacia
   `user`) se declaran importando su `schema.ts` solo para `references()`; no crean dependencia en
   ejecución.
-- **CSRF** (constitución, principio III): la comprobación de origen la hace `handle` solo en el host
-  web; el host de la API usa solo Bearer.
+- **CSRF** (constitución, principio III): la comprobación de origen la hace `handle` en las rutas de la web
+  (todo lo que no es `/api/v1/*`); la API usa solo Bearer. Con el dominio único (ADR 0010) ambas
+  comparten host y la distinción es solo por ruta.
 
 ## 4. Reglas de dependencia
 
@@ -154,6 +156,8 @@ _hooks_ y las tareas obtienen de ahí lo que necesitan y lo pasan a los servicio
 el `Logger` llega ya enriquecido con el contexto de la petición (`event.locals`). Los servicios no
 importan la composición ni leen el entorno. En los tests se construye con los falsos.
 
+**Cachés de módulo.** Las cachés deliberadas del proceso viven en ficheros `*.cache.ts`, documentadas y testeadas (constitución, «Estado de módulo»). Las tres de L01 son de infraestructura, no de una funcionalidad: `composition.cache.ts` (`src/lib/server/`), `api/openapi.cache.ts` y `logging/client-errors.cache.ts`. Se aceptan así por decisión del propietario (convergencia de L01, T383). Ninguna guarda datos de renderizado ni de usuario. Pendiente: el test de `composition.cache.ts` (T382).
+
 ## 6. Flujos habituales
 
 **Operación de IA** (`POST /api/v1/ai/chat`, sección 8 de `Historias.md`):
@@ -184,8 +188,8 @@ POST-redirect-GET. Idempotente por el identificador de intento (BE-FR-25 CA4).
 **Form action de la web:** _guard_ de `accounts` → helper de formularios (Zod) → **un** servicio
 por `index.ts` → `redirect(303)` o `fail(4xx)` (constitución, «Mutaciones: form actions»).
 
-**Preferencias de apariencia:** `handle` lee las cookies de tema y efectos (Zod) y las deja en
-`event.locals`; el layout raíz pinta `data-theme` y `data-effects` desde el servidor; el selector
+**Preferencias de apariencia:** `handle` lee la cookie del tema (Zod) y las deja en
+`event.locals`; el layout raíz pinta `data-theme` desde el servidor; los efectos solo siguen las preferencias del dispositivo (DS-11); el selector
 es un formulario con su action, que guarda la cookie y vuelve a un `redirectTo` interno; con
 JavaScript se aplica sin recargar (`Historias.md` 16.4, DS-03).
 
@@ -267,6 +271,7 @@ la arquitectura de SvelteKit, principios XI y XII, y puertas del CI). Resumen:
 | Eventos únicos y con prefijo; `pino`/`loglevel` aislados; `no-console`            | XI                 | Test de arquitectura y ESLint |
 | Imports entre componentes                                                         | SvelteKit          | Test de arquitectura          |
 | Sin colores literales ni paleta de Tailwind                                       | XIII               | `lint:tokens` (puerta 10)     |
+| El catálogo de diseño no se importa; `ACTIVOS.md` coincide con lo promovido       | XIII, ADR 0009     | `verify:catalog` (puerta 10)  |
 | Cobertura del 100 % en `domain/` y en los dos `shared/`                           | V                  | Vitest con umbrales           |
 
 Lo que no se puede comprobar automáticamente (calidad de los nombres, abstracciones
