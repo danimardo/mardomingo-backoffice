@@ -135,6 +135,10 @@ Propuesta de partida (la elige el propietario): `speech_eco` y `speech_max` sobr
 nivel; el de dos voces es Gemini (`maxSpeakers: 2`) y el de una voz, OpenAI (`maxSpeakers: 1`, `maxCharsPerRequest: 4000`,
 `supportsSpeed: true`). Las operaciones se crean inactivas: activarlas solo cuando el modelo y la tarifa estén aprobados.
 
+**Margen de la voz (decisión del propietario, 2026-12-20)**: las tres operaciones de voz llevan un margen propio de **1,5** (en el campo de
+margen de la operación, que sustituye al `margin_global` de 2,0), de modo que el precio al usuario es el coste × 1,5. Con las tarifas de 7.6, un
+podcast de 100.000 caracteres queda en torno a 2,3–3,0 USD. Revisarlo cuando suba la tarifa de Gemini el 2027-01-01.
+
 ### 7.3 Límite real de tiempo y tamaño de la respuesta (T048)
 
 Medido en local con el simulador de síntesis (que habla a 15 caracteres por segundo, ritmo parecido al real) y el flujo completo
