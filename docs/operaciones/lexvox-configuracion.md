@@ -230,3 +230,18 @@ sube `ai_requests_per_minute` global a 120 si es menor; solo imprime un resumen 
 Límites: los modelos son la propuesta de la sección 4, sin precio en `model_cache` (el estado público no publicará tarifa hasta cargarlo o
 usar el simulador de OpenRouter con `perf:seed`); la voz usa los modelos `gpt-4o-mini-tts` y `gemini-3.8-flash-tts`; no sustituye al alta
 real en el panel, que debe hacer el propietario con sus modelos y precios aprobados.
+
+## 9. Antes de la apertura del 2026-12-29
+
+Lista de lo que depende del propietario o de quien administre el servidor, por orden. Nada de esto se ha hecho en producción.
+
+1. `welcome_credits` a 0 **en la base de producción** (la semilla no sobrescribe un valor existente) y `ai_requests_per_minute` ≥ 120 (sección 2).
+2. Tarifa de Gemini en Economía: la de Flash-Lite se **duplica el 2027-01-01** (sección 7.6). Decidir si se fija ya el valor de enero (≈ 40.000 µUSD
+   por 1.000 caracteres) para no tener que repreciar tres días después de abrir.
+3. Alta de la app `lexvox` y sus 18 operaciones, con los modelos que elijas (secciones 3 y 7.2), el margen de 1,5 de la voz y todo **inactivo hasta
+   comprobar**; las dos de Secretario (`describe_prompt`, `describe_snippet`) en su app.
+4. Claves reales de proveedores en Coolify (`OPENROUTER_API_KEY`, `GEMINI_API_KEY`); `OPENAI_API_KEY` ya no hace falta para voz (ADR 0014).
+5. Documentos legales (cuatro borradores sin publicar) y la decisión de Q-07 revisada por un abogado; Q-09 sin responder.
+6. Verificación de privacidad del proxy, OpenObserve y Litestream (T052) y de las condiciones de pago de Gemini y OpenRouter (T053): **sin hacer**.
+7. Acceso a producción: solo con la guía `docs/operaciones/puesta-en-produccion.md` (fichero tuyo, aún sin versionar).
+8. Si Secretario debe entrar con el navegador (spec 003) antes de abrir: sigue en implementación; sin ella, Secretario usa email y contraseña.

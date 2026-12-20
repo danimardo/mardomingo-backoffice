@@ -29,5 +29,6 @@ propietario (sección 3).
 - **Q-07 (decidido como punto de partida el 2026-12-20)**: el propietario de Mardomingo es el **responsable** del tratamiento y el backend actúa
   como tal; los proveedores de IA (OpenRouter, Google) son **encargados**, con sus acuerdos de tratamiento de datos. **Pendiente de revisión por un
   abogado**: no se ha redactado ningún texto legal ni se ha verificado que las condiciones de cada proveedor cubran el encargo.
-- **Q-08**: dirección y fecha de apertura que constan en los documentos legales.
-- **Q-09**: retención de la IP.
+- **Q-08 (decidido el 2026-12-20)**: dirección `backend.mardomingo.com` (ADR 0010) y **fecha de apertura el 2026-12-29**. Los documentos legales y LexVox deben usarlas.
+  Hasta esa fecha, producción sigue cerrada (ADR 0011).
+- **Q-09 (sin responder)**: retención de la IP de `/app/status` y `/ai/*` y quién accede. Sin valor propuesto ni verificado; **bloquea decir «sin rastro» en «Acerca de → Privacidad» de LexVox**.
