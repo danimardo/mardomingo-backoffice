@@ -15,9 +15,6 @@
 
 <svelte:head>
 	<title>{m.accounts_register_title()}</title>
-	{#if data.turnstileSiteKey !== ''}
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-	{/if}
 </svelte:head>
 
 <AuthCard title={m.accounts_register_title()}>

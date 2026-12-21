@@ -1,7 +1,9 @@
 <script lang="ts">
 	// Formulario de registro (W08; BE-FR-01; UX-01, UX-02). Envía a `?/registrar` por POST. El captcha de Turnstile va
-	// dentro del formulario, para que su respuesta viaje con los demás campos; el script lo carga la página.
+	// dentro del formulario, para que su respuesta viaje con los demás campos; el script lo carga este componente al montar.
 	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
+	import { onMount } from 'svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
@@ -41,9 +43,56 @@
 	}: Props = $props();
 
 	let busy = $state(false);
-	const submit = singleSubmit((value) => {
+	const baseSubmit = singleSubmit((value) => {
 		busy = value;
 	});
+
+	// Turnstile se carga al montar, nunca desde `<svelte:head>`: el script pinta el widget en cuanto carga y, si lo hace
+	// antes de que Svelte hidrate el formulario, la hidratación descarta el widget y el envío llega sin token.
+	let captchaBox: HTMLDivElement | undefined = $state();
+	const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+	interface TurnstileApi {
+		render(container: HTMLElement, options: { sitekey: string; action: string }): string;
+		reset(container: HTMLElement): void;
+	}
+	const isTurnstileApi = (value: unknown): value is TurnstileApi =>
+		typeof value === 'object' &&
+		value !== null &&
+		'render' in value &&
+		typeof value.render === 'function' &&
+		'reset' in value &&
+		typeof value.reset === 'function';
+	const turnstileApi = (): TurnstileApi | undefined => {
+		const candidate: unknown = Reflect.get(window, 'turnstile');
+		return isTurnstileApi(candidate) ? candidate : undefined;
+	};
+
+	onMount(() => {
+		if (turnstileSiteKey === '' || captchaBox === undefined) return;
+		const api = turnstileApi();
+		if (api !== undefined) {
+			// Navegación en cliente: el script ya está cargado y no volverá a recorrer la página.
+			api.render(captchaBox, { sitekey: turnstileSiteKey, action: REGISTER_CAPTCHA_ACTION });
+			return;
+		}
+		if (document.querySelector(`script[src="${TURNSTILE_SRC}"]`) !== null) return;
+		const script = document.createElement('script');
+		script.src = TURNSTILE_SRC;
+		script.async = true;
+		script.defer = true;
+		document.head.append(script);
+	});
+
+	// Un token de Turnstile solo vale una vez: tras un envío fallido se pide uno nuevo.
+	const submit: SubmitFunction = (input) => {
+		const next = baseSubmit(input);
+		return async (options) => {
+			if (typeof next === 'function') await next(options);
+			if (options.result.type === 'failure' && captchaBox !== undefined) {
+				turnstileApi()?.reset(captchaBox);
+			}
+		};
+	};
 
 	const versionOf = (kind: string): string =>
 		legal.find((item) => item.kind === kind)?.version ?? '';
@@ -142,6 +191,7 @@
 	</noscript>
 	{#if turnstileSiteKey !== ''}
 		<div
+			bind:this={captchaBox}
 			class="cf-turnstile"
 			data-sitekey={turnstileSiteKey}
 			data-action={REGISTER_CAPTCHA_ACTION}
