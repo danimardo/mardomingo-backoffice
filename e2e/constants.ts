@@ -7,6 +7,12 @@ export const TURNSTILE_MOCK_URL = `http://127.0.0.1:${String(TURNSTILE_MOCK_PORT
 export const PANEL_E2E_EMAIL = 'panel.e2e@ejemplo.es';
 export const PANEL_E2E_PASSWORD = 'contraseña-panel-e2e-123';
 
+/**
+ * Cuenta propia del E2E de login por navegador: «Permitir» acepta los documentos legales pendientes, y la cuenta del panel
+ * debe conservarlos sin aceptar (`panel-estados`).
+ */
+export const OAUTH_E2E_EMAIL = 'oauth.e2e@ejemplo.es';
+
 /** Límites de la base E2E (T250): la siembra los escribe porque el arranque no sobrescribe los ajustes ya presentes. */
 export const E2E_REGISTRATIONS_PER_IP_24H = 100;
 export const E2E_LOGINS_PER_IP_15MIN = 500;

@@ -11,6 +11,7 @@ import {
 	E2E_LOGINS_PER_IP_15MIN,
 	E2E_REGISTRATIONS_PER_IP_24H,
 	E2E_SIGNUP_ATTEMPTS_PER_IP_HOUR,
+	OAUTH_E2E_EMAIL,
 	PANEL_E2E_EMAIL,
 	PANEL_E2E_PASSWORD
 } from '../../e2e/constants';
@@ -45,6 +46,7 @@ describe.skipIf(!existsSync(REQUEST_FILE))('siembra del panel para el E2E (T250)
 				{ clock: base.clock, ids: createIdGenerator(seededRandomBytes(67)), logger: base.logger }
 			)
 		);
+		const oauthUser = base.addUser('usr_oauth_e2e', 'user');
 		const { database } = base;
 		try {
 			// La copia de seguridad de SQLite deja una base migrada y sembrada con los datos del fixture.
@@ -66,6 +68,21 @@ describe.skipIf(!existsSync(REQUEST_FILE))('siembra del panel para el E2E (T250)
 				`acc_${account.userId}`,
 				account.userId,
 				account.userId,
+				await hashPassword(PANEL_E2E_PASSWORD),
+				Date.now(),
+				Date.now()
+			);
+			db.prepare(
+				`UPDATE user SET name = 'Luis Gómez', email = ?, email_normalized = ?, email_verified = 1, role = 'user'
+				 WHERE id = ?`
+			).run(OAUTH_E2E_EMAIL, OAUTH_E2E_EMAIL, oauthUser);
+			db.prepare(
+				`INSERT INTO account (id, user_id, account_id, provider_id, password, created_at, updated_at)
+				 VALUES (?, ?, ?, 'credential', ?, ?, ?)`
+			).run(
+				`acc_${oauthUser}`,
+				oauthUser,
+				oauthUser,
 				await hashPassword(PANEL_E2E_PASSWORD),
 				Date.now(),
 				Date.now()
