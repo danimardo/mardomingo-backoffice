@@ -99,6 +99,15 @@ export interface ModelCacheRow {
 	readonly fetchedAt: EpochMs;
 }
 
+/** Identificadores de todos los modelos de la caché de precios (los modelos «conocidos»). */
+export function allModelIds(db: Db): string[] {
+	return db
+		.select({ modelId: modelCache.modelId })
+		.from(modelCache)
+		.all()
+		.map((row) => row.modelId);
+}
+
 /** Precios de los modelos conocidos; los que no están en la caché no aparecen. */
 export function pricesOf(db: Db, modelIds: readonly string[]): Map<string, ModelPricingJson> {
 	if (modelIds.length === 0) return new Map();

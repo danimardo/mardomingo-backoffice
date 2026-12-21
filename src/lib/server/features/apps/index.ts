@@ -118,3 +118,24 @@ export { previewSettingChange, type SettingPreview } from './setting-preview';
 
 // Modelos asignados a operaciones activas, para la vigilancia de `ai` (T335).
 export { assignedModelsOf, type AssignedModelRow } from './assigned-models';
+
+// Importación y exportación de apps por fichero (spec 005).
+export { AppFile, FORMAT_VERSION, fileIssuesOf, type FileIssue } from './domain/app-file/format';
+export { parseAppFileText, type ParsedFile, type RejectReason } from './domain/app-file/parse';
+export { appFileJsonSchema } from './domain/app-file/json-schema';
+export { exportAppFile, type ExportResult } from './domain/app-file/export';
+export type {
+	ImportLimits,
+	ImportPlan,
+	OperationDecision,
+	PlannedOperation
+} from './domain/app-file/plan';
+export {
+	importApp,
+	planFor,
+	planIssuesOf,
+	previewImport,
+	type ImportInput,
+	type ImportResult,
+	type PreviewInput
+} from './import-app';
