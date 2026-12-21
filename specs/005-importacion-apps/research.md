@@ -87,3 +87,11 @@ Sin `NEEDS CLARIFICATION` en el contexto técnico. Decisiones con la evidencia d
 ## Línea base del worktree (2026-12-21)
 
 Medida en `Z:\mardomingo-backoffice-005` sobre `main` (`ec3b275`) con las especificaciones de la 005 añadidas, Windows, en serie: `pnpm install --frozen-lockfile` 138 s; `pnpm verify:catalog` 2 s (11 componentes promovidos); `vitest` de `features/apps` 33 s en verde; `pnpm check` 64 s con 0 errores y 0 avisos. La primera ejecución de `pnpm check` en un worktree nuevo da 104 errores porque Paraglide aún no ha generado sus mensajes; tras ejecutar los tests (que los generan) pasa limpio.
+
+## Notas de la implementación de US1 (2026-12-21)
+
+- **Subida de fichero**: el `FileUpload` del catálogo de diseño depende de JavaScript y vacía su `<input>`, así que no sirve para un formulario que debe funcionar sin JavaScript. La pantalla usa un `<input type="file">` nativo con su etiqueta, sin crear ni cambiar componentes del sistema de diseño. Si se quiere un campo de fichero con el aspecto del sistema, hay que promoverlo según ADR 0009 y con aprobación.
+- **Claves de operación**: la regla del formato es `^[a-z][a-z0-9_-]*$` (máx. 64), la misma que la API; las de Secretario llevan guiones.
+- **Comprobación de origen (IM-FR-18)**: la hace el _hook_ global (`originCheck` en `hooks.server.ts`) y está probada con una petición de origen ajeno en `tests/http/admin-apps-importar.test.ts`.
+- **Slug `importar`**: el patrón de slug lo admite y colisionaría con la ruta `/admin/apps/importar` (la estática gana). No se ha cambiado la regla de slugs; queda anotado.
+- **Pruebas lentas por contención**: `email-timing` y `per-email-limits` fallaron una vez en el lote ampliado y pasan aisladas y en la repetición (mismo patrón que la línea base).
