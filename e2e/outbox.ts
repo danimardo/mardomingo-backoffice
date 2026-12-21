@@ -127,6 +127,7 @@ export async function registerAttempt(
 			form: {
 				email,
 				password: PASSWORD,
+				passwordConfirm: PASSWORD,
 				acceptTerms: 'on',
 				acceptPrivacy: 'on',
 				acceptAup: 'on',

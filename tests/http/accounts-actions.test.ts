@@ -92,6 +92,7 @@ describe('registro (W08) con captcha, aceptaciones y email', () => {
 	const REGISTER_BODY = [
 		`email=${encodeURIComponent(REGISTER_EMAIL)}`,
 		'password=contrase%C3%B1a-registro-123',
+		'passwordConfirm=contrase%C3%B1a-registro-123',
 		'acceptTerms=on',
 		'acceptPrivacy=on',
 		'acceptAup=on',

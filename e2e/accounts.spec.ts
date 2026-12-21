@@ -21,6 +21,7 @@ test('@critical el registro muestra los campos y ninguna casilla premarcada', as
 	await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
 	await expect(page.getByLabel('Email')).toBeVisible();
 	await expect(page.getByLabel('Contraseña', { exact: true })).toBeVisible();
+	await expect(page.getByLabel('Repite la contraseña')).toBeVisible();
 	for (const name of ['acceptTerms', 'acceptPrivacy', 'acceptAup', 'ageDeclaration']) {
 		await expect(page.locator(`input[name="${name}"]`)).not.toBeChecked();
 	}
@@ -33,6 +34,7 @@ test('@critical [UX-01] el registro sin captcha no crea la cuenta, conserva el e
 	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Email').fill('nueva.persona@ejemplo.es');
 	await page.getByLabel('Contraseña', { exact: true }).fill('contraseña-larga-123');
+	await page.getByLabel('Repite la contraseña').fill('contraseña-larga-123');
 	for (const name of ['acceptTerms', 'acceptPrivacy', 'acceptAup', 'ageDeclaration']) {
 		await page.locator(`input[name="${name}"]`).check();
 	}
@@ -46,6 +48,7 @@ test('@critical [UX-01] el registro sin captcha no crea la cuenta, conserva el e
 	await expect(page.getByRole('alert')).toBeFocused();
 	await expect(page.getByLabel('Email')).toHaveValue('nueva.persona@ejemplo.es');
 	await expect(page.getByLabel('Contraseña', { exact: true })).toHaveValue('');
+	await expect(page.getByLabel('Repite la contraseña')).toHaveValue('');
 	await expect(page.getByRole('heading', { name: 'Revisa tu email' })).toHaveCount(0);
 });
 

@@ -5,10 +5,14 @@ import * as m from '$lib/paraglide/messages.js';
 
 export interface FormIssueLike {
 	readonly code: string;
+	/** Texto propio de una comprobación `refine` (código `custom`); el resto de problemas usa el mensaje por tipo. */
+	readonly message?: string | undefined;
 }
 
 /** Texto para un problema de validación. Una entrada ausente es «obligatorio»; el resto, «no válido». */
 export function formMessage(issue: FormIssueLike): string {
+	if (issue.code === 'custom' && issue.message !== undefined && issue.message !== '')
+		return issue.message;
 	return issue.code === 'invalid_type' ? m.validation_required() : m.validation_invalid();
 }
 

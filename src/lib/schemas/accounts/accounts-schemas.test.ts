@@ -7,6 +7,7 @@ import { ResendSchema } from './resend';
 const VALID_REGISTER = {
 	email: 'juan@ejemplo.es',
 	password: 'contraseña-larga',
+	passwordConfirm: 'contraseña-larga',
 	acceptTerms: true,
 	acceptPrivacy: true,
 	acceptAup: true,
@@ -34,12 +35,27 @@ describe('RegisterSchema (W08, BE-FR-01)', () => {
 		expect(RegisterSchema.safeParse({ ...VALID_REGISTER, password: 'abcdefg' }).success).toBe(
 			false
 		);
-		expect(RegisterSchema.safeParse({ ...VALID_REGISTER, password: 'a'.repeat(128) }).success).toBe(
-			true
-		);
-		expect(RegisterSchema.safeParse({ ...VALID_REGISTER, password: 'a'.repeat(129) }).success).toBe(
-			false
-		);
+		const same = (length: number) => ({
+			...VALID_REGISTER,
+			password: 'a'.repeat(length),
+			passwordConfirm: 'a'.repeat(length)
+		});
+		expect(RegisterSchema.safeParse(same(128)).success).toBe(true);
+		expect(RegisterSchema.safeParse(same(129)).success).toBe(false);
+	});
+
+	it('[BE-FR-01/CA6] exige que la confirmación coincida con la contraseña', () => {
+		const mismatch = RegisterSchema.safeParse({
+			...VALID_REGISTER,
+			passwordConfirm: 'contraseña-distinta'
+		});
+		expect(mismatch.success).toBe(false);
+		expect(mismatch.error?.issues[0]?.path).toEqual(['passwordConfirm']);
+		expect(mismatch.error?.issues[0]?.message).toBe('Las contraseñas no coinciden.');
+
+		const withoutConfirm: Record<string, unknown> = { ...VALID_REGISTER };
+		delete withoutConfirm.passwordConfirm;
+		expect(RegisterSchema.safeParse(withoutConfirm).success).toBe(false);
 	});
 
 	it('rechaza campos desconocidos', () => {

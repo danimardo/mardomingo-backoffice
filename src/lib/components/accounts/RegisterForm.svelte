@@ -136,6 +136,14 @@
 		error={errors.password ?? ''}
 	/>
 
+	<PasswordField
+		id="passwordConfirm"
+		name="passwordConfirm"
+		label={m.accounts_password_confirm_label()}
+		autocomplete="new-password"
+		error={errors.passwordConfirm ?? ''}
+	/>
+
 	<fieldset>
 		<legend>{m.accounts_legal_legend()}</legend>
 		<Checkbox

@@ -130,6 +130,7 @@ describe('formulario de W08 (registro) antes del servicio', () => {
 	const complete = {
 		email: 'nueva.persona@ejemplo.es',
 		password: 'contraseña-registro-123',
+		passwordConfirm: 'contraseña-registro-123',
 		acceptTerms: 'on',
 		acceptPrivacy: 'on',
 		acceptAup: 'on',

@@ -123,6 +123,19 @@ describe('RegisterForm', () => {
 		expect(form.querySelector('.cf-turnstile')).toHaveAttribute('data-action', 'register');
 	});
 
+	it('[BE-FR-01/CA6] pide la contraseña dos veces y muestra el error de la confirmación', () => {
+		render(RegisterForm, {
+			props: { ...base, errors: { passwordConfirm: 'Las contraseñas no coinciden.' } }
+		});
+
+		expect(document.getElementById('password')).toHaveAttribute('autocomplete', 'new-password');
+		const confirm = screen.getByLabelText('Repite la contraseña');
+		expect(confirm).toHaveAttribute('name', 'passwordConfirm');
+		expect(confirm).toHaveAttribute('autocomplete', 'new-password');
+		expect(confirm).toHaveAttribute('aria-invalid', 'true');
+		expect(screen.getAllByText('Las contraseñas no coinciden.').length).toBeGreaterThan(0);
+	});
+
 	it('[UXEF FORM-005] repinta el email y las casillas marcadas del intento anterior', () => {
 		render(RegisterForm, {
 			props: { ...base, values: { email: 'juan@ejemplo.es', acceptTerms: true, acceptAup: false } }
