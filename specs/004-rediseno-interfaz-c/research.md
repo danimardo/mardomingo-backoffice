@@ -11,18 +11,18 @@ No quedaban `NEEDS CLARIFICATION` en el Technical Context. Esta fase recoge las 
 
 ## D-02 · Origen de cada componente (ADR 0009)
 
-| Componente                                  | Origen                                                                               | Fila en `ACTIVOS.md`      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------- |
-| FilterBar                                   | Promover del catálogo (confirmar ruta exacta en `INDICE.md`)                         | Sí                        |
-| Chip                                        | Promover `data/Chip.svelte`                                                          | Sí                        |
-| StatCard                                    | Promover `data/StatCard.svelte`                                                      | Sí                        |
-| PackCard                                    | Promover `data/ProductCard.svelte`                                                   | Sí                        |
-| AdminSidebar                                | Promover `navigation/Sidebar.svelte` (+ `SidebarSection`, `SidebarItem`)             | Sí                        |
-| Faq                                         | Promover `navigation/Accordion.svelte` (o `<details>` si el del catálogo exige JS)    | Sí                        |
-| FormGrid, PageHeader, BalanceHero           | Crear                                                                                | No                        |
-| IncludedList, StepList, SettingRow          | Crear                                                                                | No                        |
-| LandingHero, FeatureGrid, LegalDocument     | Crear                                                                                | No                        |
-| DetailList (pares etiqueta/valor, `rc-kv`)  | Crear (lo usan las fichas de usuario, operación y auditoría)                         | No                        |
+| Componente                                 | Origen                                                                             | Fila en `ACTIVOS.md` |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- | -------------------- |
+| FilterBar                                  | Promover del catálogo (confirmar ruta exacta en `INDICE.md`)                       | Sí                   |
+| Chip                                       | Promover `data/Chip.svelte`                                                        | Sí                   |
+| StatCard                                   | Promover `data/StatCard.svelte`                                                    | Sí                   |
+| PackCard                                   | Promover `data/ProductCard.svelte`                                                 | Sí                   |
+| AdminSidebar                               | Promover `navigation/Sidebar.svelte` (+ `SidebarSection`, `SidebarItem`)           | Sí                   |
+| Faq                                        | Promover `navigation/Accordion.svelte` (o `<details>` si el del catálogo exige JS) | Sí                   |
+| FormGrid, PageHeader, BalanceHero          | Crear                                                                              | No                   |
+| IncludedList, StepList, SettingRow         | Crear                                                                              | No                   |
+| LandingHero, FeatureGrid, LegalDocument    | Crear                                                                              | No                   |
+| DetailList (pares etiqueta/valor, `rc-kv`) | Crear (lo usan las fichas de usuario, operación y auditoría)                       | No                   |
 
 - **Razón**: respeta «promover solo cuando una pantalla lo usa». Cada promoción comprueba antes si el componente del catálogo depende de JavaScript, Tauri o estado; si no encaja, se crea desde cero y se dice cuál y por qué (queda en `tasks.md` y en el informe).
 
@@ -92,11 +92,26 @@ No quedaban `NEEDS CLARIFICATION` en el Technical Context. Esta fase recoge las 
 
 ## D-14 · Riesgos
 
-| Riesgo                                                                                      | Mitigación                                                                                           |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| El tamaño del cambio (48 páginas) dificulta la revisión                                      | Lotes con checkpoint y commit por lote (con autorización); capturas orientativas por lote             |
-| Las capturas del diseñador usan datos de ejemplo y marcadores                                | Mandan las especificaciones escritas y los textos reales; los marcadores se sustituyen                |
-| Selectores de E2E dependientes de la estructura anterior                                     | Actualizar solo lo afectado y justificar cada cambio en el checkpoint                                 |
-| Filas plegables ocultan errores de formulario                                                | `open` según el resultado de la acción + resumen de errores (D-08)                                    |
-| Tabla → tarjetas pierde semántica en lectores de pantalla                                    | Roles explícitos y prueba con axe; UX de lector de pantalla marcada «no verificable» si no se prueba  |
-| Nombre del catálogo (`ProductCard`, `Sidebar`) no encaja (JS, Tauri)                          | Crear desde cero y decirlo; sin fila en `ACTIVOS.md` si no se promueve                                |
+| Riesgo                                                               | Mitigación                                                                                           |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| El tamaño del cambio (48 páginas) dificulta la revisión              | Lotes con checkpoint y commit por lote (con autorización); capturas orientativas por lote            |
+| Las capturas del diseñador usan datos de ejemplo y marcadores        | Mandan las especificaciones escritas y los textos reales; los marcadores se sustituyen               |
+| Selectores de E2E dependientes de la estructura anterior             | Actualizar solo lo afectado y justificar cada cambio en el checkpoint                                |
+| Filas plegables ocultan errores de formulario                        | `open` según el resultado de la acción + resumen de errores (D-08)                                   |
+| Tabla → tarjetas pierde semántica en lectores de pantalla            | Roles explícitos y prueba con axe; UX de lector de pantalla marcada «no verificable» si no se prueba |
+| Nombre del catálogo (`ProductCard`, `Sidebar`) no encaja (JS, Tauri) | Crear desde cero y decirlo; sin fila en `ACTIVOS.md` si no se promueve                               |
+
+**Resultado de la línea base (T001, 2026-12-21, Windows, en serie, rama `004-rediseno-interfaz-c` sobre `main` en `ec3b275`):**
+
+| Paso                                     | Resultado                                                                                                               | Tiempo |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------ |
+| `pnpm check`                             | 0 errores, 0 avisos                                                                                                     | 34 s   |
+| `pnpm lint:tokens`                       | sin colores literales (845 ficheros)                                                                                    | 1 s    |
+| `pnpm verify:catalog`                    | 11 promovidos, todos en su destino                                                                                      | 1 s    |
+| `pnpm lint`                              | OK (tras formatear con Prettier los ficheros de esta spec)                                                              | 122 s  |
+| `pnpm test`                              | 2244 de 2247 pasan; falla `email-timing.int.test.ts` [BE-FR-01/CA5] (tiempos) y **pasa aislado (4/4)**: contención      | 136 s  |
+| `pnpm build`                             | OK                                                                                                                      | 38 s   |
+| `pnpm test:http`                         | 496 de 500; fallan 4 de `api-ai-chat.test.ts` y **pasan aislados (11/11)**: contención o dependencia del tipo de cambio | 65 s   |
+| E2E Chromium `accounts`, `no-js`, `a11y` | 144 pasan                                                                                                               | 172 s  |
+
+Conclusión: la base está verde. Los dos fallos son de contención y no se atribuyen al rediseño; si reaparecen, se ejecutan aislados antes de tocar nada.

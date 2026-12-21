@@ -21,17 +21,17 @@ pnpm verify:catalog        # cada componente promovido con su fila en ACTIVOS.md
 
 ## 2. Escenarios de validación (resumen; el detalle sale en `tasks.md`)
 
-| Escenario                                      | Cómo                                                                                                              | Resultado esperado                                                         |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Acceso y registro                              | E2E `accounts`, `no-js`, `verificacion`; abrir `/registro` a 390 y 1440 px, claro y oscuro                        | Campos con su ancho, casillas con marca, error de contraseñas distintas    |
-| Saldo en móvil                                 | Componente `BalanceHero` y E2E del panel a 320 px con 0, normal y 12.345.678,90                                    | Sin partir, sin desbordar                                                  |
-| Tablas en móvil                                | E2E de Movimientos, Consumo, Facturas y Sesiones a 390 px                                                          | Cada fila es una tarjeta con etiqueta y valor                              |
-| Administración con barra lateral               | E2E de las 14 pantallas en 1440 y 390 px; cambiar `ADMIN_NAV_STYLE` a `'tabs'` y repetir el humo                  | Un clic a cualquier sección; `PanelNav` restaurable                        |
-| Economía y Protecciones plegables              | E2E sin JavaScript: abrir una fila, cambiar un valor, error → fila abierta con mensaje                            | Cambio guardado; altura total menos de la mitad                            |
-| Filtros por GET                                | E2E de Usuarios, Auditoría y Facturación sin JavaScript                                                           | Filtra y conserva la URL                                                   |
-| Preferencias del dispositivo                   | `emulateMedia` con `reducedMotion`, `forcedColors`, `contrast: more` y transparencia reducida (E2E de a11y)       | Sin cortes; cristal sólido; contraste AA                                   |
-| Zoom 200 % y 320 px                            | E2E de matriz UX con viewport 640×… y escala 2                                                                     | Sin solapes ni desbordes horizontales                                      |
-| Texto real, no marcadores                      | Revisión de la portada, FAQ, Consumo, Facturas y Precios contra los textos actuales                               | Ningún «Función n» ni «Pregunta n de 5»                                    |
+| Escenario                         | Cómo                                                                                                        | Resultado esperado                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Acceso y registro                 | E2E `accounts`, `no-js`, `verificacion`; abrir `/registro` a 390 y 1440 px, claro y oscuro                  | Campos con su ancho, casillas con marca, error de contraseñas distintas |
+| Saldo en móvil                    | Componente `BalanceHero` y E2E del panel a 320 px con 0, normal y 12.345.678,90                             | Sin partir, sin desbordar                                               |
+| Tablas en móvil                   | E2E de Movimientos, Consumo, Facturas y Sesiones a 390 px                                                   | Cada fila es una tarjeta con etiqueta y valor                           |
+| Administración con barra lateral  | E2E de las 14 pantallas en 1440 y 390 px; cambiar `ADMIN_NAV_STYLE` a `'tabs'` y repetir el humo            | Un clic a cualquier sección; `PanelNav` restaurable                     |
+| Economía y Protecciones plegables | E2E sin JavaScript: abrir una fila, cambiar un valor, error → fila abierta con mensaje                      | Cambio guardado; altura total menos de la mitad                         |
+| Filtros por GET                   | E2E de Usuarios, Auditoría y Facturación sin JavaScript                                                     | Filtra y conserva la URL                                                |
+| Preferencias del dispositivo      | `emulateMedia` con `reducedMotion`, `forcedColors`, `contrast: more` y transparencia reducida (E2E de a11y) | Sin cortes; cristal sólido; contraste AA                                |
+| Zoom 200 % y 320 px               | E2E de matriz UX con viewport 640×… y escala 2                                                              | Sin solapes ni desbordes horizontales                                   |
+| Texto real, no marcadores         | Revisión de la portada, FAQ, Consumo, Facturas y Precios contra los textos actuales                         | Ningún «Función n» ni «Pregunta n de 5»                                 |
 
 ## 3. Cierre (L-G)
 

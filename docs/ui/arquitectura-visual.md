@@ -6,6 +6,11 @@ marca así; lo **propuesto** queda fuera del contrato hasta que lo apruebe el pr
 
 **Estado: APROBADO por el propietario el 2026-12-19.** Es vinculante (constitución, principio XIII).
 
+**Enmendado el 2026-12-21 con la aprobación del propietario** (rediseño «dirección C», decisiones D1–D5; ver
+`specs/004-rediseno-interfaz-c/diseno/decisiones.md`): navegación de administración en barra lateral (§2, §3, §6), anchos
+del principal (§2), formularios con campos cortos en la misma fila (§4.1), tablas en móvil (§4.6), filas plegables (§4.7),
+y la tarjeta de saldo como bloque principal del resumen (§4.8).
+
 Fuentes de verdad por encima de este documento: la constitución (principio XIII), `Historias.md` 16 y el ADR 0009. El
 sistema de diseño (tokens y componentes) es `src/lib/design-system/` y `src/lib/components/{ui,layout}/`.
 
@@ -25,17 +30,22 @@ sistema de diseño (tokens y componentes) es `src/lib/design-system/` y `src/lib
 Todas las páginas de la web comparten el layout raíz `src/routes/+layout.svelte`: salto al contenido, fondo ambiental,
 cabecera, `main` y pie. Las regiones de sección se añaden en los layouts de grupo.
 
-| ID         | Región                | Dónde vive                                                    | Responsabilidad                                            |
-| ---------- | --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| UI-REG-001 | Salto al contenido    | `SkipLink` en el layout raíz                                  | Acceso por teclado al contenido principal                  |
-| UI-REG-002 | Fondo ambiental       | `AppBackground` en el layout raíz                             | Decoración; sin información ni acciones                    |
-| UI-REG-003 | Cabecera              | `SiteHeader` en el layout raíz                                | Marca, Precios, acceso o menú de cuenta                    |
-| UI-REG-004 | Navegación de sección | `PanelNav` en `panel/+layout.svelte` y `admin/+layout.svelte` | Moverse entre las secciones del panel o de administración  |
-| UI-REG-005 | Avisos de sección     | Layouts de panel y administración                             | Avisos globales de la sección (pendientes, freno, alertas) |
-| UI-REG-006 | Principal             | `<main id="contenido">` del layout raíz                       | Contenido de la página activa                              |
-| UI-REG-007 | Pie                   | `SiteFooter` en el layout raíz                                | Documentos legales, soporte y selector de tema             |
+| ID         | Región                | Dónde vive                                                                     | Responsabilidad                                                                                                              |
+| ---------- | --------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| UI-REG-001 | Salto al contenido    | `SkipLink` en el layout raíz                                                   | Acceso por teclado al contenido principal                                                                                    |
+| UI-REG-002 | Fondo ambiental       | `AppBackground` en el layout raíz                                              | Decoración; sin información ni acciones                                                                                      |
+| UI-REG-003 | Cabecera              | `SiteHeader` en el layout raíz                                                 | Marca, Precios, acceso o menú de cuenta                                                                                      |
+| UI-REG-004 | Navegación de sección | `PanelNav` en `panel/+layout.svelte`; `AdminSidebar` en `admin/+layout.svelte` | Moverse entre las secciones del panel (pestañas) o de administración (barra lateral; en móvil, barra horizontal desplazable) |
+| UI-REG-005 | Avisos de sección     | Layouts de panel y administración                                              | Avisos globales de la sección (pendientes, freno, alertas)                                                                   |
+| UI-REG-006 | Principal             | `<main id="contenido">` del layout raíz                                        | Contenido de la página activa                                                                                                |
+| UI-REG-007 | Pie                   | `SiteFooter` en el layout raíz                                                 | Documentos legales, soporte y selector de tema                                                                               |
 
-Anchura del principal: `min(100%, 60rem)`. En móvil la cabecera ocupa dos filas y el principal baja debajo de ella.
+Anchura del principal: `min(100%, 60rem)` en el panel y en la cuenta (acceso). Excepciones aprobadas: administración
+`min(100%, 78rem)` (la barra lateral de 14,5 rem no estrecha el contenido), portada `min(100%, 62rem)` y fichas públicas
+y Precios `min(100%, 56rem)`. En móvil la cabecera ocupa dos filas y el principal baja debajo de ella.
+
+La navegación de administración se elige con una sola constante (`ADMIN_NAV_STYLE`: `sidebar` o `tabs`) en el layout de
+administración, de modo que volver a `PanelNav` no exige tocar las pantallas.
 
 ## 3. Módulos y navegación (observado)
 
@@ -55,17 +65,30 @@ flowchart LR
   autorizar el acceso de una app de escritorio (`/autorizar`, `/autorizar/[id]`; spec 003) y salir. Todas usan la tarjeta opaca `AuthCard` (UI-DEC-002).
 - **Panel**: Inicio, Comprar, Movimientos, Consumo, Sesiones, Apps, Facturas, y Perfil, Bienvenida.
 - **Administración** (solo rol `admin`): usuarios, apps, economía, facturación, protecciones, anuncios, legal, auditoría
-  y estadísticas.
+  y estadísticas, agrupadas en la barra lateral en tres grupos: Operación (Resumen, Usuarios, Facturación,
+  Estadísticas), Plataforma (Apps, Anuncios, Legal) y Control (Economía, Protecciones, Auditoría).
 
 ## 4. Reglas de composición
 
-1. **Formularios en una sola columna**, agrupados por propósito, con la etiqueta visible y la ayuda junto al campo
-   (UXEF FORMS). Los formularios y los datos de administración van sobre **superficie opaca** (Historias 16.3).
-2. **Cristal con función**: cabecera, pie, menús y superposiciones; la tarjeta de saldo y el bloque de la portada. Nunca
-   anidado ni bajo tablas, formularios, textos legales o datos (UXEF VIS-003, UX.md LG-02 y LG-03).
+1. **Formularios agrupados por propósito**, con la etiqueta visible encima y la ayuda y el error junto al campo (UXEF
+   FORMS). Los campos cuyo contenido es corto (fecha, importe, cantidad, código postal, país, versión, créditos) pueden
+   compartir fila con otros, con el ancho de la tabla de anchos de campo (rejilla de 12 columnas: 2–3 columnas los datos
+   cortos, 4–6 los de longitud media y 12 los de longitud abierta); el resto sigue en una columna. Los campos nunca se
+   estiran más de lo que su contenido necesita. Es una desviación aprobada de «una columna por defecto» de UXEF FORMS.
+   Los formularios y los datos de administración van sobre **superficie opaca** (Historias 16.3).
+2. **Cristal con función**: cabecera, pie, menús y superposiciones; la tarjeta de saldo (`BalanceHero`) y el bloque de la
+   portada (`LandingHero`). Nunca anidado ni bajo tablas, formularios, textos legales o datos (UXEF VIS-003, UX.md LG-02
+   y LG-03). La barra lateral de administración y las tablas son **opacas**.
 3. **Una acción primaria por pantalla**, con el botón primario del sistema de diseño.
 4. **Estados**: toda página con datos define carga, vacío, error, sin permiso y éxito (UXEF INT-004).
 5. **Sin JavaScript**: la navegación, los formularios y los filtros (formulario GET) funcionan sin él.
+6. **Tablas en móvil**: las tablas de datos se presentan como filas-tarjeta con etiqueta y valor; el marcado sigue
+   siendo una tabla.
+7. **Filas plegables**: los conjuntos de parámetros repetidos con el mismo formulario (Economía, Protecciones) se
+   presentan como filas plegables con `<details>`, de modo que funcionan sin JavaScript. Cada fila conserva su
+   formulario independiente.
+8. **Saldo protagonista**: el resumen del panel tiene un único bloque principal (`BalanceHero`) y, en escritorio, una
+   columna lateral de avisos y documentos pendientes. Saldo, importes y créditos no se parten en varias líneas.
 
 ## 5. Comportamientos y estados comunes
 
@@ -77,7 +100,8 @@ flowchart LR
 
 ## 6. Lo no observado o inferido
 
-- **Inferido:** que el administrador navega siempre por `PanelNav` (no hay `Sidebar`, ver `tasks.md`).
+- **Observado tras la enmienda del 2026-12-21:** el administrador navega por la barra lateral `AdminSidebar` (antes,
+  por `PanelNav`, sin `Sidebar`); el panel de usuario sigue con `PanelNav`.
 - **No observado:** diálogos y _toasts_ (no existen aún); el contenido exacto de cada pantalla de administración.
 - **Fuera de este contrato:** el diseño interno de cada pantalla, que irá en su `ui-spec.md` cuando se toque.
 

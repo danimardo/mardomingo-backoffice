@@ -2,10 +2,10 @@
 
 **Estado: PENDIENTE DE APROBACIÓN.** Todo el CSS del paquete usa tokens que ya existen (comprobado uno a uno contra el `tokens.css` entregado). Hay dos valores que hoy se expresan con `color-mix` sobre un token porque no hay token propio. Si se aprueba, se sustituyen por los tokens nuevos.
 
-| Token propuesto | Uso | Expresión equivalente hoy | Tema claro | Tema oscuro |
-|---|---|---|---|---|
-| `--surface-selected` | Fondo de opción seleccionada, enlace activo de la barra lateral, chip de atajo | `color-mix(in srgb, var(--interactive-primary) 10%, transparent)` | igual | igual |
-| `--border-warning` | Borde de los avisos (`Banner` por defecto) | `color-mix(in srgb, var(--status-warning) 40%, transparent)` | igual | igual |
+| Token propuesto      | Uso                                                                            | Expresión equivalente hoy                                         | Tema claro | Tema oscuro |
+| -------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ---------- | ----------- |
+| `--surface-selected` | Fondo de opción seleccionada, enlace activo de la barra lateral, chip de atajo | `color-mix(in srgb, var(--interactive-primary) 10%, transparent)` | igual      | igual       |
+| `--border-warning`   | Borde de los avisos (`Banner` por defecto)                                     | `color-mix(in srgb, var(--status-warning) 40%, transparent)`      | igual      | igual       |
 
 **Motivo:** que `lint:tokens` y el equipo vean la intención con nombre.
 

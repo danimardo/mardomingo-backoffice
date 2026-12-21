@@ -4,8 +4,8 @@ Los tres documentos de esta carpeta proponen cambios a ficheros que son **contra
 
 Formato de cada cambio: texto actual → texto propuesto → motivo → qué pasa si se rechaza.
 
-| Fichero | Contrato que afecta |
-|---|---|
+| Fichero                            | Contrato que afecta                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------- |
 | `arquitectura-visual.propuesta.md` | Regiones, navegación de administración, anchos y reglas de composición |
-| `componentes-activos.propuesta.md` | Componentes del catálogo a promover y componentes nuevos |
-| `tokens.propuesta.md` | Tokens que faltan |
+| `componentes-activos.propuesta.md` | Componentes del catálogo a promover y componentes nuevos               |
+| `tokens.propuesta.md`              | Tokens que faltan                                                      |

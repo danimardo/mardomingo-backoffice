@@ -2,17 +2,17 @@
 
 Respuestas a lo que pidió el agente de la aplicación. Tienen autoridad de **aprobación del propietario** para los cambios de contrato.
 
-| Punto | Decisión |
-|---|---|
-| D1 Campos cortos en fila | **Aprobada** |
-| D2 Barra lateral en administración | **Aprobada**; se implementa en esta misma entrega |
-| D3 Principal de administración a 78 rem | **Aprobada** |
-| D4 Filas plegables en Economía y Protecciones | **Aprobada** |
-| D5 Portada a 62 rem y fichas a 56 rem | **Aprobada** |
-| Token `--surface-selected` | **Aprobado** (añadir a `tokens.css`, claro y oscuro; valores en `propuestas-cambio-formal/tokens.propuesta.md`) |
-| Token `--border-warning` | **Aprobado** (ídem) |
-| Filas nuevas en `design-catalog-ACTIVOS.md` | **Aprobadas** para cada componente promovido; `verify:catalog` debe pasar |
-| Pantallas sin captura (ver `especificaciones/plantillas-sin-captura.md`) | **Conservar contenido actual y aplicar los principios con la plantilla indicada** |
+| Punto                                                                    | Decisión                                                                                                        |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| D1 Campos cortos en fila                                                 | **Aprobada**                                                                                                    |
+| D2 Barra lateral en administración                                       | **Aprobada**; se implementa en esta misma entrega                                                               |
+| D3 Principal de administración a 78 rem                                  | **Aprobada**                                                                                                    |
+| D4 Filas plegables en Economía y Protecciones                            | **Aprobada**                                                                                                    |
+| D5 Portada a 62 rem y fichas a 56 rem                                    | **Aprobada**                                                                                                    |
+| Token `--surface-selected`                                               | **Aprobado** (añadir a `tokens.css`, claro y oscuro; valores en `propuestas-cambio-formal/tokens.propuesta.md`) |
+| Token `--border-warning`                                                 | **Aprobado** (ídem)                                                                                             |
+| Filas nuevas en `design-catalog-ACTIVOS.md`                              | **Aprobadas** para cada componente promovido; `verify:catalog` debe pasar                                       |
+| Pantallas sin captura (ver `especificaciones/plantillas-sin-captura.md`) | **Conservar contenido actual y aplicar los principios con la plantilla indicada**                               |
 
 ## Contradicción README / principios (punto E)
 

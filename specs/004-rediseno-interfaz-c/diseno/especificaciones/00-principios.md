@@ -6,13 +6,13 @@ Estas reglas valen para todas las pantallas. Cada especificación de pantalla la
 
 El dueño detectó cuatro defectos en la web actual. Cada uno tiene aquí una regla concreta:
 
-| Defecto observado | Regla que lo corrige |
-|---|---|
-| Campos demasiado anchos para su contenido | §3 «Anchos de campo por tipo de dato» |
-| Cosas que no entran o ocupan pantalla de más | §4 «Compacidad» y §5 «Tablas en móvil» |
-| Casillas sin el color de marca | §3 «Casillas» |
-| Saldo «0,00 €» partido en vertical en móvil | §6 «Cifras que no se parten» |
-| Administración en texto plano y sin jerarquía | Pantallas de `admin/` y §7 |
+| Defecto observado                             | Regla que lo corrige                   |
+| --------------------------------------------- | -------------------------------------- |
+| Campos demasiado anchos para su contenido     | §3 «Anchos de campo por tipo de dato»  |
+| Cosas que no entran o ocupan pantalla de más  | §4 «Compacidad» y §5 «Tablas en móvil» |
+| Casillas sin el color de marca                | §3 «Casillas»                          |
+| Saldo «0,00 €» partido en vertical en móvil   | §6 «Cifras que no se parten»           |
+| Administración en texto plano y sin jerarquía | Pantallas de `admin/` y §7             |
 
 ## 2. Identidad (no cambia)
 
@@ -30,13 +30,13 @@ Verde salvia como color de marca, Poppins, cristal con función. Lo que cambia e
 
 ### Anchos de campo por tipo de dato
 
-| Dato | Columnas | Motivo |
-|---|---|---|
-| Fecha, importe, cantidad, código postal, país, versión, créditos | 2–3 | Caben en pocos caracteres |
-| Email, contraseña, NIF, tipo, ciudad, app, orden | 4–6 | Longitud media |
-| Nombre, dirección, enlace, mensaje, descripción | 12 | Longitud abierta |
-| Motivo (administración) | 8, con la casilla «Confirmo…» en las 4 restantes | Se rellena siempre junto a la confirmación |
-| JSON o Markdown | `textarea` de 6 o 12 columnas, tipografía `--font-mono` | Contenido técnico |
+| Dato                                                             | Columnas                                                | Motivo                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Fecha, importe, cantidad, código postal, país, versión, créditos | 2–3                                                     | Caben en pocos caracteres                  |
+| Email, contraseña, NIF, tipo, ciudad, app, orden                 | 4–6                                                     | Longitud media                             |
+| Nombre, dirección, enlace, mensaje, descripción                  | 12                                                      | Longitud abierta                           |
+| Motivo (administración)                                          | 8, con la casilla «Confirmo…» en las 4 restantes        | Se rellena siempre junto a la confirmación |
+| JSON o Markdown                                                  | `textarea` de 6 o 12 columnas, tipografía `--font-mono` | Contenido técnico                          |
 
 Cada campo: etiqueta visible **encima**, ayuda debajo (`rc-h`), error debajo en texto y color (`rc-er`), nunca solo color. Altura de control 44 px (objetivo táctil). Asterisco en obligatorios.
 
@@ -82,13 +82,13 @@ Toda pantalla con datos define: carga, vacío, error, sin permiso y éxito (UXEF
 
 El dueño aprobó D1–D5 (ver `decisiones.md`). **Se implementan en esta entrega** y el agente actualiza `docs/ui/arquitectura-visual.md` en consecuencia (propuesta redactada en `propuestas-cambio-formal/`).
 
-| # | Decisión aprobada | Motivo |
-|---|---|---|
-| D1 | Campos cortos junto a otros en la misma fila | El defecto principal que reportó el dueño es el campo ancho para contenido corto |
-| D2 | Navegación de administración en barra lateral (sustituye a `PanelNav` solo en `/admin/*`) | Uso repetitivo; las pestañas no caben |
-| D3 | Principal de administración a 78 rem | La barra lateral resta ~14 rem |
-| D4 | Filas plegables en Economía y Protecciones (`<details>`, funcionan sin JavaScript) | 23 formularios idénticos repetidos |
-| D5 | Portada a 62 rem y fichas públicas a 56 rem | Que la portada respire en escritorio |
+| #   | Decisión aprobada                                                                         | Motivo                                                                           |
+| --- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| D1  | Campos cortos junto a otros en la misma fila                                              | El defecto principal que reportó el dueño es el campo ancho para contenido corto |
+| D2  | Navegación de administración en barra lateral (sustituye a `PanelNav` solo en `/admin/*`) | Uso repetitivo; las pestañas no caben                                            |
+| D3  | Principal de administración a 78 rem                                                      | La barra lateral resta ~14 rem                                                   |
+| D4  | Filas plegables en Economía y Protecciones (`<details>`, funcionan sin JavaScript)        | 23 formularios idénticos repetidos                                               |
+| D5  | Portada a 62 rem y fichas públicas a 56 rem                                               | Que la portada respire en escritorio                                             |
 
 Tokens `--surface-selected` y `--border-warning` y filas en `design-catalog-ACTIVOS.md`: aprobados (ver `decisiones.md`).
 

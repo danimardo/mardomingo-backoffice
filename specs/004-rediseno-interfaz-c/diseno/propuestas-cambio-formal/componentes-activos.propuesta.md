@@ -4,14 +4,14 @@
 
 ## Filas a añadir al promover (fecha: la del día de promoción)
 
-| Componente del catálogo | Destino | Motivo |
-|---|---|---|
-| filters/FilterBar.svelte (ruta exacta: la del catálogo) | src/lib/components/ui/FilterBar.svelte | Filtros en una fila en Movimientos, Consumo, Facturas, Usuarios, Auditoría y Facturación |
-| data/Chip.svelte o Badge | src/lib/components/ui/Chip.svelte | Estados (bloqueada, activa, exige reaceptación, regalo) |
-| cards/StatCard.svelte | src/lib/components/ui/StatCard.svelte | Cifras del saldo, sesiones y resumen de administración |
-| cards/ProductCard.svelte | src/lib/components/ui/PackCard.svelte | Paquetes de créditos |
-| navigation/Sidebar.svelte (+ SidebarSection, SidebarItem) | src/lib/components/layout/AdminSidebar.svelte | Navegación de administración (depende de P1) |
-| disclosure/Accordion.svelte | src/lib/components/ui/Faq.svelte | Preguntas frecuentes de la portada |
+| Componente del catálogo                                   | Destino                                       | Motivo                                                                                   |
+| --------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| filters/FilterBar.svelte (ruta exacta: la del catálogo)   | src/lib/components/ui/FilterBar.svelte        | Filtros en una fila en Movimientos, Consumo, Facturas, Usuarios, Auditoría y Facturación |
+| data/Chip.svelte o Badge                                  | src/lib/components/ui/Chip.svelte             | Estados (bloqueada, activa, exige reaceptación, regalo)                                  |
+| cards/StatCard.svelte                                     | src/lib/components/ui/StatCard.svelte         | Cifras del saldo, sesiones y resumen de administración                                   |
+| cards/ProductCard.svelte                                  | src/lib/components/ui/PackCard.svelte         | Paquetes de créditos                                                                     |
+| navigation/Sidebar.svelte (+ SidebarSection, SidebarItem) | src/lib/components/layout/AdminSidebar.svelte | Navegación de administración (depende de P1)                                             |
+| disclosure/Accordion.svelte                               | src/lib/components/ui/Faq.svelte              | Preguntas frecuentes de la portada                                                       |
 
 Las rutas exactas de cada origen deben tomarse de `design-catalog-INDICE.md` (aquí se dan por familia porque el índice solo lista nombres). Si el agente prefiere crear alguno desde cero porque el del catálogo no encaja, debe decir cuál y por qué.
 
