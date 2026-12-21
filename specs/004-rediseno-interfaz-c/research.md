@@ -1,0 +1,102 @@
+# Research: Rediseño de la interfaz web (dirección C)
+
+No quedaban `NEEDS CLARIFICATION` en el Technical Context. Esta fase recoge las decisiones técnicas con evidencia del repositorio.
+
+## D-01 · Dónde viven los estilos
+
+- **Decisión**: portar cada bloque del CSS del diseñador al `<style>` del componente correspondiente, con tokens; no importar `rediseno-c.css` como hoja global.
+- **Razón**: es lo que hacen ya los componentes (`PanelNav`, `DataTable`); evita clases globales `rc-*` y se comprueba con `lint:tokens` componente a componente. La guía de migración lo marca como preferido.
+- **Alternativas**: hoja global en `src/lib/design-system/` (más rápido, pero estilos huérfanos sin componente y difícil de eliminar).
+- **Verificado**: todos los `var(--…)` de `rediseno-c.css` existen en `src/lib/design-system/tokens.css` y el `tokens.css` del paquete es idéntico al del repositorio (comprobado con `diff` y búsqueda de cada token el 2026-12-21).
+
+## D-02 · Origen de cada componente (ADR 0009)
+
+| Componente                                  | Origen                                                                               | Fila en `ACTIVOS.md`      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------- |
+| FilterBar                                   | Promover del catálogo (confirmar ruta exacta en `INDICE.md`)                         | Sí                        |
+| Chip                                        | Promover `data/Chip.svelte`                                                          | Sí                        |
+| StatCard                                    | Promover `data/StatCard.svelte`                                                      | Sí                        |
+| PackCard                                    | Promover `data/ProductCard.svelte`                                                   | Sí                        |
+| AdminSidebar                                | Promover `navigation/Sidebar.svelte` (+ `SidebarSection`, `SidebarItem`)             | Sí                        |
+| Faq                                         | Promover `navigation/Accordion.svelte` (o `<details>` si el del catálogo exige JS)    | Sí                        |
+| FormGrid, PageHeader, BalanceHero           | Crear                                                                                | No                        |
+| IncludedList, StepList, SettingRow          | Crear                                                                                | No                        |
+| LandingHero, FeatureGrid, LegalDocument     | Crear                                                                                | No                        |
+| DetailList (pares etiqueta/valor, `rc-kv`)  | Crear (lo usan las fichas de usuario, operación y auditoría)                         | No                        |
+
+- **Razón**: respeta «promover solo cuando una pantalla lo usa». Cada promoción comprueba antes si el componente del catálogo depende de JavaScript, Tauri o estado; si no encaja, se crea desde cero y se dice cuál y por qué (queda en `tasks.md` y en el informe).
+
+## D-03 · Lo que no se crea
+
+- Sin `DataCard`/`DataCardField` del catálogo: `DataTable` ya es una tabla real y gana filas-tarjeta con CSS (`data-l` en cada `td`), que es la alternativa que da el diseñador; mantiene la tabla accesible y evita un segundo componente.
+- Sin librería de iconos ni sistema de animación.
+- Sin hoja de utilidades ni clases `rc-*` como API: el nombre de clase es interno de cada componente.
+
+## D-04 · Rejilla de formularios (D1)
+
+- **Decisión**: `FormGrid` es un contenedor CSS Grid de 12 columnas con `gap` de 16 px; cada campo declara sus columnas con una propiedad (`span`: 2–12) que se traduce a una clase; por debajo de 43,75 rem, 2–4 → 6 y el resto → 12.
+- **Razón**: los campos actuales (`TextField`, `Select`, `Textarea`) no cambian de API; el ancho lo decide el contenedor. Es la única forma de dar anchos por tipo de dato sin tocar cada campo.
+- **Alternativas**: `max-width` por campo (descartada por el propietario: deja huecos a la derecha).
+- **Impacto en contrato**: UXEF FORMS «una columna por defecto» se enmienda (P3 aprobada).
+
+## D-05 · Tablas a filas-tarjeta en móvil
+
+- **Decisión**: `DataTable` añade `data-l={column.label}` en cada `td` y, en `max-width: 43.75rem`, oculta el `thead` de forma accesible y presenta cada `tr` como tarjeta con pares etiqueta/valor (`::before` con `attr(data-l)`).
+- **Razón**: mantiene el marcado de tabla (RD-FR-07); la API pública (`caption`, `columns`, `rows`) no cambia.
+- **Riesgo**: algunos lectores de pantalla pierden la semántica de tabla con `display: block`. **Mitigación**: conservar `role` de tabla/fila/celda de forma explícita en los elementos cuando se cambie su `display`, y comprobarlo con axe y con una lectura manual (UX no verificable por completo en automático; se informa).
+- **Alternativas**: dos vistas (tabla y lista) por componente: duplica el marcado y el DOM.
+
+## D-06 · Saldo que no se parte
+
+- **Decisión**: `BalanceHero` con `white-space: nowrap`, `font-variant-numeric: tabular-nums`, espacio duro `U+00A0` entre cifra y símbolo, y tamaño fluido con `clamp()` (referencia: 52 px a 320 px; mínimo 2,5 rem si hace falta). La función de formateo del dinero **no se cambia**; el espacio duro se aplica al presentar (si el formateador ya devuelve `U+00A0`, no se toca; se comprueba en el test del componente).
+- **Razón**: defecto reportado. Se prueba con saldos de 0, normal, 7 y 8 cifras a 320 px.
+
+## D-07 · Barra lateral de administración (D2, D3)
+
+- **Decisión**: `AdminSidebar` opaca, 14,5 rem, con tres grupos (`Operación`, `Plataforma`, `Control`) y enlaces `aria-current="page"`; en móvil es una barra horizontal con desplazamiento (`overflow-x: auto`, `scroll-snap`, el enlace activo se muestra con `scrollIntoView` solo si hay JavaScript; sin él, queda al inicio). El principal de administración pasa a `min(100%, 78rem)` en el layout de administración, no en el layout raíz.
+- **Restauración**: el layout de administración elige entre `AdminSidebar` y `PanelNav` con **una sola constante** (`ADMIN_NAV_STYLE`); `PanelNav` sigue funcionando y probado.
+- **Razón**: RD-FR-19 y RD-FR-20. El layout raíz (`main` a `60rem`) no se toca: el ancho de administración se amplía con una clase del propio layout de administración.
+- **Hallazgo a verificar en tareas**: el layout raíz fija `min(100%, 60rem)` para todo `main`; hay que ver si se pasa un modificador por ruta (grupo `(web)/admin`) o si el ancho vive en el layout de grupo. Si exige tocar el layout raíz, se hace con un atributo `data-` que no cambie nada en el resto.
+- **Test de arquitectura**: `tests/architecture/layouts.test.ts` verifica el uso de `z.object` en layouts; no impide este cambio, pero debe seguir pasando.
+
+## D-08 · Filas plegables sin JavaScript (D4)
+
+- **Decisión**: `SettingRow` sobre `<details><summary>`: la cabecera muestra nombre, valor y «Cambiar»; el cuerpo contiene el formulario independiente existente. Sin JS el `<details>` ya es operable; con teclado, `Enter`/`Espacio` sobre `summary`.
+- **Razón**: 23 formularios iguales; no cambia ninguna acción. Tras un envío fallido, la fila afectada debe llegar **abierta** (atributo `open` según `form?.id`) para que el error se vea: se resuelve en tareas y se prueba con E2E sin JavaScript.
+- **Riesgo**: perder el foco/anuncio del error al volver. **Mitigación**: `ErrorSummary` arriba con enlace a la fila y foco al resumen, como en el resto de formularios.
+
+## D-09 · Cristal y preferencias del dispositivo
+
+- **Decisión**: el cristal sigue limitado a lo previsto (G2 de `decisiones.md`); `--pill-bg` y los `--blur-*` ya contemplan `prefers-reduced-transparency`. `BalanceHero` y `LandingHero` usan solo esos tokens.
+- **Verificación**: `contraste-compuesto.spec.ts` (ya existe) cubre contraste sobre fondo compuesto; se amplía a los dos bloques nuevos de cristal.
+
+## D-10 · Casillas con color de marca
+
+- **Decisión**: la casilla de `Checkbox` pasa a `appearance: none` con la marca dibujada en CSS (borde `--border-strong`, relleno `--interactive-primary`, marca con `--color-on-primary`). El `<input type="checkbox">` nativo se conserva (formularios sin JS, teclado, lectores).
+- **Alternativas**: `accent-color` (más simple, pero el diseñador ya lo evaluó y pidió dibujarla para controlar el contraste en oscuro y `forced-colors`).
+- **forced-colors**: se añade el caso explícito (`forced-colors: active` usa `CanvasText`/`Highlight`).
+
+## D-11 · Contrato y documentos
+
+- **Decisión**: la enmienda de `arquitectura-visual.md` (P1–P7) se aplica en el lote L-A, con la fecha 2026-12-21 y la aprobación de `decisiones.md`; `Historias.md` §16 se actualiza (versión, §13, copia con `cmp`). El estado del documento («APROBADO 2026-12-19») se amplía con la nueva fecha, no se reescribe.
+- **Razón**: el contrato dice que «una contradicción no se resuelve en silencio»; la enmienda va **antes** de las pantallas para que todo el código nuevo cumpla un contrato ya vigente.
+
+## D-12 · Regresión visual y E2E
+
+- **Hallazgo**: `e2e/capturas.visual.ts` y sus instantáneas (8–10 capturas) solo se generan en el contenedor de Playwright; cambiarán por completo. **Decisión**: se regeneran en el contenedor en L-G y se revisan una a una; en Windows solo se usa el exportador de capturas orientativas (como el del paquete de rediseño), no como puerta.
+- Los E2E existentes (`accounts`, `no-js`, `verificacion`, `a11y`, `panel-*`, `ux-matrix*`, `admin-*`) son la red de seguridad: pasan antes y después de cada lote; solo se tocan selectores afectados por la estructura.
+
+## D-13 · Línea base antes de cambiar nada
+
+- **Decisión**: la primera tarea ejecuta `check`, `lint`, `lint:tokens`, `verify:catalog`, `test`, `test:http` y los E2E de acceso en la rama limpia y anota qué falla de antemano (guía de migración §0.3). En la sesión previa, `check`/`lint:changed`/`test:related`/`build`/`test:http` y los E2E de Chromium de acceso pasaron; `pnpm lint` completo y `pnpm validate` **no se habían ejecutado**.
+
+## D-14 · Riesgos
+
+| Riesgo                                                                                      | Mitigación                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| El tamaño del cambio (48 páginas) dificulta la revisión                                      | Lotes con checkpoint y commit por lote (con autorización); capturas orientativas por lote             |
+| Las capturas del diseñador usan datos de ejemplo y marcadores                                | Mandan las especificaciones escritas y los textos reales; los marcadores se sustituyen                |
+| Selectores de E2E dependientes de la estructura anterior                                     | Actualizar solo lo afectado y justificar cada cambio en el checkpoint                                 |
+| Filas plegables ocultan errores de formulario                                                | `open` según el resultado de la acción + resumen de errores (D-08)                                    |
+| Tabla → tarjetas pierde semántica en lectores de pantalla                                    | Roles explícitos y prueba con axe; UX de lector de pantalla marcada «no verificable» si no se prueba  |
+| Nombre del catálogo (`ProductCard`, `Sidebar`) no encaja (JS, Tauri)                          | Crear desde cero y decirlo; sin fila en `ACTIVOS.md` si no se promueve                                |
