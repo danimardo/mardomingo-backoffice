@@ -24,6 +24,9 @@ services:
     environment:
       # Entorno y dominio único (la API y la web comparten origen).
       APP_ENV: ${APP_ENV:-production}
+      # Fijos, sin ${...}: una variable de Coolify no puede sacar la base del volumen ni cambiar el puerto interno.
+      DATABASE_PATH: /data/app.db
+      PORT: '7311'
       PUBLIC_API_URL: ${PUBLIC_API_URL:-https://backend.mardomingo.com}
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://backend.mardomingo.com}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://backend.mardomingo.com}
