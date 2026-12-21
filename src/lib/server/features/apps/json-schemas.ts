@@ -157,7 +157,12 @@ export const SETTING_SCHEMAS = Object.freeze({
 	support_email: z.email(),
 	// Límites del login por navegador (spec 003, OA-FR-12): solicitudes por IP y minuto; canjes fallidos por IP y app en 15 min.
 	oauth_authorize_per_ip_minute: PositiveInt,
-	oauth_token_failures_per_15min: PositiveInt
+	oauth_token_failures_per_15min: PositiveInt,
+	// Importación de apps por fichero (spec 005): tamaño, operaciones, tope de coste por operación (µc) y margen máximo (ppm).
+	app_import_max_kb: PositiveInt,
+	app_import_max_operations: PositiveInt,
+	app_import_max_operation_cost_micro: PositiveInt,
+	app_import_max_margin_ppm: z.int().min(1_000_000)
 });
 export type SettingKey = keyof typeof SETTING_SCHEMAS;
 export type SettingValue = z.infer<(typeof SETTING_SCHEMAS)[SettingKey]>;

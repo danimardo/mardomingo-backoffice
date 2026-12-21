@@ -22,6 +22,23 @@ export interface AppsLogFields {
 	'apps.operation.activation_rejected': {
 		reason: 'no_model' | 'model_unknown' | 'model_incapable' | 'no_price';
 	};
+	// Importación y exportación de apps por fichero (spec 005, IM-FR-26): solo códigos y recuentos, nunca el fichero.
+	'apps.import.previewed': { appSlug: string; operations: number; newOperations: number };
+	'apps.import.rejected': {
+		reason:
+			| 'invalid_json'
+			| 'unknown_field'
+			| 'too_large'
+			| 'too_many_operations'
+			| 'format_version'
+			| 'duplicate_key'
+			| 'model_unknown'
+			| 'ceiling'
+			| 'mode_unsupported'
+			| 'invalid';
+	};
+	'apps.import.confirmed': { appSlug: string; created: boolean; added: number };
+	'apps.export.downloaded': { appSlug: string; operations: number };
 }
 
 export const APPS_LOG_EVENTS = Object.freeze({
@@ -46,5 +63,9 @@ export const APPS_LOG_EVENTS = Object.freeze({
 		level: 'warn',
 		msg: 'Parámetro global desconocido omitido al leer'
 	},
-	'apps.template.versioned': { level: 'info', msg: 'Nueva versión de plantilla publicada' }
+	'apps.template.versioned': { level: 'info', msg: 'Nueva versión de plantilla publicada' },
+	'apps.import.previewed': { level: 'info', msg: 'Vista previa de importación de app generada' },
+	'apps.import.rejected': { level: 'info', msg: 'Fichero de importación de app rechazado' },
+	'apps.import.confirmed': { level: 'info', msg: 'Importación de app confirmada' },
+	'apps.export.downloaded': { level: 'info', msg: 'Fichero de app exportado' }
 } as const satisfies Record<keyof AppsLogFields, LogEventMeta>);
