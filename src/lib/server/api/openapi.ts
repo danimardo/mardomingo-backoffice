@@ -4,6 +4,7 @@ import * as z from 'zod';
 import { createDocument } from 'zod-openapi';
 import {
 	AppLoginBody,
+	TokenRequestBody,
 	AppLoginResponse,
 	ResendVerificationBody
 } from '$lib/server/features/accounts';
@@ -191,6 +192,26 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 						'400': { description: 'Validación o cabecera X-App-Id' },
 						'401': { description: 'Credenciales erróneas o cuenta sin verificar' },
 						'503': { description: 'App desactivada' }
+					}
+				}
+			},
+			'/auth/token': {
+				post: {
+					summary:
+						'Canje del código de autorización por el token de sesión (X-App-Id obligatorio; cliente público con PKCE)',
+					requestBody: { content: { 'application/json': { schema: TokenRequestBody } } },
+					responses: {
+						'200': {
+							description: 'Sesión abierta; idéntica a la de /auth/login',
+							content: { 'application/json': { schema: AppLoginResponse } }
+						},
+						'400': {
+							description:
+								'VALIDATION_ERROR, UNKNOWN_APP o INVALID_GRANT (código desconocido, caducado, usado, de otra app, otro retorno o verificador incorrecto: siempre el mismo mensaje)'
+						},
+						'403': { description: 'ACCOUNT_BLOCKED (bloqueada tras aprobar)' },
+						'429': { description: 'RATE_LIMITED, con Retry-After' },
+						'503': { description: 'APP_DISABLED' }
 					}
 				}
 			},

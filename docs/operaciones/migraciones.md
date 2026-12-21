@@ -257,3 +257,33 @@ filas existentes se copian tal cual; las columnas nuevas quedan en `NULL`. Ning�
 - **Claves nuevas de `settings`**: `provider_fee_pct_gemini`, `provider_fee_pct_openai`, `tts_gemini_price_per_1k_chars_usd` y
   `tts_openai_price_per_1k_chars_usd` (51 en total). Ver «Claves nuevas de `settings` y vuelta a una imagen anterior (C-60)».
   Las tarifas de voz de partida son **valores sin verificar** con la tarifa vigente de cada proveedor: revisarlas en Economía.
+
+## 0022 · Login de apps de escritorio por el navegador: `oauth_authorizations` y ámbitos de `auth_rate_limits` (spec 003, T008)
+
+Crea la tabla `oauth_authorizations` (solicitudes de autorización y códigos de un solo uso; solo guarda `sha256` del identificador de
+la solicitud y del código) y **recrea `auth_rate_limits`** para ampliar su `CHECK` de `scope` con `oauth_authorize` y `oauth_token`
+(SQLite no altera un `CHECK`). Las filas de `auth_rate_limits` se copian tal cual. No toca ninguna otra tabla.
+
+- **Orden de despliegue**: sin requisitos. La migración se aplica sola al arrancar, tras la copia en `pre-migrate/`. El flujo
+  nuevo **no se activa solo**: `browser_login_enabled` es `false` en todas las apps hasta que la administración lo activa en la
+  ficha de la app (`docs/operaciones/login-navegador.md`). Activar solo después de las pruebas de seguridad (T029–T034) y de la
+  verificación manual con Tauri 2.
+- **Claves foráneas**: `oauth_authorizations` referencia `apps` (`restrict`) y `user` (`cascade`); la recreación de
+  `auth_rate_limits` no tiene tablas hijas. `migrateDatabase` aplica las migraciones con las claves desactivadas y comprueba
+  `foreign_key_check` al terminar (ver 0021). La prueba de integración parte de una base en 0021 con contadores y comprueba que se
+  conservan y que los dos ámbitos nuevos se admiten.
+- **Consulta previa** (opcional, solo lectura): cuántas filas se recrean. Son contadores de ventanas de minutos; perderlos no tiene
+  efecto, solo reinicia los límites.
+
+  ```sql
+  SELECT COUNT(*) AS contadores FROM auth_rate_limits;
+  ```
+
+- **Volver a una imagen anterior**: la imagen anterior arranca con el esquema nuevo. Las filas de `auth_rate_limits` con
+  `oauth_authorize` u `oauth_token` **no caben en el `CHECK` de la tabla antigua**, pero la imagen anterior no las lee ni las
+  escribe, así que no estorban; la purga de contadores antiguos borra por antigüedad y las elimina. La tabla `oauth_authorizations`
+  queda sin uso (se purga a las 24 h desde la imagen nueva; con la anterior, se puede borrar con
+  `DELETE FROM oauth_authorizations`). Las sesiones ya emitidas por navegador son sesiones de app normales y siguen valiendo.
+- **Claves nuevas de `settings`**: `oauth_authorize_per_ip_minute` (20) y `oauth_token_failures_per_15min` (10); 53 en total. Ver
+  «Claves nuevas de `settings` y vuelta a una imagen anterior (C-60)». Los ajustes por app `browser_login_enabled` y
+  `browser_login_redirect_path` viven en `apps.settings_overrides` (JSON existente, sin migración).

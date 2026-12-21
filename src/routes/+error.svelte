@@ -10,7 +10,9 @@
 			? m.error_not_found_title()
 			: page.status === 403
 				? m.error_forbidden_title()
-				: m.error_unexpected_title()
+				: page.status === 429
+					? m.oauth_rate_limited_title()
+					: m.error_unexpected_title()
 	);
 	const requestId = $derived(page.error?.requestId ?? '');
 </script>
@@ -20,6 +22,9 @@
 </svelte:head>
 
 <h1>{title}</h1>
+{#if page.status === 429}
+	<p>{m.oauth_rate_limited_text()}</p>
+{/if}
 {#if requestId !== ''}
 	<p>{m.errors_reference_code()}: <code>{requestId}</code></p>
 {/if}

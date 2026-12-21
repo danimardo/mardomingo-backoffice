@@ -136,9 +136,11 @@ type NumericSetting =
 	| 'password_reset_per_ip_hour'
 	| 'resend_verification_per_email_hour'
 	| 'password_reset_per_email_hour'
-	| 'min_age';
+	| 'min_age'
+	| 'oauth_authorize_per_ip_minute'
+	| 'oauth_token_failures_per_15min';
 
-function numberSetting(deps: AccountsBase, key: NumericSetting): number {
+export function numberSetting(deps: AccountsBase, key: NumericSetting): number {
 	const value = getSetting(deps.apps, key);
 	if (typeof value !== 'number')
 		throw new AppError('INTERNAL_ERROR', { reason: 'settings_missing' });
@@ -613,11 +615,36 @@ export async function loginFromApp(
 		redirectTo: undefined,
 		remoteIp: input.remoteIp
 	});
+	return issueAppSession(deps, {
+		token,
+		appId: input.appId,
+		deviceName: input.deviceName,
+		appVersion: input.appVersion,
+		origin: 'app'
+	});
+}
+
+export interface AppSessionInput {
+	/** Token de una sesión ya creada (por Better Auth tras comprobar la contraseña, o por el canje de un código). */
+	readonly token: string;
+	readonly appId: string;
+	readonly deviceName: string | null;
+	readonly appVersion: string | null;
+	/** Cómo se abrió la sesión, para el registro: `app` con contraseña, `browser` con el login por navegador (spec 003). */
+	readonly origin: 'app' | 'browser';
+}
+
+/**
+ * Liga una sesión recién creada a la app, al equipo y a la versión, registra la actividad de la cuenta en la app y compone la
+ * respuesta del login (BE-FR-65 CA3, D-13). Es común a `POST /auth/login` y a `POST /auth/token` (spec 003, T010): la
+ * respuesta de ambos es idéntica y no puede separarse.
+ */
+export function issueAppSession(deps: AccountsDeps, input: AppSessionInput): AppLoginResult {
 	const now = deps.clock.now();
 	const created = deps.db
 		.select({ id: session.id, userId: session.userId, expiresAt: session.expiresAt })
 		.from(session)
-		.where(eq(session.token, token))
+		.where(eq(session.token, input.token))
 		.get();
 	if (created === undefined) throw new AppError('INTERNAL_ERROR', { reason: 'session_missing' });
 	const account = deps.db
@@ -657,9 +684,11 @@ export async function loginFromApp(
 				.run();
 		}
 	});
-	deps.logger.emit('accounts.login.succeeded', { status: 'app' });
+	deps.logger.emit('accounts.login.succeeded', {
+		status: input.origin === 'browser' ? 'browser' : 'app'
+	});
 	return {
-		token,
+		token: input.token,
 		expiresAt: created.expiresAt.toISOString(),
 		user: { email: account.email, roles: account.role.split(',') },
 		pendingAcceptances: pendingAcceptancesOf(deps.db, created.userId, now)

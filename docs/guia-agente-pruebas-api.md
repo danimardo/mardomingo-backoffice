@@ -232,6 +232,15 @@ declare el esquema da `400` **[Contrato]**. `GET /defaults` devuelve los valores
 
 `204`. A partir de ahí el token da `401 UNAUTHENTICATED`. Un cuerpo no vacío da `400`.
 
+### 5.8 bis Iniciar sesión por el navegador (apps de escritorio; spec 003) **[Verificado en pruebas automáticas]**
+
+Alternativa a `POST /auth/login` para una app que abre el navegador (OAuth 2.0 con código y PKCE S256, cliente público, sin secreto ni token de refresco). Solo funciona si el administrador ha activado «Inicio de sesión por el navegador» para la app (por defecto desactivado).
+
+1. La app genera un `code_verifier` aleatorio (43–128 caracteres `A-Za-z0-9-._~`), calcula `code_challenge = BASE64URL(SHA256(code_verifier))`, abre un servidor en `127.0.0.1:<puerto libre 1024–65535>` y abre en el navegador: `GET /autorizar?response_type=code&client_id=<slug>&redirect_uri=http://127.0.0.1:<puerto>/callback&state=<aleatorio>&code_challenge=<desafío>&code_challenge_method=S256[&intent=register][&device_name=<equipo>]`. Un retorno que no sea `http://127.0.0.1` o `[::1]` con el camino registrado (por defecto `/callback`) nunca recibe redirección: la propia página muestra el error.
+2. La persona entra (o se registra), ve siempre la confirmación y pulsa «Permitir» o «Cancelar». El navegador vuelve a la app con `?code=...&state=...` (o `?error=access_denied&state=...`). Comprueba que `state` coincide.
+3. La app canjea el código, una sola vez y en menos de 60 s: `POST /api/v1/auth/token` con `X-App-Id`, `X-App-Version` y `X-Device-Name` y el cuerpo `{"grant_type":"authorization_code","code":"…","code_verifier":"…","redirect_uri":"…"}`. La respuesta es la de `POST /auth/login` (token Bearer con caducidad deslizante de 30 días, usuario y documentos pendientes).
+4. Errores: cualquier fallo del código (inexistente, caducado, ya usado, verificador o retorno distintos, otra app) da `400 INVALID_GRANT` sin distinguir el motivo; reutilizar un código revoca la sesión que emitió. `429` con `Retry-After` ante exceso de solicitudes o de canjes fallidos. Pruebas sintéticas: `tests/builders/desktop-client.ts` y `e2e/oauth.spec.ts`.
+
 ### 5.9 Otros
 
 - `POST /auth/resend-verification` `{ "email": … }` → **siempre `202` sin cuerpo**, exista o no la cuenta (no revela

@@ -12,6 +12,7 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, () => string>> = Object.
 	DAILY_FREE_LIMIT_REACHED: m.errors_daily_free_limit_reached,
 	EMAIL_NOT_VERIFIED: m.errors_email_not_verified,
 	ACCOUNT_BLOCKED: m.errors_account_blocked,
+	INVALID_GRANT: m.errors_invalid_grant,
 	TERMS_ACCEPTANCE_REQUIRED: m.errors_terms_acceptance_required,
 	ORIGIN_NOT_ALLOWED: m.errors_origin_not_allowed,
 	NOT_FOUND: m.errors_not_found,

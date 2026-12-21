@@ -42,7 +42,7 @@ Anchura del principal: `min(100%, 60rem)`. En móvil la cabecera ocupa dos filas
 ```mermaid
 flowchart LR
   Publico[Público<br/>/ · /precios · /apps/slug · legales]
-  Cuenta[Cuenta<br/>/login · /registro · /recuperar · /verificar]
+  Cuenta[Cuenta<br/>/login · /registro · /recuperar · /verificar · /autorizar]
   Panel[Panel de usuario<br/>/panel/*]
   Admin[Administración<br/>/admin/*]
   Publico --> Cuenta
@@ -51,8 +51,8 @@ flowchart LR
 ```
 
 - **Público**: portada, precios, ficha de app, términos, privacidad, cookies, uso aceptable y preferencias.
-- **Cuenta** (UI-SCR-010…): entrar, registrarse, recuperar, nueva contraseña, verificar, reenviar, confirmar email y
-  salir. Todas usan la tarjeta opaca `AuthCard` (UI-DEC-002).
+- **Cuenta** (UI-SCR-010…): entrar, registrarse, recuperar, nueva contraseña, verificar, reenviar, confirmar email,
+  autorizar el acceso de una app de escritorio (`/autorizar`, `/autorizar/[id]`; spec 003) y salir. Todas usan la tarjeta opaca `AuthCard` (UI-DEC-002).
 - **Panel**: Inicio, Comprar, Movimientos, Consumo, Sesiones, Apps, Facturas, y Perfil, Bienvenida.
 - **Administración** (solo rol `admin`): usuarios, apps, economía, facturación, protecciones, anuncios, legal, auditoría
   y estadísticas.

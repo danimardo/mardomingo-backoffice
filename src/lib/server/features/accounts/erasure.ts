@@ -6,7 +6,14 @@ import { verifyPassword } from 'better-auth/crypto';
 import { immediateTransaction } from '$lib/server/db/tx';
 import { lockReachedBy, reservePasswordAttempt, sessionAttemptKeyOf } from './password-attempts';
 import { clearLoginAttempts } from './repository';
-import { account, session, user, userAppActivity, verification } from './schema';
+import {
+	account,
+	oauthAuthorizations,
+	session,
+	user,
+	userAppActivity,
+	verification
+} from './schema';
 import type { AccountsDeps } from './service';
 
 /** Resultado de comprobar la contraseña actual: coincide, no coincide o hay demasiados intentos fallidos. */
@@ -93,6 +100,8 @@ export function anonymizeUser(deps: AccountsDeps, userId: string): boolean {
 			)
 			.run();
 		tx.delete(userAppActivity).where(eq(userAppActivity.userId, userId)).run();
+		// Autorizaciones del login por navegador de la cuenta (spec 003, OA-FR-09): no quedan datos propios tras el borrado.
+		tx.delete(oauthAuthorizations).where(eq(oauthAuthorizations.userId, userId)).run();
 		tx.update(user)
 			.set({
 				email: `deleted+${userId}@invalid`,

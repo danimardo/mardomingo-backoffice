@@ -117,6 +117,44 @@
 				}
 			}
 		},
+		"/auth/token": {
+			"post": {
+				"summary": "Canje del código de autorización por el token de sesión (X-App-Id obligatorio; cliente público con PKCE)",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AccountsTokenRequestBody"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Sesión abierta; idéntica a la de /auth/login",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccountsAppLoginResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "VALIDATION_ERROR, UNKNOWN_APP o INVALID_GRANT (código desconocido, caducado, usado, de otra app, otro retorno o verificador incorrecto: siempre el mismo mensaje)"
+					},
+					"403": {
+						"description": "ACCOUNT_BLOCKED (bloqueada tras aprobar)"
+					},
+					"429": {
+						"description": "RATE_LIMITED, con Retry-After"
+					},
+					"503": {
+						"description": "APP_DISABLED"
+					}
+				}
+			}
+		},
 		"/ai/transcribe": {
 			"post": {
 				"summary": "Transcripción de un audio (multipart; Bearer; Idempotency-Key opcional)",
@@ -883,6 +921,30 @@
 					}
 				},
 				"required": ["email", "password"],
+				"additionalProperties": false
+			},
+			"AccountsTokenRequestBody": {
+				"type": "object",
+				"properties": {
+					"grant_type": {
+						"type": "string",
+						"const": "authorization_code"
+					},
+					"code": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{43}$"
+					},
+					"code_verifier": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9._~-]{43,128}$"
+					},
+					"redirect_uri": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200
+					}
+				},
+				"required": ["grant_type", "code", "code_verifier", "redirect_uri"],
 				"additionalProperties": false
 			},
 			"AccountsResendVerificationBody": {

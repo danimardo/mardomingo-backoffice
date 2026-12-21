@@ -15,7 +15,9 @@ const RANGES: readonly (readonly [SettingKey, number, number])[] = [
 	['resend_verification_per_email_hour', 1, 50],
 	['password_reset_per_email_hour', 1, 50],
 	['ai_requests_per_minute', 1, 300],
-	['max_concurrent_transcriptions', 1, 10]
+	['max_concurrent_transcriptions', 1, 10],
+	['oauth_authorize_per_ip_minute', 5, 200],
+	['oauth_token_failures_per_15min', 3, 50]
 ];
 
 describe.each(RANGES)('rango de administración de %s (D08)', (key, min, max) => {

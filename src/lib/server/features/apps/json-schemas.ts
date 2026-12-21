@@ -54,7 +54,14 @@ export const SettingsOverrides = z.strictObject({
 	max_audio_mb: PositiveInt.optional(),
 	max_text_chars: PositiveInt.optional(),
 	max_image_mb: PositiveInt.optional(),
-	max_sync_doc_kb: PositiveInt.optional()
+	max_sync_doc_kb: PositiveInt.optional(),
+	// Inicio de sesión por navegador (spec 003, OA-FR-02/03): activo solo si la app lo activa; un único camino de retorno.
+	browser_login_enabled: z.boolean().optional(),
+	browser_login_redirect_path: z
+		.string()
+		.max(100)
+		.regex(/^\/[A-Za-z0-9._~/-]*$/)
+		.optional()
 });
 export type SettingsOverrides = z.infer<typeof SettingsOverrides>;
 
@@ -147,7 +154,10 @@ export const SETTING_SCHEMAS = Object.freeze({
 	price_reference_window_days: PositiveInt,
 	price_reference_min_samples: PositiveInt,
 	flagged_ops_alert_per_day: PositiveInt,
-	support_email: z.email()
+	support_email: z.email(),
+	// Límites del login por navegador (spec 003, OA-FR-12): solicitudes por IP y minuto; canjes fallidos por IP y app en 15 min.
+	oauth_authorize_per_ip_minute: PositiveInt,
+	oauth_token_failures_per_15min: PositiveInt
 });
 export type SettingKey = keyof typeof SETTING_SCHEMAS;
 export type SettingValue = z.infer<(typeof SETTING_SCHEMAS)[SettingKey]>;
@@ -180,7 +190,9 @@ const ADMIN_SETTING_SCHEMAS = Object.freeze({
 	resend_verification_per_email_hour: z.int().min(1).max(50),
 	password_reset_per_email_hour: z.int().min(1).max(50),
 	ai_requests_per_minute: z.int().min(1).max(300),
-	max_concurrent_transcriptions: z.int().min(1).max(10)
+	max_concurrent_transcriptions: z.int().min(1).max(10),
+	oauth_authorize_per_ip_minute: z.int().min(5).max(200),
+	oauth_token_failures_per_15min: z.int().min(3).max(50)
 });
 
 /** Valida un valor que escribe la administración (D08 = R03): el esquema de la clave, con los rangos de protección. */

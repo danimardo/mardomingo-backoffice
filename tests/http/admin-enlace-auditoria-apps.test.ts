@@ -125,6 +125,28 @@ describe('C-54 · W39–W40 enlazan cada cambio con su entrada de auditoría (UX
 		await expectAuditLink(session, databasePath, result, 'apps.settings.update');
 	});
 
+	it('activar el inicio de sesión por navegador vuelve con ?aviso=saved&auditoria=<id> y conserva las demás sobrescrituras', async () => {
+		const result = await postAdmin(
+			session,
+			`${PAGE}?/guardarLoginNavegador`,
+			'activo=true&camino=%2Fcallback&motivo=Activar+login+por+navegador&confirmado=true'
+		);
+
+		await expectAuditLink(session, databasePath, result, 'apps.settings.update');
+	});
+
+	it('un camino de retorno inválido responde 400 y no audita', async () => {
+		const before = auditCount(databasePath, 'apps.settings.update');
+		const result = await postAdmin(
+			session,
+			`${PAGE}?/guardarLoginNavegador`,
+			'activo=true&camino=http%3A%2F%2Fevil.example&motivo=Camino+invalido&confirmado=true'
+		);
+
+		expect(result.status).toBe(400);
+		expect(auditCount(databasePath, 'apps.settings.update')).toBe(before);
+	});
+
 	it('dar de alta una operación vuelve con ?aviso=saved&auditoria=<id> y audita el motivo recortado (C-57)', async () => {
 		const body = new URLSearchParams({
 			clave: 'c54-operacion',

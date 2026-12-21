@@ -150,8 +150,8 @@ describe('valores de settings (3.1)', () => {
 		expect(parseSettingValue('maintenance', { active: false, message: '' }).success).toBe(true);
 	});
 
-	it('define un esquema para las 51 claves de §9 (41 tras retirar `fx_usd_eur` en C-56, 3 límites por IP provisionales de T204, 3 de C-34 y C-36 y 4 de la voz de la spec 002)', () => {
-		expect(Object.keys(SETTING_SCHEMAS)).toHaveLength(51);
+	it('define un esquema para las 53 claves de §9 (41 tras retirar `fx_usd_eur` en C-56, 3 límites por IP provisionales de T204, 3 de C-34 y C-36, 4 de la voz de la spec 002 y 2 del login por navegador de la spec 003)', () => {
+		expect(Object.keys(SETTING_SCHEMAS)).toHaveLength(53);
 		expect(Object.keys(SETTING_SCHEMAS)).not.toContain('fx_usd_eur');
 	});
 });

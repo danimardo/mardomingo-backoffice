@@ -40,6 +40,20 @@ import {
 } from './service';
 
 export { blockAccount, seedDisposableDomains } from './service';
+import {
+	approveAuthorizationRequest,
+	authorizationOf,
+	denyAuthorizationRequest,
+	pendingDocumentsOf,
+	redeemAuthorization,
+	startAuthorization,
+	type ApproveResult,
+	type AuthorizationView,
+	type DenyResult,
+	type RedeemInput,
+	type StartResult
+} from './oauth';
+export type { ApproveResult, AuthorizationView, DenyResult, RedeemInput, StartResult };
 import { changePassword } from './password-change';
 import {
 	anonymizeUser,
@@ -81,8 +95,10 @@ import { denialOf, type Access, type SessionUser } from './guards';
 export {
 	AppLoginBody,
 	AppLoginResponse,
+	AuthorizeQuery,
 	PendingAcceptanceSchema,
-	ResendVerificationBody
+	ResendVerificationBody,
+	TokenRequestBody
 } from './contract';
 export { ACCOUNTS_LOG_EVENTS, type AccountsLogFields } from './events';
 export { normalizeEmail } from './domain/email';
@@ -179,6 +195,26 @@ export interface Accounts {
 	resetPassword(input: { readonly token: string; readonly password: string }): Promise<void>;
 	logout(headers: Headers): Promise<void>;
 	loginFromApp(input: AppLoginInput): Promise<AppLoginResult>;
+	/** `GET /autorizar`: crea la solicitud de autorización de una app de escritorio o la rechaza sin redirigir (spec 003). */
+	startAuthorization(input: {
+		readonly query: Readonly<Record<string, string>>;
+		readonly remoteIp: string | null;
+	}): StartResult;
+	/** La solicitud pendiente por el identificador de la URL, o `undefined` si no existe, caducó o ya se usó. */
+	authorizationOf(requestId: string): AuthorizationView | undefined;
+	/** Documentos legales que la cuenta aún debe aceptar para autorizar. */
+	pendingDocumentsOf(userId: string): ReturnType<typeof pendingDocumentsOf>;
+	/** «Permitir»: genera el código de 60 s y devuelve la URL de retorno. */
+	approveAuthorization(input: {
+		readonly requestId: string;
+		readonly userId: string;
+		readonly acceptedTerms: boolean;
+		readonly remoteIp: string | null;
+	}): ApproveResult;
+	/** «Cancelar»: la app recibe `error=access_denied`. */
+	denyAuthorization(requestId: string): DenyResult;
+	/** `POST /auth/token`: canje del código por la sesión de app. Todo fallo es `INVALID_GRANT`. */
+	redeemAuthorization(input: RedeemInput): AppLoginResult;
 	touchAppSession(input: {
 		readonly sessionId: string;
 		readonly userId: string;
@@ -289,6 +325,12 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		resetPassword: (input) => resetPassword(deps, input),
 		logout: (headers) => logout(deps, headers),
 		loginFromApp: (input) => loginFromApp(deps, input),
+		startAuthorization: (input) => startAuthorization(deps, input),
+		authorizationOf: (requestId) => authorizationOf(deps, requestId),
+		pendingDocumentsOf: (userId) => pendingDocumentsOf(deps, userId),
+		approveAuthorization: (input) => approveAuthorizationRequest(deps, input),
+		denyAuthorization: (requestId) => denyAuthorizationRequest(deps, requestId),
+		redeemAuthorization: (input) => redeemAuthorization(deps, input),
 		touchAppSession: (input) => {
 			touchAppSession(deps, input);
 		},

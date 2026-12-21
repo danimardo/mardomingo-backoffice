@@ -16,6 +16,7 @@ const MUTACIONES: readonly (readonly [string, string])[] = [
 	['/admin/apps', 'crearApp'],
 	['/admin/apps/secretario', 'guardarMantenimiento'],
 	['/admin/apps/secretario', 'guardarSobrescrituras'],
+	['/admin/apps/secretario', 'guardarLoginNavegador'],
 	['/admin/apps/secretario/operaciones/improve', 'activar'],
 	['/admin/apps/secretario/operaciones/improve', 'guardarPlantilla'],
 	['/admin/apps/secretario/operaciones/improve', 'guardarOperacion'],

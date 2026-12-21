@@ -257,6 +257,39 @@
 	{/if}
 </section>
 
+<section aria-labelledby="login-navegador">
+	<h2 id="login-navegador">{m.admin_apps_browser_login_heading()}</h2>
+	<p>{m.admin_apps_browser_login_intro()}</p>
+	<form method="POST" action="?/guardarLoginNavegador">
+		<Checkbox
+			id="activo-login-navegador"
+			name="activo"
+			value="true"
+			checked={data.browserLogin.enabled}>{m.admin_apps_browser_login_enabled()}</Checkbox
+		>
+		<TextField
+			id="camino-login-navegador"
+			name="camino"
+			label={m.admin_apps_browser_login_path()}
+			hint={m.admin_apps_browser_login_path_hint()}
+			value={data.browserLogin.redirectPath}
+			error={errors.camino ?? ''}
+		/>
+		<TextField
+			id="motivo-login-navegador"
+			name="motivo"
+			label={m.admin_apps_reason()}
+			required
+			maxlength={REASON_MAX_LENGTH}
+			{...reasonFieldOf(form, 'guardarLoginNavegador')}
+		/>
+		<Checkbox id="confirmado-login-navegador" name="confirmado" value="true"
+			>{m.admin_apps_confirm()}</Checkbox
+		>
+		<p><Button type="submit" variant="primary">{m.admin_apps_browser_login_save()}</Button></p>
+	</form>
+</section>
+
 <section aria-labelledby="sobrescrituras">
 	<h2 id="sobrescrituras">{m.admin_apps_overrides_heading()}</h2>
 	<p>{m.admin_apps_overrides_intro()}</p>
