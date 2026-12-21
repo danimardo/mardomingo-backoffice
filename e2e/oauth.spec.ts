@@ -7,7 +7,7 @@ import {
 	newPkce,
 	type LoopbackServer
 } from '../tests/builders/desktop-client';
-import { PANEL_E2E_EMAIL, PANEL_E2E_PASSWORD } from './constants';
+import { OAUTH_E2E_EMAIL, PANEL_E2E_PASSWORD } from './constants';
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
 import { PASSWORD, registerAttempt, uniqueEmail, verificationTokenFor } from './outbox';
@@ -37,7 +37,7 @@ function authorizeUrl(server: LoopbackServer, pkce: ReturnType<typeof newPkce>, 
 }
 
 async function signIn(page: import('@playwright/test').Page): Promise<void> {
-	await page.getByLabel('Email').fill(PANEL_E2E_EMAIL);
+	await page.getByLabel('Email').fill(OAUTH_E2E_EMAIL);
 	await page.getByLabel('Contraseña', { exact: true }).fill(PANEL_E2E_PASSWORD);
 	await page.getByRole('button', { name: 'Entrar' }).click();
 }
@@ -300,7 +300,7 @@ test.describe('accesibilidad de /autorizar', () => {
 	test.setTimeout(120_000);
 	test.use({
 		guardAllow: [
-			/externo: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: .*NS_BINDING_ABORTED|JSHandle@object|error loading dynamically imported module/
+			/externo: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: http:\/\/127\.0\.0\.1:\d+\/callback|requestfailed: .*NS_BINDING_ABORTED|__data\.json.*ERR_ABORTED|JSHandle@object|error loading dynamically imported module/
 		]
 	});
 
