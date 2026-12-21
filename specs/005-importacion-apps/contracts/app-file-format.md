@@ -6,7 +6,7 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 
 - Un único objeto JSON, UTF-8, `strictObject`: **cualquier clave desconocida se rechaza** (IM-FR-06).
 - Claves en `snake_case`, como las columnas JSON existentes. Excepción heredada: dentro de `speech_config` las claves siguen en `camelCase` (`maxSpeakers`, `maxTurnsPerRequest`, …), como hoy.
-- Importes: enteros no negativos en las unidades del sistema (`max_cost_micro` en µc, `margin_ppm` en ppm, `estimated_max_cost_micro_usd` en µUSD). Nunca decimales.
+- Importes: enteros no negativos en las unidades del sistema (`max_cost_micro` en µc, `margin_ppm` en ppm, `estimated_max_cost_micro_usd` en µUSD). Nunca decimales. **1 crédito = 1 000 000 µc** (0,5 créditos = 500 000).
 - Tamaño máximo: ajuste `app_import_max_kb`; operaciones máximas: `app_import_max_operations`.
 - `format_version` obligatorio; la versión 1 es la única admitida hoy. Cualquier otra se rechaza indicando las admitidas.
 - Opcional `"$schema"` (cadena) para que los editores validen; se ignora al importar.
@@ -77,6 +77,7 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 ## Qué decide el fichero y qué decide el administrador
 
 - **El fichero decide**: identidad, forma de las operaciones (tipo, límites, capacidades, tiempos) y esquema de sincronización.
+- **Los modelos de `transcription_config`** (`primary.model` y `backup.model`) también son propuestas: la vista previa los muestra editables y se validan contra los modelos conocidos igual que `proposal.model`. El `provider` de `speech_config` es un valor cerrado (`gemini` | `openai`) que se muestra en la vista previa.
 - **El administrador decide, al confirmar**: `model`, `fallback_models`, `max_cost_micro`, `margin_ppm`, `estimated_max_cost_micro_usd` de cada operación nueva y si queda **activa**. `proposal` solo precarga la vista previa.
 - Una operación **sin** `proposal.max_cost_micro` no puede confirmarse hasta que el administrador fije un tope (la columna lo exige > 0).
 - Una operación **activa** exige modelo (o ser `transcription` con su configuración).

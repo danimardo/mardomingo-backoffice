@@ -32,7 +32,8 @@ El programador de una app nueva (o su agente de IA) lee la guía, genera un fich
 2. **Given** la vista previa, **When** el administrador cambia el tope de una operación y confirma, **Then** la operación se crea con el tope que él puso y no con el del fichero.
 3. **Given** la vista previa, **When** confirma sin marcar ninguna casilla, **Then** la app y todas sus operaciones se crean inactivas.
 4. **Given** una operación marcada como activa y sin modelo asignado, **When** intenta confirmar, **Then** se le impide y se le indica que una operación activa necesita modelo.
-5. **Given** una importación confirmada, **When** se consulta el registro de auditoría, **Then** hay una entrada con quién importó, cuándo, la app y las operaciones creadas, y sin el contenido del fichero.
+5. **Given** una importación confirmada, **When** se consulta el registro de auditoría, **Then** hay una entrada con quién importó, cuándo, el motivo, la app y las operaciones creadas, y sin el contenido del fichero.
+6. **Given** la vista previa, **When** el administrador intenta confirmar sin motivo o con un motivo de más de 500 caracteres, **Then** se le impide y no se crea nada.
 
 ---
 
@@ -129,7 +130,7 @@ Un fichero mal formado, con campos desconocidos, con valores fuera de rango o co
 - **IM-FR-01**: El sistema MUST definir un formato de fichero JSON de aplicación con un número de versión del formato, la identidad de la app, la lista de operaciones y el esquema de sincronización.
 - **IM-FR-02**: La identidad MUST incluir `slug`, nombre, descripción, tipos de cliente, orígenes permitidos, enlaces, versión mínima y recomendada de la app y correo de soporte, con las mismas reglas de validez que hoy tiene el panel.
 - **IM-FR-03**: Cada operación MUST incluir clave, nombre, tipo (`chat`, `transcription`, `image` o `speech`), modo (`libre` o `plantilla`), temperatura, tokens de salida, límites de entrada, tiempo máximo, capacidades y grupo, con las reglas de validez que hoy tiene el panel.
-- **IM-FR-04**: Cada operación MAY incluir **propuestas** de modelo, modelos de respaldo, tope de coste y margen; son sugerencias que el administrador revisa, no valores definitivos.
+- **IM-FR-04**: Cada operación MAY incluir **propuestas** de modelo, modelos de respaldo, tope de coste y margen; son sugerencias que el administrador revisa, no valores definitivos. Los modelos de una configuración de transcripción (principal y de respaldo) son también propuestas: el fichero los trae, pero el administrador los ve, los edita y los aprueba como cualquier otro modelo, y se validan contra los modelos conocidos.
 - **IM-FR-05**: El esquema de sincronización MUST admitir categorías con las estrategias `items`, `block` y `keyed`, con las mismas reglas que hoy.
 - **IM-FR-06**: El formato MUST rechazar cualquier campo desconocido (validación estricta). Los ajustes por app, los valores predeterminados de sincronización, los anuncios y los textos legales MUST quedar fuera del formato.
 - **IM-FR-07**: El sistema MUST publicar una guía en Markdown, escrita para que un agente de IA genere el fichero, con ejemplos completos (incluido el de Secretario), qué campos son obligatorios, qué decide el administrador y los errores típicos.
@@ -162,6 +163,8 @@ Un fichero mal formado, con campos desconocidos, con valores fuera de rango o co
 - **IM-FR-25**: Cada importación confirmada MUST registrarse en el registro de auditoría con la persona administradora, la fecha, la app y la lista de operaciones creadas, sin guardar el fichero entero ni valores sensibles.
 - **IM-FR-26**: Una importación abandonada o rechazada MUST NOT crear nada ni escribir en la auditoría de cambios; los rechazos se registran como evento de diagnóstico sin contenido del fichero.
 - **IM-FR-27**: El fichero subido MUST tratarse como dato transitorio: no se guarda en disco ni en base de datos más allá de la petición, salvo el estado mínimo necesario para pasar de la vista previa a la confirmación, que caduca.
+
+- **IM-FR-31**: Toda importación MUST exigir un **motivo** escrito por el administrador (de 1 a 500 caracteres, como en el resto de acciones administrativas) y registrarlo en la auditoría.
 
 **Interfaz y calidad**
 
