@@ -63,7 +63,7 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 
 			"proposal": {
 				// opcional: SOLO propuestas, las decide el administrador
-				"model": "google/gemini-3-flash",
+				"model": "<id-del-catalogo>",
 				"fallback_models": [],
 				"max_cost_micro": 500000, // tope de coste por operación (0,5 créditos)
 				"margin_ppm": null, // opcional, ≥ 1.000.000
