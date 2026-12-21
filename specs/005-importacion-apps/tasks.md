@@ -31,7 +31,7 @@ description: 'Lista de tareas de la funcionalidad 005: importación y exportaci�
 ## Phase 1: Setup
 
 - [ ] T001 Preparar el worktree: `pnpm install --frozen-lockfile` en `Z:\mardomingo-backoffice-005`; ejecutar en serie `pnpm check`, `pnpm lint:changed`, `pnpm verify:catalog` y `pnpm test:related src/lib/server/features/apps`; anotar tiempos y fallos previos en `research.md` (nueva sección «Línea base»).
-- [ ] T002 [P] T-UNIT Prueba primero y ajustes nuevos en `src/lib/server/features/apps/json-schemas.ts` (`SETTING_SCHEMAS`), `defaults.ts` (`DEFAULT_SETTINGS`) y el _seed_ de `settings`: `app_import_max_kb` (entero > 0, 256), `app_import_max_operations` (entero > 0, 50), `app_import_max_operation_cost_micro` (entero > 0, valor por defecto pendiente: medir el mayor tope aprobado en `defaults.ts`, proponer el doble y **confirmarlo con el propietario antes de fijarlo**) y `app_import_max_margin_ppm` (entero ≥ 1 000 000, 5 000 000); comprobar que aparecen en el panel de ajustes y en `Historias.md` §9 (T039).
+- [ ] T002 [P] T-UNIT Prueba primero y ajustes nuevos en `src/lib/server/features/apps/json-schemas.ts` (`SETTING_SCHEMAS`), `defaults.ts` (`DEFAULT_SETTINGS`) y el _seed_ de `settings`: `app_import_max_kb` (entero > 0, 256), `app_import_max_operations` (entero > 0, 50), `app_import_max_operation_cost_micro` (entero > 0, 250 000 000 µc = 250 créditos, decidido por el propietario el 2026-12-21) y `app_import_max_margin_ppm` (entero ≥ 1 000 000, 4 000 000, decidido el 2026-12-21); comprobar que aparecen en el panel de ajustes y en `Historias.md` §9 (T039).
 - [ ] T003 [P] T-ARCH Eventos nuevos en `src/lib/server/features/apps/events.ts`: `apps.import.previewed`, `apps.import.rejected`, `apps.import.confirmed`, `apps.export.downloaded` con los campos de `data-model.md`; `tests/architecture/log-events.test.ts` debe seguir pasando y un test comprueba que ningún evento admite campos de contenido.
 - [ ] T004 Refactor mecánico sin cambio de comportamiento (`research.md` D-02): en `src/lib/server/features/apps/service.ts`, extraer de `createApp` y de `createOperation` su núcleo de validación e inserción que recibe `tx` (p. ej. `insertAppWithin(tx, …)` y `insertOperationWithin(tx, …)`), y hacer que ambas funciones lo llamen dentro de su `immediateTransaction` y su auditoría actuales. Antes y después: `pnpm test:related src/lib/server/features/apps` en verde (`apps.int.test.ts`, `slug.int.test.ts`, `create-operation-reason.int.test.ts`, `operation-settings.int.test.ts`).
 
@@ -126,7 +126,7 @@ description: 'Lista de tareas de la funcionalidad 005: importación y exportaci�
 - [ ] T041 `pnpm test:trace` (cada `CA` de BE-FR-101..104 con test) y corregir lo que falte.
 - [ ] T042 `pnpm validate` completo (`check`, `lint`, `test:coverage`, `build`, `test:e2e`) en serie, anotando tiempos; resolver cada fallo sin rebajar umbrales; `pnpm test:e2e:cross-browser` para la pantalla nueva.
 - [ ] T043 Actualizar `docs/operaciones/lexvox-configuracion.md` o crear `docs/operaciones/alta-de-apps.md` con el procedimiento de alta por fichero (cuándo usarlo, qué revisar en la vista previa, cómo exportar para ejemplo), y enlazarlo desde `CLAUDE.md` solo si el propietario lo autoriza (el fichero es suyo de instrucciones).
-- [ ] T044 Informe final al propietario: qué se hizo, qué no y qué queda verificado; comprobaciones de UX como comprobado / pendiente / no verificable / no aplica; **decisiones que quedaron por confirmar** (D-05 modelos «aprobados», D-07 valores por defecto de los topes) y la limitación de la v1 (sin modo plantilla).
+- [ ] T044 Informe final al propietario: qué se hizo, qué no y qué queda verificado; comprobaciones de UX como comprobado / pendiente / no verificable / no aplica; las decisiones del propietario aplicadas (D-05, D-07) y la limitación de la v1 (sin modo plantilla).
 
 ---
 
@@ -150,4 +150,4 @@ description: 'Lista de tareas de la funcionalidad 005: importación y exportaci�
 
 - **MVP**: Phase 1 + 2 + US1 (alta de una app nueva) + US2 (añadir a una existente, que es el caso de Secretario).
 - Entrega incremental por checkpoint; cada historia cierra con su comprobación y, con autorización, su commit.
-- Si un punto a confirmar (D-05, D-07) sigue abierto al llegar a T002 o T012, se detiene y se pregunta; no se inventan valores de dinero.
+- Los puntos D-05 (modelos) y D-07 (topes) quedaron decididos el 2026-12-21; cualquier valor de dinero nuevo que aparezca se pregunta, no se inventa.

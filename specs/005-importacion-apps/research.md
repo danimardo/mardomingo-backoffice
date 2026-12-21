@@ -27,11 +27,11 @@ Sin `NEEDS CLARIFICATION` en el contexto técnico. Decisiones con la evidencia d
 - **Decisión**: formulario `multipart/form-data` con `<input type="file" accept=".json,application/json">` y, como alternativa accesible, un `<textarea>` para pegar el JSON. Se lee `File.text()` en la acción, tras comprobar `size` contra el límite **antes** de leer.
 - **Razón**: sin JavaScript; el área de texto sirve cuando el fichero llega por chat o correo.
 
-## D-05 · «Lista de modelos aprobados» (punto a confirmar)
+## D-05 · «Lista de modelos aprobados» (decidido por el propietario)
 
 - **Hallazgo**: no existe una lista de «modelos aprobados» como concepto de ejecución. Los modelos aprobados de Secretario son datos de `defaults.ts` (`approvedOperationOf`, aprobados el 2026-10-11); el catálogo de modelos conocidos con su precio vive en `ai` (`modelPricesOf`, caché de precios). `apps` no puede importar `ai` (`ARCHITECTURE.md` §3).
 - **Decisión de partida**: «aprobado» = «presente en el catálogo de modelos conocidos de `ai`». La ruta lo calcula y lo pasa al servicio como `knownModels: ReadonlySet<string>`. Un modelo desconocido bloquea la confirmación y el administrador debe elegir uno conocido o dejarlo sin asignar.
-- **A confirmar con el propietario**: si prefiere una lista aprobada explícita y editable (más estricta) en lugar del catálogo. Hasta entonces, rige el catálogo.
+- **Decidido por el propietario (2026-12-21)**: rige el catálogo de modelos conocidos y la vista previa donde él aprueba; sin lista aprobada nueva.
 - **Riesgo**: si la caché de precios está vacía, ningún modelo sería válido. **Mitigación**: tarea de verificación (el catálogo se siembra con el seed; test de integración con catálogo vacío = error claro, no aceptación ciega).
 
 ## D-06 · Concurrencia
@@ -39,11 +39,11 @@ Sin `NEEDS CLARIFICATION` en el contexto técnico. Decisiones con la evidencia d
 - **Decisión**: `importApp` usa `immediateTransaction` (bloqueo de escritura de SQLite), relee dentro de la transacción qué claves existen y trata una clave que apareció entre la vista previa y la confirmación como «ya existe» (no duplica). El índice único `app_operations_app_key_unique` es la red de seguridad: una violación se convierte en el mismo resultado.
 - **Razón**: IM-FR-17 y los casos límite de la spec. Una segunda confirmación idéntica no añade nada y lo informa.
 
-## D-07 · Ajustes del importador y topes (punto a confirmar)
+## D-07 · Ajustes del importador y topes (decidido por el propietario)
 
 - **Hallazgo**: no hay hoy un ajuste de «tope máximo de coste por operación» ni de «margen máximo». Existen `max_text_chars`, `max_audio_mb`, etc. (todo en `SETTING_SCHEMAS`).
 - **Decisión de partida**: añadir cuatro ajustes con valor por defecto sembrado, editables en el panel como los demás: `app_import_max_kb` (256), `app_import_max_operations` (50), `app_import_max_operation_cost_micro` (máximo del tope de coste propuesto o aprobado) y `app_import_max_margin_ppm` (margen máximo; el mínimo ya es 1 000 000 ppm por la restricción de la tabla).
-- **Valores por defecto de los topes**: pendientes de fijar con el propietario. Propuesta: el tope de coste máximo como el doble del mayor tope aprobado de `defaults.ts` (se mide en la primera tarea de ajustes) y el margen máximo, 5 000 000 ppm. Se anotan en `Historias.md` §9 al fijarlos.
+- **Valores por defecto de los topes — decididos por el propietario (2026-12-21)**: tope de coste máximo de 250 créditos (250 000 000 µc; el mayor tope aprobado hoy es 200 créditos, el de la imagen de Secretario) y margen máximo de 4 000 000 ppm (el doble del margen global). Se anotan en `Historias.md` §9.
 - **Razón**: constitución VIII (todo configurable sin redesplegar) e IM-FR-13/19.
 
 ## D-08 · Diferencias (qué cuenta como «ya existe»)
@@ -81,5 +81,5 @@ Sin `NEEDS CLARIFICATION` en el contexto técnico. Decisiones con la evidencia d
 | Un fichero malicioso o enorme sobrecarga el servidor              | Comprobar `size` antes de leer; límite configurable; `JSON.parse` con tamaño acotado; máximo de operaciones                                                                  |
 | El administrador no ve el dinero que aprueba                      | La vista previa muestra modelo, respaldos, tope y margen por operación y los obliga a revisarse; el servidor ignora cualquier valor de dinero que no venga de ese formulario |
 | El esquema JSON se desfasa de la validación real                  | Se genera de Zod; test de instantánea y de coherencia (IM-FR-30)                                                                                                             |
-| Modelo «aprobado» ambiguo                                         | D-05: catálogo de `ai` por parámetro, a confirmar con el propietario                                                                                                         |
+| Modelo «aprobado» ambiguo                                         | D-05: catálogo de `ai` por parámetro (decidido)                                                                                                                              |
 | Conflictos con la rama 004 en `Historias.md` y `messages/es.json` | D-12: documentados; resolver al fusionar                                                                                                                                     |

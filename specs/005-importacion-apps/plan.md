@@ -47,7 +47,7 @@ _GATE: pasa antes de la Fase 0 y se revalida tras el diseño (Fase 1)._
 | XI. Registro sin contenido         | **Cumple.** Eventos con `appSlug`, número de operaciones y `reason` de rechazo; nunca el fichero ni sus textos. Prueba específica.                                                                                                                                                                                                |
 | XII. Validación en las fronteras   | **Cumple.** Esquema Zod `strictObject` del fichero reutilizando los esquemas de columnas JSON ya existentes (`ClientTypes`, `AppLinks`, `SyncSchema`, `Capabilities`, `OperationLimits`).                                                                                                                                         |
 
-Resultado: sin violaciones. Revalidado tras la Fase 1: sin cambios. Riesgos abiertos: validación de modelos «aprobados» (D-05) y valores por defecto de los topes (D-07), ambos a confirmar con el propietario.
+Resultado: sin violaciones. Revalidado tras la Fase 1: sin cambios. Decisiones del propietario del 2026-12-21: solo modo libre en la v1, modelos del catálogo conocido y topes por defecto de 250 créditos y 4 000 000 ppm.
 
 ## Architecture Check
 

@@ -45,4 +45,4 @@ cmp Historias.md F:\Apps\secretario2\docs\v4-backend-spec.md
 
 ## 4. Informe final
 
-Qué se hizo, qué no, qué queda verificado y las comprobaciones de UX como comprobado / pendiente / no verificable / no aplica. Dejar constancia de los dos puntos a confirmar con el propietario (D-05 modelos «aprobados» y D-07 valores por defecto de los topes) y de la limitación de la v1 (sin modo plantilla).
+Qué se hizo, qué no, qué queda verificado y las comprobaciones de UX como comprobado / pendiente / no verificable / no aplica. Dejar constancia de las decisiones del propietario aplicadas (D-05 modelos del catálogo conocido y D-07 topes de 250 créditos y 4 000 000 ppm) y de la limitación de la v1 (sin modo plantilla).

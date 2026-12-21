@@ -14,12 +14,12 @@ Nunca se hace UPDATE ni DELETE sobre filas existentes de `apps` o `app_operation
 
 ## Ajustes nuevos (`settings`, dueña: `apps`; `SETTING_SCHEMAS` y valor sembrado)
 
-| Clave                                 | Tipo                     | Por defecto                                                                                 | Significado                                                    |
-| ------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `app_import_max_kb`                   | entero > 0               | 256                                                                                         | Tamaño máximo del fichero (KB)                                 |
-| `app_import_max_operations`           | entero > 0               | 50                                                                                          | Operaciones máximas por fichero                                |
-| `app_import_max_operation_cost_micro` | entero > 0 (µc)          | _a fijar con el propietario_ (propuesta: el doble del mayor tope aprobado de `defaults.ts`) | Máximo del tope de coste de una operación propuesto o aprobado |
-| `app_import_max_margin_ppm`           | entero ≥ 1 000 000 (ppm) | 5 000 000                                                                                   | Margen máximo de una operación                                 |
+| Clave                                 | Tipo                     | Por defecto                                                                                                        | Significado                                                    |
+| ------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `app_import_max_kb`                   | entero > 0               | 256                                                                                                                | Tamaño máximo del fichero (KB)                                 |
+| `app_import_max_operations`           | entero > 0               | 50                                                                                                                 | Operaciones máximas por fichero                                |
+| `app_import_max_operation_cost_micro` | entero > 0 (µc)          | 250 000 000 (250 créditos; decidido 2026-12-21: cubre el mayor tope aprobado, 200 créditos, con un 25 % de margen) | Máximo del tope de coste de una operación propuesto o aprobado |
+| `app_import_max_margin_ppm`           | entero ≥ 1 000 000 (ppm) | 4 000 000 (decidido el 2026-12-21: el doble del margen global de 2 000 000 ppm)                                    | Margen máximo de una operación                                 |
 
 Se editan en el panel como el resto de ajustes y se documentan en `Historias.md` §9.
 
