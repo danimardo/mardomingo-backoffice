@@ -53,6 +53,14 @@ describe('checkSpeechInput', () => {
 		});
 	});
 
+	it('sin turnos → VALIDATION_ERROR en turns', () => {
+		expect(checkSpeechInput({ capabilities: DUO, body: body({ turns: [] }) })).toEqual({
+			ok: false,
+			code: 'VALIDATION_ERROR',
+			details: { field: 'turns' }
+		});
+	});
+
 	it('texto en blanco → VALIDATION_ERROR en turns', () => {
 		const result = checkSpeechInput({
 			capabilities: DUO,

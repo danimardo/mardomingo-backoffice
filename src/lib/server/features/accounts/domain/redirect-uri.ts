@@ -23,12 +23,10 @@ export function parseLoopbackRedirect(value: string, allowedPath: string): Loopb
 	if (!allowedPath.startsWith('/')) return null;
 	const match = LOOPBACK.exec(value);
 	if (match === null) return null;
-	const [, host, portText, path] = match;
-	if (host === undefined || portText === undefined || path === undefined) return null;
-	const port = Number(portText);
+	const port = Number(match[2]);
 	if (port < MIN_PORT || port > MAX_PORT) return null;
-	if (path !== allowedPath) return null;
-	return { uri: value, host: host === '[::1]' ? '[::1]' : '127.0.0.1', port };
+	if (match[3] !== allowedPath) return null;
+	return { uri: value, host: match[1] === '[::1]' ? '[::1]' : '127.0.0.1', port };
 }
 
 /** URL a la que vuelve el navegador: el retorno validado más los parámetros dados (ya seguros para una consulta). */
