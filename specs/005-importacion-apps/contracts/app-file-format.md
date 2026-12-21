@@ -48,7 +48,7 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 	"operations": [
 		// 0 a app_import_max_operations
 		{
-			"key": "describe_prompt", // obligatorio; ^[a-z][a-z0-9_]*$; único en el fichero
+			"key": "describe_prompt", // obligatorio; ^[a-z][a-z0-9_-]*$, máx. 64 (como en la API); único en el fichero
 			"name": "Descripción de un prompt",
 			"kind": "chat", // chat | transcription | image | speech
 			"mode": "libre", // v1: solo "libre" (ver «Modo plantilla»)

@@ -83,3 +83,7 @@ Sin `NEEDS CLARIFICATION` en el contexto técnico. Decisiones con la evidencia d
 | El esquema JSON se desfasa de la validación real                  | Se genera de Zod; test de instantánea y de coherencia (IM-FR-30)                                                                                                             |
 | Modelo «aprobado» ambiguo                                         | D-05: catálogo de `ai` por parámetro (decidido)                                                                                                                              |
 | Conflictos con la rama 004 en `Historias.md` y `messages/es.json` | D-12: documentados; resolver al fusionar                                                                                                                                     |
+
+## Línea base del worktree (2026-12-21)
+
+Medida en `Z:\mardomingo-backoffice-005` sobre `main` (`ec3b275`) con las especificaciones de la 005 añadidas, Windows, en serie: `pnpm install --frozen-lockfile` 138 s; `pnpm verify:catalog` 2 s (11 componentes promovidos); `vitest` de `features/apps` 33 s en verde; `pnpm check` 64 s con 0 errores y 0 avisos. La primera ejecución de `pnpm check` en un worktree nuevo da 104 errores porque Paraglide aún no ha generado sus mensajes; tras ejecutar los tests (que los generan) pasa limpio.
