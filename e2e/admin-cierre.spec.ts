@@ -11,6 +11,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { ensureAdminAccount, loginAsAdmin } from './admin-account';
 import { E2E_ADMIN_EMAIL } from './constants';
 import { expect, test } from './fixtures';
+import { checkAccessibility } from './fixtures/axe';
 import { PASSWORD } from './outbox';
 
 test.describe.configure({ mode: 'serial' });
@@ -191,7 +192,7 @@ test('@BE-FR-27 reembolsar una compra recién pagada: la vista previa no cambia 
 	browser,
 	page,
 	baseURL
-}) => {
+}, testInfo) => {
 	// Compra, login y reembolso en una sola prueba: supera los 30 s por defecto (compra en el simulador y dos inicios de sesión).
 	test.setTimeout(120_000);
 	// Compra nueva con la cuenta de usuario del E2E (el mismo flujo de la matriz de compra): su bolsa está sin gastar, así que
@@ -234,6 +235,13 @@ test('@BE-FR-27 reembolsar una compra recién pagada: la vista previa no cambia 
 	await loginAsAdmin(page);
 	await page.goto(`/admin/usuarios/${userId}/pagos/${id}/reembolso`);
 	await page.waitForLoadState('networkidle');
+	// 004 (T067): campos en tarjeta, enlace a la cuenta y sin violaciones en los dos temas (necesita una compra pagada).
+	await expect(page.getByRole('link', { name: 'Cuenta', exact: true }).first()).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Reembolsar', exact: true })).toBeVisible();
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await checkAccessibility(page, testInfo);
+	}
 	await page.locator('#creditos').fill(String(credits / 1_000_000));
 	await page.locator('#motivo').fill('Reembolso de prueba E2E');
 	await page.getByRole('button', { name: 'Ver vista previa' }).click();

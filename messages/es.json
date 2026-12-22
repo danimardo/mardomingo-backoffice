@@ -794,6 +794,8 @@
 	"admin_economy_micro_usd_hint": "Dejar vacío para quitar el precio manual",
 	"admin_economy_price_save": "Guardar precio manual",
 	"admin_operation_title": "Operación de IA",
+	"admin_operation_app": "Aplicación",
+	"admin_operation_back": "Volver a la aplicación",
 	"admin_operation_no_model": "Sin modelo",
 	"admin_operation_error": "No se ha activado la operación. Revisa el motivo y la confirmación.",
 	"admin_operation_status": "Estado",

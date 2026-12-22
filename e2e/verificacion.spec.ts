@@ -3,6 +3,7 @@
 // Turnstile del global setup; el alta va por la acción del formulario con su Origin, como la haría el navegador.
 // Tras verificar, la cookie de sesión es HttpOnly y SameSite=Lax, y el panel no se guarda en caché (T111).
 import { expect, test } from './fixtures';
+import { checkAccessibility } from './fixtures/axe';
 import { PASSWORD, registerAttempt, uniqueEmail, verificationTokenFor } from './outbox';
 
 // Una petición de datos de SvelteKit (`__data.json`) puede quedar abortada al cerrar la página, una vez terminada la
@@ -14,7 +15,7 @@ test('@critical registro, verificación y bienvenida con el enlace del email', a
 	request,
 	baseURL,
 	browserName
-}) => {
+}, testInfo) => {
 	const email = uniqueEmail('persona');
 	const origin = new URL(baseURL ?? 'http://localhost:7390').origin;
 
@@ -24,6 +25,11 @@ test('@critical registro, verificación y bienvenida con el enlace del email', a
 	expect(body).not.toContain(PASSWORD);
 
 	await page.goto(`/verificar?token=${encodeURIComponent(verificationTokenFor(email))}`);
+	// 004 (T064): el paso de confirmación, sin violaciones en los dos temas.
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await checkAccessibility(page, testInfo);
+	}
 	await page.getByRole('button', { name: 'Confirmar mi email' }).click();
 	// El ratón se queda sobre el botón; tras la navegación, la precarga por hover de SvelteKit pediría datos de lo que quede
 	// debajo, y esa petición se cortaría al cerrar el test. Se aparta el ratón.

@@ -342,6 +342,9 @@ test.describe('accesibilidad de /autorizar', () => {
 			await page.goto(`/autorizar?${new URLSearchParams(params).toString()}`);
 			await signIn(page);
 			await expect(page.getByRole('button', { name: 'Permitir' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Cancelar' })).toBeVisible();
+			// 004 (T062): los permisos son una lista con viñetas, una por línea, no la fila de enlaces de la tarjeta de acceso.
+			await expect(page.locator('ul.grants')).toHaveCSS('display', 'block');
 			await checkAccessibility(page, testInfo);
 			// A 320 px no hay desplazamiento horizontal (WCAG 1.4.10).
 			await page.setViewportSize({ width: 320, height: 640 });

@@ -165,3 +165,14 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - E2E: `admin-contenido` y `apps-importar` juntos con 2 workers pueden fallar al registrar a la vez la cuenta administradora (carrera del propio arnés); con `--workers=1` pasan. No se ha tocado el arnés.
 - Medidas a 1440 px con las filas plegadas: Protecciones 1492 px (antes unos 4670); Economía 1888 px con tipo de cambio y precio manual lado a lado (antes unos 4328, medidos con 9 parámetros; ahora hay 13): SC-003 se cumple en las dos.
 - Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real y `ADMIN_NAV_STYLE = 'tabs'` en navegador (solo en test de componente). Las capturas de regresión visual no se han generado.
+
+## Notas de la tanda 7 (US5, pantallas sueltas, T062–T069, 2026-12-22)
+
+- Hecho: `/autorizar/[id]` con botones a ancho completo; resumen de compra en `Card` + `DetailList` con «Volver a tu cuenta» como acción primaria; ficha de operación, entrada de auditoría, reembolso y copia de predeterminados en tarjetas con `FormGrid`.
+- Corregido: desde la tanda 3, el estilo de enlaces secundarios de `AuthCard` (`ul` en fila y sin viñetas) afectaba también a las listas de permisos y documentos de `/autorizar/[id]`. Ahora solo se aplica a las listas sin clase.
+- T062: el botón primario sigue diciendo «Permitir» (no «Autorizar»): los textos actuales se conservan y «Autorizar» no está entre los textos nuevos aprobados; lo usan además los E2E de la spec 003.
+- **Bloqueo T063:** el formulario de nueva contraseña tiene un solo campo. El segundo («Repite la contraseña») exige añadir `passwordConfirm` a `ResetPasswordSchema`, y la spec es de solo presentación. `publicas/nueva.md` dice «conservar el actual» y lo da como sugerencia. Decide el propietario.
+- **Bloqueo T064:** `/verificar` redirige a `/panel/bienvenida` y `/email/confirmar` a `/panel/perfil` o `/login` (con `aviso=email_changed`). No hay estado de éxito que pintar en esas rutas sin cambiar las acciones del servidor. Sus pasos de confirmación y de error ya usan `AuthCard`.
+- Textos nuevos: `admin_operation_app` («Aplicación») y `admin_operation_back` («Volver a la aplicación»).
+- T068: la pantalla no tiene tabla (son grupos de casillas), así que no hay tabla-tarjeta que aplicar; los grupos van a dos columnas.
+- E2E añadidos o ampliados y **sin ejecutar**: `a11y`, `sesion`, `verificacion`, `oauth`, `ux-matrix-pago`, `admin-contenido` y `admin-cierre`. Sin comprobar tampoco: capturas, 320/390 px, zoom 200 % y preferencias del sistema en estas pantallas.
