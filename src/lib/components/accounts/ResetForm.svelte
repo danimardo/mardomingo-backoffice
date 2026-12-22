@@ -42,7 +42,7 @@
 			required
 			error={props.errors.email ?? ''}
 		/>
-		<Button type="submit" variant="primary" {busy}>
+		<Button type="submit" variant="primary" block {busy}>
 			{busy ? m.accounts_submit_busy() : m.accounts_reset_action()}
 		</Button>
 	</form>
@@ -60,7 +60,7 @@
 			})}
 			error={props.errors.password ?? ''}
 		/>
-		<Button type="submit" variant="primary" {busy}>
+		<Button type="submit" variant="primary" block {busy}>
 			{busy ? m.accounts_submit_busy() : m.accounts_newpass_action()}
 		</Button>
 	</form>

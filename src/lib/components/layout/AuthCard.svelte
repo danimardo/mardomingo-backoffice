@@ -20,7 +20,7 @@
 
 <style>
 	.card {
-		width: min(100%, 30rem);
+		width: min(100%, 27.5rem);
 		margin: 0 auto;
 		padding: var(--space-8);
 		background: var(--surface-solid-card);
@@ -64,9 +64,12 @@
 		margin: 0;
 	}
 
+	/* Enlaces secundarios en una fila que envuelve (login: «He olvidado…» a la izquierda y «Crear una cuenta» a la derecha). */
 	.card :global(ul) {
-		display: grid;
-		gap: var(--space-2);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
 		margin: var(--space-4) 0 0;
 		padding: 0;
 		list-style: none;

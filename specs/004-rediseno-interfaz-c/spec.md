@@ -184,7 +184,7 @@ Las pantallas que el diseñador no dibujó (detalle de operación de una app, de
 - **SC-005**: Las comprobaciones automáticas (tipos, estilo, tokens, catálogo, arquitectura, tests de componente, a11y y E2E de acceso) pasan; cualquier fallo existente antes del cambio se informa aparte.
 - **SC-006**: Sin JavaScript se puede iniciar sesión, filtrar un listado, cambiar un parámetro de Economía y plegar o desplegar una fila (salvo el captcha).
 - **SC-007**: No hay colores literales nuevos y todos los contrastes de texto y controles cumplen AA en claro y oscuro.
-- **SC-008**: Un campo corto (fecha, importe, código postal, país) ocupa como máximo el ancho de 3 columnas en escritorio, y el registro cabe sin desplazamiento vertical a 1440×900 (objetivo; si el captcha lo impide, se mide el valor real y se rebaja aquí, tarea T021).
+- **SC-008**: Un campo corto (fecha, importe, código postal, país) ocupa como máximo el ancho de 3 columnas en escritorio. El registro **no cabe** sin desplazamiento vertical a 1440×900: medido el 2026-12-22 con el nuevo aspecto, mide 1336 px de alto frente a 900 px de ventana (cabecera con relleno superior, cuatro casillas separadas por decisión del propietario y captcha). Objetivo rebajado al valor medido: no superar 1336 px a 1440×900 (tarea T021).
 - **SC-009**: El propietario recibe un informe final con las comprobaciones de UX marcadas como comprobado, pendiente, no verificable o no aplica.
 
 ## Assumptions

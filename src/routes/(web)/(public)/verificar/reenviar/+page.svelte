@@ -50,7 +50,7 @@
 				required
 				error={errors.email ?? ''}
 			/>
-			<Button type="submit" variant="primary" {busy}
+			<Button type="submit" variant="primary" block {busy}
 				>{busy ? m.accounts_submit_busy() : m.accounts_resend_action()}</Button
 			>
 		</form>

@@ -127,3 +127,10 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - **T011:** el ancho de `FormGrid` se declara con `data-span="2..12"` en el hijo directo (sin envoltorio por celda); sin atributo ocupa 12 columnas.
 - **T013:** `AuthCard` ya era una tarjeta opaca centrada con tokens; no se ha tocado.
 - `DataTable` lleva roles explícitos (`table`, `row`, `columnheader`, `cell`) con `svelte-ignore a11y_no_redundant_roles` para conservar la semántica al pasar a bloque en móvil.
+
+## Notas de la tanda 3 (US1, T016–T021, 2026-12-22)
+
+- `AuthCard` pasa a 27,5 rem y los enlaces secundarios van en una fila que envuelve; los botones de envío de acceso usan `block`. Login, registro, recuperar, verificar y reenviar heredan el cambio (no se rehízo su marcado).
+- SC-008: el registro mide 1336 px de alto a 1440×900 (no cabe sin desplazamiento); objetivo rebajado al valor medido en `spec.md`.
+- No hay ningún campo corto en las pantallas de acceso, así que «campo corto ≤ 3 columnas» (T020) no se puede comprobar ahí; se comprobará en perfil y administración con `FormGrid`.
+- Capturas orientativas a 1440 px, claro: login y registro revisados a ojo. Móvil, oscuro, zoom 200 % y preferencias del sistema: **pendientes**.

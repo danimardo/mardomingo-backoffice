@@ -206,7 +206,7 @@
 		></div>
 	{/if}
 
-	<Button type="submit" variant="primary" {busy}>
+	<Button type="submit" variant="primary" block {busy}>
 		{busy ? m.accounts_submit_busy() : m.accounts_register_submit()}
 	</Button>
 </form>
