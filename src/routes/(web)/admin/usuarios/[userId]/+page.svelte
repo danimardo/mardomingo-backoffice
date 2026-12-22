@@ -3,7 +3,16 @@
 	// destructiva se confirma con una casilla aparte y el motivo es obligatorio. Sin JavaScript funciona igual.
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
-	import { formatCredits } from '$lib/components/payments/format';
+	import { formatCredits, formatEuros } from '$lib/components/payments/format';
+	import { formatDate, formatDateTime } from '$lib/format/dates';
+	import {
+		bucketKindLabel,
+		bucketSourceLabel,
+		consumptionStatusLabel,
+		invoiceKindLabel,
+		movementTypeLabel,
+		paymentStatusLabel
+	} from '$lib/format/labels';
 	import { resolve } from '$app/paths';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
@@ -144,10 +153,10 @@
 				<ul>
 					{#each data.buckets as row, index (index)}
 						<li>
-							{row.kind} · {row.source} · {formatCredits(row.remainingMicro)} / {formatCredits(
-								row.initialMicro
-							)}{row.expiresAt
-								? ` · ${m.admin_account_bucket_expires()} ${row.expiresAt}`
+							{bucketKindLabel(row.kind)} · {bucketSourceLabel(row.source)} · {formatCredits(
+								row.remainingMicro
+							)} / {formatCredits(row.initialMicro)}{row.expiresAt
+								? ` · ${m.admin_account_bucket_expires()} ${formatDate(row.expiresAt)}`
 								: ''}{row.simulated ? ` · ${m.admin_account_payment_simulated()}` : ''}
 						</li>
 					{/each}
@@ -166,7 +175,9 @@
 				<ul>
 					{#each data.invoices as row (row.id)}
 						<li>
-							{row.number} · {row.kind} · {row.issuedAt} · {(row.amountEurCents / 100).toFixed(2)} €
+							{row.number} · {invoiceKindLabel(row.kind)} · {formatDate(row.issuedAt)} · {formatEuros(
+								row.amountEurCents
+							)}
 						</li>
 					{/each}
 				</ul>
@@ -189,9 +200,9 @@
 				<ul>
 					{#each data.payments as row (row.id)}
 						<li>
-							{row.createdAt} · {row.status} · {(row.amountEurCents / 100).toFixed(2)} €{row.simulated
-								? ` · ${m.admin_account_payment_simulated()}`
-								: ''}
+							{formatDateTime(row.createdAt)} · {paymentStatusLabel(row.status)} · {formatEuros(
+								row.amountEurCents
+							)}{row.simulated ? ` · ${m.admin_account_payment_simulated()}` : ''}
 						</li>
 					{/each}
 				</ul>
@@ -209,9 +220,9 @@
 				<ul>
 					{#each data.consumption as row, index (index)}
 						<li>
-							{row.createdAt} · {row.appId} · {row.operation} · {row.status} · {formatCredits(
-								row.chargedMicro
-							)}
+							{formatDateTime(row.createdAt)} · {row.appId} · {row.operation} · {consumptionStatusLabel(
+								row.status
+							)} · {formatCredits(row.chargedMicro)}
 						</li>
 					{/each}
 				</ul>
@@ -229,7 +240,7 @@
 				<ul>
 					{#each data.movements as row, index (index)}
 						<li>
-							{new Date(row.createdAt).toLocaleString('es-ES')} · {row.type} · {formatCredits(
+							{formatDateTime(row.createdAt)} · {movementTypeLabel(row.type)} · {formatCredits(
 								row.amountMicro
 							)}
 						</li>

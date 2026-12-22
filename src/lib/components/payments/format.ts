@@ -1,6 +1,10 @@
 import { formatCredits as formatCreditsMicro } from '$lib/format/credits';
 // Formato de cifras en español: euros con coma decimal y créditos con la regla de BE-FR-22 (UX-05).
-const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+const euros = new Intl.NumberFormat('es-ES', {
+	style: 'currency',
+	currency: 'EUR',
+	useGrouping: 'always'
+});
 
 export function formatEuros(cents: number): string {
 	return euros.format(cents / 100);

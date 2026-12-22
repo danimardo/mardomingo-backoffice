@@ -38,7 +38,7 @@ test('@critical registro, verificación y bienvenida con el enlace del email', a
 	// `apps.post_verify_text` (L04/L05) y entonces se añade su comprobación.
 	// La bienvenida: 1.000 créditos gratuitos (1 €), con su día de caducidad.
 	await expect(
-		page.getByText(/Te hemos concedido 1000 créditos gratuitos\. Caducan el /)
+		page.getByText(/Te hemos concedido 1\.000 créditos gratuitos\. Caducan el /)
 	).toBeVisible();
 	// La página puede tener una carga de datos en vuelo: se espera antes de terminar, para no cortarla al cerrar el test.
 	await page.waitForLoadState('networkidle');

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
+	import { invoiceKindLabel } from '$lib/format/labels';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
@@ -17,21 +18,10 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	function kindLabel(kind: string): string {
-		switch (kind) {
-			case 'full':
-				return m.invoices_kind_full();
-			case 'corrective':
-				return m.invoices_kind_corrective();
-			default:
-				return m.invoices_kind_simplified();
-		}
-	}
-
 	const rows = $derived(
 		data.invoices.map((invoice) => [
 			invoice.date,
-			kindLabel(invoice.kind),
+			invoiceKindLabel(invoice.kind),
 			invoice.number,
 			formatEuros(invoice.amountEurCents)
 		])

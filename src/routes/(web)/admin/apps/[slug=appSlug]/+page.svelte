@@ -152,7 +152,7 @@
 			</div>
 			<div data-span="4" data-align="end">
 				<Checkbox id="confirmado-datos" name="confirmado" value="true"
-					>{m.admin_apps_confirm()}</Checkbox
+					>{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -203,7 +203,7 @@
 			</div>
 			<div data-span="4" data-align="end">
 				<Checkbox id="confirmado-versiones" name="confirmado" value="true"
-					>{m.admin_apps_confirm()}</Checkbox
+					>{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -228,6 +228,7 @@
 					id="op-tipo"
 					name="tipo"
 					label={m.admin_apps_operation_kind()}
+					value="chat"
 					options={[
 						{ value: 'chat', label: m.admin_apps_operation_kind_chat() },
 						{ value: 'transcription', label: m.admin_apps_operation_kind_transcription() },
@@ -357,7 +358,7 @@
 					</div>
 					<div data-span="4" data-align="end">
 						<Checkbox id="confirmado-mantenimiento" name="confirmado" value="true"
-							>{m.admin_apps_confirm()}</Checkbox
+							>{m.admin_apps_confirm_change()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -403,7 +404,7 @@
 			</div>
 			<div data-span="4" data-align="end">
 				<Checkbox id="confirmado-login-navegador" name="confirmado" value="true"
-					>{m.admin_apps_confirm()}</Checkbox
+					>{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -440,7 +441,9 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_apps_confirm()}</Checkbox>
+				<Checkbox id="confirmado" name="confirmado" value="true"
+					>{m.admin_apps_confirm_change()}</Checkbox
+				>
 			</div>
 			<div data-actions>
 				<Button type="submit" variant="secondary">{m.admin_apps_save()}</Button>

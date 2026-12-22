@@ -11,6 +11,7 @@
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import { formatEuros } from '$lib/components/payments/format';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import * as m from '$lib/paraglide/messages.js';
@@ -36,7 +37,7 @@
 	const packRows = $derived(
 		data.packs.map((pack) => [
 			pack.name,
-			`${String(pack.priceEurCents / 100)} €`,
+			formatEuros(pack.priceEurCents),
 			`${String(pack.bonusPpm / 10000)} %`,
 			pack.active ? m.admin_economy_yes() : m.admin_economy_no()
 		])

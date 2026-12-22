@@ -2,6 +2,7 @@
 	// W24 · `/panel/consumo`: operaciones de IA de la cuenta con su estado y los créditos cobrados. Filtro GET sin JavaScript.
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
+	import { consumptionStatusLabel } from '$lib/format/labels';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -17,27 +18,6 @@
 
 	let { data }: { data: PageData } = $props();
 
-	function statusLabel(status: string): string {
-		switch (status) {
-			case 'ok':
-				return m.consumption_status_ok();
-			case 'provider_error':
-				return m.consumption_status_provider_error();
-			case 'cancelled':
-				return m.consumption_status_cancelled();
-			case 'undelivered':
-				return m.consumption_status_undelivered();
-			case 'interrupted':
-				return m.consumption_status_interrupted();
-			case 'rejected':
-				return m.consumption_status_rejected();
-			case 'in_progress':
-				return m.consumption_status_in_progress();
-			default:
-				return m.consumption_status_unknown();
-		}
-	}
-
 	// Los créditos llegan convertidos de micro-créditos; se formatean con la regla de BE-FR-22.
 	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
 	const rows = $derived(
@@ -45,7 +25,7 @@
 			row.date,
 			row.appName,
 			row.operation,
-			statusLabel(row.status),
+			consumptionStatusLabel(row.status),
 			creditsText(row.credits)
 		])
 	);

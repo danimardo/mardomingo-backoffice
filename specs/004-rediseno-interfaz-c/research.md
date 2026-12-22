@@ -176,3 +176,14 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - Visto en las capturas y corregido: en móvil el título de `DataTable` quedaba en una columna estrecha (también afectaba al panel y a administración); la tarjeta de «cuenta borrada» no separaba el aviso del botón.
 - Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real, tabla de precios con datos en navegador (la base de pruebas no tiene operaciones con precio) y ficha con app desactivada o sin descarga.
 - UX: comprobado sin desbordamiento horizontal a 320, 390 y 1440 px en `/`, `/precios`, `/apps/secretario`, `/terminos`, `/cookies`, `/preferencias` y `/cuenta-borrada`; contraste del cristal AA (automático); preguntas plegables sin JavaScript. Pendiente: revisión a ojo en 1440 oscuro y 390 claro, zoom 200 %. No verificable aquí: lector de pantalla y prueba con personas.
+
+## Notas de los cinco detalles pedidos por el propietario (2026-12-22)
+
+- «Nueva operación»: el selector «Tipo» nace en «Chat».
+- Ficha de usuario: fechas `dd/mm/aaaa[, hh:mm]` en hora de Madrid (`lib/format/dates.ts`), importes con `formatEuros` y estados y tipos en español (`lib/format/labels.ts`, que ahora usan también movimientos, consumo y facturas del panel). Con ello un movimiento `forfeit` deja de rotularse «Liquidación de deuda» y pasa a «Saldo anulado».
+- Ficha de app: «Confirmo la creación» queda solo en el alta de operación; los cambios dicen «Confirmo este cambio».
+- Pestañas del panel: nueva «Tu perfil» (el título de la pantalla, como el resto de pestañas).
+- Millares: `useGrouping: 'always'` en `lib/format/credits.ts` y en `formatEuros`; también en la tabla de las gráficas y en el precio de los paquetes de Economía (ahora «5,00 €»). Campos, API y CSV no cambian.
+- Sin cambiar: el rol (`user`, `tester`, `admin`), el identificador de app y la clave de operación se muestran como se guardan; los valores de parámetros en Economía y Protecciones siguen sin separador (son el valor del campo); los contadores (no son créditos ni importes) tampoco.
+- Observado y no cambiado: la caducidad de una bolsa gratuita ajustada con «30/06» se muestra «01/07» (la medianoche que cierra el día), igual en el panel del usuario y en su ficha.
+- El panel y la ficha de usuario siguen con fechas distintas: las tablas del panel muestran `AAAA-MM-DD`.

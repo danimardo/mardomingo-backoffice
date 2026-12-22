@@ -15,7 +15,7 @@ describe('formatCredits', () => {
 	it('a partir de 10 créditos no muestra decimales', () => {
 		expect(formatCredits(10_000_000)).toBe('10');
 		expect(formatCredits(58_236_000)).toBe('58');
-		expect(formatCredits(4_996_764_000)).toBe('4997');
+		expect(formatCredits(4_996_764_000)).toBe('4.997');
 		expect(formatCredits(12_345_000_000)).toBe('12.345');
 	});
 
@@ -35,13 +35,13 @@ describe('formatCredits', () => {
 	});
 
 	it('los negativos llevan el signo menos U+2212 delante del mismo formato', () => {
-		expect(formatCredits(-1_000_000_000)).toBe('−1000');
+		expect(formatCredits(-1_000_000_000)).toBe('−1.000');
 		expect(formatCredits(-12_000_000_000)).toBe('−12.000');
 		expect(formatCredits(-50_000)).toBe('−< 0,1');
 	});
 
-	it('usa coma decimal y el agrupado de miles de es-ES (sin separador a partir de 4 cifras, como la RAE)', () => {
-		expect(formatCredits(1_234_567_000)).toBe('1235');
+	it('usa coma decimal y separa los millares también en los números de cuatro cifras', () => {
+		expect(formatCredits(1_234_567_000)).toBe('1.235');
 		expect(formatCredits(1_234_567_000_000)).toBe('1.234.567');
 	});
 });

@@ -16,7 +16,8 @@
 		{ href: resolve('/panel/consumo'), label: m.consumption_title() },
 		{ href: resolve('/panel/sesiones'), label: m.sessions_title() },
 		{ href: resolve('/panel/apps'), label: m.apps_title() },
-		{ href: resolve('/panel/facturas'), label: m.invoices_title() }
+		{ href: resolve('/panel/facturas'), label: m.invoices_title() },
+		{ href: resolve('/panel/perfil'), label: m.profile_title() }
 	]);
 </script>
 

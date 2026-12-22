@@ -3,6 +3,7 @@
 	// exportación con los mismos filtros (W23). Vacío legítimo y «sin coincidencias» por separado (UX-09).
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
+	import { movementTypeLabel } from '$lib/format/labels';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -18,31 +19,15 @@
 
 	let { data }: { data: PageData } = $props();
 
-	function typeLabel(type: string): string {
-		switch (type) {
-			case 'welcome':
-				return m.movement_type_welcome();
-			case 'purchase':
-				return m.movement_type_purchase();
-			case 'usage':
-				return m.movement_type_usage();
-			case 'adjustment':
-				return m.movement_type_adjustment();
-			case 'expiry':
-				return m.movement_type_expiry();
-			case 'refund':
-				return m.movement_type_refund();
-			case 'chargeback':
-				return m.movement_type_chargeback();
-			default:
-				return m.movement_type_debt_settlement();
-		}
-	}
-
 	// Los créditos llegan convertidos de micro-créditos; se formatean con la regla de BE-FR-22.
 	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
 	const rows = $derived(
-		data.rows.map((row) => [row.date, typeLabel(row.type), creditsText(row.credits), row.appName])
+		data.rows.map((row) => [
+			row.date,
+			movementTypeLabel(row.type),
+			creditsText(row.credits),
+			row.appName
+		])
 	);
 	const columns = [
 		{ key: 'date', label: m.movements_col_date(), align: 'start' as const },
