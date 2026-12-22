@@ -93,6 +93,11 @@
 			grid-column: span 12;
 		}
 
+		/* Un desplegable es un campo medio (UX-19): en móvil ocupa todo el ancho para no cortar la opción. */
+		.grid > :global([data-span]:has(select)) {
+			grid-column: span 12;
+		}
+
 		/* La casilla que acompaña a un campo ocupa todo el ancho en móvil. */
 		.grid > :global([data-align='end'][data-span]) {
 			grid-column: span 12;

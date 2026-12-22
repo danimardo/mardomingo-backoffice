@@ -134,6 +134,11 @@
 		.current .dot {
 			border-color: Highlight;
 		}
+
+		/* El fondo de la opción activa desaparece con colores forzados: la marca un borde del sistema. */
+		.segmented button.current {
+			border: 2px solid Highlight;
+		}
 	}
 
 	.sr-only {

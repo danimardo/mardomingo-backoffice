@@ -20,7 +20,9 @@
 		padding: 2px var(--space-3);
 		border-radius: var(--radius-pill);
 		border: 1px solid var(--border-default);
-		background: var(--surface-selected);
+		/* Base opaca: el chip puede ir directamente sobre el fondo ambiental. */
+		background:
+			linear-gradient(var(--surface-selected), var(--surface-selected)), var(--surface-solid-card);
 		color: var(--text-interactive);
 		font-family: var(--font-ui);
 		font-size: var(--font-size-sm);

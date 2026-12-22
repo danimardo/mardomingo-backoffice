@@ -28,7 +28,7 @@ describe('BalanceHero', () => {
 		expect(plain.container.querySelector('.stats')).toBeNull();
 	});
 
-	it('la cifra no se parte, reduce su tamaño con clamp() y tiene alternativa opaca (UX-21)', () => {
+	it('la cifra no se parte, reduce su tamaño con clamp() y tiene alternativa opaca [UX-21]', () => {
 		const source = readFileSync('src/lib/components/ui/BalanceHero.svelte', 'utf-8');
 
 		expect(source).toContain('white-space: nowrap');

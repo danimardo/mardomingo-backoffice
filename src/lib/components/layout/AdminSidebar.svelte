@@ -13,9 +13,18 @@
 
 	let nav: HTMLElement | undefined = $state();
 
+	/** La sección actual lleva `page`; en una pantalla interior, su sección lleva `true` (UX-23). `/admin` solo cuenta exacta. */
+	const currentOf = (href: string): 'page' | 'true' | undefined => {
+		if (page.url.pathname === href) return 'page';
+		const isRoot = href.split('/').filter(Boolean).length < 2;
+		return !isRoot && page.url.pathname.startsWith(`${href}/`) ? 'true' : undefined;
+	};
+
 	// Mejora progresiva: en la fila desplazable de móvil, la sección actual queda a la vista (sin JavaScript se desplaza a mano).
 	$effect(() => {
-		const current = nav?.querySelector<HTMLElement>(`a[href="${page.url.pathname}"]`);
+		// Leer la ruta hace que el efecto se repita al navegar.
+		const inside = page.url.pathname.startsWith('/admin');
+		const current = inside ? nav?.querySelector<HTMLElement>('a[aria-current]') : null;
 		if (nav && current) {
 			nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
 		}
@@ -30,9 +39,7 @@
 				{#each group.links as link (link.href)}
 					<li>
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- los enlaces llegan ya resueltos desde el layout, como Button -->
-						<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
-							>{link.label}</a
-						>
+						<a href={link.href} aria-current={currentOf(link.href)}>{link.label}</a>
 					</li>
 				{/each}
 			</ul>
@@ -85,7 +92,7 @@
 		color: var(--color-text-primary);
 	}
 
-	a[aria-current='page'] {
+	a[aria-current] {
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-primary);
 		background: var(--surface-selected);
@@ -120,7 +127,7 @@
 	}
 
 	@media (forced-colors: active) {
-		a[aria-current='page'] {
+		a[aria-current] {
 			border: 2px solid Highlight;
 		}
 	}

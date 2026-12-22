@@ -97,7 +97,11 @@
 </FilterBar>
 
 {#if rows.length > 0}
-	<DataTable caption={m.consumption_caption()} {columns} {rows} />
+	<DataTable caption={m.consumption_caption()} {columns} {rows}>
+		{#snippet cell(value: string, key: string)}
+			<span class={key === 'date' ? 'date' : undefined}>{value}</span>
+		{/snippet}
+	</DataTable>
 	{#if data.pagination !== null}
 		<Pagination
 			current={data.pagination.page}
@@ -113,3 +117,9 @@
 		/>
 	</Card>
 {/if}
+
+<style>
+	.date {
+		white-space: nowrap;
+	}
+</style>

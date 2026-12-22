@@ -6,7 +6,7 @@ import SettingRow from './SettingRow.svelte';
 
 const children = createRawSnippet(() => ({ render: () => '<p>cuerpo</p>' }));
 
-describe('SettingRow', () => {
+describe('SettingRow [UX-24]', () => {
 	it('muestra nombre, valor y «Cambiar» en el resumen y nace plegada', () => {
 		const { container } = render(SettingRow, {
 			props: { name: 'max_debt', value: '5000', children }

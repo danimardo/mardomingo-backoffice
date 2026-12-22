@@ -152,8 +152,10 @@
 
 		td {
 			display: flex;
-			justify-content: space-between;
-			gap: var(--space-3);
+			/* El valor que no cabe junto a la etiqueta (un chip, un email) baja a otra línea en vez de desbordar. */
+			flex-wrap: wrap;
+			justify-content: flex-end;
+			gap: var(--space-1) var(--space-3);
 			border-top: 1px solid var(--border-subtle);
 			text-align: end;
 			/* Un email o un identificador largo se parte en vez de desbordar la tarjeta (UX-13). */
@@ -167,6 +169,7 @@
 		td::before {
 			content: attr(data-l);
 			flex: none;
+			margin-inline-end: auto;
 			color: var(--color-text-secondary);
 			text-align: start;
 		}

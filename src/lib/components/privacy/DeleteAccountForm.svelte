@@ -105,7 +105,8 @@
 	}
 
 	.main {
-		flex: 2 1 24rem;
+		/* Por debajo de 32 rem la columna lateral baja: la contraseña no queda estrujada. */
+		flex: 2 1 32rem;
 		min-width: 0;
 	}
 

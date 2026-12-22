@@ -52,6 +52,7 @@
 
 	.bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3);
@@ -84,6 +85,7 @@
 		border-radius: 999px;
 		background: var(--hover-tint);
 		font-size: var(--font-size-xs);
+		white-space: nowrap;
 	}
 
 	.body {
@@ -140,6 +142,17 @@
 
 	.w3 {
 		width: 30%;
+	}
+
+	@media (forced-colors: active) {
+		.track {
+			border: 1px solid CanvasText;
+		}
+
+		.fill {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
 	}
 
 	@media (max-width: 40rem) {

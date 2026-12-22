@@ -483,7 +483,7 @@ test.describe('sin JavaScript', () => {
 		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toHaveValue('5000000');
 	});
 
-	test('@BE-FR-61 una fila de Economía se abre, y tras un envío sin confirmar sigue abierta con el aviso', async ({
+	test('@BE-FR-61 @UX-24 una fila de Economía se abre, y tras un envío sin confirmar sigue abierta con el aviso', async ({
 		page
 	}) => {
 		await loginAsAdmin(page);
@@ -502,7 +502,7 @@ test.describe('sin JavaScript', () => {
 		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toBeVisible();
 	});
 
-	test('@BE-FR-43 una fila de Protecciones cambia su límite y, si falla, sigue abierta', async ({
+	test('@BE-FR-43 @UX-24 una fila de Protecciones cambia su límite y, si falla, sigue abierta', async ({
 		page
 	}) => {
 		const clave = 'login_per_ip_15min';
@@ -697,6 +697,28 @@ test('@UX-13 la ficha de operación, la entrada de auditoría y la copia de pred
 	await expect(page.locator('input[name="vista"][value="propia"]')).toBeAttached();
 });
 
+// Anchos de campo por tipo de dato (004, T070; UX-19): medidos en el navegador sobre el formulario de ajuste de saldo.
+test('@UX-19 los campos cortos ocupan 3 de 12 columnas en escritorio y 6 en móvil, con al menos 44 px de alto', async ({
+	page
+}) => {
+	await loginAsAdmin(page);
+	for (const [width, columns] of [
+		[1440, 3],
+		[390, 6]
+	] as const) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(`/admin/usuarios/${userIdOf(email)}/ajuste`);
+		const input = page.locator('#cantidad');
+		const field = await input.boundingBox();
+		const grid = await page.locator('form > div', { has: page.locator('#cantidad') }).boundingBox();
+		if (field === null || grid === null) throw new Error('Sin campo o rejilla');
+		// Ancho de `columns` columnas de 12 con huecos de 16 px.
+		const expected = ((grid.width - 11 * 16) / 12) * columns + (columns - 1) * 16;
+		expect(field.width).toBeLessThanOrEqual(expected + 1);
+		expect(field.height).toBeGreaterThanOrEqual(44);
+	}
+});
+
 // Administración en móvil (T322; 16.8 mobile-first): las páginas clave entran en 390×844 sin desbordamiento horizontal.
 test.describe('administración en móvil', () => {
 	for (const route of ['/admin', '/admin/usuarios', '/admin/facturacion']) {
@@ -727,6 +749,19 @@ test.describe('administración en móvil', () => {
 			expect(overflow).toBe(false);
 		});
 	}
+});
+
+// Versiones legales a 320 px (004, T074): el chip «exige reaceptación» desbordaba la tarjeta de fila.
+test('@UX-22 /admin/legal entra en 320 px sin desbordamiento horizontal', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await loginAsAdmin(page);
+	await page.goto('/admin/legal');
+	await expect(page.getByText('exige reaceptación').first()).toBeVisible();
+
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
 });
 
 // Matriz de UX de estadísticas (T323; 16.8 página clave de administración; 16.11): claro y oscuro × efectos normales y

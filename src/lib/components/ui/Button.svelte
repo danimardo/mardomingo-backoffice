@@ -193,6 +193,17 @@
 		transform: scale(0.985);
 	}
 
+	/* Con colores forzados, un botón deshabilitado usa el color del sistema, sin el degradado propio. */
+	@media (forced-colors: active) {
+		.button[disabled],
+		.button[aria-disabled='true'] {
+			opacity: 1;
+			background: ButtonFace;
+			border: 1px solid GrayText;
+			color: GrayText;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.button {
 			transition: none;

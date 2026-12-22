@@ -30,7 +30,8 @@
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
+		/* Arriba: una ayuda o un error bajo un campo no descuadra a los demás. */
+		align-items: flex-start;
 		gap: var(--space-3) var(--space-4);
 		margin-block-end: var(--space-4);
 	}
@@ -40,7 +41,15 @@
 		min-width: 0;
 	}
 
+	/* Un desplegable necesita sitio para su opción más larga sin cortarla. */
+	.filters > :global(*:not(.apply):has(select)) {
+		flex-basis: 15rem;
+		min-width: min(100%, 15rem);
+	}
+
+	/* El botón queda a la altura de los controles: baja lo que ocupan la etiqueta y su hueco. */
 	.apply {
 		flex: none;
+		margin-block-start: calc(var(--font-size-sm) * 1.5 + var(--space-2));
 	}
 </style>
