@@ -4,11 +4,14 @@ import { MICRO_PER_CREDIT } from '$lib/shared/money';
 
 const MINUS = '−';
 const BELOW_TENTH = '< 0,1';
+// `useGrouping: 'always'`: es-ES no agrupa por defecto los números de cuatro cifras.
 const ONE_DECIMAL = new Intl.NumberFormat('es-ES', {
+	useGrouping: 'always',
 	minimumFractionDigits: 0,
 	maximumFractionDigits: 1
 });
 const NO_DECIMALS = new Intl.NumberFormat('es-ES', {
+	useGrouping: 'always',
 	minimumFractionDigits: 0,
 	maximumFractionDigits: 0
 });

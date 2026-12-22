@@ -8,6 +8,11 @@
 	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import Chip from '$lib/components/ui/Chip.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -19,19 +24,27 @@
 	<title>{data.app.name}</title>
 </svelte:head>
 
-<h1>{data.app.name}</h1>
-<p>
-	{data.app.slug} · {data.app.status === 'active'
-		? m.admin_app_status_active()
-		: m.admin_app_status_disabled()}
+<PageHeader title={data.app.name} description={data.app.description ?? ''}>
+	{#snippet actions()}
+		<Button href={resolve(`/admin/apps/${data.app.slug}/predeterminados`)} variant="secondary"
+			>{m.admin_apps_defaults_link()}</Button
+		>
+		<Button href={resolve(`/admin/apps/${data.app.slug}/exportar`)} download variant="secondary"
+			>{m.admin_app_export()}</Button
+		>
+		<Button href={resolve('/admin/apps')} variant="ghost">{m.admin_apps_title()}</Button>
+	{/snippet}
+</PageHeader>
+
+<p class="meta">
+	<code>{data.app.slug}</code>
+	<Chip tone={data.app.status === 'active' ? 'ok' : 'muted'}
+		>{data.app.status === 'active'
+			? m.admin_app_status_active()
+			: m.admin_app_status_disabled()}</Chip
+	>
+	<span>{m.admin_app_export_hint()}</span>
 </p>
-<p>
-	<a href={resolve(`/admin/apps/${data.app.slug}/exportar`)} download>{m.admin_app_export()}</a>
-	· {m.admin_app_export_hint()}
-</p>
-{#if data.app.description}
-	<p>{data.app.description}</p>
-{/if}
 
 {#if data.saved !== null}
 	<p role="status">
@@ -55,178 +68,260 @@
 	</Banner>
 {/if}
 
-<section aria-labelledby="datos-app">
-	<h2 id="datos-app">{m.admin_apps_details_heading()}</h2>
+<Card id="datos-app" title={m.admin_apps_details_heading()}>
 	<form method="POST" action="?/guardarApp">
-		<TextField
-			id="nombre"
-			name="nombre"
-			label={m.admin_apps_details_name()}
-			value={data.details.name}
-			required
-		/>
-		<TextField
-			id="descripcion"
-			name="descripcion"
-			label={m.admin_apps_details_description()}
-			value={data.details.description}
-		/>
-		<TextField
-			id="soporte"
-			name="soporte"
-			label={m.admin_apps_details_support()}
-			value={data.details.supportEmail}
-		/>
-		<TextField
-			id="texto-post-verificacion"
-			name="textoPostVerificacion"
-			label={m.admin_apps_details_post_verify()}
-			value={data.details.postVerifyText}
-		/>
-		<TextField
-			id="enlaces"
-			name="enlaces"
-			label={m.admin_apps_details_links()}
-			value={data.details.links}
-			hint={m.admin_apps_hint_json()}
-			required
-		/>
-		<TextField
-			id="origenes"
-			name="origenes"
-			label={m.admin_apps_details_origins()}
-			value={data.details.allowedOrigins}
-			hint={m.admin_apps_hint_json()}
-			required
-		/>
-		<TextField
-			id="esquema-sincronizacion"
-			name="esquemaSincronizacion"
-			label={m.admin_apps_details_sync()}
-			value={data.details.syncSchema}
-			hint={m.admin_apps_hint_json()}
-			required
-		/>
-		<TextField
-			id="motivo-datos"
-			name="motivo"
-			label={m.admin_apps_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'guardarApp')}
-		/>
-		<Checkbox id="confirmado-datos" name="confirmado" value="true"
-			>{m.admin_apps_confirm()}</Checkbox
-		>
-		<p><Button type="submit" variant="primary">{m.admin_apps_details_save()}</Button></p>
+		<FormGrid>
+			<div data-span="6">
+				<TextField
+					id="nombre"
+					name="nombre"
+					label={m.admin_apps_details_name()}
+					value={data.details.name}
+					required
+				/>
+			</div>
+			<div data-span="6">
+				<TextField
+					id="soporte"
+					name="soporte"
+					label={m.admin_apps_details_support()}
+					value={data.details.supportEmail}
+				/>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="descripcion"
+					name="descripcion"
+					label={m.admin_apps_details_description()}
+					value={data.details.description}
+				/>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="texto-post-verificacion"
+					name="textoPostVerificacion"
+					label={m.admin_apps_details_post_verify()}
+					value={data.details.postVerifyText}
+				/>
+			</div>
+			<div data-span="6">
+				<Textarea
+					mono
+					rows={8}
+					id="enlaces"
+					name="enlaces"
+					label={m.admin_apps_details_links()}
+					value={data.details.links}
+					hint={m.admin_apps_hint_json()}
+					required
+				/>
+			</div>
+			<div data-span="6">
+				<Textarea
+					mono
+					rows={8}
+					id="origenes"
+					name="origenes"
+					label={m.admin_apps_details_origins()}
+					value={data.details.allowedOrigins}
+					hint={m.admin_apps_hint_json()}
+					required
+				/>
+			</div>
+			<div data-span="12">
+				<Textarea
+					mono
+					rows={10}
+					id="esquema-sincronizacion"
+					name="esquemaSincronizacion"
+					label={m.admin_apps_details_sync()}
+					value={data.details.syncSchema}
+					hint={m.admin_apps_hint_json()}
+					required
+				/>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo-datos"
+					name="motivo"
+					label={m.admin_apps_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form, 'guardarApp')}
+				/>
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado-datos" name="confirmado" value="true"
+					>{m.admin_apps_confirm_change()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="primary">{m.admin_apps_details_save()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
-<section aria-labelledby="versiones">
-	<h2 id="versiones">{m.admin_apps_versions_heading()}</h2>
+<Card id="versiones" title={m.admin_apps_versions_heading()}>
 	<form method="POST" action="?/guardarVersiones">
-		<TextField
-			id="version-minima"
-			name="versionMinima"
-			label={m.admin_apps_versions_min()}
-			value={data.versions.minAppVersion}
-			hint="x.y.z"
-		/>
-		<TextField
-			id="version-recomendada"
-			name="versionRecomendada"
-			label={m.admin_apps_versions_recommended()}
-			value={data.versions.recommendedAppVersion}
-			hint="x.y.z"
-		/>
-		<Checkbox
-			id="exigir-version"
-			name="exigirVersion"
-			value="true"
-			checked={data.versions.enforceVersion}>{m.admin_apps_versions_enforce()}</Checkbox
-		>
-		<TextField
-			id="motivo-versiones"
-			name="motivo"
-			label={m.admin_apps_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'guardarVersiones')}
-		/>
-		<Checkbox id="confirmado-versiones" name="confirmado" value="true"
-			>{m.admin_apps_confirm()}</Checkbox
-		>
-		<p><Button type="submit" variant="secondary">{m.admin_apps_versions_save()}</Button></p>
+		<FormGrid>
+			<div data-span="3">
+				<TextField
+					id="version-minima"
+					name="versionMinima"
+					label={m.admin_apps_versions_min()}
+					value={data.versions.minAppVersion}
+					hint="x.y.z"
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="version-recomendada"
+					name="versionRecomendada"
+					label={m.admin_apps_versions_recommended()}
+					value={data.versions.recommendedAppVersion}
+					hint="x.y.z"
+				/>
+			</div>
+			<div data-span="6" data-align="end">
+				<Checkbox
+					id="exigir-version"
+					name="exigirVersion"
+					value="true"
+					checked={data.versions.enforceVersion}>{m.admin_apps_versions_enforce()}</Checkbox
+				>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo-versiones"
+					name="motivo"
+					label={m.admin_apps_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form, 'guardarVersiones')}
+				/>
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado-versiones" name="confirmado" value="true"
+					>{m.admin_apps_confirm_change()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_apps_versions_save()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
-<section aria-labelledby="nueva-operacion">
-	<h2 id="nueva-operacion">{m.admin_apps_operation_new_heading()}</h2>
+<Card id="nueva-operacion" title={m.admin_apps_operation_new_heading()}>
 	<p>{m.admin_apps_operation_new_intro()}</p>
 	<form method="POST" action="?/crearOperacion">
-		<TextField id="op-clave" name="clave" label={m.admin_apps_operation_key()} required />
-		<TextField id="op-nombre" name="nombre" label={m.admin_apps_operation_name()} required />
-		<Select
-			id="op-tipo"
-			name="tipo"
-			label={m.admin_apps_operation_kind()}
-			options={[
-				{ value: 'chat', label: m.admin_apps_operation_kind_chat() },
-				{ value: 'transcription', label: m.admin_apps_operation_kind_transcription() },
-				{ value: 'image', label: m.admin_apps_operation_kind_image() },
-				{ value: 'speech', label: m.admin_apps_operation_kind_speech() }
-			]}
-		/>
-		<TextField id="op-modelo" name="modelo" label={m.admin_apps_operation_model()} />
-		<TextField id="op-grupo" name="grupo" label={m.admin_apps_operation_group()} />
-		<TextField id="op-tiempo" name="tiempoMs" label={m.admin_apps_operation_timeout()} required />
-		<TextField
-			id="op-coste"
-			name="costeMaximoMicro"
-			label={m.admin_apps_operation_max_cost()}
-			required
-		/>
-		<TextField
-			id="op-capacidades"
-			name="capacidades"
-			label={m.admin_apps_operation_capabilities()}
-			hint={m.admin_apps_hint_json()}
-			required
-		/>
-		<TextField
-			id="op-voz"
-			name="configuracionVoz"
-			label={m.admin_apps_operation_speech_config()}
-			hint={m.admin_apps_operation_speech_config_hint()}
-		/>
-		<TextField
-			id="motivo-operacion"
-			name="motivo"
-			label={m.admin_apps_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'crearOperacion')}
-		/>
-		<Checkbox id="confirmado-operacion" name="confirmado" value="true"
-			>{m.admin_apps_confirm()}</Checkbox
-		>
-		<p><Button type="submit" variant="secondary">{m.admin_apps_operation_create()}</Button></p>
+		<FormGrid>
+			<div data-span="4">
+				<TextField id="op-clave" name="clave" label={m.admin_apps_operation_key()} required />
+			</div>
+			<div data-span="4">
+				<TextField id="op-nombre" name="nombre" label={m.admin_apps_operation_name()} required />
+			</div>
+			<div data-span="4">
+				<Select
+					id="op-tipo"
+					name="tipo"
+					label={m.admin_apps_operation_kind()}
+					value="chat"
+					options={[
+						{ value: 'chat', label: m.admin_apps_operation_kind_chat() },
+						{ value: 'transcription', label: m.admin_apps_operation_kind_transcription() },
+						{ value: 'image', label: m.admin_apps_operation_kind_image() },
+						{ value: 'speech', label: m.admin_apps_operation_kind_speech() }
+					]}
+				/>
+			</div>
+			<div data-span="6">
+				<TextField id="op-modelo" name="modelo" label={m.admin_apps_operation_model()} />
+			</div>
+			<div data-span="6">
+				<TextField id="op-grupo" name="grupo" label={m.admin_apps_operation_group()} />
+			</div>
+			<div data-span="3">
+				<TextField
+					id="op-tiempo"
+					name="tiempoMs"
+					label={m.admin_apps_operation_timeout()}
+					required
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="op-coste"
+					name="costeMaximoMicro"
+					label={m.admin_apps_operation_max_cost()}
+					required
+				/>
+			</div>
+			<div data-span="6">
+				<Textarea
+					mono
+					rows={3}
+					id="op-capacidades"
+					name="capacidades"
+					label={m.admin_apps_operation_capabilities()}
+					hint={m.admin_apps_hint_json()}
+					required
+				/>
+			</div>
+			<div data-span="12">
+				<Textarea
+					mono
+					rows={3}
+					id="op-voz"
+					name="configuracionVoz"
+					label={m.admin_apps_operation_speech_config()}
+					hint={m.admin_apps_operation_speech_config_hint()}
+				/>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo-operacion"
+					name="motivo"
+					label={m.admin_apps_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form, 'crearOperacion')}
+				/>
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado-operacion" name="confirmado" value="true"
+					>{m.admin_apps_confirm()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_apps_operation_create()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
-<section aria-labelledby="mantenimiento">
-	<h2 id="mantenimiento">{m.admin_apps_maintenance_heading()}</h2>
+<Card id="mantenimiento" title={m.admin_apps_maintenance_heading()}>
 	<form method="POST" action="?/previsualizarMantenimiento">
-		<Checkbox id="activo-mantenimiento" name="activo" value="true"
-			>{m.admin_apps_maintenance_active()}</Checkbox
-		>
-		<TextField
-			id="mensaje-mantenimiento"
-			name="mensaje"
-			label={m.admin_apps_maintenance_message()}
-			value={data.app.maintenanceMessage}
-		/>
-		<p><Button type="submit" variant="secondary">{m.admin_apps_maintenance_preview()}</Button></p>
+		<FormGrid>
+			<div data-span="12">
+				<Checkbox id="activo-mantenimiento" name="activo" value="true"
+					>{m.admin_apps_maintenance_active()}</Checkbox
+				>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="mensaje-mantenimiento"
+					name="mensaje"
+					label={m.admin_apps_maintenance_message()}
+					value={data.app.maintenanceMessage}
+				/>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_apps_maintenance_preview()}</Button>
+			</div>
+		</FormGrid>
 	</form>
 
 	{#if form?.maintenancePreview}
@@ -246,86 +341,128 @@
 					type="hidden"
 					name="activo"
 					value={form.maintenancePreview.after.active ? 'true' : 'false'}
-				/>
-				<input type="hidden" name="mensaje" value={form.maintenancePreview.after.message} />
+				/><input
+					type="hidden"
+					name="mensaje"
+					value={form.maintenancePreview.after.message}
+				/><FormGrid>
+					<div data-span="8">
+						<TextField
+							id="motivo-mantenimiento"
+							name="motivo"
+							label={m.admin_apps_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'guardarMantenimiento')}
+						/>
+					</div>
+					<div data-span="4" data-align="end">
+						<Checkbox id="confirmado-mantenimiento" name="confirmado" value="true"
+							>{m.admin_apps_confirm_change()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="primary">{m.admin_apps_maintenance_save()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</section>
+	{/if}
+</Card>
+
+<Card id="login-navegador" title={m.admin_apps_browser_login_heading()}>
+	<p>{m.admin_apps_browser_login_intro()}</p>
+	<form method="POST" action="?/guardarLoginNavegador">
+		<FormGrid>
+			<div data-span="12">
+				<Checkbox
+					id="activo-login-navegador"
+					name="activo"
+					value="true"
+					checked={data.browserLogin.enabled}>{m.admin_apps_browser_login_enabled()}</Checkbox
+				>
+			</div>
+			<div data-span="6">
 				<TextField
-					id="motivo-mantenimiento"
+					id="camino-login-navegador"
+					name="camino"
+					label={m.admin_apps_browser_login_path()}
+					hint={m.admin_apps_browser_login_path_hint()}
+					value={data.browserLogin.redirectPath}
+					error={errors.camino ?? ''}
+				/>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo-login-navegador"
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
 					maxlength={REASON_MAX_LENGTH}
-					{...reasonFieldOf(form, 'guardarMantenimiento')}
+					{...reasonFieldOf(form, 'guardarLoginNavegador')}
 				/>
-				<Checkbox id="confirmado-mantenimiento" name="confirmado" value="true"
-					>{m.admin_apps_confirm()}</Checkbox
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado-login-navegador" name="confirmado" value="true"
+					>{m.admin_apps_confirm_change()}</Checkbox
 				>
-				<p><Button type="submit" variant="primary">{m.admin_apps_maintenance_save()}</Button></p>
-			</form>
-		</section>
-	{/if}
-</section>
-
-<section aria-labelledby="login-navegador">
-	<h2 id="login-navegador">{m.admin_apps_browser_login_heading()}</h2>
-	<p>{m.admin_apps_browser_login_intro()}</p>
-	<form method="POST" action="?/guardarLoginNavegador">
-		<Checkbox
-			id="activo-login-navegador"
-			name="activo"
-			value="true"
-			checked={data.browserLogin.enabled}>{m.admin_apps_browser_login_enabled()}</Checkbox
-		>
-		<TextField
-			id="camino-login-navegador"
-			name="camino"
-			label={m.admin_apps_browser_login_path()}
-			hint={m.admin_apps_browser_login_path_hint()}
-			value={data.browserLogin.redirectPath}
-			error={errors.camino ?? ''}
-		/>
-		<TextField
-			id="motivo-login-navegador"
-			name="motivo"
-			label={m.admin_apps_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'guardarLoginNavegador')}
-		/>
-		<Checkbox id="confirmado-login-navegador" name="confirmado" value="true"
-			>{m.admin_apps_confirm()}</Checkbox
-		>
-		<p><Button type="submit" variant="primary">{m.admin_apps_browser_login_save()}</Button></p>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_apps_browser_login_save()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
-<section aria-labelledby="sobrescrituras">
-	<h2 id="sobrescrituras">{m.admin_apps_overrides_heading()}</h2>
+<Card id="sobrescrituras" title={m.admin_apps_overrides_heading()}>
 	<p>{m.admin_apps_overrides_intro()}</p>
 	<form method="POST" action="?/guardarSobrescrituras">
-		<TextField
-			id="sobrescrituras-json"
-			name="sobrescrituras"
-			label={m.admin_apps_overrides_json()}
-			error={errors.sobrescrituras ?? ''}
-			hint={m.admin_apps_hint_overrides()}
-			required
-		/>
-		<TextField
-			id="motivo"
-			name="motivo"
-			label={m.admin_apps_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'guardarSobrescrituras')}
-		/>
-		<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_apps_confirm()}</Checkbox>
-		<p><Button type="submit" variant="primary">{m.admin_apps_save()}</Button></p>
+		<FormGrid>
+			<div data-span="12">
+				<Textarea
+					mono
+					rows={4}
+					id="sobrescrituras-json"
+					name="sobrescrituras"
+					label={m.admin_apps_overrides_json()}
+					error={errors.sobrescrituras ?? ''}
+					hint={m.admin_apps_hint_overrides()}
+					required
+				/>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo"
+					name="motivo"
+					label={m.admin_apps_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form, 'guardarSobrescrituras')}
+				/>
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado" name="confirmado" value="true"
+					>{m.admin_apps_confirm_change()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_apps_save()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
-<p>
-	<Button href={resolve(`/admin/apps/${data.app.slug}/predeterminados`)} variant="ghost"
-		>{m.admin_apps_defaults_link()}</Button
-	>
-</p>
-<p><Button href={resolve('/admin/apps')} variant="ghost">{m.admin_apps_title()}</Button></p>
+<style>
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		color: var(--color-text-secondary);
+	}
+
+	code {
+		font-family: var(--font-mono);
+		overflow-wrap: anywhere;
+	}
+</style>

@@ -64,8 +64,9 @@
 		margin: 0;
 	}
 
-	/* Enlaces secundarios en una fila que envuelve (login: «He olvidado…» a la izquierda y «Crear una cuenta» a la derecha). */
-	.card :global(ul) {
+	/* Enlaces secundarios en una fila que envuelve (login: «He olvidado…» a la izquierda y «Crear una cuenta» a la derecha).
+	   Solo las listas sin clase: una lista de contenido con clase propia (p. ej. los permisos de `/autorizar`) conserva sus viñetas. */
+	.card :global(ul:not([class])) {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;

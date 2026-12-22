@@ -21,6 +21,8 @@
 		name?: string;
 		value?: string;
 		formaction?: string;
+		/** Id del formulario al que pertenece el botón cuando está fuera de él (paginación de filtros). */
+		form?: string;
 		disabled?: boolean;
 		busy?: boolean;
 		/** Estado de «opción actual» de un grupo de botones (`aria-pressed`). */
@@ -39,6 +41,7 @@
 		name,
 		value,
 		formaction,
+		form,
 		disabled = false,
 		busy = false,
 		pressed,
@@ -72,6 +75,7 @@
 		{name}
 		{value}
 		{formaction}
+		{form}
 		{disabled}
 		aria-busy={busy ? 'true' : undefined}
 		aria-pressed={pressed}
@@ -187,6 +191,17 @@
 
 	.button:active:not([disabled]) {
 		transform: scale(0.985);
+	}
+
+	/* Con colores forzados, un botón deshabilitado usa el color del sistema, sin el degradado propio. */
+	@media (forced-colors: active) {
+		.button[disabled],
+		.button[aria-disabled='true'] {
+			opacity: 1;
+			background: ButtonFace;
+			border: 1px solid GrayText;
+			color: GrayText;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

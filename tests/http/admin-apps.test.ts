@@ -3,6 +3,7 @@
 // se aplica y queda auditado. El mantenimiento se desactiva al terminar para no alterar a otras pruebas de la base.
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { send } from './client';
 import { loginAsAdmin, postAdmin, type AdminSession } from './admin-session';
 import {
 	SECRETARIO_LINKS,
@@ -78,6 +79,18 @@ afterAll(async () => {
 });
 
 describe('apps con sesión de administrador (W39–W40, T310)', () => {
+	it('la ficha trae un tipo de operación elegido y cada casilla dice lo que confirma', async () => {
+		const page = await send(baseUrl, `/admin/apps/${SLUG}`, {
+			host: session.webHost,
+			headers: { accept: 'text/html', cookie: session.cookie }
+		});
+
+		expect(page.text).toMatch(/<option value="chat"[^>]* selected/);
+		// Solo el alta de una operación es una creación; el resto de formularios de la ficha son cambios.
+		expect(page.text.match(/Confirmo la creación/g)).toHaveLength(1);
+		expect(page.text).toContain('Confirmo este cambio');
+	});
+
 	it('dar de alta una app con un slug ya usado responde 409 SLUG_TAKEN', async () => {
 		const result = await postAdmin(
 			session,

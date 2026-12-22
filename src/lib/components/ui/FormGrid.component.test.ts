@@ -9,7 +9,7 @@ const cells = createRawSnippet(() => ({
 		'<div><div data-span="2">fecha</div><div data-span="6">email</div><div>nombre</div></div>'
 }));
 
-describe('FormGrid', () => {
+describe('FormGrid [UX-19]', () => {
 	it('muestra a sus hijos dentro de una rejilla sin cambiar su contenido', () => {
 		const { container } = render(FormGrid, { props: { children: cells } });
 
@@ -35,5 +35,13 @@ describe('FormGrid', () => {
 
 		expect(mobile).toMatch(/\[data-span='4'\]\)\s*\{\s*grid-column: span 6/);
 		expect(mobile).toMatch(/\[data-span='11'\]\)\s*\{\s*grid-column: span 12/);
+	});
+});
+
+describe('FormGrid: desplegables en móvil [UX-19]', () => {
+	it('una celda con desplegable ocupa todo el ancho en móvil', () => {
+		const source = readFileSync('src/lib/components/ui/FormGrid.svelte', 'utf-8');
+
+		expect(source).toContain('[data-span]:has(select)');
 	});
 });

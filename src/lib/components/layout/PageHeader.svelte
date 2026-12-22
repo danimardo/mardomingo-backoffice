@@ -6,7 +6,7 @@
 	interface Props {
 		title: string;
 		description?: string;
-		actions?: Snippet;
+		actions?: Snippet | undefined;
 	}
 
 	let { title, description = '', actions }: Props = $props();
@@ -53,6 +53,7 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--space-2);
 	}
 </style>

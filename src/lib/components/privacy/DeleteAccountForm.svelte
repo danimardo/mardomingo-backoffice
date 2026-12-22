@@ -4,6 +4,8 @@
 	// «Borrar mi cuenta»: solo lo toma el resumen de errores, si lo hay. No pide nada más que lo que pide BE-FR-07.
 	import { enhance } from '$app/forms';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -37,46 +39,85 @@
 
 <ErrorSummary {errors} {formError} />
 
-<Notice tone="warning">
-	<p>{m.privacy_delete_all_apps()}</p>
-	<p>
-		{#if lossMicro > 0}
-			{m.privacy_delete_loss({
-				credits: formatCredits(lossMicro),
-				eur: lossEurCents === null ? '—' : formatEuros(lossEurCents)
-			})}
-		{:else}
-			{m.privacy_delete_no_loss()}
-		{/if}
-	</p>
-</Notice>
+<div class="zones">
+	<div class="main">
+		<Card tone="danger">
+			<Notice tone="warning">
+				<p>{m.privacy_delete_all_apps()}</p>
+				<p>
+					{#if lossMicro > 0}
+						{m.privacy_delete_loss({
+							credits: formatCredits(lossMicro),
+							eur: lossEurCents === null ? '—' : formatEuros(lossEurCents)
+						})}
+					{:else}
+						{m.privacy_delete_no_loss()}
+					{/if}
+				</p>
+			</Notice>
 
-<section aria-labelledby="borrar-apps">
-	<h2 id="borrar-apps">{m.privacy_delete_apps_heading()}</h2>
-	{#if apps.length > 0}
-		<ul>
-			{#each apps as name (name)}
-				<li>{name}</li>
-			{/each}
-		</ul>
-	{:else}
-		<p>{m.privacy_delete_apps_none()}</p>
-	{/if}
-</section>
+			<form method="POST" action="?/borrarCuenta" use:enhance={submit}>
+				<FormGrid>
+					<div data-span="6">
+						<PasswordField
+							id="password"
+							name="password"
+							label={m.privacy_delete_password()}
+							autocomplete="current-password"
+							error={errors.password ?? ''}
+						/>
+					</div>
+					<div>
+						<Checkbox id="confirmLoss" name="confirmLoss" error={errors.confirmLoss ?? ''}>
+							{m.privacy_delete_confirm()}
+						</Checkbox>
+					</div>
+					<div class="buttons">
+						<Button type="submit" variant="danger" {busy}>{m.privacy_delete_submit()}</Button>
+						<Button href={profileHref} variant="ghost">{m.privacy_delete_cancel()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	</div>
 
-<form method="POST" action="?/borrarCuenta" use:enhance={submit}>
-	<PasswordField
-		id="password"
-		name="password"
-		label={m.privacy_delete_password()}
-		autocomplete="current-password"
-		error={errors.password ?? ''}
-	/>
-	<Checkbox id="confirmLoss" name="confirmLoss" error={errors.confirmLoss ?? ''}>
-		{m.privacy_delete_confirm()}
-	</Checkbox>
-	<p>
-		<Button type="submit" variant="primary" {busy}>{m.privacy_delete_submit()}</Button>
-		<Button href={profileHref} variant="ghost">{m.privacy_delete_cancel()}</Button>
-	</p>
-</form>
+	<div class="side">
+		<Card id="borrar-apps" title={m.privacy_delete_apps_heading()}>
+			{#if apps.length > 0}
+				<ul>
+					{#each apps as name (name)}
+						<li>{name}</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{m.privacy_delete_apps_none()}</p>
+			{/if}
+		</Card>
+	</div>
+</div>
+
+<style>
+	.zones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+		align-items: flex-start;
+	}
+
+	.main {
+		/* Por debajo de 32 rem la columna lateral baja: la contraseña no queda estrujada. */
+		flex: 2 1 32rem;
+		min-width: 0;
+	}
+
+	.side {
+		flex: 1 1 14rem;
+		min-width: 0;
+	}
+
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+</style>

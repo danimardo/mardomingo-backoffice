@@ -4,88 +4,126 @@
 	// redirección automática). En un instalador sin firmar se explican en texto los pasos de SmartScreen. La captura autoalojada
 	// (`static/images/smartscreen-secretario.webp`, UX-16) queda pendiente: hay que hacerla en un Windows real.
 	import { resolve } from '$app/paths';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import StepList from '$lib/components/ui/StepList.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	// La acción principal va en la cabecera: la descarga, o el acceso si la app no tiene instalador.
+	const download = $derived(
+		!data.disabled && data.app.download?.available === true ? data.app.download.url : null
+	);
+	const access = $derived(!data.disabled ? (data.app.access?.url ?? null) : null);
+
+	const startSteps = $derived([
+		{ title: m.app_page_step_account() },
+		...(data.app.download !== null
+			? [{ title: m.app_page_step_download({ name: data.app.name }) }]
+			: data.app.access !== null
+				? [{ title: m.app_page_step_access({ name: data.app.name }) }]
+				: []),
+		{ title: m.app_page_step_login() }
+	]);
 </script>
 
 <svelte:head>
 	<title>{data.app.name}</title>
 </svelte:head>
 
-<h1>{data.app.name}</h1>
-{#if data.app.description !== ''}
-	<p>{data.app.description}</p>
-{/if}
+{#snippet headerActions()}
+	{#if download !== null}
+		<Button href={download} variant="primary">{m.app_page_download({ name: data.app.name })}</Button
+		>
+	{/if}
+	{#if access !== null}
+		<Button href={access} variant={download === null ? 'primary' : 'secondary'}
+			>{m.app_page_access({ name: data.app.name })}</Button
+		>
+	{/if}
+{/snippet}
 
-{#if data.disabled}
-	<Banner level="warning">{m.app_page_disabled({ name: data.app.name })}</Banner>
-{:else}
-	<section aria-labelledby="empezar-titulo">
-		<h2 id="empezar-titulo">{m.app_page_start_title()}</h2>
-		<ol>
-			<li>{m.app_page_step_account()}</li>
-			{#if data.app.download !== null}
-				<li>{m.app_page_step_download({ name: data.app.name })}</li>
-			{:else if data.app.access !== null}
-				<li>{m.app_page_step_access({ name: data.app.name })}</li>
+<div class="app-page">
+	<PageHeader
+		title={data.app.name}
+		description={data.app.description}
+		actions={download !== null || access !== null ? headerActions : undefined}
+	/>
+
+	{#if data.disabled}
+		<Banner level="warning">{m.app_page_disabled({ name: data.app.name })}</Banner>
+	{:else}
+		{#if data.app.download !== null && download === null}
+			<Banner level="info">{m.app_page_download_unavailable()}</Banner>
+		{/if}
+
+		<div class="cards">
+			<Card title={m.app_page_start_title()} id="empezar-titulo">
+				<StepList steps={startSteps} plain />
+				{#if data.registerHref !== null}
+					<p><Button href={data.registerHref}>{m.layout_nav_register()}</Button></p>
+				{/if}
+			</Card>
+
+			{#if data.app.smartScreenHelp}
+				<Card title={m.app_page_smartscreen_title()} id="smartscreen-titulo">
+					<p>{m.app_page_smartscreen_intro()}</p>
+					<StepList
+						steps={[
+							{ title: m.app_page_smartscreen_step_more() },
+							{ title: m.app_page_smartscreen_step_run() }
+						]}
+						plain
+					/>
+				</Card>
 			{/if}
-			<li>{m.app_page_step_login()}</li>
-		</ol>
-		{#if data.registerHref !== null}
+		</div>
+
+		{#if data.app.externalLanding !== null}
 			<p>
-				<Button href={data.registerHref} variant="primary">{m.layout_nav_register()}</Button>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- landing externa configurada por el administrador -->
+				<a href={data.app.externalLanding} rel="noopener">{m.app_page_external()}</a>
 			</p>
 		{/if}
-	</section>
-
-	{#if data.app.download !== null}
-		<section aria-labelledby="descarga-titulo">
-			<h2 id="descarga-titulo">{m.app_page_download_title()}</h2>
-			{#if data.app.download.available && data.app.download.url !== null}
-				<p>
-					<Button href={data.app.download.url} variant="secondary"
-						>{m.app_page_download({ name: data.app.name })}</Button
-					>
-				</p>
-			{:else}
-				<Banner level="info">{m.app_page_download_unavailable()}</Banner>
-			{/if}
-		</section>
 	{/if}
 
-	{#if data.app.access !== null}
-		<section aria-labelledby="acceso-titulo">
-			<h2 id="acceso-titulo">{m.app_page_access_title()}</h2>
-			<p>
-				<Button href={data.app.access.url} variant="secondary"
-					>{m.app_page_access({ name: data.app.name })}</Button
-				>
-			</p>
-		</section>
-	{/if}
+	<p class="foot">
+		{m.landing_support({ email: data.supportEmail })}
+		<a href={resolve('/')}>{m.app_page_back()}</a>
+	</p>
+</div>
 
-	{#if data.app.externalLanding !== null}
-		<p>
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- landing externa configurada por el administrador -->
-			<a href={data.app.externalLanding} rel="noopener">{m.app_page_external()}</a>
-		</p>
-	{/if}
+<style>
+	.app-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-5);
+	}
 
-	{#if data.app.smartScreenHelp}
-		<section aria-labelledby="smartscreen-titulo">
-			<h2 id="smartscreen-titulo">{m.app_page_smartscreen_title()}</h2>
-			<p>{m.app_page_smartscreen_intro()}</p>
-			<ol>
-				<li>{m.app_page_smartscreen_step_more()}</li>
-				<li>{m.app_page_smartscreen_step_run()}</li>
-			</ol>
-		</section>
-	{/if}
-{/if}
+	.app-page :global(.page-header) {
+		margin: 0;
+	}
 
-<p>{m.landing_support({ email: data.supportEmail })}</p>
-<p><a href={resolve('/')}>{m.app_page_back()}</a></p>
+	.cards {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--space-5);
+	}
+
+	.cards > :global(*) {
+		flex: 1 1 20rem;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.foot {
+		font-size: var(--font-size-sm);
+	}
+</style>

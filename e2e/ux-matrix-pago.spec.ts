@@ -43,6 +43,9 @@ test.describe('matriz de UX del resultado de la compra (W21)', () => {
 					// «Reducidos»: movimiento (reducedMotion) y transparencia (CDP, solo Chromium) del dispositivo; DS-11 retiró el ajuste propio.
 					if (effects === 'reducidos') await emulateReducedTransparency(page, testInfo);
 					await expect(page.getByRole('heading', { name: 'Resultado de la compra' })).toBeVisible();
+					// 004 (T065): resumen como pares etiqueta/valor y una sola acción.
+					await expect(page.getByRole('term').filter({ hasText: 'Paquete' })).toBeVisible();
+					await expect(page.getByRole('link', { name: 'Volver a tu cuenta' })).toBeVisible();
 
 					const overflow = await page.evaluate(
 						() => document.documentElement.scrollWidth - document.documentElement.clientWidth

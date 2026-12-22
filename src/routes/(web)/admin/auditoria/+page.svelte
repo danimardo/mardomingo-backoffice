@@ -4,6 +4,9 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import FilterBar from '$lib/components/ui/FilterBar.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -31,75 +34,91 @@
 	<title>{m.admin_audit_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_audit_title()}</h1>
-<p>{m.admin_audit_intro()}</p>
+<PageHeader title={m.admin_audit_title()} description={m.admin_audit_intro()} />
 
-<form id="paginacion" method="GET" action={resolve('/admin/auditoria')}>
-	<fieldset>
-		<legend>{m.admin_audit_filters_legend()}</legend>
-		<TextField
-			id="filtro-entidad"
-			name="entidad"
-			label={m.admin_audit_filter_entity()}
-			value={data.filters.entidad}
-			autocomplete="off"
-			width="medium"
-		/>
-		<TextField
-			id="filtro-accion"
-			name="accion"
-			label={m.admin_audit_filter_action()}
-			value={data.filters.accion}
-			autocomplete="off"
-			width="medium"
-		/>
-		<TextField
-			id="filtro-desde"
-			name="desde"
-			type="date"
-			label={m.admin_audit_filter_from()}
-			value={data.filters.desde}
-			autocomplete="off"
-			width="medium"
-		/>
-		<TextField
-			id="filtro-hasta"
-			name="hasta"
-			type="date"
-			label={m.admin_audit_filter_to()}
-			value={data.filters.hasta}
-			autocomplete="off"
-			width="medium"
-		/>
-		<Button type="submit" variant="primary">{m.admin_audit_filter_submit()}</Button>
-	</fieldset>
-</form>
+<FilterBar
+	id="paginacion"
+	label={m.admin_audit_filters_legend()}
+	applyLabel={m.admin_audit_filter_submit()}
+	variant="primary"
+	action={resolve('/admin/auditoria')}
+>
+	<TextField
+		id="filtro-entidad"
+		name="entidad"
+		label={m.admin_audit_filter_entity()}
+		value={data.filters.entidad}
+		autocomplete="off"
+		width="medium"
+	/>
+	<TextField
+		id="filtro-accion"
+		name="accion"
+		label={m.admin_audit_filter_action()}
+		value={data.filters.accion}
+		autocomplete="off"
+		width="medium"
+	/>
+	<TextField
+		id="filtro-desde"
+		name="desde"
+		type="date"
+		label={m.admin_audit_filter_from()}
+		value={data.filters.desde}
+		autocomplete="off"
+		width="medium"
+	/>
+	<TextField
+		id="filtro-hasta"
+		name="hasta"
+		type="date"
+		label={m.admin_audit_filter_to()}
+		value={data.filters.hasta}
+		autocomplete="off"
+		width="medium"
+	/>
+</FilterBar>
 
 {#if data.rows.length === 0}
-	<p>{m.admin_audit_empty()}</p>
+	<EmptyState variant="empty" title={m.admin_audit_empty()} />
 {:else}
-	<DataTable caption={m.admin_audit_title()} {columns} {rows} />
-	<nav aria-label={m.admin_audit_title()}>
+	<DataTable caption={m.admin_audit_title()} hideCaption {columns} {rows}>
+		{#snippet cell(value: string, key: string)}
+			{#if key === 'detail'}
+				<a class="mono" href={resolve(`/admin/auditoria/${value}`)}>{value}</a>
+			{:else if key === 'action'}
+				<span class="mono">{value}</span>
+			{:else}
+				{value}
+			{/if}
+		{/snippet}
+	</DataTable>
+	<nav class="pager" aria-label={m.admin_audit_title()}>
 		{#if data.pagination.hasPrevious}
-			<button
-				type="submit"
-				form="paginacion"
-				name="pagina"
-				value={String(data.pagination.page - 1)}
+			<Button type="submit" form="paginacion" name="pagina" value={String(data.pagination.page - 1)}
+				>{m.admin_audit_previous()}</Button
 			>
-				{m.admin_audit_previous()}
-			</button>
 		{/if}
 		<span>{m.admin_audit_page({ page: String(data.pagination.page) })}</span>
 		{#if data.pagination.hasNext}
-			<button
-				type="submit"
-				form="paginacion"
-				name="pagina"
-				value={String(data.pagination.page + 1)}
+			<Button type="submit" form="paginacion" name="pagina" value={String(data.pagination.page + 1)}
+				>{m.admin_audit_next()}</Button
 			>
-				{m.admin_audit_next()}
-			</button>
 		{/if}
 	</nav>
 {/if}
+
+<style>
+	.mono {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-sm);
+		overflow-wrap: anywhere;
+	}
+
+	.pager {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+	}
+</style>

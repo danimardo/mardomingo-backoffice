@@ -107,10 +107,10 @@
 					</Checkbox>
 				</fieldset>
 			{/if}
-			<Button type="submit" variant="primary">{m.oauth_allow()}</Button>
+			<Button type="submit" variant="primary" block>{m.oauth_allow()}</Button>
 		</form>
 		<form method="POST" action="?/cancelar">
-			<Button type="submit" variant="secondary">{m.oauth_cancel()}</Button>
+			<Button type="submit" variant="secondary" block>{m.oauth_cancel()}</Button>
 		</form>
 	</AuthCard>
 {/if}

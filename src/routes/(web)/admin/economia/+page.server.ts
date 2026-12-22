@@ -166,11 +166,13 @@ export const actions: Actions = {
 	guardarParametros: async ({ locals, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
-		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
 		const key = textOf(form, 'clave');
+		// `scope` dice a la página qué fila plegable abrir tras un fallo (RD-FR-16).
+		const scope = `guardarParametros:${key}`;
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR', scope });
 		if (!isEconomyKey(key)) return fail(400, { formError: 'VALIDATION_ERROR' });
 		// Motivo de 1 a 500 caracteres (C-55): el error va al formulario de ese parámetro.
-		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: `guardarParametros:${key}` });
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope });
 		if (rejected !== null) return rejected;
 		let entryId: string;
 		try {
@@ -181,7 +183,10 @@ export const actions: Actions = {
 				reason: textOf(form, 'motivo')
 			});
 		} catch (cause) {
-			if (cause instanceof AppError) return failureOf(cause);
+			if (cause instanceof AppError) {
+				const failure = failureOf(cause);
+				return fail(failure.status, { ...failure.data, scope });
+			}
 			throw cause;
 		}
 		const next = savedRedirect(back, entryId);

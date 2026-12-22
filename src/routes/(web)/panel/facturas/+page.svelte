@@ -1,10 +1,16 @@
 <script lang="ts">
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
+	import { invoiceKindLabel } from '$lib/format/labels';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FilterBar from '$lib/components/ui/FilterBar.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
 	import type { ActionData, PageData } from './$types';
@@ -13,21 +19,10 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	function kindLabel(kind: string): string {
-		switch (kind) {
-			case 'full':
-				return m.invoices_kind_full();
-			case 'corrective':
-				return m.invoices_kind_corrective();
-			default:
-				return m.invoices_kind_simplified();
-		}
-	}
-
 	const rows = $derived(
 		data.invoices.map((invoice) => [
-			invoice.date,
-			kindLabel(invoice.kind),
+			formatDate(invoice.date),
+			invoiceKindLabel(invoice.kind),
 			invoice.number,
 			formatEuros(invoice.amountEurCents)
 		])
@@ -44,7 +39,7 @@
 	<title>{m.invoices_title()}</title>
 </svelte:head>
 
-<h1>{m.invoices_title()}</h1>
+<PageHeader title={m.invoices_title()} />
 
 {#if data.requested}
 	<Banner level="info">{m.invoices_full_requested()}</Banner>
@@ -56,34 +51,34 @@
 	</Banner>
 {/if}
 
-<form method="GET" action={resolve('/panel/facturas')}>
-	<fieldset>
-		<legend>{m.invoices_filters_legend()}</legend>
-		<Select
-			id="filtro-tipo"
-			name="tipo"
-			label={m.invoices_kind_filter()}
-			options={[
-				{ value: '', label: m.invoices_kind_all() },
-				{ value: 'full', label: m.invoices_kind_full() },
-				{ value: 'simplified', label: m.invoices_kind_simplified() },
-				{ value: 'corrective', label: m.invoices_kind_corrective() }
-			]}
-			value={data.filters.tipo}
-		/>
-		<Select
-			id="filtro-orden"
-			name="orden"
-			label={m.invoices_order()}
-			options={[
-				{ value: 'desc', label: m.invoices_order_desc() },
-				{ value: 'asc', label: m.invoices_order_asc() }
-			]}
-			value={data.filters.orden === 'asc' ? 'asc' : 'desc'}
-		/>
-		<Button type="submit" variant="primary">{m.invoices_apply()}</Button>
-	</fieldset>
-</form>
+<FilterBar
+	label={m.invoices_filters_legend()}
+	applyLabel={m.invoices_apply()}
+	action={resolve('/panel/facturas')}
+>
+	<Select
+		id="filtro-tipo"
+		name="tipo"
+		label={m.invoices_kind_filter()}
+		options={[
+			{ value: '', label: m.invoices_kind_all() },
+			{ value: 'full', label: m.invoices_kind_full() },
+			{ value: 'simplified', label: m.invoices_kind_simplified() },
+			{ value: 'corrective', label: m.invoices_kind_corrective() }
+		]}
+		value={data.filters.tipo}
+	/>
+	<Select
+		id="filtro-orden"
+		name="orden"
+		label={m.invoices_order()}
+		options={[
+			{ value: 'desc', label: m.invoices_order_desc() },
+			{ value: 'asc', label: m.invoices_order_asc() }
+		]}
+		value={data.filters.orden === 'asc' ? 'asc' : 'desc'}
+	/>
+</FilterBar>
 
 {#if rows.length > 0}
 	<DataTable caption={m.invoices_caption()} {columns} {rows} />
@@ -93,24 +88,38 @@
 		hrefFor={(page) => data.pagination.pageHrefs[page - 1] ?? ''}
 	/>
 {:else if data.filters.tipo !== ''}
-	<p>{m.invoices_no_match()}</p>
+	<Card><p>{m.invoices_no_match()}</p></Card>
 {:else}
-	<EmptyState variant="empty" />
+	<Card><EmptyState variant="empty" /></Card>
 {/if}
 
 {#if data.purchases.length > 0}
-	<section aria-labelledby="factura-completa">
-		<h2 id="factura-completa">{m.invoices_full_heading()}</h2>
-		<p>{m.invoices_full_intro()}</p>
-		<form method="POST" action="?/solicitarFacturaCompleta">
-			<Select
-				id="factura-compra"
-				name="paymentId"
-				label={m.invoices_full_purchase()}
-				options={data.purchases.map((purchase) => ({ value: purchase.id, label: purchase.label }))}
-				value={data.purchases[0]?.id ?? ''}
-			/>
-			<p><Button type="submit" variant="secondary">{m.invoices_full_submit()}</Button></p>
-		</form>
-	</section>
+	<div class="request">
+		<Card id="factura-completa" title={m.invoices_full_heading()}>
+			<p>{m.invoices_full_intro()}</p>
+			<form method="POST" action="?/solicitarFacturaCompleta">
+				<FormGrid>
+					<div data-span="6">
+						<Select
+							id="factura-compra"
+							name="paymentId"
+							label={m.invoices_full_purchase()}
+							options={data.purchases.map((purchase) => ({
+								value: purchase.id,
+								label: purchase.label
+							}))}
+							value={data.purchases[0]?.id ?? ''}
+						/>
+					</div>
+					<div><Button type="submit" variant="secondary">{m.invoices_full_submit()}</Button></div>
+				</FormGrid>
+			</form>
+		</Card>
+	</div>
 {/if}
+
+<style>
+	.request {
+		margin-block-start: var(--space-5);
+	}
+</style>

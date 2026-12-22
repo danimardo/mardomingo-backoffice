@@ -1,8 +1,11 @@
 <script lang="ts">
 	// `/panel` (W18): saldo y desglose, bolsas con su caducidad, bienvenida, aviso de saldo bajo, documentos pendientes y soporte.
 	import { resolve } from '$app/paths';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import BalanceCard from '$lib/components/credits/BalanceCard.svelte';
 	import PendingAcceptancesBanner from '$lib/components/legal/PendingAcceptancesBanner.svelte';
@@ -34,7 +37,7 @@
 		data.buckets.map((bucket) => [
 			bucket.kind === 'free' ? m.panel_bucket_free() : m.panel_bucket_paid(),
 			formatCredits(bucket.remainingMicro),
-			bucket.expiresOn ?? m.panel_bucket_no_expiry(),
+			bucket.expiresOn === null ? m.panel_bucket_no_expiry() : formatDate(bucket.expiresOn),
 			bucket.simulated ? m.panel_bucket_simulated() : ''
 		])
 	);
@@ -50,36 +53,71 @@
 	<title>{m.panel_title()}</title>
 </svelte:head>
 
-<h1>{m.panel_title()}</h1>
-<p>{m.panel_signed_as({ email: data.email })}</p>
-<p><a href={resolve('/logout')}>{m.accounts_logout_action()}</a></p>
+<PageHeader title={m.panel_title()} description={m.panel_signed_as({ email: data.email })}>
+	{#snippet actions()}
+		<Button href={resolve('/logout')} variant="ghost">{m.accounts_logout_action()}</Button>
+	{/snippet}
+</PageHeader>
 
-<section>
-	<BalanceCard
-		totalMicro={data.balance.totalMicro}
-		reservedMicro={data.balance.reservedMicro}
-		availableMicro={data.balance.availableMicro}
-		debtMicro={data.balance.debtMicro}
-		eurCents={data.balance.eurCents}
-	/>
-	{#if data.welcome.status === 'none'}
-		<p>{m.panel_welcome_none()}</p>
-	{/if}
-	{#if data.lowBalance.isBelow}
-		<Banner level="warning">{m.panel_low_balance()}</Banner>
-	{/if}
-	{#if data.buckets.length === 0}
-		<p>{m.panel_buckets_empty()}</p>
-	{:else}
-		<DataTable caption={m.panel_buckets_caption()} columns={bucketColumns} rows={bucketRows} />
-	{/if}
-</section>
+<div class="columns">
+	<div class="main">
+		<BalanceCard
+			totalMicro={data.balance.totalMicro}
+			reservedMicro={data.balance.reservedMicro}
+			availableMicro={data.balance.availableMicro}
+			debtMicro={data.balance.debtMicro}
+			eurCents={data.balance.eurCents}
+		/>
+		<div class="buttons">
+			<Button href={resolve('/panel/comprar')} variant="primary">{m.payments_title()}</Button>
+			<Button href={resolve('/panel/consumo')} variant="secondary">{m.consumption_title()}</Button>
+		</div>
+		{#if data.welcome.status === 'none'}
+			<p>{m.panel_welcome_none()}</p>
+		{/if}
+		{#if data.lowBalance.isBelow}
+			<Banner level="warning">{m.panel_low_balance()}</Banner>
+		{/if}
+		{#if data.buckets.length === 0}
+			<p>{m.panel_buckets_empty()}</p>
+		{:else}
+			<DataTable caption={m.panel_buckets_caption()} columns={bucketColumns} rows={bucketRows} />
+		{/if}
+	</div>
 
-<AnnouncementsBanner items={data.announcements} />
-
-<PendingAcceptancesBanner items={pendingItems} failed={documentsFailed} />
+	<aside class="side">
+		<AnnouncementsBanner items={data.announcements} />
+		<PendingAcceptancesBanner items={pendingItems} failed={documentsFailed} />
+	</aside>
+</div>
 
 <p>{m.panel_support({ email: data.supportEmail })}</p>
 
 <style>
+	/* Saldo a la izquierda; avisos y documentos pendientes en la columna lateral (RD-FR-14). En móvil, una sola columna. */
+	.columns {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		gap: var(--space-6);
+		align-items: start;
+	}
+
+	.main,
+	.side {
+		display: grid;
+		gap: var(--space-4);
+		min-width: 0;
+	}
+
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+
+	@media (max-width: 43.75rem) {
+		.columns {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 </style>

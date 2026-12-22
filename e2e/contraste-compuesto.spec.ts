@@ -205,6 +205,13 @@ test.describe('contraste compuesto sobre el cristal (T462)', () => {
 					expect(samples.length, 'debe haber texto sobre cristal (cabecera y pie)').toBeGreaterThan(
 						0
 					);
+					// El bloque de la portada (`LandingHero`) también es cristal: su texto tiene que estar entre lo medido.
+					if (route === '/') {
+						expect(samples.map((sample) => sample.text)).toContain('Cuenta Mardomingo');
+						expect(samples.map((sample) => sample.text)).toContain(
+							'Sin suscripciones · Sin permanencia · Un'
+						);
+					}
 					const failing = report(testInfo, `${route} ${theme} ${effects}`, samples);
 					recordUx(
 						testInfo,
@@ -229,6 +236,8 @@ test.describe('contraste compuesto sobre el cristal (T462)', () => {
 					await page.goto('/panel');
 					const samples = await worstOf(page, theme);
 					expect(samples.length).toBeGreaterThan(0);
+					// El saldo (`BalanceHero`) es cristal: su etiqueta tiene que estar entre lo medido.
+					expect(samples.map((sample) => sample.text)).toContain('Tu saldo');
 					const failing = report(testInfo, `/panel ${theme} ${effects}`, samples);
 					recordUx(
 						testInfo,

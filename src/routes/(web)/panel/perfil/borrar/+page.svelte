@@ -5,6 +5,7 @@
 	import DeleteAccountForm from '$lib/components/privacy/DeleteAccountForm.svelte';
 	import { formStateOf } from '$lib/components/accounts/form-state';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -15,7 +16,7 @@
 	<title>{m.privacy_delete_title()}</title>
 </svelte:head>
 
-<h1>{m.privacy_delete_title()}</h1>
+<PageHeader title={m.privacy_delete_title()} />
 
 <DeleteAccountForm
 	lossMicro={data.loss.totalMicro}

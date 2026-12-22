@@ -134,3 +134,129 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - SC-008: el registro mide 1336 px de alto a 1440×900 (no cabe sin desplazamiento); objetivo rebajado al valor medido en `spec.md`.
 - No hay ningún campo corto en las pantallas de acceso, así que «campo corto ≤ 3 columnas» (T020) no se puede comprobar ahí; se comprobará en perfil y administración con `FormGrid`.
 - Capturas orientativas a 1440 px, claro: login y registro revisados a ojo. Móvil, oscuro, zoom 200 % y preferencias del sistema: **pendientes**.
+
+## Notas de la tanda 4 (US2, panel, 2026-12-22)
+
+- Hecho: `StatCard`, `Chip`, `FilterBar`, `PackCard`, `IncludedList`, `StepList`, `DetailList` y `BalanceHero` (con test y filas en `ACTIVOS.md`); `/panel` con saldo protagonista y columna lateral; `/panel/movimientos` con `FilterBar`; `/panel/apps` con `Chip`; cabecera común (`PageHeader`) en todas las pantallas del panel.
+- Desvíos: `PackCard` está creado pero `/panel/comprar` sigue con `PackList`, que ya tiene el aspecto del diseño; Consumo, Facturas, Sesiones, Bienvenida y Perfil solo estrenan cabecera (sin tarjetas, `StatCard`, `StepList` ni perfil en dos columnas).
+- El test `panel-estados` buscaba el saldo en `dt/dd`; se actualizó al nuevo marcado (`.stat`/`.value`). 310 E2E de Chromium del panel pasan tras ello.
+- Sin comprobar aún: saldos de 7–8 cifras a 320 px (UX-21), tablas-tarjeta a 390 px y capturas.
+- Repetido antes del commit (sesión de relevo): `verify:batch` en verde (112 s), `build` (45 s) y E2E de Chromium 309 de 310. El fallo, `no-js.spec.ts:64`, fue `net::ERR_NO_BUFFER_SPACE` al cargar un CSS (contención); `no-js.spec.ts` aislado pasa 14 de 14.
+
+## Notas de la tanda 5 (US2, resto del panel, 2026-12-22)
+
+- Hecho: comprar (paquetes con `PackCard`, chip de saldo, «Comprar por {precio}»), consumo y facturas con `FilterBar`, sesiones en tarjetas, bienvenida con `StepList`, perfil en dos columnas con atajos y `FormGrid`, borrar cuenta en dos zonas. Nuevo `ui/Card`.
+- Corregido: `/panel` anidaba dos regiones llamadas «Tu saldo» (venía de la tanda 4).
+- Desvíos: el perfil usa campos a ancho completo para las contraseñas (a media fila quedaban de unos 6 caracteres de ancho); la confirmación de contraseña ya existía y se conserva.
+- Observado y no cambiado: las pestañas del panel no incluyen «Perfil» (ya era así); «5000» sin separador de millares (formato existente).
+- Sin comprobar: zoom 200 %, `forced-colors` y `prefers-contrast` a mano, y saldo de 8 cifras a 320 px en la página (solo en el test de componente).
+
+## Notas de la tanda 6 (US3, administración, T040–T053, 2026-12-22)
+
+- Hecho: barra lateral agrupada (`AdminSidebar`, `admin-nav.ts`), `SettingRow`, las pantallas de administración de US3 en tarjetas con `FormGrid`, listado de apps en tarjetas con nº de operaciones y botón claro de importar, e importación por pasos.
+- `AdminSidebar` se creó desde cero: el `Sidebar` del catálogo exige estado y contexto de JavaScript. Sin fila en `ACTIVOS.md`. Única mejora con JavaScript: en móvil desplaza la sección actual a la vista.
+- Cambios aditivos en componentes (sin romper usos): `DataTable` (`cell`, `hideCaption`, parte textos largos en móvil), `EmptyState` (`title`, `body`), `FilterBar` (`id`, `variant`), `Button` (`form`), `Textarea` (`mono`), `StatCard` (`headingId`), `FormGrid` (`data-align="end"`, `data-actions`), `PageHeader` (acciones centradas).
+- Cambios de servidor (excepción a «solo presentación»): `operationCountsForAdmin` (lectura, T047a) y `scope` en las respuestas de fallo de `guardarParametros` y `guardarLimites`, para abrir la fila que falló (T050, T051).
+- Economía y Protecciones ganan un botón «Guardar» en cada fila (antes solo se guardaba tras la vista previa), como pide la especificación; sigue pidiendo motivo y confirmación, e Intro sigue previsualizando.
+- Listado de apps: «Importar una aplicación» es la acción primaria y «Crear app» pasa a secundaria.
+- Usuario: bolsas, facturas, pagos, consumo y movimientos siguen como listas (la especificación no pide tablas). Usuarios y Auditoría paginan con botones `form=`, no con `Pagination`.
+- Observado y no cambiado: el selector «Tipo» de «Nueva operación» nace sin valor; las listas de la ficha muestran fechas ISO y estados en inglés; «Confirmo la creación» es el texto de todas las confirmaciones de la ficha de app.
+- `tests/http/comprar-view-model.test.ts` fallaba desde T030 (`b503c9d` añadió `balanceMicro` a la vista y `test:http` no se ejecutó): se actualizó la lista de claves esperadas.
+- E2E: `admin-contenido` y `apps-importar` juntos con 2 workers pueden fallar al registrar a la vez la cuenta administradora (carrera del propio arnés); con `--workers=1` pasan. No se ha tocado el arnés.
+- Medidas a 1440 px con las filas plegadas: Protecciones 1492 px (antes unos 4670); Economía 1888 px con tipo de cambio y precio manual lado a lado (antes unos 4328, medidos con 9 parámetros; ahora hay 13): SC-003 se cumple en las dos.
+- Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real y `ADMIN_NAV_STYLE = 'tabs'` en navegador (solo en test de componente). Las capturas de regresión visual no se han generado.
+
+## Notas de la tanda 7 (US4, públicas y legales, T054–T061, 2026-12-22)
+
+- **Reutilizado y movido, sin crear de nuevo:** `apps/LandingHero` pasa a `layout/LandingHero` (cristal dentro de la columna de 62 rem; ya no sangra fuera ni usa el degradado propio), `apps/FeatureGrid` a `ui/FeatureGrid` (tarjeta opaca, 2 columnas en móvil) y `apps/FaqList` a `ui/Faq`. `LegalDocument` ya existía en `components/legal/` y se ha rediseñado allí (no en `ui/`); admite `children` para la lista de cookies.
+- **Portada:** se conservan `FeatureTabs` (la maqueta solo pinta «Entras una vez», que es el primer panel; quitar las pestañas perdería dos textos) y la cabecera «Apps». Sin JavaScript solo se ve el primer panel (ya era así).
+- **Preferencias, desvío de T059:** no se usa `OptionGroup`. Un grupo de radios necesitaría un botón «Guardar» que la maqueta no tiene y cambiaría el formulario (RD-FR-28). `ThemeToggle` gana `variant="cards"`: tres botones de envío con aspecto de tarjeta, círculo y ayuda; un clic, sin JavaScript, con `aria-pressed` como antes.
+- **Ficha de app:** la descarga (o el acceso, si no hay instalador) sube a la cabecera; desaparecen los encabezados «Descarga» y «Acceso», como en la especificación. `StepList` gana `plain` (pasos sin negrita).
+- `/email/confirmar` no se ha tocado: es de T064 (US5).
+- Visto en las capturas y corregido: en móvil el título de `DataTable` quedaba en una columna estrecha (también afectaba al panel y a administración); la tarjeta de «cuenta borrada» no separaba el aviso del botón.
+- Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real, tabla de precios con datos en navegador (la base de pruebas no tiene operaciones con precio) y ficha con app desactivada o sin descarga.
+- UX: comprobado sin desbordamiento horizontal a 320, 390 y 1440 px en `/`, `/precios`, `/apps/secretario`, `/terminos`, `/cookies`, `/preferencias` y `/cuenta-borrada`; contraste del cristal AA (automático); preguntas plegables sin JavaScript. Pendiente: revisión a ojo en 1440 oscuro y 390 claro, zoom 200 %. No verificable aquí: lector de pantalla y prueba con personas.
+
+## Notas de los cinco detalles pedidos por el propietario (2026-12-22)
+
+- «Nueva operación»: el selector «Tipo» nace en «Chat».
+- Ficha de usuario: fechas `dd/mm/aaaa[, hh:mm]` en hora de Madrid (`lib/format/dates.ts`), importes con `formatEuros` y estados y tipos en español (`lib/format/labels.ts`, que ahora usan también movimientos, consumo y facturas del panel). Con ello un movimiento `forfeit` deja de rotularse «Liquidación de deuda» y pasa a «Saldo anulado».
+- Ficha de app: «Confirmo la creación» queda solo en el alta de operación; los cambios dicen «Confirmo este cambio».
+- Pestañas del panel: nueva «Tu perfil» (el título de la pantalla, como el resto de pestañas).
+- Millares: `useGrouping: 'always'` en `lib/format/credits.ts` y en `formatEuros`; también en la tabla de las gráficas y en el precio de los paquetes de Economía (ahora «5,00 €»). Campos, API y CSV no cambian.
+- Sin cambiar: el rol (`user`, `tester`, `admin`), el identificador de app y la clave de operación se muestran como se guardan; los valores de parámetros en Economía y Protecciones siguen sin separador (son el valor del campo); los contadores (no son créditos ni importes) tampoco.
+- Observado y no cambiado: la caducidad de una bolsa gratuita ajustada con «30/06» se muestra «01/07» (la medianoche que cierra el día), igual en el panel del usuario y en su ficha. **Resuelto después** por decisión del propietario (tanda 9).
+- El panel y la ficha de usuario siguen con fechas distintas: las tablas del panel muestran `AAAA-MM-DD`. **Resuelto después** (tanda 9).
+
+## Notas de la tanda 8 (US5, pantallas sueltas, T062–T069, 2026-12-22)
+
+- Hecho: `/autorizar/[id]` con botones a ancho completo; resumen de compra en `Card` + `DetailList` con «Volver a tu cuenta» como acción primaria; ficha de operación, entrada de auditoría, reembolso y copia de predeterminados en tarjetas con `FormGrid`.
+- Corregido: desde la tanda 3, el estilo de enlaces secundarios de `AuthCard` (`ul` en fila y sin viñetas) afectaba también a las listas de permisos y documentos de `/autorizar/[id]`. Ahora solo se aplica a las listas sin clase.
+- T062: el botón primario sigue diciendo «Permitir» (no «Autorizar»): los textos actuales se conservan y «Autorizar» no está entre los textos nuevos aprobados; lo usan además los E2E de la spec 003.
+- **Bloqueo T063:** el formulario de nueva contraseña tiene un solo campo. El segundo («Repite la contraseña») exige añadir `passwordConfirm` a `ResetPasswordSchema`, y la spec es de solo presentación. `publicas/nueva.md` dice «conservar el actual» y lo da como sugerencia. Decide el propietario.
+- **Bloqueo T064:** `/verificar` redirige a `/panel/bienvenida` y `/email/confirmar` a `/panel/perfil` o `/login` (con `aviso=email_changed`). No hay estado de éxito que pintar en esas rutas sin cambiar las acciones del servidor. Sus pasos de confirmación y de error ya usan `AuthCard`.
+- Textos nuevos: `admin_operation_app` («Aplicación») y `admin_operation_back` («Volver a la aplicación»).
+- T068: la pantalla no tiene tabla (son grupos de casillas), así que no hay tabla-tarjeta que aplicar; los grupos van a dos columnas.
+- E2E añadidos o ampliados y **sin ejecutar**: `a11y`, `sesion`, `verificacion`, `oauth`, `ux-matrix-pago`, `admin-contenido` y `admin-cierre`. Sin comprobar tampoco: capturas, 320/390 px, zoom 200 % y preferencias del sistema en estas pantallas.
+
+## Notas de la tanda 9 (cierre: T015, T021, T039, T053, T061, T069–T076, 2026-12-22)
+
+### Revisión visual y de teclado
+
+- Método: capturas de Chromium de unas 47 rutas (públicas, panel y administración) a 320, 390, 768 y 1440 px en claro y oscuro, zoom 200 % (emulado con una ventana de 720×450), `forced-colors`, `prefers-contrast: more` y `prefers-reduced-transparency`, miradas en hojas de contactos; `prefers-reduced-motion` por medida (ninguna animación en marcha). Son emulaciones de Playwright, no un navegador con las preferencias del sistema.
+- Corregido: desbordamiento de `/admin/legal` a 320 px; `forced-colors` en pestañas, cabecera, selector de tema, maqueta de portada y botones; barra de la maqueta de portada; la sección de administración no se marcaba en sus subpáginas; filas-tarjeta, filtros y selectores en móvil; fondo de `Chip` neutro; reparto de «Borrar cuenta»; fechas partidas en consumo; casillas nativas sin color de marca en los documentos pendientes del panel (RD-FR-05).
+- `GUIA-MIGRACION.md` §7, punto por punto: puertas (ver abajo), comprobado; sin colores literales, comprobado (`lint:tokens`); 390, 768 y 1440 px en claro y oscuro, comprobado; zoom 200 %, comprobado (emulado); sin JavaScript, comprobado por E2E (`no-js`, `purchase`, `admin-contenido`); teclado (orden, foco visible, `<details>`, casillas con espacio), comprobado; contraste AA, comprobado en automático, y `prefers-contrast` y `forced-colors` emulados; `prefers-reduced-transparency`, comprobado (emulado); saldo de 8 cifras (98.765.432) a 320, 390, 720 y 1440 px, en una línea; casillas con color de marca, comprobado; tablas en móvil con etiqueta, comprobado; estados vacío, error y éxito, comprobados por los E2E y las capturas donde los datos de prueba los producen; lo «pendiente» conserva el contenido actual; el informe al propietario es T077.
+- `ADMIN_NAV_STYLE = 'tabs'` probado en navegador (resumen, Economía, ficha de usuario y ficha de app a todos los anchos) y restaurado.
+- El aviso de `tokens:check` (`text-danger` sobre `--gradient-card-hero` en oscuro, 3,99:1) no se pinta: ningún componente usa `--gradient-card-hero`. No se cambian tokens.
+
+### Decisiones del propietario y cambios
+
+- Caducidad: una caducidad en la medianoche de Madrid que cierra un día muestra ese día (30/06, no 01/07); un instante que no sea medianoche conserva su día. No cambia cuándo caduca.
+- Fechas del panel del usuario en `dd/mm/aaaa` (hora de Madrid). CSV, API, valores de campos y filtros no cambian.
+- T063: se mantiene un solo campo de contraseña. El selector de tema de Preferencias queda como está.
+
+### Arnés de accesibilidad
+
+- La auditoría de administración de `a11y.spec.ts` usaba la sesión guardada de `admin`, a la que otras specs quitan el rol (índice `one_admin`): en Firefox y WebKit auditaba la página de acceso denegado. Ahora entra en cada prueba y exige respuesta 200.
+
+### Observado y no cambiado
+
+- En oscuro, el texto gris que queda sobre el círculo verde de `AppBackground` tiene poco contraste (`AppBackground` no lo cambia esta funcionalidad).
+- Las subpáginas del panel (por ejemplo `/panel/perfil/borrar`) no marcan pestaña activa.
+- Los campos de contraseña quedan estrechos a 320 px.
+- En las capturas de página completa el fondo decorativo se corta a la altura de la ventana; no verificado al desplazar en un navegador real.
+
+### Sin verificar
+
+- Lector de pantalla real, prueba con personas, preferencias del sistema y zoom en un navegador real, tabla de precios con datos en navegador y ficha de app desactivada o sin descarga.
+
+### Verificaciones finales
+
+Código verificado: `9654f25` (después solo cambia documentación). Windows, en serie, con otras sesiones usando la máquina.
+
+| Verificación                                                  | Resultado                                                                                                                                    | Tiempo |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `pnpm validate`                                               | Pasa: `check` sin avisos, `lint` sin avisos, 2463 tests (2 omitidos), cobertura 92,09 / 85,81 / 90,76 / 93,34, `build` y 510 E2E de Chromium | 27 min |
+| `pnpm test:http`                                              | 520 de 520                                                                                                                                   | 67 s   |
+| Proyectos `legal-critico7` y `admin-cierre` (con `--no-deps`) | 7 de 7                                                                                                                                       | 59 s   |
+| Regresión visual en el contenedor                             | 9 de 9 (`5e3fe5b` y `c5e3260`)                                                                                                               | 2 min  |
+| `pnpm test:e2e:cross-browser`                                 | **Falla**: 1640 pasan, 5 fallan, 105 omitidas, 35 sin ejecutar                                                                               | 54 min |
+| Firefox solo                                                  | 396 pasan, 1 falla (`oauth.spec.ts:321`; aislado pasa)                                                                                       | 15 min |
+| WebKit solo                                                   | 369 pasan, 2 fallan, 17 sin ejecutar                                                                                                         | 31 min |
+| WebKit móvil solo                                             | 378 pasan, 1 falla, 9 sin ejecutar                                                                                                           | 35 min |
+
+Fallos de motor (T072):
+
+- **Del arnés, no de la interfaz:** el servidor de E2E es uno para los cuatro navegadores y la recuperación de contraseña admite 5 peticiones por IP y hora (`password_reset_per_ip_hour`). En la matriz completa, WebKit y WebKit móvil superan el límite (`sesion.spec.ts:69`, `accounts.spec.ts:72`). No se ha tocado el umbral.
+- **Intermitentes**, distintos en cada pasada: `appearance.spec.ts:300` (Firefox, posición de desplazamiento), `oauth.spec.ts:321` (Firefox), `public.spec.ts:178` («Importing a module script failed», WebKit), `privacy.spec.ts:116` (WebKit móvil), `sesion.spec.ts:254` (tiempo agotado; a 1366 px tarda unos 27 s de 30 en WebKit) y `sesion.spec.ts:233` sin JavaScript (WebKit cancela la carga de una hoja de estilos al navegar).
+- Todas las pruebas que fallaron o quedaron sin ejecutar en WebKit y Firefox han pasado después al menos una vez aisladas.
+- Propuesta, sin aplicar: ejecutar cada navegador con su propio servidor y esperar a `load` antes de enviar formularios en `sesion.spec.ts`.
+
+### Matriz de navegadores corregida (T072)
+
+- `test:e2e:cross-browser` ejecuta cada navegador por separado (`scripts/e2e-cross-browser.mjs`), con su servidor y su base. Ningún límite, plazo ni aserción cambia; sin reintentos ni omisiones nuevas.
+- Causa principal de los intermitentes en Firefox y WebKit: sin GPU, las manchas animadas de `AppBackground` cuestan 300-400 ms por fotograma (18 ms en Chromium; unos 20 ms quietas). Esos tres proyectos emulan ahora `prefers-reduced-motion`; el producto no cambia. **Sin verificar** en un dispositivo real sin aceleración.
+- Carreras de las pruebas: navegar o escribir antes de terminar la carga (`public`, `sesion`, `privacy`, `appearance`) y alta simultánea de la cuenta administradora por dos workers.
+- Observado y no corregido: dos altas simultáneas con el mismo email responden 500.
+- Sobre `34bcef4`: `validate` pasa (2463 tests, 510 E2E; 20 min), `legal-critico7` y `admin-cierre` 7 de 7 (con `setup`, `--no-deps --workers=1`; 36 s) y la matriz pasa (1683, 105 omitidas; 53 min): Chromium 510, Firefox 397, WebKit 388 y WebKit móvil 388.
+- En la primera pasada fallaron, además: dos pruebas de Chromium por `ERR_NO_BUFFER_SPACE` de Windows (una en `validate` y otra en la matriz) y dos de WebKit móvil por un inicio de sesión sin respuesta en 5 s, **sin causa confirmada**. No se han repetido.

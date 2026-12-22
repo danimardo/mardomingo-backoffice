@@ -86,6 +86,22 @@ describe('ajuste de saldo con sesión de administrador (W36, T307)', () => {
 		expect(movementsOfTarget()).toBe(antes + 1);
 	});
 
+	it('la ficha muestra fechas en español y los tipos traducidos', async () => {
+		const page = await send(baseUrl, `/admin/usuarios/${TARGET_ID}`, {
+			host: session.webHost,
+			headers: { accept: 'text/html', cookie: session.cookie }
+		});
+		// Sin los datos de hidratación, que sí llevan los valores guardados.
+		const html = page.text
+			.replace(/<script[\s\S]*?<\/script>/g, '')
+			.replace(/<!--[\s\S]*?-->/g, '');
+
+		// La caducidad es la medianoche que cierra el día pedido: se muestra el último día válido, el pedido.
+		expect(html).toMatch(/Gratuitos · Ajuste · 2 \/ 2 · caduca: 30\/06\/2027/);
+		expect(html).toMatch(/\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} · Ajuste ·/);
+		expect(html).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
+	});
+
 	it('sin clave o sin confirmación responde 400 y no aplica nada', async () => {
 		const antes = movementsOfTarget();
 

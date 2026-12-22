@@ -39,8 +39,9 @@ async function login(page: Page): Promise<void> {
 	await page.getByLabel('Email').fill(email);
 	await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await page.waitForLoadState('networkidle');
 	await expect(page).toHaveURL(/\/panel$/);
+	// La URL cambia antes de que termine la carga: navegar ya la cortaría.
+	await page.waitForLoadState('networkidle');
 }
 
 test('@BE-FR-08 la exportación se descarga con su nombre y solo contiene la cuenta', async ({
@@ -202,6 +203,7 @@ test.describe('sin JavaScript', () => {
 		await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
 		await page.getByRole('button', { name: 'Entrar' }).click();
 		await expect(page).toHaveURL(/\/panel$/);
+		await page.waitForLoadState('load');
 
 		await page.goto('/panel/perfil');
 		const exportLink = page.getByRole('link', { name: 'Descargar mis datos (JSON)' });

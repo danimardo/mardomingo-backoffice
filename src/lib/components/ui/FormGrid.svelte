@@ -64,6 +64,18 @@
 		grid-column: span 11;
 	}
 
+	/* Una casilla junto a un campo se alinea con el control, no con la etiqueta. */
+	.grid > :global([data-align='end']) {
+		align-self: end;
+		padding-block: var(--space-3);
+	}
+
+	.grid > :global([data-actions]) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
 	@media (max-width: 43.75rem) {
 		.grid > :global([data-span='2']),
 		.grid > :global([data-span='3']),
@@ -78,6 +90,16 @@
 		.grid > :global([data-span='9']),
 		.grid > :global([data-span='10']),
 		.grid > :global([data-span='11']) {
+			grid-column: span 12;
+		}
+
+		/* Un desplegable es un campo medio (UX-19): en móvil ocupa todo el ancho para no cortar la opción. */
+		.grid > :global([data-span]:has(select)) {
+			grid-column: span 12;
+		}
+
+		/* La casilla que acompaña a un campo ocupa todo el ancho en móvil. */
+		.grid > :global([data-align='end'][data-span]) {
 			grid-column: span 12;
 		}
 	}

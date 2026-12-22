@@ -3,7 +3,11 @@
 	// administrador mientras no hay muestras. La página avisa de que el cobro real depende de la longitud del texto o del audio
 	// y del modelo vigente. Una app sin precios todavía lo explica en lugar de dejar la tabla vacía.
 	import { resolve } from '$app/paths';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import { formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
@@ -47,44 +51,74 @@
 	<title>{m.prices_title()}</title>
 </svelte:head>
 
-<h1>{m.prices_title()}</h1>
-<p>{m.prices_intro()}</p>
+<div class="prices">
+	<PageHeader title={m.prices_title()} description={m.prices_intro()} />
 
-<Notice tone="info"><p>{m.prices_warning()}</p></Notice>
+	<Notice tone="info"><p>{m.prices_warning()}</p></Notice>
 
-{#if minuteExample !== null}
-	<section aria-labelledby="ejemplos-titulo">
-		<h2 id="ejemplos-titulo">{m.prices_examples_title()}</h2>
-		<ul>
-			<li>{m.prices_example_minute({ credits: minuteExample })}</li>
-			{#if hoursExample !== null}
-				<li>{m.prices_example_pack({ hours: hoursExample })}</li>
-			{/if}
-		</ul>
-	</section>
-{/if}
+	{#if minuteExample !== null}
+		<Card title={m.prices_examples_title()} id="ejemplos-titulo">
+			<ul>
+				<li>{m.prices_example_minute({ credits: minuteExample })}</li>
+				{#if hoursExample !== null}
+					<li>{m.prices_example_pack({ hours: hoursExample })}</li>
+				{/if}
+			</ul>
+		</Card>
+	{/if}
 
-{#if data.groups.length === 0}
-	<p>{m.prices_empty()}</p>
-{:else}
-	{#each data.groups as group, index (group.appName)}
-		<section aria-labelledby={`app-${String(index)}`}>
-			<h2 id={`app-${String(index)}`}>{group.appName}</h2>
-			{#if group.operations.every((operation) => operation.typicalMicro === null)}
-				<p>{m.prices_app_empty({ name: group.appName })}</p>
-			{:else}
-				<DataTable
-					caption={m.prices_caption({ name: group.appName })}
-					{columns}
-					rows={rowsOf(group.operations)}
-				/>
-			{/if}
-		</section>
-	{/each}
-{/if}
+	{#if data.groups.length === 0}
+		<Card>
+			<EmptyState variant="empty" title={m.prices_empty()}>
+				{#snippet actions()}
+					<Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button>
+				{/snippet}
+			</EmptyState>
+		</Card>
+	{:else}
+		{#each data.groups as group, index (group.appName)}
+			<Card title={group.appName} id={`app-${String(index)}`}>
+				{#if group.operations.every((operation) => operation.typicalMicro === null)}
+					<p>{m.prices_app_empty({ name: group.appName })}</p>
+				{:else}
+					<DataTable
+						caption={m.prices_caption({ name: group.appName })}
+						{columns}
+						rows={rowsOf(group.operations)}
+					/>
+				{/if}
+			</Card>
+		{/each}
+	{/if}
 
-{#if data.computedOn !== null}
-	<p>{m.prices_computed({ date: data.computedOn })}</p>
-{/if}
+	{#if data.computedOn !== null}
+		<p class="computed">{m.prices_computed({ date: data.computedOn })}</p>
+	{/if}
 
-<p><a href={resolve('/registro')}>{m.layout_nav_register()}</a></p>
+	{#if data.groups.length > 0}
+		<p><Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button></p>
+	{/if}
+</div>
+
+<style>
+	.prices {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-5);
+	}
+
+	/* El hueco lo pone la rejilla. */
+	.prices :global(.page-header) {
+		margin: 0;
+	}
+
+	ul,
+	p {
+		margin: 0;
+	}
+
+	.computed {
+		font-size: var(--font-size-sm);
+		color: var(--color-text-muted);
+	}
+</style>

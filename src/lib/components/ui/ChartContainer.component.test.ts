@@ -31,6 +31,20 @@ describe('ChartContainer', () => {
 		expect(screen.getByRole('cell', { name: '0' })).toBeTruthy();
 	});
 
+	it('separa los millares también en las cifras de cuatro', () => {
+		render(ChartContainer, {
+			props: {
+				title: 'Ingresos',
+				period: '30 días',
+				unit: 'euros',
+				validity: 'hoy',
+				points: [{ label: '10/10', value: 5000.5 }]
+			}
+		});
+
+		expect(screen.getByRole('cell', { name: '5.000,5' })).toBeTruthy();
+	});
+
 	it('mientras carga, el contenedor se marca como ocupado', () => {
 		const { container } = render(ChartContainer, {
 			props: {

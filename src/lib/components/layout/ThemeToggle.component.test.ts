@@ -34,4 +34,16 @@ describe('ThemeToggle', () => {
 		const hidden = container.querySelector('input[name="redirectTo"]');
 		expect(hidden?.getAttribute('value')).toBe('/panel?x=1');
 	});
+
+	it('como tarjetas, cada opción sigue siendo un botón de envío con su ayuda como descripción', () => {
+		render(ThemeToggle, {
+			props: { current: 'dark', redirectTo: '/preferencias', variant: 'cards' }
+		});
+
+		const dark = screen.getByRole('button', { name: 'Oscuro' });
+		expect(dark.getAttribute('type')).toBe('submit');
+		expect(dark.getAttribute('aria-pressed')).toBe('true');
+		const help = dark.getAttribute('aria-describedby') ?? '';
+		expect(document.getElementById(help)?.textContent).toBe('Fondo oscuro');
+	});
 });

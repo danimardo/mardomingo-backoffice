@@ -43,7 +43,7 @@ describe('Checkbox', () => {
 	});
 });
 
-describe('Checkbox: aspecto con el color de marca (RD-FR-05)', () => {
+describe('Checkbox: aspecto con el color de marca (RD-FR-05) [UX-20]', () => {
 	const source = readFileSync('src/lib/components/ui/Checkbox.svelte', 'utf-8');
 
 	it('dibuja la casilla con CSS, sin icono, y la rellena con el color de marca al marcarse', () => {

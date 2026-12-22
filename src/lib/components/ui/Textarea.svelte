@@ -20,6 +20,8 @@
 		width?: 'short' | 'medium' | 'full';
 		/** Longitud máxima que el navegador deja escribir; sin valor, no hay límite. */
 		maxlength?: number;
+		/** JSON o Markdown: tipografía monoespaciada. */
+		mono?: boolean;
 	}
 
 	let {
@@ -33,7 +35,8 @@
 		disabled = false,
 		rows = 6,
 		width = 'full',
-		maxlength
+		maxlength,
+		mono = false
 	}: Props = $props();
 
 	// La ayuda se queda junto al campo aunque haya un error (UXEF FORM-006): el campo se describe con las dos.
@@ -51,6 +54,7 @@
 	</label>
 	<textarea
 		class="control"
+		class:mono
 		class:invalid={error !== ''}
 		{id}
 		{name}
@@ -108,6 +112,11 @@
 			background var(--duration-fast) var(--ease-standard),
 			border-color var(--duration-fast) var(--ease-standard),
 			box-shadow var(--duration-fast) var(--ease-standard);
+	}
+
+	.mono {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-sm);
 	}
 
 	.control::placeholder {

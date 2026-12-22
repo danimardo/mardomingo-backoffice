@@ -44,6 +44,37 @@ test.describe('@BE-FR-59 @UX-16 landings', () => {
 	});
 });
 
+test.describe('@BE-FR-59 portada rediseñada (004, US4)', () => {
+	test('no quedan marcadores del diseño y están las 8 funciones y las 5 preguntas', async ({
+		page
+	}) => {
+		await page.goto('/');
+
+		await expect(page.getByRole('main')).not.toContainText(/Función \d|Pregunta \d de 5/);
+		await expect(
+			page.getByRole('region', { name: 'Bajo el capó' }).getByRole('listitem')
+		).toHaveCount(8);
+		await expect(page.getByRole('main').locator('details')).toHaveCount(5);
+	});
+
+	test.describe('sin JavaScript', () => {
+		// Chromium intenta precargar los módulos y la CSP los bloquea: sin JavaScript no se necesitan.
+		test.use({ javaScriptEnabled: false, guardAllow: [/requestfailed: .*\(csp\)/] });
+
+		test('@critical las preguntas frecuentes se despliegan y se pliegan', async ({ page }) => {
+			await page.goto('/');
+			const question = page.getByText('¿Cómo se paga?');
+			const answer = page.getByText(/Compras créditos y se descuentan/);
+
+			await expect(answer).toBeHidden();
+			await question.click();
+			await expect(answer).toBeVisible();
+			await question.click();
+			await expect(answer).toBeHidden();
+		});
+	});
+});
+
 test.describe('@BE-FR-59 app inexistente', () => {
 	// El 404 es el resultado esperado, no un fallo de la página.
 	test.use({ guardAllow: [/status of 404/] });
@@ -148,6 +179,8 @@ test.describe('responsive a 320, 390 y 1366 px (mobile-first)', () => {
 			await page.setViewportSize({ width, height: 800 });
 			for (const path of ['/', '/precios', '/apps/secretario', '/terminos', '/cookies']) {
 				await page.goto(path);
+				// Navegar antes de que terminen de cargar los módulos los corta, y WebKit lo informa como error de la página.
+				await page.waitForLoadState('networkidle');
 				const overflow = await page.evaluate(
 					() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 				);

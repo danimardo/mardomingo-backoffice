@@ -39,7 +39,7 @@ describe('DataTable', () => {
 	});
 });
 
-describe('DataTable en móvil: filas-tarjeta (RD-FR-07, UX-22)', () => {
+describe('DataTable en móvil: filas-tarjeta (RD-FR-07) [UX-22]', () => {
 	it('cada celda lleva la etiqueta de su columna y conserva los roles de tabla', () => {
 		const { container } = render(DataTable, {
 			props: { caption: 'Movimientos', columns, rows: [['11/10/2026', '10,5']] }

@@ -1,11 +1,13 @@
+<!-- @promovido-de navigation/Accordion.svelte -->
 <script lang="ts">
-	// Preguntas frecuentes de la landing: acordeón nativo con <details name>, que abre una sola a la vez y lo maneja el
-	// navegador con el teclado. Las respuestas son texto plano.
-	import Icon from '$lib/components/ui/Icon.svelte';
+	// Preguntas frecuentes (rediseño 004): acordeón nativo con `<details name>`, que abre una sola a la vez y lo maneja el
+	// navegador con el teclado, sin JavaScript (el del catálogo lo exige, así que no se copia su código). Respuestas en
+	// texto plano.
+	import Icon from './Icon.svelte';
 
 	interface Item {
-		question: string;
-		answer: string;
+		readonly question: string;
+		readonly answer: string;
 	}
 
 	interface Props {
@@ -37,34 +39,34 @@
 	}
 
 	h2 {
-		margin: 0 0 var(--space-10);
-		font-size: clamp(var(--font-size-3xl), 5vw, 3rem);
+		margin: 0 0 var(--space-6);
+		font-size: var(--font-size-3xl);
 		font-weight: var(--font-weight-title);
 		letter-spacing: -0.025em;
-		line-height: 1.1;
+		line-height: 1.15;
 	}
 
 	.list {
-		overflow: hidden;
-		max-width: 40rem;
+		max-width: 44rem;
 		margin: 0 auto;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--space-5);
-		background: var(--surface-solid-card);
 		text-align: left;
 	}
 
-	details + details {
-		border-top: 1px solid var(--border-subtle);
+	details {
+		border-top: 1px solid var(--border-default);
+	}
+
+	details:last-child {
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: var(--space-3);
 		min-height: 44px;
-		padding: var(--space-4) var(--space-5);
+		padding: var(--space-4) var(--space-1);
 		font-weight: var(--font-weight-control);
 		cursor: pointer;
 		list-style: none;
@@ -90,7 +92,7 @@
 
 	p {
 		margin: 0;
-		padding: 0 var(--space-5) var(--space-5);
+		padding: 0 var(--space-1) var(--space-4);
 		color: var(--color-text-secondary);
 	}
 </style>

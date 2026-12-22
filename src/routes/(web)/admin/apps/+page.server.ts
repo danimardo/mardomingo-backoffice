@@ -5,7 +5,12 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
 import { accessFor } from '$lib/server/features/accounts';
-import { createApp, isValidSlug, listAppsForAdmin } from '$lib/server/features/apps';
+import {
+	createApp,
+	isValidSlug,
+	listAppsForAdmin,
+	operationCountsForAdmin
+} from '$lib/server/features/apps';
 import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/confirmation';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from '$lib/server/web/actions';
@@ -38,7 +43,12 @@ function jsonOf(text: string): unknown {
 export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	adminOrThrow(locals);
 	setHeaders({ 'cache-control': 'private, no-store' });
-	return { apps: listAppsForAdmin(getComposition().apps), saved: savedEntryOf(url) };
+	const deps = getComposition().apps;
+	const counts = operationCountsForAdmin(deps);
+	return {
+		apps: listAppsForAdmin(deps).map((app) => ({ ...app, operations: counts.get(app.id) ?? 0 })),
+		saved: savedEntryOf(url)
+	};
 };
 
 export const actions: Actions = {

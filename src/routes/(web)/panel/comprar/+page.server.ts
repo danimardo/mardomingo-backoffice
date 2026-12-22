@@ -41,6 +41,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 
 	return {
 		packs,
+		balanceMicro: composition.credits.getBalance(access.user.id).totalMicro,
 		availability: composition.payments.availability(access.user.role),
 		selected,
 		intentId: selected === null ? null : randomUUID(),

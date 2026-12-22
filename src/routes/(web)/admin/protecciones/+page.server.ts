@@ -109,10 +109,12 @@ export const actions: Actions = {
 	guardarLimites: async ({ locals, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();
-		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
 		const key = textOf(form, 'clave');
+		// `scope` dice a la página qué fila plegable abrir tras un fallo (RD-FR-16).
+		const scope = `guardarLimites:${key}`;
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR', scope });
 		if (!isLimitKey(key)) return fail(400, { formError: 'VALIDATION_ERROR' });
-		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: `guardarLimites:${key}` });
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope });
 		if (rejected !== null) return rejected;
 		let entryId: string;
 		try {
@@ -126,8 +128,9 @@ export const actions: Actions = {
 			if (cause instanceof AppError) {
 				// Bajar un global por debajo de una sobrescritura se rechaza con la lista de apps y valores (D07 = R02).
 				const conflicts = ceilingConflictsOf(cause.details);
-				if (conflicts.length > 0) return { formError: cause.code, conflicts };
-				return failureOf(cause);
+				if (conflicts.length > 0) return { formError: cause.code, conflicts, scope };
+				const failure = failureOf(cause);
+				return fail(failure.status, { ...failure.data, scope });
 			}
 			throw cause;
 		}

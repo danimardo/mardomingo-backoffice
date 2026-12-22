@@ -100,6 +100,14 @@
 		outline-offset: 2px;
 	}
 
+	@media (forced-colors: active) {
+		nav > a[aria-current='page'] {
+			text-decoration: underline;
+			text-decoration-thickness: 3px;
+			text-underline-offset: 0.25em;
+		}
+	}
+
 	@media (max-width: 40rem) {
 		.chrome {
 			flex-wrap: wrap;

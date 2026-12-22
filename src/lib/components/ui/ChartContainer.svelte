@@ -14,6 +14,9 @@
 		readonly value: number | null;
 	}
 
+	// Millares separados también con cuatro cifras, como en el resto de importes.
+	const numbers = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
+
 	let {
 		title,
 		period,
@@ -53,7 +56,9 @@
 			{#each points as point, index (index)}
 				<tr>
 					<td>{point.label}</td>
-					<td class="num">{point.value === null ? m.chart_no_data() : String(point.value)}</td>
+					<td class="num"
+						>{point.value === null ? m.chart_no_data() : numbers.format(point.value)}</td
+					>
 				</tr>
 			{/each}
 		</tbody>

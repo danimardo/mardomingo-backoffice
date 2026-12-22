@@ -66,6 +66,13 @@ describe('welcomeDto (W19)', () => {
 		});
 	});
 
+	it('si caduca en la medianoche que cierra un día, muestra ese último día válido', () => {
+		expect(
+			welcomeDto({ amountMicro: 1, expiresAt: toEpochMs(Date.UTC(2026, 5, 30, 22, 0, 0)) })
+				.expiresOn
+		).toBe('2026-06-30');
+	});
+
 	it('sin bienvenida, la forma aparece como no concedida, sin importe ni día', () => {
 		expect(welcomeDto({ amountMicro: null, expiresAt: null })).toStrictEqual({
 			status: 'not_granted',

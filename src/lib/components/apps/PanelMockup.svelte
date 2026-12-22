@@ -38,21 +38,21 @@
 </div>
 
 <style>
+	/* Superficie opaca dentro del cristal de la portada. */
 	.frame {
-		justify-self: center;
 		box-sizing: border-box;
-		width: min(100%, 46rem);
-		height: 15rem;
+		width: min(100%, 40rem);
+		margin: 0 auto;
 		overflow: hidden;
 		border: 1px solid var(--border-subtle);
-		border-bottom: none;
-		border-radius: var(--space-6) var(--space-6) 0 0;
-		background: var(--surface-solid-card);
-		box-shadow: var(--shadow-card-hero);
+		border-radius: var(--radius-xl);
+		background: var(--surface-raised);
+		text-align: left;
 	}
 
 	.bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3);
@@ -75,6 +75,7 @@
 	}
 
 	.title {
+		white-space: nowrap;
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-primary);
 	}
@@ -84,6 +85,7 @@
 		border-radius: 999px;
 		background: var(--hover-tint);
 		font-size: var(--font-size-xs);
+		white-space: nowrap;
 	}
 
 	.body {
@@ -140,6 +142,17 @@
 
 	.w3 {
 		width: 30%;
+	}
+
+	@media (forced-colors: active) {
+		.track {
+			border: 1px solid CanvasText;
+		}
+
+		.fill {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
 	}
 
 	@media (max-width: 40rem) {

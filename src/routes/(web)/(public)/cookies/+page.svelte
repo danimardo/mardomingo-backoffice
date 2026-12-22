@@ -28,9 +28,15 @@
 	version={data.document.version}
 	publishedOn={data.document.publishedOn}
 	contentHtml={data.document.contentHtml}
-/>
+>
+	<section aria-labelledby="cookies-lista">
+		<h2 id="cookies-lista">{m.legal_cookies_list_title()}</h2>
+		<DataTable caption={m.legal_cookies_list_caption()} {columns} {rows} />
+	</section>
+</LegalDocument>
 
-<section aria-labelledby="cookies-lista">
-	<h2 id="cookies-lista">{m.legal_cookies_list_title()}</h2>
-	<DataTable caption={m.legal_cookies_list_caption()} {columns} {rows} />
-</section>
+<style>
+	h2 {
+		font-size: var(--font-size-lg);
+	}
+</style>

@@ -1,11 +1,11 @@
 // Cifras de la compra (W20): créditos por euro, créditos de la bonificación y paquete destacado.
 import { describe, expect, it } from 'vitest';
-import { bestPackId, bonusCreditsMicro, formatCreditsPerEuro } from './format';
+import { bestPackId, bonusCreditsMicro, formatCreditsPerEuro, formatEuros } from './format';
 
 describe('formatCreditsPerEuro', () => {
 	it('divide los créditos (bonificación incluida) entre los euros del paquete', () => {
-		expect(formatCreditsPerEuro(1000, 10_500_000_000)).toBe('1050');
-		expect(formatCreditsPerEuro(2500, 27_500_000_000)).toBe('1100');
+		expect(formatCreditsPerEuro(1000, 10_500_000_000)).toBe('1.050');
+		expect(formatCreditsPerEuro(2500, 27_500_000_000)).toBe('1.100');
 	});
 
 	it('sin precio no hay cifra', () => {
@@ -38,5 +38,11 @@ describe('bestPackId', () => {
 	it('sin ninguna bonificación no destaca ninguno', () => {
 		expect(bestPackId([{ id: 'a', bonusPct: 0 }])).toBeNull();
 		expect(bestPackId([])).toBeNull();
+	});
+});
+
+describe('formatEuros', () => {
+	it('separa los millares también en los importes de cuatro cifras', () => {
+		expect(formatEuros(500_000)).toBe('5.000,00\u00a0€');
 	});
 });

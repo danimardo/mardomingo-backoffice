@@ -103,6 +103,12 @@
 		outline-offset: 2px;
 	}
 
+	@media (forced-colors: active) {
+		button[aria-selected='true'] {
+			border: 2px solid Highlight;
+		}
+	}
+
 	h2 {
 		margin: 0 0 var(--space-3);
 		font-size: clamp(var(--font-size-3xl), 5vw, 3rem);

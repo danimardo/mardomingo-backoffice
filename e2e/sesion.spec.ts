@@ -68,7 +68,7 @@ test('@critical el login con una cuenta verificada abre el panel y el cierre de 
 
 test('@critical la recuperación cambia la contraseña con el enlace del email y deja entrar con la nueva', async ({
 	page
-}) => {
+}, testInfo) => {
 	await page.goto('/recuperar');
 	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Email').fill(email);
@@ -80,6 +80,11 @@ test('@critical la recuperación cambia la contraseña con el enlace del email y
 	).toBeVisible();
 
 	await page.goto(`/recuperar/nueva?token=${encodeURIComponent(resetTokenFor(email))}`);
+	// 004 (T063): el formulario con enlace válido, sin violaciones en los dos temas.
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await checkAccessibility(page, testInfo);
+	}
 	await page.getByLabel('Nueva contraseña').fill(PASSWORD);
 	await page.getByRole('button', { name: 'Guardar la nueva contraseña' }).click();
 	await page.mouse.move(0, 0);
@@ -185,8 +190,9 @@ async function login(page: import('@playwright/test').Page): Promise<void> {
 	await page.getByLabel('Email').fill(email);
 	await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await page.waitForLoadState('networkidle');
 	await expect(page).toHaveURL(/\/panel$/);
+	// La URL cambia antes de que termine la carga (sin JavaScript es una navegación): navegar ya la cortaría.
+	await page.waitForLoadState('networkidle');
 }
 
 test('@critical @BE-FR-25 @UX-05 la compra con renuncia muestra el resultado y el saldo', async ({
@@ -196,7 +202,7 @@ test('@critical @BE-FR-25 @UX-05 la compra con renuncia muestra el resultado y e
 	await page.goto('/panel/comprar');
 	await page.waitForLoadState('networkidle');
 
-	await page.getByRole('link', { name: 'Elegir Pack 10 €' }).click();
+	await page.getByRole('link', { name: /^Comprar por 10(,00)?\s€$/ }).click();
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByLabel(/renuncio a mi derecho de desistimiento/)).not.toBeChecked();
 	await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
@@ -264,6 +270,8 @@ for (const scheme of ['light', 'dark'] as const) {
 			}
 
 			await page.goto('/panel/comprar?paquete=pck_seed_5eur');
+			// Marcar antes de hidratar puede perderse.
+			await page.waitForLoadState('networkidle');
 			await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
 			await page.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).click();
 			await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);

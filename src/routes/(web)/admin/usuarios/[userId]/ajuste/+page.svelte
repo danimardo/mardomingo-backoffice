@@ -8,6 +8,12 @@
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
 	import { REASON_MAX_LENGTH } from '$lib/schemas/common/reason';
+	import { resolve } from '$app/paths';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import Chip from '$lib/components/ui/Chip.svelte';
+	import DetailList from '$lib/components/ui/DetailList.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -50,22 +56,33 @@
 	<title>{m.admin_adjust_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_adjust_title()}</h1>
-<p>{data.account.email}</p>
-{#if data.account.banned}
-	<p>{m.admin_users_state_blocked()}</p>
-{/if}
-<p>
-	{m.admin_account_balance_total()}: {formatCredits(data.balance.totalMicro)} ·
-	{m.admin_account_balance_debt()}: {formatCredits(data.balance.debtMicro)}
-</p>
-<p>
-	{m.panel_balance_available()} · {m.admin_adjust_free()}: {formatCredits(
-		data.adjustable.freeMicro
-	)} ·
-	{m.admin_adjust_paid()}: {formatCredits(data.adjustable.paidMicro)}
-</p>
-<p>{m.admin_adjust_intro()}</p>
+<PageHeader title={m.admin_adjust_title()} description={data.account.email}>
+	{#snippet actions()}
+		{#if data.account.banned}
+			<Chip tone="bad">{m.admin_users_state_blocked()}</Chip>
+		{/if}
+		<Button href={resolve(`/admin/usuarios/${data.account.id}`)} variant="ghost"
+			>{m.admin_users_account_title()}</Button
+		>
+	{/snippet}
+</PageHeader>
+
+<Card>
+	<DetailList
+		items={[
+			{ label: m.admin_account_balance_total(), value: formatCredits(data.balance.totalMicro) },
+			{ label: m.admin_account_balance_debt(), value: formatCredits(data.balance.debtMicro) },
+			{
+				label: `${m.panel_balance_available()} · ${m.admin_adjust_free()}`,
+				value: formatCredits(data.adjustable.freeMicro)
+			},
+			{
+				label: `${m.panel_balance_available()} · ${m.admin_adjust_paid()}`,
+				value: formatCredits(data.adjustable.paidMicro)
+			}
+		]}
+	/>
+</Card>
 
 {#if form?.formError}
 	<Banner level="critical"
@@ -76,81 +93,103 @@
 {/if}
 
 {#if form?.preview}
-	<section aria-labelledby="vista-previa">
-		<h2 id="vista-previa">{m.admin_adjust_preview_submit()}</h2>
-		<dl>
-			{#if form.preview.eurCents !== null}
-				<dt>{m.panel_balance_eur()}</dt>
-				<dd>{formatEuros(form.preview.eurCents)}</dd>
-			{/if}
-			<dt>{m.admin_adjust_before()}</dt>
-			<dd>{formatCredits(form.preview.balanceBeforeMicro)}</dd>
-			<dt>{m.admin_adjust_after()}</dt>
-			<dd>{formatCredits(form.preview.balanceAfterMicro)}</dd>
-			<dt>{m.admin_adjust_debt_settled()}</dt>
-			<dd>{formatCredits(form.preview.debtSettledMicro)}</dd>
-		</dl>
-	</section>
+	<Card id="vista-previa" title={m.admin_adjust_preview_submit()}>
+		<DetailList
+			items={[
+				...(form.preview.eurCents !== null
+					? [{ label: m.panel_balance_eur(), value: formatEuros(form.preview.eurCents) }]
+					: []),
+				{
+					label: m.admin_adjust_before(),
+					value: formatCredits(form.preview.balanceBeforeMicro)
+				},
+				{ label: m.admin_adjust_after(), value: formatCredits(form.preview.balanceAfterMicro) },
+				{
+					label: m.admin_adjust_debt_settled(),
+					value: formatCredits(form.preview.debtSettledMicro)
+				}
+			]}
+		/>
+	</Card>
 {/if}
 
-<form method="POST">
-	<input type="hidden" name="clave" value={data.adjustmentKey} />
-	<TextField
-		id="cantidad"
-		name="cantidad"
-		inputmode="numeric"
-		autocomplete="off"
-		width="medium"
-		value={values.cantidad ?? ''}
-		label={m.admin_adjust_amount()}
-		hint={m.admin_adjust_amount_hint()}
-		error={fieldErrorText(errors.amountCredits)}
-		required
-	/>
-	<Select
-		id="tipo"
-		name="tipo"
-		value={values.tipo ?? 'credit'}
-		label={m.admin_adjust_type()}
-		options={[
-			{ value: 'credit', label: m.admin_adjust_credit() },
-			{ value: 'debit', label: m.admin_adjust_debit() }
-		]}
-	/>
-	<Select
-		id="bolsa"
-		name="bolsa"
-		value={values.bolsa ?? 'free'}
-		label={m.admin_adjust_kind()}
-		options={[
-			{ value: 'free', label: m.admin_adjust_free() },
-			{ value: 'paid', label: m.admin_adjust_paid() }
-		]}
-	/>
-	<TextField
-		id="vence"
-		name="vence"
-		value={values.vence ?? ''}
-		label={m.admin_adjust_expires()}
-		hint="AAAA-MM-DD"
-		error={fieldErrorText(errors.vence)}
-	/>
-	<TextField
-		id="motivo"
-		name="motivo"
-		value={values.motivo ?? ''}
-		label={m.admin_adjust_reason()}
-		error={fieldErrorText(errors.motivo)}
-		maxlength={REASON_MAX_LENGTH}
-		required
-	/>
-	<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_adjust_confirm()}</Checkbox>
-	<p>
-		<Button type="submit" formaction="?/previsualizarAjuste" variant="secondary"
-			>{m.admin_adjust_preview_submit()}</Button
-		>
-		<Button type="submit" formaction="?/ajustarSaldo" variant="primary"
-			>{m.admin_adjust_apply_submit()}</Button
-		>
-	</p>
-</form>
+<Card>
+	<p>{m.admin_adjust_intro()}</p>
+	<form method="POST">
+		<input type="hidden" name="clave" value={data.adjustmentKey} />
+		<FormGrid>
+			<div data-span="3">
+				<TextField
+					id="cantidad"
+					name="cantidad"
+					inputmode="numeric"
+					autocomplete="off"
+					width="medium"
+					value={values.cantidad ?? ''}
+					label={m.admin_adjust_amount()}
+					hint={m.admin_adjust_amount_hint()}
+					error={fieldErrorText(errors.amountCredits)}
+					required
+				/>
+			</div>
+			<div data-span="3">
+				<Select
+					id="tipo"
+					name="tipo"
+					value={values.tipo ?? 'credit'}
+					label={m.admin_adjust_type()}
+					options={[
+						{ value: 'credit', label: m.admin_adjust_credit() },
+						{ value: 'debit', label: m.admin_adjust_debit() }
+					]}
+				/>
+			</div>
+			<div data-span="3">
+				<Select
+					id="bolsa"
+					name="bolsa"
+					value={values.bolsa ?? 'free'}
+					label={m.admin_adjust_kind()}
+					options={[
+						{ value: 'free', label: m.admin_adjust_free() },
+						{ value: 'paid', label: m.admin_adjust_paid() }
+					]}
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="vence"
+					name="vence"
+					value={values.vence ?? ''}
+					label={m.admin_adjust_expires()}
+					hint="AAAA-MM-DD"
+					error={fieldErrorText(errors.vence)}
+				/>
+			</div>
+			<div data-span="9">
+				<TextField
+					id="motivo"
+					name="motivo"
+					value={values.motivo ?? ''}
+					label={m.admin_adjust_reason()}
+					error={fieldErrorText(errors.motivo)}
+					maxlength={REASON_MAX_LENGTH}
+					required
+				/>
+			</div>
+			<div data-span="3" data-align="end">
+				<Checkbox id="confirmado" name="confirmado" value="true"
+					>{m.admin_adjust_confirm()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" formaction="?/previsualizarAjuste" variant="secondary"
+					>{m.admin_adjust_preview_submit()}</Button
+				>
+				<Button type="submit" formaction="?/ajustarSaldo" variant="primary"
+					>{m.admin_adjust_apply_submit()}</Button
+				>
+			</div>
+		</FormGrid>
+	</form>
+</Card>

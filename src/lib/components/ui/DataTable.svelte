@@ -5,6 +5,8 @@
 	// Efectos reducidos: sin transiciones ni cristal propios.
 	// Tabla de datos del panel (DS-06; T255). Encabezados `th scope="col"` con `aria-sort`; el orden es un enlace GET (sin
 	// JavaScript). En pantallas estrechas la tabla se desplaza dentro de su contenedor, que es enfocable y tiene nombre.
+	import type { Snippet } from 'svelte';
+
 	interface Column {
 		readonly key: string;
 		readonly label: string;
@@ -16,11 +18,17 @@
 	let {
 		caption,
 		columns,
-		rows
+		rows,
+		hideCaption = false,
+		cell: custom
 	}: {
 		caption: string;
 		columns: readonly Column[];
 		rows: readonly (readonly string[])[];
+		/** La región y la tabla conservan el nombre, pero el título no se pinta (la tarjeta ya lo dice). */
+		hideCaption?: boolean;
+		/** Contenido propio de una celda (enlace, chip); recibe el texto de la celda y su columna y fila. */
+		cell?: Snippet<[string, string, number]>;
 	} = $props();
 </script>
 
@@ -30,7 +38,7 @@
 <div class="scroll" role="region" aria-label={caption} tabindex="0">
 	<!-- svelte-ignore a11y_no_redundant_roles -->
 	<table role="table">
-		<caption>{caption}</caption>
+		<caption class:hidden={hideCaption}>{caption}</caption>
 		<thead>
 			<!-- svelte-ignore a11y_no_redundant_roles -->
 			<tr role="row">
@@ -60,7 +68,12 @@
 						<td
 							role="cell"
 							data-l={columns[cellIndex]?.label}
-							class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}>{cell}</td
+							class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}
+							>{#if custom !== undefined}{@render custom(
+									cell,
+									columns[cellIndex]?.key ?? '',
+									index
+								)}{:else}{cell}{/if}</td
 						>
 					{/each}
 				</tr>
@@ -89,6 +102,13 @@
 		padding: 0.5rem 0.75rem;
 		color: var(--color-text-secondary);
 	}
+	.hidden {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
 	th,
 	td {
 		padding: 0.5rem 0.75rem;
@@ -108,6 +128,7 @@
 		}
 
 		table,
+		caption,
 		tbody,
 		tr,
 		td {
@@ -131,10 +152,14 @@
 
 		td {
 			display: flex;
-			justify-content: space-between;
-			gap: var(--space-3);
+			/* El valor que no cabe junto a la etiqueta (un chip, un email) baja a otra línea en vez de desbordar. */
+			flex-wrap: wrap;
+			justify-content: flex-end;
+			gap: var(--space-1) var(--space-3);
 			border-top: 1px solid var(--border-subtle);
 			text-align: end;
+			/* Un email o un identificador largo se parte en vez de desbordar la tarjeta (UX-13). */
+			overflow-wrap: anywhere;
 		}
 
 		td:first-child {
@@ -144,6 +169,7 @@
 		td::before {
 			content: attr(data-l);
 			flex: none;
+			margin-inline-end: auto;
 			color: var(--color-text-secondary);
 			text-align: start;
 		}
