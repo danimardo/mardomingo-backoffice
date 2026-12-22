@@ -387,6 +387,8 @@ const THEMES = {
 		'text-disabled': '#84929B',
 		border: '#CDD7DE',
 		'border-subtle': { css: 'color-mix(in srgb, var(--border) 55%, transparent)' },
+		'surface-selected': { css: 'color-mix(in srgb, var(--interactive-primary) 10%, transparent)' },
+		'border-warning': { css: 'color-mix(in srgb, var(--status-warning) 40%, transparent)' },
 		'border-strong': '#6A7882',
 		// Acción principal: relleno 600; texto de enlace 800 (llega a 4,5:1 también sobre la superficie hundida y sobre el
 		// cristal de las tarjetas seleccionada y destacada, que tiñen de azul el fondo).
@@ -523,6 +525,8 @@ const THEMES = {
 		'text-disabled': '#82929C',
 		border: '#3A4C57',
 		'border-subtle': { css: 'color-mix(in srgb, var(--border) 55%, transparent)' },
+		'surface-selected': { css: 'color-mix(in srgb, var(--interactive-primary) 10%, transparent)' },
+		'border-warning': { css: 'color-mix(in srgb, var(--status-warning) 40%, transparent)' },
 		'border-strong': '#7E919C',
 		'interactive-primary': 'primary-300',
 		'interactive-hover': 'primary-200',

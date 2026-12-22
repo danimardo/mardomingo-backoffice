@@ -148,6 +148,8 @@
 	--text-disabled: #84929b;
 	--border: #cdd7de;
 	--border-subtle: color-mix(in srgb, var(--border) 55%, transparent);
+	--surface-selected: color-mix(in srgb, var(--interactive-primary) 10%, transparent);
+	--border-warning: color-mix(in srgb, var(--status-warning) 40%, transparent);
 	--border-strong: #6a7882;
 	--interactive-primary: var(--primary-600);
 	--interactive-hover: var(--primary-700);
