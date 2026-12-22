@@ -12,7 +12,7 @@ describe('PendingAcceptancesBanner', () => {
 		const { container } = render(PendingAcceptancesBanner, { props: { items, failed: false } });
 
 		const boxes = screen.getAllByRole('checkbox');
-		expect(boxes.map((box) => (box as HTMLInputElement).value)).toEqual([
+		expect(boxes.map((box) => box.getAttribute('value'))).toEqual([
 			'terms:2026-10-11',
 			'privacy:2026-10-11'
 		]);

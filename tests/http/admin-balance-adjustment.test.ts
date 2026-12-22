@@ -96,8 +96,8 @@ describe('ajuste de saldo con sesión de administrador (W36, T307)', () => {
 			.replace(/<script[\s\S]*?<\/script>/g, '')
 			.replace(/<!--[\s\S]*?-->/g, '');
 
-		// La caducidad es la medianoche que cierra el día pedido: se muestra el mismo día que en el panel del usuario.
-		expect(html).toMatch(/Gratuitos · Ajuste · 2 \/ 2 · caduca: 01\/07\/2027/);
+		// La caducidad es la medianoche que cierra el día pedido: se muestra el último día válido, el pedido.
+		expect(html).toMatch(/Gratuitos · Ajuste · 2 \/ 2 · caduca: 30\/06\/2027/);
 		expect(html).toMatch(/\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} · Ajuste ·/);
 		expect(html).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
 	});
