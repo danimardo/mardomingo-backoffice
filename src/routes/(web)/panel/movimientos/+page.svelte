@@ -4,6 +4,7 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import { movementTypeLabel } from '$lib/format/labels';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -23,7 +24,7 @@
 	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
 	const rows = $derived(
 		data.rows.map((row) => [
-			row.date,
+			formatDate(row.date),
 			movementTypeLabel(row.type),
 			creditsText(row.credits),
 			row.appName

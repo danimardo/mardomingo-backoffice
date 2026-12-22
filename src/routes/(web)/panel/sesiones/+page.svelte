@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W26 · `/panel/sesiones`: sesiones abiertas con fecha, último uso, dispositivo e IP aproximada. Cada sesión ajena tiene su
 	// botón de cierre (un formulario POST, sin JavaScript). La sesión actual se marca como tal y no tiene botón.
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -43,10 +44,12 @@
 						{#if item.current}<Chip tone="ok">{m.sessions_this_one()}</Chip>{/if}
 					</div>
 					<div class="data">
-						<StatCard label={m.sessions_col_created()} value={item.createdOn} />
+						<StatCard label={m.sessions_col_created()} value={formatDate(item.createdOn)} />
 						<StatCard
 							label={m.sessions_col_used()}
-							value={item.lastUsedOn ?? m.sessions_never_used()}
+							value={item.lastUsedOn === null
+								? m.sessions_never_used()
+								: formatDate(item.lastUsedOn)}
 						/>
 						<StatCard
 							label={m.sessions_col_ip()}

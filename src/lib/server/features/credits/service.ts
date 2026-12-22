@@ -12,7 +12,7 @@ import { AppError } from '$lib/server/shared/errors';
 import { requireReason } from '$lib/server/shared/reason';
 import type { IdGenerator, IdKind } from '$lib/server/shared/ids';
 import { toEpochMs, type CivilDate, type EpochMs } from '$lib/shared/time';
-import { civilDateOf, startOfMadridDay } from '$lib/shared/dates';
+import { startOfMadridDay, lastValidDayOf } from '$lib/shared/dates';
 import { toMicro } from '$lib/shared/money';
 import { balanceReasonOf, type BalanceReason } from './domain/balance-reason';
 import { dailyCapVerdict } from './domain/daily-cap';
@@ -858,7 +858,7 @@ export interface BucketView {
 	readonly kind: BucketKind;
 	readonly source: BucketSource;
 	readonly remainingMicro: number;
-	/** Día de Madrid en que caduca la bolsa gratuita; nulo en las de pago (BE-FR-16). */
+	/** Último día de Madrid en que vale la bolsa gratuita; nulo en las de pago (BE-FR-16). */
 	readonly expiresOn: CivilDate | null;
 	readonly simulated: boolean;
 }
@@ -881,7 +881,7 @@ export function bucketsOf(deps: CreditsDeps, userId: string): BucketView[] {
 			kind: row.kind,
 			source: row.source,
 			remainingMicro: row.remainingMicro,
-			expiresOn: row.expiresAt === null ? null : civilDateOf(row.expiresAt),
+			expiresOn: row.expiresAt === null ? null : lastValidDayOf(row.expiresAt),
 			simulated: row.simulated
 		}));
 }

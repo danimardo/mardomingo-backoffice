@@ -18,6 +18,14 @@ export function formatDate(iso: string): string {
 	return DATE.format(new Date(iso));
 }
 
+/**
+ * Último día válido de algo que caduca en `iso`, como «dd/mm/aaaa»: una caducidad en la medianoche que cierra el 30/06 se
+ * muestra «30/06»; cualquier otro instante conserva su día. Solo presentación: no cambia cuándo caduca.
+ */
+export function formatLastValidDay(iso: string): string {
+	return DATE.format(new Date(iso).getTime() - 1);
+}
+
 /** «dd/mm/aaaa, hh:mm» a partir de un instante ISO. */
 export function formatDateTime(iso: string): string {
 	return DATE_TIME.format(new Date(iso));

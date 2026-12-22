@@ -4,7 +4,7 @@
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
-	import { formatDate, formatDateTime } from '$lib/format/dates';
+	import { formatDate, formatDateTime, formatLastValidDay } from '$lib/format/dates';
 	import {
 		bucketKindLabel,
 		bucketSourceLabel,
@@ -156,7 +156,7 @@
 							{bucketKindLabel(row.kind)} · {bucketSourceLabel(row.source)} · {formatCredits(
 								row.remainingMicro
 							)} / {formatCredits(row.initialMicro)}{row.expiresAt
-								? ` · ${m.admin_account_bucket_expires()} ${formatDate(row.expiresAt)}`
+								? ` · ${m.admin_account_bucket_expires()} ${formatLastValidDay(row.expiresAt)}`
 								: ''}{row.simulated ? ` · ${m.admin_account_payment_simulated()}` : ''}
 						</li>
 					{/each}

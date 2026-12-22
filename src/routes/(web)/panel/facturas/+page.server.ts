@@ -8,6 +8,7 @@ import { accessFor, reportDenial } from '$lib/server/features/accounts';
 import { BillingProfile } from '$lib/schemas/invoicing/billing-profile';
 import { billingProfileOf } from '$lib/server/features/invoicing';
 import { civilDateOf } from '$lib/shared/dates';
+import { formatDate } from '$lib/format/dates';
 import {
 	INVOICES_PAGE_SIZE,
 	kindParam,
@@ -47,7 +48,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		return [
 			{
 				id,
-				label: `${civilDateOf(toEpochMs(view.completedAt))} · ${view.packName}`
+				label: `${formatDate(civilDateOf(toEpochMs(view.completedAt)))} · ${view.packName}`
 			}
 		];
 	});
