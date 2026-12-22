@@ -190,8 +190,9 @@ async function login(page: import('@playwright/test').Page): Promise<void> {
 	await page.getByLabel('Email').fill(email);
 	await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await page.waitForLoadState('networkidle');
 	await expect(page).toHaveURL(/\/panel$/);
+	// La URL cambia antes de que termine la carga (sin JavaScript es una navegación): navegar ya la cortaría.
+	await page.waitForLoadState('networkidle');
 }
 
 test('@critical @BE-FR-25 @UX-05 la compra con renuncia muestra el resultado y el saldo', async ({
@@ -269,6 +270,8 @@ for (const scheme of ['light', 'dark'] as const) {
 			}
 
 			await page.goto('/panel/comprar?paquete=pck_seed_5eur');
+			// Marcar antes de hidratar puede perderse.
+			await page.waitForLoadState('networkidle');
 			await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
 			await page.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).click();
 			await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);
