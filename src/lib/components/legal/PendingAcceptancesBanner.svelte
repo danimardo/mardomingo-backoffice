@@ -5,6 +5,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 
 	interface Item {
 		readonly document: string;
@@ -35,10 +36,13 @@
 				<legend>{m.panel_pending_choose()}</legend>
 				{#each items as item (item.document)}
 					<div class="casilla">
-						<label>
-							<input type="checkbox" name="documents" value={`${item.document}:${item.version}`} />
-							<span>{m.panel_pending_item({ label: item.label, version: item.version })}</span>
-						</label>
+						<Checkbox
+							id={`pendiente-${item.document}`}
+							name="documents"
+							value={`${item.document}:${item.version}`}
+						>
+							{m.panel_pending_item({ label: item.label, version: item.version })}
+						</Checkbox>
 						{#if item.url !== null}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- la ruta llega ya resuelta desde el servidor -->
 							<a href={item.url} target="_blank" rel="noopener"
@@ -57,23 +61,16 @@
 
 <style>
 	.casilla {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2) var(--space-4);
-		min-height: 44px;
+		display: grid;
+		gap: var(--space-1);
+		padding-block: var(--space-3);
 	}
 
-	.casilla label {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: 44px;
-	}
-
+	/* El enlace queda bajo el texto de su casilla (1,5 rem de casilla y 0,5 rem de separación). */
 	.casilla a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
+		margin-inline-start: 2rem;
 	}
 </style>
