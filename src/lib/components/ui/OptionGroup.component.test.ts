@@ -42,3 +42,14 @@ describe('OptionGroup', () => {
 		expect(empty.container.querySelectorAll('input[type="radio"]:checked').length).toBe(0);
 	});
 });
+
+describe('OptionGroup: tarjetas seleccionables (RD-FR-11)', () => {
+	it('marca la opción elegida con --surface-selected y se muestra en rejilla', async () => {
+		const { readFileSync } = await import('node:fs');
+		const source = readFileSync('src/lib/components/ui/OptionGroup.svelte', 'utf-8');
+
+		expect(source).toContain('has(input:checked)');
+		expect(source).toContain('var(--surface-selected)');
+		expect(source).toContain('grid-template-columns');
+	});
+});

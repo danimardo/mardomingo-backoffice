@@ -120,3 +120,10 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 
 - E2E Chromium de `accounts`, `no-js` y `a11y` tras el cambio: 145 pasan y 1 falla (`/registro` en oscuro) en la primera pasada; en la repetición de `a11y` falla otra distinta (`/panel/sesiones` en oscuro); aisladas y en dos pasadas completas posteriores pasan todas. Se trata como intermitencia bajo carga (no reproducida), no se ha investigado la causa; si reaparece, mirar primero el guard de consola de `e2e/fixtures/index.ts`.
 - `Button` gana `size` (`sm` solo reduce a 36 px con puntero fino) y `block`, y la variante `danger`; `Notice` pasa a punto de color + cuerpo (el mapa de `level` está en `contracts/ui-contract.md`).
+
+## Notas de la tanda 2 (T009–T015, 2026-12-22)
+
+- **T014:** `SiteHeader` y `SiteFooter` pintan su cristal con `--sidebar-bg` y `--sidebar-border`, no con `--pill-bg` y `--pill-border`, y los valores no coinciden exactamente (bordes de 0,08 frente a 0,12 de opacidad en claro). No se cambia el aspecto de la cabecera sin aprobación: queda como desvío respecto del diseño para el informe final (T077). `+error.svelte` no se ha revisado a 1440 px con el nuevo aspecto.
+- **T011:** el ancho de `FormGrid` se declara con `data-span="2..12"` en el hijo directo (sin envoltorio por celda); sin atributo ocupa 12 columnas.
+- **T013:** `AuthCard` ya era una tarjeta opaca centrada con tokens; no se ha tocado.
+- `DataTable` lleva roles explícitos (`table`, `row`, `columnheader`, `cell`) con `svelte-ignore a11y_no_redundant_roles` para conservar la semántica al pasar a bloque en móvil.

@@ -6,6 +6,7 @@
 	import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/layout/SiteHeader.svelte';
 	import SkipLink from '$lib/components/layout/SkipLink.svelte';
+	import { mainWidthOf } from '$lib/components/layout/main-width';
 	import { AppearanceState, applyToRoot, provideAppearance } from '$lib/design-system/theme.svelte';
 	import { setClientLogLevel } from '$lib/logging/client';
 	import * as m from '$lib/paraglide/messages.js';
@@ -51,7 +52,7 @@
 <SkipLink />
 <AppBackground />
 <SiteHeader signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
-<main id="contenido" tabindex="-1">
+<main id="contenido" tabindex="-1" data-width={mainWidthOf(page.url.pathname)}>
 	{@render children()}
 </main>
 <SiteFooter
@@ -66,6 +67,19 @@
 		width: min(100%, 60rem);
 		margin: 0 auto;
 		padding: var(--space-24) var(--space-6) var(--space-8);
+	}
+
+	/* Ancho por ruta (RD-FR-22): administración 78 rem, portada 62 rem y fichas públicas y Precios 56 rem. */
+	main[data-width='admin'] {
+		width: min(100%, 78rem);
+	}
+
+	main[data-width='home'] {
+		width: min(100%, 62rem);
+	}
+
+	main[data-width='narrow'] {
+		width: min(100%, 56rem);
 	}
 
 	/* En móvil la píldora de la cabecera ocupa dos filas: el contenido empieza por debajo de ella. */

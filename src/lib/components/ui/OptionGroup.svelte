@@ -27,17 +27,61 @@
 </fieldset>
 
 <style>
+	/* Opciones como tarjetas seleccionables en rejilla (RD-FR-11); la elegida usa `--surface-selected` y el borde de marca. */
 	fieldset {
 		display: grid;
-		gap: 0.5rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: 0.5rem;
-		padding: 0.75rem 1rem;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: var(--space-3);
+		margin: 0;
+		border: none;
+		padding: 0;
 	}
+
+	legend {
+		padding: 0;
+		margin-block-end: var(--space-2);
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-control);
+		color: var(--color-text-secondary);
+	}
+
 	.option {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		min-height: 44px;
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--surface-raised);
+		cursor: pointer;
+	}
+
+	.option:hover {
+		border-color: var(--border-hover);
+	}
+
+	.option:has(input:checked) {
+		background: var(--surface-selected);
+		border-color: var(--interactive-primary);
+	}
+
+	.option:has(input:focus-visible) {
+		outline: 3px solid var(--color-focus-ring);
+		outline-offset: 2px;
+	}
+
+	.option input {
+		accent-color: var(--interactive-primary);
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		margin: 0;
+	}
+
+	@media (forced-colors: active) {
+		.option:has(input:checked) {
+			border-color: Highlight;
+			border-width: 2px;
+		}
 	}
 </style>
