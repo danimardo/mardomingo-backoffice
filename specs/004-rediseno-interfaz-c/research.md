@@ -142,3 +142,11 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - El test `panel-estados` buscaba el saldo en `dt/dd`; se actualizó al nuevo marcado (`.stat`/`.value`). 310 E2E de Chromium del panel pasan tras ello.
 - Sin comprobar aún: saldos de 7–8 cifras a 320 px (UX-21), tablas-tarjeta a 390 px y capturas.
 - Repetido antes del commit (sesión de relevo): `verify:batch` en verde (112 s), `build` (45 s) y E2E de Chromium 309 de 310. El fallo, `no-js.spec.ts:64`, fue `net::ERR_NO_BUFFER_SPACE` al cargar un CSS (contención); `no-js.spec.ts` aislado pasa 14 de 14.
+
+## Notas de la tanda 5 (US2, resto del panel, 2026-12-22)
+
+- Hecho: comprar (paquetes con `PackCard`, chip de saldo, «Comprar por {precio}»), consumo y facturas con `FilterBar`, sesiones en tarjetas, bienvenida con `StepList`, perfil en dos columnas con atajos y `FormGrid`, borrar cuenta en dos zonas. Nuevo `ui/Card`.
+- Corregido: `/panel` anidaba dos regiones llamadas «Tu saldo» (venía de la tanda 4).
+- Desvíos: el perfil usa campos a ancho completo para las contraseñas (a media fila quedaban de unos 6 caracteres de ancho); la confirmación de contraseña ya existía y se conserva.
+- Observado y no cambiado: las pestañas del panel no incluyen «Perfil» (ya era así); «5000» sin separador de millares (formato existente).
+- Sin comprobar: zoom 200 %, `forced-colors` y `prefers-contrast` a mano, y saldo de 8 cifras a 320 px en la página (solo en el test de componente).

@@ -59,7 +59,7 @@
 </PageHeader>
 
 <div class="columns">
-	<section class="main" aria-label={m.panel_balance_heading()}>
+	<div class="main">
 		<BalanceCard
 			totalMicro={data.balance.totalMicro}
 			reservedMicro={data.balance.reservedMicro}
@@ -82,7 +82,7 @@
 		{:else}
 			<DataTable caption={m.panel_buckets_caption()} columns={bucketColumns} rows={bucketRows} />
 		{/if}
-	</section>
+	</div>
 
 	<aside class="side">
 		<AnnouncementsBanner items={data.announcements} />

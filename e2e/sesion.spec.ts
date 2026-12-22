@@ -196,7 +196,7 @@ test('@critical @BE-FR-25 @UX-05 la compra con renuncia muestra el resultado y e
 	await page.goto('/panel/comprar');
 	await page.waitForLoadState('networkidle');
 
-	await page.getByRole('link', { name: 'Elegir Pack 10 €' }).click();
+	await page.getByRole('link', { name: /^Comprar por 10(,00)?\s€$/ }).click();
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByLabel(/renuncio a mi derecho de desistimiento/)).not.toBeChecked();
 	await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();

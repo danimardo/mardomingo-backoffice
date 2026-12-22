@@ -5,6 +5,9 @@
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import Chip from '$lib/components/ui/Chip.svelte';
+	import StatCard from '$lib/components/ui/StatCard.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import type { ActionData, PageData } from './$types';
 
@@ -15,8 +18,7 @@
 	<title>{m.sessions_title()}</title>
 </svelte:head>
 
-<PageHeader title={m.sessions_title()} />
-<p>{m.sessions_hint()}</p>
+<PageHeader title={m.sessions_title()} description={m.sessions_hint()} />
 
 {#if data.closed}
 	<Banner level="info">{m.sessions_closed_notice()}</Banner>
@@ -29,32 +31,35 @@
 {/if}
 
 {#if data.sessions.length === 0}
-	<EmptyState variant="empty" />
+	<Card><EmptyState variant="empty" /></Card>
 {:else}
 	<ul class="sessions">
 		{#each data.sessions as item (item.id)}
-			<li class="session">
-				<p>
-					<strong>{item.deviceName === '' ? m.sessions_device_unknown() : item.deviceName}</strong>
-					{#if item.current}
-						<span>{m.sessions_this_one()}</span>
+			{@const device = item.deviceName === '' ? m.sessions_device_unknown() : item.deviceName}
+			<li>
+				<Card>
+					<div class="head">
+						<h2>{device}</h2>
+						{#if item.current}<Chip tone="ok">{m.sessions_this_one()}</Chip>{/if}
+					</div>
+					<div class="data">
+						<StatCard label={m.sessions_col_created()} value={item.createdOn} />
+						<StatCard
+							label={m.sessions_col_used()}
+							value={item.lastUsedOn ?? m.sessions_never_used()}
+						/>
+						<StatCard
+							label={m.sessions_col_ip()}
+							value={item.approxIp === '' ? m.sessions_ip_unknown() : item.approxIp}
+						/>
+					</div>
+					{#if !item.current}
+						<form method="POST" action="?/cerrar">
+							<input type="hidden" name="sessionId" value={item.id} />
+							<Button type="submit" variant="secondary">{m.sessions_close({ device })}</Button>
+						</form>
 					{/if}
-				</p>
-				<p>{m.sessions_col_created()}: {item.createdOn}</p>
-				<p>{m.sessions_col_used()}: {item.lastUsedOn ?? m.sessions_never_used()}</p>
-				<p>
-					{m.sessions_col_ip()}: {item.approxIp === '' ? m.sessions_ip_unknown() : item.approxIp}
-				</p>
-				{#if !item.current}
-					<form method="POST" action="?/cerrar">
-						<input type="hidden" name="sessionId" value={item.id} />
-						<Button type="submit" variant="secondary"
-							>{m.sessions_close({
-								device: item.deviceName === '' ? m.sessions_device_unknown() : item.deviceName
-							})}</Button
-						>
-					</form>
-				{/if}
+				</Card>
 			</li>
 		{/each}
 	</ul>
@@ -69,13 +74,29 @@
 <style>
 	.sessions {
 		display: grid;
-		gap: 1rem;
-		list-style: none;
+		gap: var(--space-4);
+		margin: 0;
 		padding: 0;
+		list-style: none;
 	}
-	.session {
-		border: 1px solid var(--border-subtle);
-		border-radius: 0.5rem;
-		padding: 1rem;
+
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+
+	h2 {
+		margin: 0;
+		font-size: var(--font-size-lg);
+		overflow-wrap: anywhere;
+	}
+
+	.data {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: var(--space-4);
 	}
 </style>
