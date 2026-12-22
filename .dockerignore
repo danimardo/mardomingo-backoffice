@@ -19,6 +19,9 @@ reports
 *.db*
 Design
 docs
+# La guía del fichero de aplicación se importa con ?raw en el build (spec 005).
+!docs/apps
+!docs/apps/**
 specs
 e2e
 tests
