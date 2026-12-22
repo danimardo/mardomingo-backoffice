@@ -631,6 +631,8 @@
 	"admin_apps_intro": "Apps de la plataforma. Cada cambio queda en la auditoría. Los campos complejos se escriben en JSON y se validan al guardar.",
 	"admin_apps_error": "No se ha guardado nada. Revisa los datos y la confirmación.",
 	"admin_apps_list_heading": "Apps",
+	"admin_app_status_active": "Activa",
+	"admin_app_status_disabled": "Desactivada",
 	"admin_apps_new_heading": "Nueva app",
 	"admin_apps_slug": "Identificador (slug)",
 	"admin_apps_slug_format": "De 2 a 40 caracteres: empieza por una letra minúscula y sigue con letras minúsculas, números o guiones. No se puede cambiar después.",

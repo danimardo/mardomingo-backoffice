@@ -46,7 +46,9 @@
 	<ul>
 		{#each data.apps as app (app.id)}
 			<li>
-				<a href={resolve(`/admin/apps/${app.slug}`)}>{app.name}</a> · {app.status}
+				<a href={resolve(`/admin/apps/${app.slug}`)}>{app.name}</a> · {app.status === 'active'
+					? m.admin_app_status_active()
+					: m.admin_app_status_disabled()}
 			</li>
 		{/each}
 	</ul>

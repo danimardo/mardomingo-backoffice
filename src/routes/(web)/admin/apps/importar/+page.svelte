@@ -7,6 +7,7 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
+	import FileField from '$lib/components/ui/FileField.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import * as m from '$lib/paraglide/messages.js';
@@ -134,11 +135,13 @@
 <section aria-labelledby="subir">
 	<h2 id="subir">{m.admin_import_upload_heading()}</h2>
 	<form method="POST" action="?/previsualizar" enctype="multipart/form-data">
-		<p>
-			<label for="fichero">{m.admin_import_file_label()}</label><br />
-			<input id="fichero" name="fichero" type="file" accept=".json,application/json" />
-		</p>
-		<p>{m.admin_import_file_hint({ kb: data.maxKb })}</p>
+		<FileField
+			id="fichero"
+			name="fichero"
+			label={m.admin_import_file_label()}
+			accept=".json,application/json"
+			hint={m.admin_import_file_hint({ kb: data.maxKb })}
+		/>
 		<Textarea
 			id="texto"
 			name="texto"
