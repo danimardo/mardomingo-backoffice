@@ -20,7 +20,11 @@
 </svelte:head>
 
 <h1>{data.app.name}</h1>
-<p>{data.app.slug} · {data.app.status}</p>
+<p>
+	{data.app.slug} · {data.app.status === 'active'
+		? m.admin_app_status_active()
+		: m.admin_app_status_disabled()}
+</p>
 <p>
 	<a href={resolve(`/admin/apps/${data.app.slug}/exportar`)} download>{m.admin_app_export()}</a>
 	· {m.admin_app_export_hint()}

@@ -20,6 +20,7 @@ usa se promueve antes. `pnpm verify:catalog` (puerta 10 del CI y `pnpm verify:ba
 | feedback/Alert.svelte        | src/lib/components/ui/Banner.svelte       | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
 | forms/FormError.svelte       | src/lib/components/ui/ErrorSummary.svelte | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
 | forms/Radio.svelte           | src/lib/components/ui/OptionGroup.svelte  | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
+| forms/FileUpload.svelte      | src/lib/components/ui/FileField.svelte    | 2026-12-22 | Importación de apps (005): campo de fichero nativo con botón visible, sin JavaScript; adaptado a los tokens, no se copió el código del catálogo                     |
 
 ## Reglas de promoción
 
