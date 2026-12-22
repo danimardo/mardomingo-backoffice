@@ -131,14 +131,14 @@ description: 'Lista de tareas de la funcionalidad 004: rediseño de la interfaz 
 
 **Independent Test**: abrir cada página a 390, 768 y 1440 px, claro y oscuro; preguntas frecuentes plegables sin JavaScript.
 
-- [ ] T054 [P] [US4] Crear `LandingHero`, `FeatureGrid` y `LegalDocument` en `src/lib/components/{layout,ui}/` con sus tests (cristal solo en `LandingHero`; `LegalDocument` opaco y con ancho de lectura).
-- [ ] T055 [P] [US4] Crear `Faq` promoviendo `navigation/Accordion.svelte` a `src/lib/components/ui/Faq.svelte` (sobre `<details>`, sin JavaScript), con test y fila en `ACTIVOS.md`.
-- [ ] T056 [US4] (depende de T013a) Rediseñar la portada `src/routes/(web)/(public)/+page.svelte` según `publicas/portada.md` con principal de hasta 62 rem, `LandingHero`, `FeatureGrid` y `Faq`; sustituir los marcadores del diseño por las 8 funciones y las 5 preguntas reales actuales.
-- [ ] T057 [P] [US4] (depende de T013a) Rediseñar `/precios` (`precios/+page.svelte`, `publicas/precios.md`) y la ficha `/apps/[slug]` (`publicas/secretario.md`) con principal de hasta 56 rem, conservando columnas y datos actuales.
-- [ ] T058 [P] [US4] Rediseñar `/terminos`, `/privacidad`, `/cookies` y `/uso-aceptable` con `LegalDocument` y la plantilla de Términos (`publicas/legal.md`), conservando el contenido actual.
-- [ ] T059 [P] [US4] Rediseñar `/preferencias` (`preferencias/+page.svelte`, `publicas/preferencias.md`) con `OptionGroup` en tarjetas y las ayudas nuevas de apariencia en Paraglide; y `/cuenta-borrada` (`publicas/borrada.md`).
-- [ ] T060 [US4] Actualizar `e2e/public.spec.ts`, `e2e/appearance.spec.ts`, `e2e/legal-critico7.spec.ts` y `e2e/smoke.spec.ts` solo donde la estructura cambie; añadir la comprobación de que no queda ningún marcador («Función n», «Pregunta n de 5») y de que las preguntas se pliegan sin JavaScript.
-- [ ] T061 [US4] Checkpoint de US4: `pnpm verify:batch`, E2E Chromium públicas y `a11y`; capturas orientativas; ampliar `e2e/contraste-compuesto.spec.ts` a `BalanceHero` y `LandingHero`; informe de UX.
+- [x] T054 [P] [US4] Crear `LandingHero`, `FeatureGrid` y `LegalDocument` en `src/lib/components/{layout,ui}/` con sus tests (cristal solo en `LandingHero`; `LegalDocument` opaco y con ancho de lectura). (`LandingHero` en `layout/` y `FeatureGrid` en `ui/`, movidos desde `components/apps/`; `LegalDocument` se rediseña donde ya estaba, `components/legal/`)
+- [x] T055 [P] [US4] Crear `Faq` promoviendo `navigation/Accordion.svelte` a `src/lib/components/ui/Faq.svelte` (sobre `<details>`, sin JavaScript), con test y fila en `ACTIVOS.md`.
+- [x] T056 [US4] (depende de T013a) Rediseñar la portada `src/routes/(web)/(public)/+page.svelte` según `publicas/portada.md` con principal de hasta 62 rem, `LandingHero`, `FeatureGrid` y `Faq`; sustituir los marcadores del diseño por las 8 funciones y las 5 preguntas reales actuales. (se conservan las pestañas «Cuenta, Créditos, Apps»; ver research.md, tanda 7)
+- [x] T057 [P] [US4] (depende de T013a) Rediseñar `/precios` (`precios/+page.svelte`, `publicas/precios.md`) y la ficha `/apps/[slug]` (`publicas/secretario.md`) con principal de hasta 56 rem, conservando columnas y datos actuales.
+- [x] T058 [P] [US4] Rediseñar `/terminos`, `/privacidad`, `/cookies` y `/uso-aceptable` con `LegalDocument` y la plantilla de Términos (`publicas/legal.md`), conservando el contenido actual.
+- [x] T059 [P] [US4] Rediseñar `/preferencias` (`preferencias/+page.svelte`, `publicas/preferencias.md`) con `OptionGroup` en tarjetas y las ayudas nuevas de apariencia en Paraglide; y `/cuenta-borrada` (`publicas/borrada.md`). (desvío: tarjetas de envío en `ThemeToggle`, no `OptionGroup`; ver research.md, tanda 7)
+- [x] T060 [US4] Actualizar `e2e/public.spec.ts`, `e2e/appearance.spec.ts`, `e2e/legal-critico7.spec.ts` y `e2e/smoke.spec.ts` solo donde la estructura cambie; añadir la comprobación de que no queda ningún marcador («Función n», «Pregunta n de 5») y de que las preguntas se pliegan sin JavaScript. (cambian `public.spec.ts` y `contraste-compuesto.spec.ts`; los otros tres pasan sin cambios)
+- [ ] T061 (parte automática pasada el 2026-12-22: verify:batch, test:http, build y E2E completo de Chromium, con contraste ampliado; capturas 1440 claro, 390 oscuro y 320 claro; faltan 390 claro y 1440 oscuro, zoom 200 % y preferencias del sistema) [US4] Checkpoint de US4: `pnpm verify:batch`, E2E Chromium públicas y `a11y`; capturas orientativas; ampliar `e2e/contraste-compuesto.spec.ts` a `BalanceHero` y `LandingHero`; informe de UX.
 
 ---
 

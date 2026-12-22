@@ -13,6 +13,12 @@ describe('StepList', () => {
 		expect(screen.getByText('Desde la ficha.')).toBeTruthy();
 	});
 
+	it('con `plain` marca la lista para pintar los pasos sin negrita', () => {
+		const { container } = render(StepList, { props: { steps: [{ title: 'Entra' }], plain: true } });
+
+		expect(container.querySelector('ol')?.classList.contains('plain')).toBe(true);
+	});
+
 	it('numera con un contador CSS, que los lectores de pantalla anuncian', async () => {
 		const { readFileSync } = await import('node:fs');
 		const source = readFileSync('src/lib/components/ui/StepList.svelte', 'utf-8');

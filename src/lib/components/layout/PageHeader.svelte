@@ -6,7 +6,7 @@
 	interface Props {
 		title: string;
 		description?: string;
-		actions?: Snippet;
+		actions?: Snippet | undefined;
 	}
 
 	let { title, description = '', actions }: Props = $props();

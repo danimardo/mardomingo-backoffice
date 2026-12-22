@@ -25,6 +25,7 @@ usa se promueve antes. `pnpm verify:catalog` (puerta 10 del CI y `pnpm verify:ba
 | data/Chip.svelte             | src/lib/components/ui/Chip.svelte         | 2026-12-22 | Rediseño 004 (T023): chip de estado con texto y tono; equivalente ligero con tokens, sin copiar el código del catálogo                                              |
 | patterns/FilterBar.svelte    | src/lib/components/ui/FilterBar.svelte    | 2026-12-22 | Rediseño 004 (T024): formulario GET en una fila con botón «Aplicar», sin JavaScript; equivalente ligero con tokens                                                  |
 | data/ProductCard.svelte      | src/lib/components/ui/PackCard.svelte     | 2026-12-22 | Rediseño 004 (T025): paquete de créditos con cinta «más ventajoso»; equivalente ligero con tokens                                                                   |
+| navigation/Accordion.svelte  | src/lib/components/ui/Faq.svelte          | 2026-12-22 | Rediseño 004 (T055): preguntas frecuentes de la portada sobre `<details>`, sin JavaScript; equivalente ligero con tokens                                            |
 
 ## Reglas de promoción
 

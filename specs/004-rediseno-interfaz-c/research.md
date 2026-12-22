@@ -165,3 +165,14 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - E2E: `admin-contenido` y `apps-importar` juntos con 2 workers pueden fallar al registrar a la vez la cuenta administradora (carrera del propio arnés); con `--workers=1` pasan. No se ha tocado el arnés.
 - Medidas a 1440 px con las filas plegadas: Protecciones 1492 px (antes unos 4670); Economía 1888 px con tipo de cambio y precio manual lado a lado (antes unos 4328, medidos con 9 parámetros; ahora hay 13): SC-003 se cumple en las dos.
 - Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real y `ADMIN_NAV_STYLE = 'tabs'` en navegador (solo en test de componente). Las capturas de regresión visual no se han generado.
+
+## Notas de la tanda 7 (US4, públicas y legales, T054–T061, 2026-12-22)
+
+- **Reutilizado y movido, sin crear de nuevo:** `apps/LandingHero` pasa a `layout/LandingHero` (cristal dentro de la columna de 62 rem; ya no sangra fuera ni usa el degradado propio), `apps/FeatureGrid` a `ui/FeatureGrid` (tarjeta opaca, 2 columnas en móvil) y `apps/FaqList` a `ui/Faq`. `LegalDocument` ya existía en `components/legal/` y se ha rediseñado allí (no en `ui/`); admite `children` para la lista de cookies.
+- **Portada:** se conservan `FeatureTabs` (la maqueta solo pinta «Entras una vez», que es el primer panel; quitar las pestañas perdería dos textos) y la cabecera «Apps». Sin JavaScript solo se ve el primer panel (ya era así).
+- **Preferencias, desvío de T059:** no se usa `OptionGroup`. Un grupo de radios necesitaría un botón «Guardar» que la maqueta no tiene y cambiaría el formulario (RD-FR-28). `ThemeToggle` gana `variant="cards"`: tres botones de envío con aspecto de tarjeta, círculo y ayuda; un clic, sin JavaScript, con `aria-pressed` como antes.
+- **Ficha de app:** la descarga (o el acceso, si no hay instalador) sube a la cabecera; desaparecen los encabezados «Descarga» y «Acceso», como en la especificación. `StepList` gana `plain` (pasos sin negrita).
+- `/email/confirmar` no se ha tocado: es de T064 (US5).
+- Visto en las capturas y corregido: en móvil el título de `DataTable` quedaba en una columna estrecha (también afectaba al panel y a administración); la tarjeta de «cuenta borrada» no separaba el aviso del botón.
+- Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real, tabla de precios con datos en navegador (la base de pruebas no tiene operaciones con precio) y ficha con app desactivada o sin descarga.
+- UX: comprobado sin desbordamiento horizontal a 320, 390 y 1440 px en `/`, `/precios`, `/apps/secretario`, `/terminos`, `/cookies`, `/preferencias` y `/cuenta-borrada`; contraste del cristal AA (automático); preguntas plegables sin JavaScript. Pendiente: revisión a ojo en 1440 oscuro y 390 claro, zoom 200 %. No verificable aquí: lector de pantalla y prueba con personas.

@@ -1,8 +1,6 @@
-﻿// Bloques de la landing (W01): pestañas con WAI-ARIA y teclado, rejilla de ventajas y FAQ con <details>.
+﻿// Bloques de la landing (W01): pestañas con WAI-ARIA y teclado.
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import FaqList from './FaqList.svelte';
-import FeatureGrid from './FeatureGrid.svelte';
 import FeatureTabs from './FeatureTabs.svelte';
 
 const tabs = [
@@ -55,43 +53,5 @@ describe('FeatureTabs', () => {
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Tres' }));
 		expect(screen.getByRole('tabpanel', { name: 'Tres' })).toBeTruthy();
-	});
-});
-
-describe('FeatureGrid', () => {
-	it('pinta el título, y cada ventaja con su icono decorativo', () => {
-		const { container } = render(FeatureGrid, {
-			props: {
-				eyebrow: 'Y además',
-				title: 'Bajo el capó',
-				items: [
-					{ icon: 'user', title: 'Una cuenta', text: 'Para todas' },
-					{ icon: 'wallet', title: 'Un saldo', text: 'Compartido' }
-				]
-			}
-		});
-
-		expect(screen.getByRole('heading', { name: 'Bajo el capó' })).toBeTruthy();
-		expect(screen.getAllByRole('listitem')).toHaveLength(2);
-		expect(container.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2);
-	});
-});
-
-describe('FaqList', () => {
-	it('cada pregunta es un <details> cerrado con su respuesta, agrupados con el mismo name', () => {
-		const { container } = render(FaqList, {
-			props: {
-				title: 'Preguntas',
-				items: [
-					{ question: '¿Uno?', answer: 'Sí.' },
-					{ question: '¿Dos?', answer: 'No.' }
-				]
-			}
-		});
-
-		const details = [...container.querySelectorAll('details')];
-		expect(details).toHaveLength(2);
-		expect(details.every((d) => !d.open && d.getAttribute('name') === 'faq')).toBe(true);
-		expect(screen.getByRole('heading', { name: 'Preguntas' })).toBeTruthy();
 	});
 });

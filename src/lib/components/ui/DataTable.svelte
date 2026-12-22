@@ -128,6 +128,7 @@
 		}
 
 		table,
+		caption,
 		tbody,
 		tr,
 		td {

@@ -2,12 +2,13 @@
 	// W01 · Landing de la marca (T348; BE-FR-59, FR-100): qué es la Cuenta Mardomingo, las apps activas y los accesos. Estados
 	// de 16.6: sin ninguna app activa (vacío legítimo) y app con landing externa (enlace visible, sin redirección).
 	import { resolve } from '$app/paths';
-	import FaqList from '$lib/components/apps/FaqList.svelte';
-	import FeatureGrid from '$lib/components/apps/FeatureGrid.svelte';
 	import FeatureTabs from '$lib/components/apps/FeatureTabs.svelte';
-	import LandingHero from '$lib/components/apps/LandingHero.svelte';
 	import PanelMockup from '$lib/components/apps/PanelMockup.svelte';
+	import LandingHero from '$lib/components/layout/LandingHero.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import Faq from '$lib/components/ui/Faq.svelte';
+	import FeatureGrid from '$lib/components/ui/FeatureGrid.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -59,20 +60,16 @@
 </svelte:head>
 
 <LandingHero
-	eyebrow={m.landing_eyebrow()}
 	title={m.common_app_name()}
+	eyebrow={m.landing_eyebrow()}
 	lead={m.home_intro()}
 	note={m.landing_hero_note()}
 >
-	<ul class="actions">
-		<li>
-			<Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button>
-		</li>
-		<li><Button href={resolve('/login')} variant="secondary">{m.account_sign_in()}</Button></li>
-	</ul>
-	{#snippet mockup()}
-		<PanelMockup />
+	{#snippet actions()}
+		<Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button>
+		<Button href={resolve('/login')} variant="secondary">{m.account_sign_in()}</Button>
 	{/snippet}
+	<PanelMockup />
 </LandingHero>
 
 <div class="block">
@@ -80,7 +77,7 @@
 </div>
 
 <div class="block">
-	<FeatureGrid eyebrow={m.landing_hood_eyebrow()} title={m.landing_hood_title()} items={hood} />
+	<FeatureGrid eyebrow={m.landing_hood_eyebrow()} title={m.landing_hood_title()} features={hood} />
 </div>
 
 <section class="apps-block block" aria-labelledby="apps-titulo">
@@ -90,18 +87,24 @@
 	{:else}
 		<ul class="apps">
 			{#each data.apps as app (app.slug)}
-				<li data-surface="glass">
-					<h3>{app.name}</h3>
-					{#if app.description !== ''}
-						<p>{app.description}</p>
-					{/if}
-					{#if app.landing.kind === 'external' && app.landing.url !== null}
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- landing externa configurada por el administrador -->
-						<a href={app.landing.url} rel="noopener">{m.landing_app_external({ name: app.name })}</a
-						>
-					{:else}
-						<a href={resolve(`/apps/${app.slug}`)}>{m.landing_app_more({ name: app.name })}</a>
-					{/if}
+				<li>
+					<Card>
+						<div class="app">
+							<div class="app-text">
+								<h3>{app.name}</h3>
+								{#if app.description !== ''}
+									<p>{app.description}</p>
+								{/if}
+							</div>
+							{#if app.landing.kind === 'external' && app.landing.url !== null}
+								<Button href={app.landing.url}>{m.landing_app_external({ name: app.name })}</Button>
+							{:else}
+								<Button href={resolve(`/apps/${app.slug}`)}
+									>{m.landing_app_more({ name: app.name })}</Button
+								>
+							{/if}
+						</div>
+					</Card>
 				</li>
 			{/each}
 		</ul>
@@ -110,26 +113,12 @@
 </section>
 
 <div class="block">
-	<FaqList title={m.landing_faq_title()} items={faq} />
+	<Faq title={m.landing_faq_title()} items={faq} />
 </div>
 
 <style>
-	.actions,
-	.apps {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: var(--space-3);
-	}
-
 	.block {
-		margin-block: clamp(var(--space-16), 12vh, var(--space-32));
+		margin-block-start: var(--space-12);
 	}
 
 	.apps-block {
@@ -137,11 +126,11 @@
 	}
 
 	.apps-block h2 {
-		margin: 0 0 var(--space-8);
-		font-size: clamp(var(--font-size-3xl), 5vw, 3rem);
+		margin: 0 0 var(--space-6);
+		font-size: var(--font-size-3xl);
 		font-weight: var(--font-weight-title);
 		letter-spacing: -0.025em;
-		line-height: 1.1;
+		line-height: 1.15;
 	}
 
 	.empty {
@@ -150,47 +139,38 @@
 
 	.apps {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-4);
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 19rem));
-		justify-content: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 		text-align: left;
 	}
 
-	/* Cristal sin anidar y sin texto largo encima; con efectos reducidos pasa a superficie opaca (tokens del sistema). */
-	.apps li {
-		padding: var(--space-8) var(--space-6);
-		background: var(--gradient-card-hero);
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-xl);
-		box-shadow: var(--shadow-card-hero);
-		backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
-		-webkit-backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
+	.app {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
 	}
 
-	@supports not (backdrop-filter: blur(1px)) {
-		.apps li {
-			background: var(--surface-solid-card);
-		}
+	.app-text {
+		flex: 1 1 14rem;
+		min-width: 0;
 	}
 
-	.apps h3 {
-		margin: 0 0 var(--space-2);
-		font-size: var(--font-size-xl);
-		letter-spacing: -0.01em;
+	h3 {
+		margin: 0;
+		font-size: var(--font-size-lg);
 	}
 
-	.apps p {
-		margin: 0 0 var(--space-3);
+	.app-text p {
+		margin: var(--space-1) 0 0;
 		color: var(--color-text-secondary);
 	}
 
-	.apps a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-	}
-
 	.prices {
-		margin: var(--space-8) 0 0;
+		margin: var(--space-6) 0 0;
 	}
 </style>

@@ -5,10 +5,17 @@
 		readonly body?: string;
 	}
 
-	let { steps }: { steps: readonly Step[] } = $props();
+	let {
+		steps,
+		plain = false
+	}: {
+		steps: readonly Step[];
+		/** Pasos de una sola frase: sin negrita. */
+		plain?: boolean;
+	} = $props();
 </script>
 
-<ol class="steps">
+<ol class="steps" class:plain>
 	{#each steps as step, index (index)}
 		<li>
 			<strong>{step.title}</strong>
@@ -48,6 +55,10 @@
 		color: var(--text-interactive);
 		font-weight: var(--font-weight-subtitle);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.plain strong {
+		font-weight: var(--font-weight-body, normal);
 	}
 
 	span {
