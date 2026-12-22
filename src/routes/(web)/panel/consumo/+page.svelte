@@ -3,6 +3,7 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -64,7 +65,7 @@
 	<title>{m.consumption_title()}</title>
 </svelte:head>
 
-<h1>{m.consumption_title()}</h1>
+<PageHeader title={m.consumption_title()} />
 
 {#if Object.keys(data.errors).length > 0}
 	<Banner level="critical">{m.movements_filter_error()}</Banner>

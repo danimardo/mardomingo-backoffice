@@ -2,6 +2,7 @@
 	// W26 · `/panel/sesiones`: sesiones abiertas con fecha, último uso, dispositivo e IP aproximada. Cada sesión ajena tiene su
 	// botón de cierre (un formulario POST, sin JavaScript). La sesión actual se marca como tal y no tiene botón.
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -14,7 +15,7 @@
 	<title>{m.sessions_title()}</title>
 </svelte:head>
 
-<h1>{m.sessions_title()}</h1>
+<PageHeader title={m.sessions_title()} />
 <p>{m.sessions_hint()}</p>
 
 {#if data.closed}

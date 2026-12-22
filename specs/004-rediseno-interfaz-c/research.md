@@ -134,3 +134,11 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - SC-008: el registro mide 1336 px de alto a 1440×900 (no cabe sin desplazamiento); objetivo rebajado al valor medido en `spec.md`.
 - No hay ningún campo corto en las pantallas de acceso, así que «campo corto ≤ 3 columnas» (T020) no se puede comprobar ahí; se comprobará en perfil y administración con `FormGrid`.
 - Capturas orientativas a 1440 px, claro: login y registro revisados a ojo. Móvil, oscuro, zoom 200 % y preferencias del sistema: **pendientes**.
+
+## Notas de la tanda 4 (US2, panel, 2026-12-22)
+
+- Hecho: `StatCard`, `Chip`, `FilterBar`, `PackCard`, `IncludedList`, `StepList`, `DetailList` y `BalanceHero` (con test y filas en `ACTIVOS.md`); `/panel` con saldo protagonista y columna lateral; `/panel/movimientos` con `FilterBar`; `/panel/apps` con `Chip`; cabecera común (`PageHeader`) en todas las pantallas del panel.
+- Desvíos: `PackCard` está creado pero `/panel/comprar` sigue con `PackList`, que ya tiene el aspecto del diseño; Consumo, Facturas, Sesiones, Bienvenida y Perfil solo estrenan cabecera (sin tarjetas, `StatCard`, `StepList` ni perfil en dos columnas).
+- El test `panel-estados` buscaba el saldo en `dt/dd`; se actualizó al nuevo marcado (`.stat`/`.value`). 310 E2E de Chromium del panel pasan tras ello.
+- Sin comprobar aún: saldos de 7–8 cifras a 320 px (UX-21), tablas-tarjeta a 390 px y capturas.
+- Repetido antes del commit (sesión de relevo): `verify:batch` en verde (112 s), `build` (45 s) y E2E de Chromium 309 de 310. El fallo, `no-js.spec.ts:64`, fue `net::ERR_NO_BUFFER_SPACE` al cargar un CSS (contención); `no-js.spec.ts` aislado pasa 14 de 14.

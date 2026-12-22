@@ -1,8 +1,10 @@
 <script lang="ts">
-	// Saldo del panel (W18; T261; BE-FR-49.1). Tarjeta de cristal (T458; Historias 16.3: tarjeta de saldo), con alternativa
-	// opaca con las preferencias del dispositivo. Solo texto corto y cifras sobre ella; sin anidar otro cristal.
+	// Saldo del panel (W18; T261; BE-FR-49.1; rediseño 004, T029). El saldo disponible es la pieza principal (`BalanceHero`,
+	// cristal con alternativa opaca); el total, lo reservado, el equivalente en euros y la deuda son cifras secundarias.
 	import * as m from '$lib/paraglide/messages.js';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
+	import BalanceHero from '$lib/components/ui/BalanceHero.svelte';
+	import StatCard from '$lib/components/ui/StatCard.svelte';
 
 	interface Props {
 		readonly totalMicro: number;
@@ -15,54 +17,20 @@
 	let { totalMicro, reservedMicro, availableMicro, debtMicro, eurCents }: Props = $props();
 </script>
 
-<section class="balance-card" aria-labelledby="saldo-titulo" data-surface="glass">
-	<h2 id="saldo-titulo">{m.panel_balance_heading()}</h2>
-	<dl class="balance">
-		<dt>{m.panel_balance_total()}</dt>
-		<dd>{formatCredits(totalMicro)}</dd>
-		<dt>{m.panel_balance_reserved()}</dt>
-		<dd>{formatCredits(reservedMicro)}</dd>
-		<dt>{m.panel_balance_eur()}</dt>
-		<dd>{eurCents === null ? m.panel_balance_eur_unavailable() : formatEuros(eurCents)}</dd>
-		<dt>{m.panel_balance_available()}</dt>
-		<dd>{formatCredits(availableMicro)}</dd>
+<BalanceHero
+	label={m.panel_balance_heading()}
+	amount={formatCredits(availableMicro)}
+	secondary={m.panel_balance_available()}
+>
+	{#snippet stats()}
+		<StatCard label={m.panel_balance_total()} value={formatCredits(totalMicro)} />
+		<StatCard label={m.panel_balance_reserved()} value={formatCredits(reservedMicro)} />
+		<StatCard
+			label={m.panel_balance_eur()}
+			value={eurCents === null ? m.panel_balance_eur_unavailable() : formatEuros(eurCents)}
+		/>
 		{#if debtMicro > 0}
-			<dt>{m.panel_balance_debt()}</dt>
-			<dd>{formatCredits(debtMicro)}</dd>
+			<StatCard label={m.panel_balance_debt()} value={formatCredits(debtMicro)} />
 		{/if}
-	</dl>
-</section>
-
-<style>
-	.balance-card {
-		padding: var(--space-6);
-		background: var(--gradient-card-hero);
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-xl);
-		box-shadow: var(--shadow-card-hero);
-		backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
-		-webkit-backdrop-filter: blur(var(--blur-card)) saturate(var(--material-saturate));
-	}
-
-	.balance-card h2 {
-		margin-block-start: 0;
-	}
-
-	@supports not (backdrop-filter: blur(1px)) {
-		.balance-card {
-			background: var(--surface-solid-card);
-		}
-	}
-
-	.balance {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0.4rem 1rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.balance dt,
-	.balance dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-</style>
+	{/snippet}
+</BalanceHero>

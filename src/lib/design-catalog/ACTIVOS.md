@@ -21,6 +21,10 @@ usa se promueve antes. `pnpm verify:catalog` (puerta 10 del CI y `pnpm verify:ba
 | forms/FormError.svelte       | src/lib/components/ui/ErrorSummary.svelte | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
 | forms/Radio.svelte           | src/lib/components/ui/OptionGroup.svelte  | 2026-12-19 | T460: equivalente adaptado; la app conserva su componente, que ya usa los tokens del sistema y las form actions sin JavaScript (no se copió el código del catálogo) |
 | forms/FileUpload.svelte      | src/lib/components/ui/FileField.svelte    | 2026-12-22 | Importación de apps (005): campo de fichero nativo con botón visible, sin JavaScript; adaptado a los tokens, no se copió el código del catálogo                     |
+| data/StatCard.svelte         | src/lib/components/ui/StatCard.svelte     | 2026-12-22 | Rediseño 004 (T022): cifra con etiqueta; equivalente ligero con tokens, sin copiar el código del catálogo                                                           |
+| data/Chip.svelte             | src/lib/components/ui/Chip.svelte         | 2026-12-22 | Rediseño 004 (T023): chip de estado con texto y tono; equivalente ligero con tokens, sin copiar el código del catálogo                                              |
+| patterns/FilterBar.svelte    | src/lib/components/ui/FilterBar.svelte    | 2026-12-22 | Rediseño 004 (T024): formulario GET en una fila con botón «Aplicar», sin JavaScript; equivalente ligero con tokens                                                  |
+| data/ProductCard.svelte      | src/lib/components/ui/PackCard.svelte     | 2026-12-22 | Rediseño 004 (T025): paquete de créditos con cinta «más ventajoso»; equivalente ligero con tokens                                                                   |
 
 ## Reglas de promoción
 

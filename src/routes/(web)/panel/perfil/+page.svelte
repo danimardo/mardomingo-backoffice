@@ -2,6 +2,7 @@
 	// W27 · `/panel/perfil`: email de la cuenta y cambio de contraseña con la actual (T266). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
@@ -46,7 +47,7 @@
 	<title>{m.profile_title()}</title>
 </svelte:head>
 
-<h1>{m.profile_title()}</h1>
+<PageHeader title={m.profile_title()} />
 
 {#if data.passwordChanged}
 	<Banner level="info">{m.profile_password_changed()}</Banner>

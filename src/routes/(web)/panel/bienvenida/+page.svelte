@@ -3,6 +3,7 @@
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import { formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -24,7 +25,7 @@
 	<title>{m.accounts_welcome_title()}</title>
 </svelte:head>
 
-<h1>{m.accounts_welcome_title()}</h1>
+<PageHeader title={m.accounts_welcome_title()} />
 <Notice tone="success">
 	<p>{m.accounts_welcome_intro({ email: data.email })}</p>
 </Notice>

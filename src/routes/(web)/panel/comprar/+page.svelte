@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W20 · `/panel/comprar`: lista de paquetes o paso de confirmación; «Próximamente» si la compra no está disponible (UX-06).
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import ComingSoonNotice from '$lib/components/payments/ComingSoonNotice.svelte';
 	import PackList from '$lib/components/payments/PackList.svelte';
 	import PurchaseStep from '$lib/components/payments/PurchaseStep.svelte';
@@ -15,7 +16,7 @@
 	<title>{m.payments_title()}</title>
 </svelte:head>
 
-<h1>{m.payments_title()}</h1>
+<PageHeader title={m.payments_title()} />
 
 {#if !data.availability.canPurchase}
 	<ComingSoonNotice />

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -44,7 +45,7 @@
 	<title>{m.invoices_title()}</title>
 </svelte:head>
 
-<h1>{m.invoices_title()}</h1>
+<PageHeader title={m.invoices_title()} />
 
 {#if data.requested}
 	<Banner level="info">{m.invoices_full_requested()}</Banner>
