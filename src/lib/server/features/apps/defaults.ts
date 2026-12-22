@@ -84,7 +84,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
 	support_email: 'soporte@mardomingo.com',
 	// Login por navegador (spec 003, OA-FR-12): 20 solicitudes por IP y minuto; 10 canjes fallidos por IP y app en 15 minutos.
 	oauth_authorize_per_ip_minute: 20,
-	oauth_token_failures_per_15min: 10
+	oauth_token_failures_per_15min: 10,
+	// Importación de apps por fichero (spec 005, decidido el 2026-12-21): 256 KB, 50 operaciones, tope de 250 créditos y margen 4×.
+	app_import_max_kb: 256,
+	app_import_max_operations: 50,
+	app_import_max_operation_cost_micro: 250_000_000,
+	app_import_max_margin_ppm: 4_000_000
 } satisfies Record<SettingKey, SettingValue>);
 
 /** Paquete de créditos por defecto (BE-FR-23). El bono se expresa en ppm: 5 % → 50.000. */

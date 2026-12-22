@@ -13,7 +13,7 @@ export { ChatRequestBody, idempotencyKeyOf, type ChatResponseBody } from './cont
 export { runSpeech, type SpeechDeps } from './speech';
 export { publicVoicesOf, type PublicVoice } from './domain/voices';
 export { SpeechRequestBody, type SpeechResponseBody } from './contract';
-export { modelPricesOf, type ModelCatalogPrice } from './model-prices';
+export { knownModelIdsOf, modelPricesOf, type ModelCatalogPrice } from './model-prices';
 export { consumptionPage, type ConsumptionPage, type ConsumptionRow } from './consumption';
 export { anonymizeOperationsBefore } from './retention';
 export { exportOperations, type OperationExport } from './export';

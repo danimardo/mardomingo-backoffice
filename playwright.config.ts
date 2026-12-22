@@ -34,7 +34,7 @@ if (process.env.TEST_WORKER_INDEX === undefined && process.env.E2E_BASE_URL === 
 const nightly = process.env.E2E_NIGHTLY === '1';
 
 /** Spec de administración con un único administrador por base: solo en chromium (T314). */
-const ADMIN_SPEC = /admin-contenido\.spec\.ts/;
+const ADMIN_SPEC = /admin-contenido\.spec\.ts|apps-importar\.spec\.ts/;
 
 /** Publica una versión legal con reaceptación para todas las cuentas: corre el último, en su proyecto (T288). */
 const LEGAL_LAST_SPEC = /legal-critico7\.spec\.ts/;

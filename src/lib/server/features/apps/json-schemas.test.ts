@@ -150,8 +150,21 @@ describe('valores de settings (3.1)', () => {
 		expect(parseSettingValue('maintenance', { active: false, message: '' }).success).toBe(true);
 	});
 
-	it('define un esquema para las 53 claves de §9 (41 tras retirar `fx_usd_eur` en C-56, 3 límites por IP provisionales de T204, 3 de C-34 y C-36, 4 de la voz de la spec 002 y 2 del login por navegador de la spec 003)', () => {
-		expect(Object.keys(SETTING_SCHEMAS)).toHaveLength(53);
+	it('define un esquema para las 57 claves de §9 (53 más las 4 del importador de apps de la spec 005)', () => {
+		expect(Object.keys(SETTING_SCHEMAS)).toHaveLength(57);
 		expect(Object.keys(SETTING_SCHEMAS)).not.toContain('fx_usd_eur');
+	});
+
+	it('los ajustes del importador (spec 005) validan enteros positivos y un margen mínimo de 1×', () => {
+		expect(parseSettingValue('app_import_max_kb', 256).success).toBe(true);
+		expect(parseSettingValue('app_import_max_kb', 0).success).toBe(false);
+		expect(parseSettingValue('app_import_max_operations', 50).success).toBe(true);
+		expect(parseSettingValue('app_import_max_operations', 1.5).success).toBe(false);
+		expect(parseSettingValue('app_import_max_operation_cost_micro', 250_000_000).success).toBe(
+			true
+		);
+		expect(parseSettingValue('app_import_max_operation_cost_micro', -1).success).toBe(false);
+		expect(parseSettingValue('app_import_max_margin_ppm', 4_000_000).success).toBe(true);
+		expect(parseSettingValue('app_import_max_margin_ppm', 999_999).success).toBe(false);
 	});
 });

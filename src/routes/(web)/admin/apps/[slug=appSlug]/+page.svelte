@@ -21,6 +21,10 @@
 
 <h1>{data.app.name}</h1>
 <p>{data.app.slug} · {data.app.status}</p>
+<p>
+	<a href={resolve(`/admin/apps/${data.app.slug}/exportar`)} download>{m.admin_app_export()}</a>
+	· {m.admin_app_export_hint()}
+</p>
 {#if data.app.description}
 	<p>{data.app.description}</p>
 {/if}

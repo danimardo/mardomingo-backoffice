@@ -4,7 +4,7 @@
 import { asc, eq, inArray } from 'drizzle-orm';
 import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
-import { immediateTransaction } from '$lib/server/db/tx';
+import { immediateTransaction, type Tx } from '$lib/server/db/tx';
 import { recordEntry } from '$lib/server/features/audit';
 import type { Logger } from '$lib/server/logging/logger';
 import { AppError } from '$lib/server/shared/errors';
@@ -73,6 +73,8 @@ import {
 	readSettingValue,
 	updateOverrides,
 	upsertSetting,
+	type AppInsert,
+	type OperationInsert,
 	type OperationRow
 } from './repository';
 import type { OperationKind } from './defaults';
@@ -664,60 +666,16 @@ export function createApp(
 	actorId: string,
 	input: NewApp
 ): { readonly id: string; readonly entryId: string } {
-	if (!isValidSlug(input.slug)) throw new AppError('VALIDATION_ERROR', { field: 'slug' });
-	const clientTypes = ClientTypes.safeParse(input.clientTypes);
-	const links = AppLinks.safeParse(input.links);
-	const syncSchema = SyncSchema.safeParse(input.syncSchema);
-	const allowedOrigins = AllowedOrigins.safeParse(input.allowedOrigins ?? []);
-	const overrides = SettingsOverrides.safeParse(input.settingsOverrides ?? {});
-	const enforceVersion = input.enforceVersion ?? false;
-	const invalid =
-		!clientTypes.success ||
-		!links.success ||
-		!syncSchema.success ||
-		!allowedOrigins.success ||
-		!overrides.success ||
-		(enforceVersion && (input.minAppVersion ?? null) === null);
-	if (invalid) throw new AppError('VALIDATION_ERROR', { field: 'app' });
-	if (readAppBySlug(deps.db, deps.logger, input.slug) !== undefined)
-		throw new AppError('SLUG_TAKEN');
-
-	const id = deps.ids('app');
-	const now = deps.clock.now();
+	const prepared = prepareNewApp(deps, input);
 	const entryId = immediateTransaction(deps.db, (tx) => {
-		try {
-			insertApp(tx, {
-				id,
-				slug: input.slug,
-				name: input.name,
-				description: input.description ?? '',
-				clientTypes: clientTypes.data,
-				status: 'active',
-				links: links.data,
-				minAppVersion: input.minAppVersion ?? null,
-				recommendedAppVersion: input.recommendedAppVersion ?? null,
-				enforceVersion,
-				maintenanceActive: false,
-				maintenanceMessage: '',
-				allowedOrigins: allowedOrigins.data,
-				postVerifyText: input.postVerifyText ?? null,
-				settingsOverrides: overrides.data,
-				syncSchema: syncSchema.data,
-				supportEmail: input.supportEmail ?? null,
-				createdAt: now,
-				updatedAt: now
-			});
-		} catch (error) {
-			if (isConstraintError(error)) throw new AppError('VALIDATION_ERROR', { field: 'app' });
-			throw error;
-		}
+		writeNewApp(tx, prepared);
 		return recordEntry(
 			tx,
 			{
 				adminId: actorId,
 				action: 'apps.app.create',
 				entity: 'app',
-				entityId: id,
+				entityId: prepared.id,
 				before: null,
 				after: { slug: input.slug, name: input.name, status: 'active' },
 				reason: null
@@ -725,7 +683,72 @@ export function createApp(
 			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
 		);
 	});
-	return { id, entryId };
+	return { id: prepared.id, entryId };
+}
+
+/** Fila de `apps` ya validada, lista para insertar dentro de una transacción (la comparten `createApp` y la importación, spec 005). */
+export interface PreparedApp {
+	readonly id: string;
+	readonly row: AppInsert;
+}
+
+/** Valida una app nueva y construye su fila sin escribir nada: la validación y la comprobación del `slug` que antes hacía `createApp`. */
+export function prepareNewApp(deps: AppsDeps, input: NewApp): PreparedApp {
+	if (!isValidSlug(input.slug)) throw new AppError('VALIDATION_ERROR', { field: 'slug' });
+	const clientTypes = ClientTypes.safeParse(input.clientTypes);
+	const links = AppLinks.safeParse(input.links);
+	const syncSchema = SyncSchema.safeParse(input.syncSchema);
+	const allowedOrigins = AllowedOrigins.safeParse(input.allowedOrigins ?? []);
+	const overrides = SettingsOverrides.safeParse(input.settingsOverrides ?? {});
+	const enforceVersion = input.enforceVersion ?? false;
+	if (
+		!clientTypes.success ||
+		!links.success ||
+		!syncSchema.success ||
+		!allowedOrigins.success ||
+		!overrides.success ||
+		(enforceVersion && (input.minAppVersion ?? null) === null)
+	)
+		throw new AppError('VALIDATION_ERROR', { field: 'app' });
+	if (readAppBySlug(deps.db, deps.logger, input.slug) !== undefined)
+		throw new AppError('SLUG_TAKEN');
+
+	const id = deps.ids('app');
+	const now = deps.clock.now();
+	return {
+		id,
+		row: {
+			id,
+			slug: input.slug,
+			name: input.name,
+			description: input.description ?? '',
+			clientTypes: clientTypes.data,
+			status: 'active',
+			links: links.data,
+			minAppVersion: input.minAppVersion ?? null,
+			recommendedAppVersion: input.recommendedAppVersion ?? null,
+			enforceVersion,
+			maintenanceActive: false,
+			maintenanceMessage: '',
+			allowedOrigins: allowedOrigins.data,
+			postVerifyText: input.postVerifyText ?? null,
+			settingsOverrides: overrides.data,
+			syncSchema: syncSchema.data,
+			supportEmail: input.supportEmail ?? null,
+			createdAt: now,
+			updatedAt: now
+		}
+	};
+}
+
+/** Inserta una app preparada dentro de la transacción del llamante; una restricción de la tabla se convierte en `VALIDATION_ERROR`. */
+export function writeNewApp(tx: Tx, prepared: PreparedApp): void {
+	try {
+		insertApp(tx, prepared.row);
+	} catch (error) {
+		if (isConstraintError(error)) throw new AppError('VALIDATION_ERROR', { field: 'app' });
+		throw error;
+	}
 }
 
 export interface NewOperation {
@@ -763,6 +786,45 @@ export function createOperation(
 	const reason = requireReason(input.reason);
 	const app = readApp(deps.db, deps.logger, appId);
 	if (app === undefined) throw new AppError('UNKNOWN_APP', { field: 'app' });
+	const prepared = prepareNewOperation(deps, appId, input);
+	if (readOperation(deps.db, deps.logger, appId, input.key) !== undefined) {
+		throw new AppError('VALIDATION_ERROR', { field: 'key' });
+	}
+
+	const entryId = immediateTransaction(deps.db, (tx) => {
+		writeNewOperation(tx, prepared);
+		return recordEntry(
+			tx,
+			{
+				adminId: actorId,
+				action: 'apps.operation.create',
+				entity: 'app_operation',
+				entityId: prepared.id,
+				before: null,
+				after: { key: input.key, kind: input.kind, active: prepared.row.active },
+				reason
+			},
+			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
+		);
+	});
+	return { id: prepared.id, entryId };
+}
+
+/** Fila de `app_operations` ya validada, lista para insertar dentro de una transacción (`createOperation` y la importación, spec 005). */
+export interface PreparedOperation {
+	readonly id: string;
+	readonly row: OperationInsert;
+}
+
+/**
+ * Valida una operación nueva y construye su fila sin escribir nada. No comprueba que la app exista ni que la clave esté libre: lo
+ * hace el llamante (en la importación la app puede ser nueva y la unicidad la garantiza el índice `app_operations_app_key_unique`).
+ */
+export function prepareNewOperation(
+	deps: AppsDeps,
+	appId: string,
+	input: NewOperation
+): PreparedOperation {
 	const fallbackModels = FallbackModels.safeParse(input.fallbackModels ?? []);
 	const capabilities = Capabilities.safeParse(input.capabilities);
 	const limits = OperationLimits.safeParse(input.limits ?? {});
@@ -805,58 +867,47 @@ export function createOperation(
 		rules.length > 0
 	)
 		throw new AppError('VALIDATION_ERROR', { field: 'operation' });
-	if (readOperation(deps.db, deps.logger, appId, input.key) !== undefined) {
-		throw new AppError('VALIDATION_ERROR', { field: 'key' });
-	}
 
 	const id = deps.ids('aop');
 	const now = deps.clock.now();
-	const entryId = immediateTransaction(deps.db, (tx) => {
-		try {
-			insertOperation(tx, {
-				id,
-				appId,
-				key: input.key,
-				name: input.name,
-				kind: input.kind,
-				mode: input.mode ?? 'libre',
-				model: input.model ?? null,
-				fallbackModels: fallbackModels.data,
-				preferredProvider: input.preferredProvider ?? null,
-				marginOverridePpm: optionalAmount(input.marginOverridePpm, toPpm),
-				temperatureMilli: input.temperatureMilli ?? 700,
-				maxOutputTokens: input.maxOutputTokens ?? null,
-				maxCostMicro: toMicro(input.maxCostMicro),
-				estimatedMaxCostMicroUsd: optionalAmount(input.estimatedMaxCostMicroUsd, toMicroUsd),
-				timeoutMs: input.timeoutMs,
-				capabilities: capabilities.data,
-				limits: limits.data,
-				transcriptionConfig: transcription.data,
-				speechConfig: speech.data,
-				groupLabel: input.groupLabel ?? null,
-				active,
-				createdAt: now,
-				updatedAt: now
-			});
-		} catch (error) {
-			if (isConstraintError(error)) throw new AppError('VALIDATION_ERROR', { field: 'operation' });
-			throw error;
+	return {
+		id,
+		row: {
+			id,
+			appId,
+			key: input.key,
+			name: input.name,
+			kind: input.kind,
+			mode: input.mode ?? 'libre',
+			model: input.model ?? null,
+			fallbackModels: fallbackModels.data,
+			preferredProvider: input.preferredProvider ?? null,
+			marginOverridePpm: optionalAmount(input.marginOverridePpm, toPpm),
+			temperatureMilli: input.temperatureMilli ?? 700,
+			maxOutputTokens: input.maxOutputTokens ?? null,
+			maxCostMicro: toMicro(input.maxCostMicro),
+			estimatedMaxCostMicroUsd: optionalAmount(input.estimatedMaxCostMicroUsd, toMicroUsd),
+			timeoutMs: input.timeoutMs,
+			capabilities: capabilities.data,
+			limits: limits.data,
+			transcriptionConfig: transcription.data,
+			speechConfig: speech.data,
+			groupLabel: input.groupLabel ?? null,
+			active,
+			createdAt: now,
+			updatedAt: now
 		}
-		return recordEntry(
-			tx,
-			{
-				adminId: actorId,
-				action: 'apps.operation.create',
-				entity: 'app_operation',
-				entityId: id,
-				before: null,
-				after: { key: input.key, kind: input.kind, active },
-				reason
-			},
-			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
-		);
-	});
-	return { id, entryId };
+	};
+}
+
+/** Inserta una operación preparada dentro de la transacción del llamante; una restricción de la tabla se convierte en `VALIDATION_ERROR`. */
+export function writeNewOperation(tx: Tx, prepared: PreparedOperation): void {
+	try {
+		insertOperation(tx, prepared.row);
+	} catch (error) {
+		if (isConstraintError(error)) throw new AppError('VALIDATION_ERROR', { field: 'operation' });
+		throw error;
+	}
 }
 
 export interface NewTemplateVersionInput {

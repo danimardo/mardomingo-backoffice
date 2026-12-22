@@ -38,7 +38,11 @@ const ECONOMY_KEYS = Object.freeze([
 	'openrouter_balance_alert_usd',
 	'model_price_change_alert_pct',
 	'price_reference_window_days',
-	'price_reference_min_samples'
+	'price_reference_min_samples',
+	'app_import_max_kb',
+	'app_import_max_operations',
+	'app_import_max_operation_cost_micro',
+	'app_import_max_margin_ppm'
 ] as const);
 
 type EconomyKey = (typeof ECONOMY_KEYS)[number];
@@ -69,6 +73,14 @@ function explanationOf(key: EconomyKey): string {
 			return m.admin_economy_explain_price_reference_window_days();
 		case 'price_reference_min_samples':
 			return m.admin_economy_explain_price_reference_min_samples();
+		case 'app_import_max_kb':
+			return m.admin_economy_explain_app_import_max_kb();
+		case 'app_import_max_operations':
+			return m.admin_economy_explain_app_import_max_operations();
+		case 'app_import_max_operation_cost_micro':
+			return m.admin_economy_explain_app_import_max_operation_cost_micro();
+		case 'app_import_max_margin_ppm':
+			return m.admin_economy_explain_app_import_max_margin_ppm();
 	}
 }
 

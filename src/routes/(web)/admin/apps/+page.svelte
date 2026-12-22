@@ -26,6 +26,7 @@
 
 <h1>{m.admin_apps_title()}</h1>
 <p>{m.admin_apps_intro()}</p>
+<p><a href={resolve('/admin/apps/importar')}>{m.admin_apps_import_link()}</a></p>
 
 {#if data.saved !== null}
 	<p role="status">
