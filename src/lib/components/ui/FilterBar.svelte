@@ -12,15 +12,18 @@
 		label: string;
 		/** Destino del GET; sin valor, la propia página. */
 		action?: string;
+		/** Id del formulario: permite paginar con botones `form=`. */
+		id?: string;
+		variant?: 'primary' | 'secondary';
 		children: Snippet;
 	}
 
-	let { applyLabel, label, action, children }: Props = $props();
+	let { applyLabel, label, action, id, variant = 'secondary', children }: Props = $props();
 </script>
 
-<form class="filters" method="GET" {action} aria-label={label}>
+<form {id} class="filters" method="GET" {action} aria-label={label}>
 	{@render children()}
-	<div class="apply"><Button type="submit" variant="secondary">{applyLabel}</Button></div>
+	<div class="apply"><Button type="submit" {variant}>{applyLabel}</Button></div>
 </form>
 
 <style>

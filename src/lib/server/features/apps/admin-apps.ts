@@ -1,6 +1,6 @@
 // Lectura de las apps para la administración (W39–W40; T310). Solo lectura: las escrituras pasan por `createApp`,
 // `updateAppOverrides` y `createOperation`, que validan y auditan.
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, count, eq } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Capabilities, SettingsOverrides } from './json-schemas';
 import { apps, appOperations } from './schema';
@@ -31,6 +31,16 @@ export function listAppsForAdmin(deps: { readonly db: Db }): AdminAppRow[] {
 		.from(apps)
 		.orderBy(asc(apps.name))
 		.all();
+}
+
+/** Número de operaciones de cada app, por id de app (listado de `/admin/apps`; solo lectura). */
+export function operationCountsForAdmin(deps: { readonly db: Db }): ReadonlyMap<string, number> {
+	const rows = deps.db
+		.select({ appId: appOperations.appId, total: count() })
+		.from(appOperations)
+		.groupBy(appOperations.appId)
+		.all();
+	return new Map(rows.map((row) => [row.appId, row.total]));
 }
 
 export function appForAdmin(deps: { readonly db: Db }, slug: string): AdminAppRow | null {

@@ -6,13 +6,19 @@
 		label: string;
 		value: string;
 		hint?: string;
+		/** Con id, la etiqueta es un encabezado `h2` (tarjetas de un resumen). */
+		headingId?: string;
 	}
 
-	let { label, value, hint = '' }: Props = $props();
+	let { label, value, hint = '', headingId }: Props = $props();
 </script>
 
 <div class="stat">
-	<span class="label">{label}</span>
+	{#if headingId !== undefined}
+		<h2 id={headingId} class="label">{label}</h2>
+	{:else}
+		<span class="label">{label}</span>
+	{/if}
 	<b class="value">{value}</b>
 	{#if hint !== ''}<span class="hint">{hint}</span>{/if}
 </div>
@@ -30,6 +36,13 @@
 	.hint {
 		font-size: var(--font-size-sm);
 		color: var(--text-muted);
+	}
+
+	h2.label {
+		margin: 0;
+		font-size: var(--font-size-lg);
+		color: var(--color-text-primary);
+		font-weight: var(--font-weight-control);
 	}
 
 	.value {

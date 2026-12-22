@@ -8,6 +8,10 @@
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { resolve } from '$app/paths';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -28,8 +32,8 @@
 	<title>{m.admin_announcements_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_announcements_title()}</h1>
-<p>{m.admin_announcements_intro()}</p>
+<PageHeader title={m.admin_announcements_title()} description={m.admin_announcements_intro()} />
+
 {#if data.saved !== null}
 	<p role="status">
 		{m.admin_notice_saved()}
@@ -39,195 +43,234 @@
 	</p>
 {/if}
 
-<section aria-labelledby="nuevo-anuncio">
-	<h2 id="nuevo-anuncio">{m.admin_announcements_new()}</h2>
+{#if form?.formError}
+	<Banner level="critical">{form.formError}</Banner>
+{/if}
+
+<Card id="nuevo-anuncio" title={m.admin_announcements_new()}>
 	<form method="POST" action="?/crear">
-		<Select
-			id="appId"
-			name="appId"
-			value={values['crear.appId'] ?? ''}
-			label={m.admin_announcements_app()}
-			options={[
-				{ value: '', label: m.admin_announcements_all_apps() },
-				...data.apps.map((app) => ({ value: app.id, label: app.name }))
-			]}
-		/>
-		<Select
-			id="nivel"
-			name="nivel"
-			value={values['crear.nivel'] || 'info'}
-			label={m.admin_announcements_level()}
-			options={[
-				{ value: 'info', label: 'Info' },
-				{ value: 'warning', label: 'Aviso' },
-				{ value: 'critical', label: 'Crítico' }
-			]}
-		/>
-		<TextField
-			id="mensaje"
-			name="mensaje"
-			value={values['crear.mensaje'] ?? ''}
-			label={m.admin_announcements_message()}
-			error={errors.message ?? ''}
-			required
-		/>
-		<TextField
-			id="enlace"
-			name="enlace"
-			value={values['crear.enlace'] ?? ''}
-			label={m.admin_announcements_link()}
-			error={errors.link ?? ''}
-		/>
-		<TextField
-			id="inicio"
-			name="inicio"
-			width="medium"
-			autocomplete="off"
-			value={values['crear.inicio'] ?? ''}
-			label={m.admin_announcements_starts()}
-			error={dateError('inicio', 'crear')}
-			required
-		/>
-		<TextField
-			id="fin"
-			name="fin"
-			width="medium"
-			autocomplete="off"
-			value={values['crear.fin'] ?? ''}
-			label={m.admin_announcements_ends()}
-			error={dateError('fin', 'crear')}
-		/>
-		<TextField
-			id="minVersion"
-			name="minVersion"
-			width="short"
-			autocomplete="off"
-			value={values['crear.minVersion'] ?? ''}
-			label={m.admin_announcements_min_version()}
-			error={errors.minVersion ?? ''}
-		/>
-		<TextField
-			id="maxVersion"
-			name="maxVersion"
-			width="short"
-			autocomplete="off"
-			value={values['crear.maxVersion'] ?? ''}
-			label={m.admin_announcements_max_version()}
-			error={errors.maxVersion ?? ''}
-		/>
-		<p>
-			<Button type="submit" formaction="?/previsualizar" variant="secondary"
-				>{m.admin_announcements_preview()}</Button
-			>
-			<Button type="submit" variant="primary">{m.admin_announcements_submit()}</Button>
-		</p>
+		<FormGrid>
+			<div data-span="4">
+				<Select
+					id="appId"
+					name="appId"
+					value={values['crear.appId'] ?? ''}
+					label={m.admin_announcements_app()}
+					options={[
+						{ value: '', label: m.admin_announcements_all_apps() },
+						...data.apps.map((app) => ({ value: app.id, label: app.name }))
+					]}
+				/>
+			</div>
+			<div data-span="2">
+				<Select
+					id="nivel"
+					name="nivel"
+					value={values['crear.nivel'] || 'info'}
+					label={m.admin_announcements_level()}
+					options={[
+						{ value: 'info', label: 'Info' },
+						{ value: 'warning', label: 'Aviso' },
+						{ value: 'critical', label: 'Crítico' }
+					]}
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="minVersion"
+					name="minVersion"
+					width="short"
+					autocomplete="off"
+					value={values['crear.minVersion'] ?? ''}
+					label={m.admin_announcements_min_version()}
+					error={errors.minVersion ?? ''}
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="maxVersion"
+					name="maxVersion"
+					width="short"
+					autocomplete="off"
+					value={values['crear.maxVersion'] ?? ''}
+					label={m.admin_announcements_max_version()}
+					error={errors.maxVersion ?? ''}
+				/>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="mensaje"
+					name="mensaje"
+					value={values['crear.mensaje'] ?? ''}
+					label={m.admin_announcements_message()}
+					error={errors.message ?? ''}
+					required
+				/>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="enlace"
+					name="enlace"
+					value={values['crear.enlace'] ?? ''}
+					label={m.admin_announcements_link()}
+					error={errors.link ?? ''}
+				/>
+			</div>
+			<div data-span="4">
+				<TextField
+					id="inicio"
+					name="inicio"
+					width="medium"
+					autocomplete="off"
+					value={values['crear.inicio'] ?? ''}
+					label={m.admin_announcements_starts()}
+					error={dateError('inicio', 'crear')}
+					required
+				/>
+			</div>
+			<div data-span="4">
+				<TextField
+					id="fin"
+					name="fin"
+					width="medium"
+					autocomplete="off"
+					value={values['crear.fin'] ?? ''}
+					label={m.admin_announcements_ends()}
+					error={dateError('fin', 'crear')}
+				/>
+			</div>
+			<div data-actions>
+				<Button type="submit" formaction="?/previsualizar" variant="secondary"
+					>{m.admin_announcements_preview()}</Button
+				>
+				<Button type="submit" variant="primary">{m.admin_announcements_submit()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
 
 {#if form?.preview}
-	<section aria-labelledby="vista-previa-anuncio">
-		<h2 id="vista-previa-anuncio">{m.admin_announcements_preview_title()}</h2>
+	<Card id="vista-previa-anuncio" title={m.admin_announcements_preview_title()}>
 		<p>
 			{form.preview.level} · {form.preview.message}{form.preview.link
 				? ` · ${form.preview.link}`
 				: ''}
 		</p>
 		<p>{m.admin_announcements_preview_note()}</p>
-	</section>
+	</Card>
 {/if}
 
-<section aria-labelledby="editar-anuncio">
-	<h2 id="editar-anuncio">{m.admin_announcements_edit()}</h2>
-	<p>{m.admin_announcements_edit_hint()}</p>
-	<form method="POST" action="?/guardar">
-		<TextField
-			id="editar-id"
-			name="anuncioId"
-			value={values['guardar.anuncioId'] ?? ''}
-			label={m.admin_announcements_id()}
-			required
-		/>
-		<Select
-			id="editar"
-			name="appId"
-			value={values['guardar.appId'] ?? ''}
-			label={m.admin_announcements_app()}
-			options={[
-				{ value: '', label: m.admin_announcements_all_apps() },
-				...data.apps.map((app) => ({ value: app.id, label: app.name }))
-			]}
-		/>
-		<Select
-			id="editar-nivel"
-			name="nivel"
-			value={values['guardar.nivel'] || 'info'}
-			label={m.admin_announcements_level()}
-			options={[
-				{ value: 'info', label: 'Info' },
-				{ value: 'warning', label: 'Aviso' },
-				{ value: 'critical', label: 'Crítico' }
-			]}
-		/>
-		<TextField
-			id="editar-mensaje"
-			name="mensaje"
-			value={values['guardar.mensaje'] ?? ''}
-			label={m.admin_announcements_message()}
-			required
-		/>
-		<TextField
-			id="editar-enlace"
-			name="enlace"
-			value={values['guardar.enlace'] ?? ''}
-			label={m.admin_announcements_link()}
-		/>
-		<TextField
-			id="editar-inicio"
-			name="inicio"
-			width="medium"
-			autocomplete="off"
-			value={values['guardar.inicio'] ?? ''}
-			label={m.admin_announcements_starts()}
-			error={dateError('inicio', 'guardar')}
-			required
-		/>
-		<TextField
-			id="editar-fin"
-			name="fin"
-			width="medium"
-			autocomplete="off"
-			value={values['guardar.fin'] ?? ''}
-			label={m.admin_announcements_ends()}
-			error={dateError('fin', 'guardar')}
-		/>
-		<TextField
-			id="editar-minVersion"
-			name="minVersion"
-			width="short"
-			autocomplete="off"
-			value={values['guardar.minVersion'] ?? ''}
-			label={m.admin_announcements_min_version()}
-		/>
-		<TextField
-			id="editar-maxVersion"
-			name="maxVersion"
-			width="short"
-			autocomplete="off"
-			value={values['guardar.maxVersion'] ?? ''}
-			label={m.admin_announcements_max_version()}
-		/>
-		<p><Button type="submit" variant="primary">{m.admin_announcements_save()}</Button></p>
-	</form>
-</section>
+<Card>
+	<details open={'guardar.anuncioId' in values}>
+		<summary>{m.admin_announcements_edit()}</summary>
+		<p>{m.admin_announcements_edit_hint()}</p>
+		<form method="POST" action="?/guardar">
+			<FormGrid>
+				<div data-span="4">
+					<TextField
+						id="editar-id"
+						name="anuncioId"
+						value={values['guardar.anuncioId'] ?? ''}
+						label={m.admin_announcements_id()}
+						required
+					/>
+				</div>
+				<div data-span="4">
+					<Select
+						id="editar"
+						name="appId"
+						value={values['guardar.appId'] ?? ''}
+						label={m.admin_announcements_app()}
+						options={[
+							{ value: '', label: m.admin_announcements_all_apps() },
+							...data.apps.map((app) => ({ value: app.id, label: app.name }))
+						]}
+					/>
+				</div>
+				<div data-span="4">
+					<Select
+						id="editar-nivel"
+						name="nivel"
+						value={values['guardar.nivel'] || 'info'}
+						label={m.admin_announcements_level()}
+						options={[
+							{ value: 'info', label: 'Info' },
+							{ value: 'warning', label: 'Aviso' },
+							{ value: 'critical', label: 'Crítico' }
+						]}
+					/>
+				</div>
+				<div data-span="12">
+					<TextField
+						id="editar-mensaje"
+						name="mensaje"
+						value={values['guardar.mensaje'] ?? ''}
+						label={m.admin_announcements_message()}
+						required
+					/>
+				</div>
+				<div data-span="12">
+					<TextField
+						id="editar-enlace"
+						name="enlace"
+						value={values['guardar.enlace'] ?? ''}
+						label={m.admin_announcements_link()}
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="editar-inicio"
+						name="inicio"
+						width="medium"
+						autocomplete="off"
+						value={values['guardar.inicio'] ?? ''}
+						label={m.admin_announcements_starts()}
+						error={dateError('inicio', 'guardar')}
+						required
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="editar-fin"
+						name="fin"
+						width="medium"
+						autocomplete="off"
+						value={values['guardar.fin'] ?? ''}
+						label={m.admin_announcements_ends()}
+						error={dateError('fin', 'guardar')}
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="editar-minVersion"
+						name="minVersion"
+						width="short"
+						autocomplete="off"
+						value={values['guardar.minVersion'] ?? ''}
+						label={m.admin_announcements_min_version()}
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="editar-maxVersion"
+						name="maxVersion"
+						width="short"
+						autocomplete="off"
+						value={values['guardar.maxVersion'] ?? ''}
+						label={m.admin_announcements_max_version()}
+					/>
+				</div>
+				<div data-actions>
+					<Button type="submit" variant="primary">{m.admin_announcements_save()}</Button>
+				</div>
+			</FormGrid>
+		</form>
+	</details>
+</Card>
 
-{#if form?.formError}
-	<Banner level="critical">{form.formError}</Banner>
-{/if}
-
-<section aria-labelledby="lista-anuncios">
-	<h2 id="lista-anuncios">{m.admin_announcements_title()}</h2>
+<Card id="lista-anuncios" title={m.admin_announcements_title()}>
 	{#if data.announcements.length === 0}
-		<p>{m.admin_announcements_empty()}</p>
+		<EmptyState variant="empty" title={m.admin_announcements_empty()} />
 	{:else}
 		<ul>
 			{#each data.announcements as row (row.id)}
@@ -237,23 +280,61 @@
 					({row.active ? m.admin_announcements_active() : m.admin_announcements_inactive()})
 					{#if row.active}
 						<form method="POST" action="?/desactivar">
-							<input type="hidden" name="anuncioId" value={row.id} />
-							<TextField
-								id={`motivo-anuncio-${row.id}`}
-								name="motivo"
-								label={m.admin_announcements_reason()}
-								required
-								maxlength={REASON_MAX_LENGTH}
-								{...reasonFieldOf(form, `desactivar:${row.id}`)}
-							/>
-							<Checkbox id={`confirmado-anuncio-${row.id}`} name="confirmado" value="true"
-								>{m.admin_announcements_confirm()}</Checkbox
-							>
-							<Button type="submit" variant="ghost">{m.admin_announcements_deactivate()}</Button>
+							<input type="hidden" name="anuncioId" value={row.id} /><FormGrid>
+								<div data-span="8">
+									<TextField
+										id={`motivo-anuncio-${row.id}`}
+										name="motivo"
+										label={m.admin_announcements_reason()}
+										required
+										maxlength={REASON_MAX_LENGTH}
+										{...reasonFieldOf(form, `desactivar:${row.id}`)}
+									/>
+								</div>
+								<div data-span="4" data-align="end">
+									<Checkbox id={`confirmado-anuncio-${row.id}`} name="confirmado" value="true"
+										>{m.admin_announcements_confirm()}</Checkbox
+									>
+								</div>
+								<div data-actions>
+									<Button type="submit" variant="secondary"
+										>{m.admin_announcements_deactivate()}</Button
+									>
+								</div>
+							</FormGrid>
 						</form>
 					{/if}
 				</li>
 			{/each}
 		</ul>
 	{/if}
-</section>
+</Card>
+
+<style>
+	summary {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		font-size: var(--font-size-lg);
+		font-weight: var(--font-weight-subtitle);
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: grid;
+		gap: var(--space-3);
+		padding-block: var(--space-3);
+		border-top: 1px solid var(--border-subtle);
+		overflow-wrap: anywhere;
+	}
+
+	li:first-child {
+		border-top: none;
+	}
+</style>

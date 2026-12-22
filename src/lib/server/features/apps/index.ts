@@ -95,6 +95,7 @@ export {
 	appForAdmin,
 	appDetailsForAdmin,
 	listAppsForAdmin,
+	operationCountsForAdmin,
 	type AdminAppDetails,
 	type AdminAppRow
 } from './admin-apps';

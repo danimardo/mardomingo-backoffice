@@ -106,8 +106,12 @@ describe('límites de protección con sesión de administrador (W44, T313)', () 
 
 		expect(aplicado.status).toBe(303);
 		expect(auditCount()).toBe(antes + 1);
-		expect(await pageHtml()).toContain(`${KEY} (`);
-		expect(await pageHtml()).toContain(`: ${CHANGED_VALUE})`);
+		// La fila plegable dice el nombre y el valor vigente en su resumen (RD-FR-16).
+		const html = await pageHtml();
+		expect(html).toContain(`>${KEY}</span>`);
+		expect(html).toMatch(
+			new RegExp(`>${KEY}</span>\\s*<span class="value[^"]*">${CHANGED_VALUE}</span>`)
+		);
 	});
 
 	it('declarar el error de facturación de Mistral exige confirmación y motivo, y activa y limpia la alerta con su auditoría (T326)', async () => {
