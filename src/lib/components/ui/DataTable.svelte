@@ -24,16 +24,20 @@
 	} = $props();
 </script>
 
+<!-- Los roles explícitos de table, row, columnheader y cell conservan la semántica cuando el CSS cambia `display` a bloque en móvil (filas-tarjeta). -->
 <!-- Un contenedor desplazable debe poder enfocarse para recorrerlo con teclado (WCAG 2.1.1). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="scroll" role="region" aria-label={caption} tabindex="0">
-	<table>
+	<!-- svelte-ignore a11y_no_redundant_roles -->
+	<table role="table">
 		<caption>{caption}</caption>
 		<thead>
-			<tr>
+			<!-- svelte-ignore a11y_no_redundant_roles -->
+			<tr role="row">
 				{#each columns as column (column.key)}
 					<th
 						scope="col"
+						role="columnheader"
 						class={column.align === 'end' ? 'num' : undefined}
 						aria-sort={column.sort ?? undefined}
 					>
@@ -50,9 +54,14 @@
 		</thead>
 		<tbody>
 			{#each rows as row, index (index)}
-				<tr>
+				<!-- svelte-ignore a11y_no_redundant_roles -->
+				<tr role="row">
 					{#each row as cell, cellIndex (cellIndex)}
-						<td class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}>{cell}</td>
+						<td
+							role="cell"
+							data-l={columns[cellIndex]?.label}
+							class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}>{cell}</td
+						>
 					{/each}
 				</tr>
 			{/each}
@@ -88,5 +97,55 @@
 	}
 	.num {
 		text-align: end;
+	}
+
+	/* Móvil (RD-FR-07): cada fila es una tarjeta con la etiqueta de la columna en cada celda. Los `role` explícitos
+	   conservan la semántica de tabla al cambiar `display`; el `thead` se oculta solo a la vista. */
+	@media (max-width: 43.75rem) {
+		.scroll {
+			overflow-x: visible;
+			border: none;
+		}
+
+		table,
+		tbody,
+		tr,
+		td {
+			display: block;
+		}
+
+		thead {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		tr {
+			margin-block-end: var(--space-3);
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-lg);
+			background: var(--surface-raised);
+		}
+
+		td {
+			display: flex;
+			justify-content: space-between;
+			gap: var(--space-3);
+			border-top: 1px solid var(--border-subtle);
+			text-align: end;
+		}
+
+		td:first-child {
+			border-top: none;
+		}
+
+		td::before {
+			content: attr(data-l);
+			flex: none;
+			color: var(--color-text-secondary);
+			text-align: start;
+		}
 	}
 </style>

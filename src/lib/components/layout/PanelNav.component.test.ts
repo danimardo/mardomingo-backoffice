@@ -1,6 +1,7 @@
 // Navegación de administración (T300; 16.5): el enlace de la página actual lleva `aria-current="page"`, cada enlace tiene nombre
 // accesible y es un `<a href>` que se alcanza con el teclado.
 import { render, screen } from '@testing-library/svelte';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import PanelNav from './PanelNav.svelte';
 
@@ -31,5 +32,17 @@ describe('PanelNav (administración)', () => {
 			expect(link.tagName).toBe('A');
 			expect(link).toHaveAttribute('href');
 		}
+	});
+});
+
+describe('PanelNav: pestañas de cristal (RD-FR-14)', () => {
+	it('eleva la pestaña actual y tiene alternativas opaca, de transparencia reducida y de colores forzados', () => {
+		const source = readFileSync('src/lib/components/layout/PanelNav.svelte', 'utf-8');
+
+		expect(source).toContain("a[aria-current='page']");
+		expect(source).toContain('var(--surface-raised)');
+		expect(source).toContain('backdrop-filter');
+		expect(source).toContain('prefers-reduced-transparency: reduce');
+		expect(source).toContain('forced-colors: active');
 	});
 });

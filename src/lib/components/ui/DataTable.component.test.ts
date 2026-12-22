@@ -1,4 +1,5 @@
 // Tabla de datos (DS-06, UX-09; T257): encabezados con alcance de columna, orden marcado y enlazado por GET, y nombre accesible.
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import DataTable from './DataTable.svelte';
@@ -35,5 +36,28 @@ describe('DataTable', () => {
 		});
 
 		expect(screen.getByRole('cell', { name: '10,5' }).classList.contains('num')).toBe(true);
+	});
+});
+
+describe('DataTable en móvil: filas-tarjeta (RD-FR-07, UX-22)', () => {
+	it('cada celda lleva la etiqueta de su columna y conserva los roles de tabla', () => {
+		const { container } = render(DataTable, {
+			props: { caption: 'Movimientos', columns, rows: [['11/10/2026', '10,5']] }
+		});
+
+		const cells = [...container.querySelectorAll('td')];
+		expect(cells.map((cell) => cell.getAttribute('data-l'))).toEqual(['Fecha', 'Créditos']);
+		expect(container.querySelector('table')?.getAttribute('role')).toBe('table');
+		expect(container.querySelector('tbody tr')?.getAttribute('role')).toBe('row');
+		expect(cells.every((cell) => cell.getAttribute('role') === 'cell')).toBe(true);
+	});
+
+	it('define la vista de tarjetas a 43,75 rem y oculta el encabezado solo a la vista', () => {
+		const source = readFileSync('src/lib/components/ui/DataTable.svelte', 'utf-8');
+
+		expect(source).toContain('@media (max-width: 43.75rem)');
+		expect(source).toContain('content: attr(data-l)');
+		expect(source).toContain('clip-path: inset(50%)');
+		expect(source).not.toMatch(/thead\s*\{[^}]*display:\s*none/);
 	});
 });
