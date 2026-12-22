@@ -67,7 +67,7 @@
 		min-width: 0;
 		min-height: 44px;
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-field);
 		background: var(--surface-field);
 		color: var(--color-text-primary);
@@ -97,7 +97,7 @@
 		min-height: 44px;
 		min-width: 44px;
 		padding: 0 var(--space-4);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-default);
 		background: var(--surface-secondary);
 		color: var(--color-text-secondary);

@@ -1,5 +1,6 @@
 // Grupo de casillas (DS-06; T302): fieldset con legend, ninguna casilla premarcada y cada casilla con su etiqueta.
 import { render, screen } from '@testing-library/svelte';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import CheckboxGroup from './CheckboxGroup.svelte';
 
@@ -89,5 +90,22 @@ describe('CheckboxGroup', () => {
 		expect(screen.getByRole('group', { name: 'Categorías' })).toHaveAccessibleDescription(
 			'Aviso. Elige al menos una.'
 		);
+	});
+});
+
+describe('CheckboxGroup: aspecto con el color de marca (RD-FR-05)', () => {
+	const source = readFileSync('src/lib/components/ui/CheckboxGroup.svelte', 'utf-8');
+
+	it('dibuja la casilla con CSS, sin icono, y la rellena con el color de marca al marcarse', () => {
+		expect(source).toContain('appearance: none');
+		expect(source).toContain('.option input::after');
+		expect(source).toMatch(/\.option input:checked \{[^}]*var\(--interactive-primary\)/);
+		expect(source).toContain('var(--color-on-primary)');
+		expect(source).not.toContain('<Icon name="check"');
+	});
+
+	it('tiene foco visible y un caso de colores forzados', () => {
+		expect(source).toContain(':focus-visible');
+		expect(source).toContain('forced-colors: active');
 	});
 });

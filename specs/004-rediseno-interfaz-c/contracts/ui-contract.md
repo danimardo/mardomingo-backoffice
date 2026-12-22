@@ -16,7 +16,16 @@ No hay endpoints nuevos. Este contrato fija las API públicas de los componentes
 
 ### Mapa de tonos de `Banner` y `Notice`
 
-La propiedad `level` actual no se renombra. La tarea T008 completa esta tabla con los valores reales de `level` del código y los asigna a un tono visual (aviso con `--border-warning`, error, éxito, información); hasta entonces es un pendiente de implementación, no una decisión de diseño.
+La propiedad `level` actual no se renombra. Mapa (T008, implementado):
+
+| `Banner level`  | Tono de `Notice` | Rol ARIA | Aspecto                                                                        |
+| --------------- | ---------------- | -------- | ------------------------------------------------------------------------------ |
+| `info`          | `info`           | `status` | Fondo `--surface-selected`, borde `--border-default`, punto de marca           |
+| `warning`       | `warning`        | `status` | Fondo `--color-warning-soft`, borde `--border-warning`, punto `--text-warning` |
+| `critical`      | `danger`         | `alert`  | Fondo `--color-danger-soft`, borde `--color-danger`, punto `--text-danger`     |
+| (solo `Notice`) | `success`        | `status` | Fondo `--color-success-soft`, punto `--text-success`                           |
+
+El texto del nivel («Información», «Aviso», «Crítico») sigue delante del mensaje.
 
 ### Fronteras de componentes
 

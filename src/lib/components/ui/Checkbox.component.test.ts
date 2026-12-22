@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import Checkbox from './Checkbox.svelte';
 
@@ -39,5 +40,22 @@ describe('Checkbox', () => {
 		expect(document.getElementById('acepto-error')?.textContent).toBe(
 			'Debes aceptarlo para continuar.'
 		);
+	});
+});
+
+describe('Checkbox: aspecto con el color de marca (RD-FR-05)', () => {
+	const source = readFileSync('src/lib/components/ui/Checkbox.svelte', 'utf-8');
+
+	it('dibuja la casilla con CSS, sin icono, y la rellena con el color de marca al marcarse', () => {
+		expect(source).toContain('appearance: none');
+		expect(source).toContain('input::after');
+		expect(source).toMatch(/input:checked \{[^}]*var\(--interactive-primary\)/);
+		expect(source).toContain('var(--color-on-primary)');
+		expect(source).not.toContain('<Icon name="check"');
+	});
+
+	it('tiene foco visible y un caso de colores forzados', () => {
+		expect(source).toContain(':focus-visible');
+		expect(source).toContain('forced-colors: active');
 	});
 });
