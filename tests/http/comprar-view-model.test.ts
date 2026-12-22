@@ -72,6 +72,7 @@ describe('modelo de vista de la compra con claves exactas (T246)', () => {
 
 		expect(sorted(data)).toStrictEqual([
 			'availability',
+			'balanceMicro',
 			'billingProfile',
 			'intentId',
 			'packs',

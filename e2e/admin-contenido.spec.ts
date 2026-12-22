@@ -61,14 +61,16 @@ test('@BE-FR-70 un administrador publica una versión informativa y aparece como
 
 	// Publicar vuelve con el aviso y el enlace a la auditoría (UX-13; C-54).
 	await expect(page).toHaveURL(/\/admin\/legal\?aviso=saved&auditoria=aud_/);
-	await expect(page.getByText('cookies · 2026-12-01')).toBeVisible();
+	await expect(page.getByRole('row', { name: /cookies.*2026-12-01/ })).toBeVisible();
 });
 
 test('@BE-FR-70 una versión que exige reaceptación se marca como tal en W48', async ({ page }) => {
 	await loginAsAdmin(page);
 	await publish(page, { document: 'withdrawal_waiver', version: '2026-12-15', reacceptance: true });
 
-	await expect(page.getByText(/withdrawal_waiver · 2026-12-15 · .*reaceptación/)).toBeVisible();
+	await expect(
+		page.getByRole('row', { name: /withdrawal_waiver.*2026-12-15.*reaceptación/ })
+	).toBeVisible();
 });
 
 // --- Anuncios (W49) ---
@@ -157,7 +159,7 @@ test('@BE-FR-50 la lista encuentra la cuenta por email y su ficha muestra bolsas
 	await page.waitForURL(/[?&]q=/);
 	await page.waitForLoadState('networkidle');
 
-	await page.getByRole('link', { name: email }).click();
+	await page.getByRole('link', { name: email, exact: true }).click();
 	await page.waitForLoadState('networkidle');
 
 	await expect(page.getByRole('heading', { name: 'Bolsas de crédito' })).toBeVisible();
@@ -193,7 +195,7 @@ test('@BE-FR-50 previsualizar un bloqueo muestra el paso de confirmación y no b
 	// Esperar la navegación del formulario GET: si el clic en el enlace llega antes, la petición de datos se aborta.
 	await page.waitForURL(/[?&]q=/);
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('link', { name: email }).click();
+	await page.getByRole('link', { name: email, exact: true }).click();
 	await page.waitForLoadState('networkidle');
 
 	const bloqueo = page.locator('section[aria-labelledby="bloquear"]');
@@ -230,7 +232,7 @@ test('@BE-FR-50 un administrador bloquea y desbloquea una cuenta, cada acción c
 	// Esperar la navegación del formulario GET: si el clic en el enlace llega antes, la petición de datos se aborta.
 	await page.waitForURL(/[?&]q=/);
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('link', { name: objetivo }).click();
+	await page.getByRole('link', { name: objetivo, exact: true }).click();
 	await page.waitForLoadState('networkidle');
 
 	const bloquear = page.locator('section[aria-labelledby="bloquear"]');
@@ -439,6 +441,8 @@ const SALDO_MINIMO = 'min_balance_to_operate';
 
 async function cambiarSaldoMinimo(page: Page, valor: string, motivo: string): Promise<void> {
 	await page.goto('/admin/economia');
+	// Cada parámetro es una fila plegable (RD-FR-16): se abre con su resumen, también sin JavaScript.
+	await page.locator('summary', { hasText: SALDO_MINIMO }).click();
 	const formulario = page.locator('form', {
 		has: page.locator(`input[name="clave"][value="${SALDO_MINIMO}"]`)
 	});
@@ -477,6 +481,80 @@ test.describe('sin JavaScript', () => {
 		await cambiarSaldoMinimo(page, '5000000', 'Restaurar valor de prueba E2E');
 		await page.goto('/admin/economia');
 		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toHaveValue('5000000');
+	});
+
+	test('@BE-FR-61 una fila de Economía se abre, y tras un envío sin confirmar sigue abierta con el aviso', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		await page.goto('/admin/economia');
+		const fila = page.locator('details', { has: page.locator(`#valor-${SALDO_MINIMO}`) });
+		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toBeHidden();
+		await fila.locator('summary').click();
+		await fila.locator(`#valor-${SALDO_MINIMO}`).fill('5000002');
+		await fila.locator(`#motivo-${SALDO_MINIMO}`).fill('Sin confirmar');
+		await fila.getByRole('button', { name: 'Guardar parámetro' }).click();
+		await page.waitForLoadState('load');
+
+		await expect(
+			page.getByText('No se ha guardado el cambio. Revisa los campos y la confirmación.')
+		).toBeVisible();
+		await expect(page.locator(`#valor-${SALDO_MINIMO}`)).toBeVisible();
+	});
+
+	test('@BE-FR-43 una fila de Protecciones cambia su límite y, si falla, sigue abierta', async ({
+		page
+	}) => {
+		const clave = 'login_per_ip_15min';
+		const guardar = async (valor: string, confirmar: boolean): Promise<void> => {
+			await page.goto('/admin/protecciones');
+			const fila = page.locator('details', { has: page.locator(`#valor-${clave}`) });
+			await fila.locator('summary').click();
+			await fila.locator(`#valor-${clave}`).fill(valor);
+			await fila.locator(`#motivo-${clave}`).fill('Prueba E2E de límite');
+			if (confirmar) await fila.locator(`#confirmado-${clave}`).check();
+			await fila.getByRole('button', { name: 'Guardar', exact: true }).click();
+			await page.waitForLoadState('load');
+		};
+		await loginAsAdmin(page);
+		await page.goto('/admin/protecciones');
+		const resumen = page.locator('details', { has: page.locator(`#valor-${clave}`) });
+		const actual = (await resumen.locator('summary .value').textContent()) ?? '';
+
+		const nuevo = String(Number(actual) - 1);
+
+		await guardar(nuevo, false);
+		await expect(page.locator(`#valor-${clave}`)).toBeVisible();
+		await expect(resumen.locator('summary .value')).toHaveText(actual);
+
+		await guardar(nuevo, true);
+		await expect(resumen.locator('summary .value')).toHaveText(nuevo);
+		await guardar(actual, true);
+		await expect(resumen.locator('summary .value')).toHaveText(actual);
+	});
+
+	test('@UX-09 Usuarios, Auditoría y Facturación filtran por GET sin JavaScript', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		await page.goto('/admin/usuarios');
+		await page.locator('#busqueda').fill(email);
+		await page.getByRole('button', { name: 'Buscar' }).click();
+		await expect(page).toHaveURL(/\/admin\/usuarios\?q=/);
+		await expect(page.getByRole('link', { name: email, exact: true })).toBeVisible();
+
+		await page.goto('/admin/auditoria');
+		await page.locator('#filtro-entidad').fill('no-existe-entidad');
+		await page.getByRole('button', { name: 'Filtrar' }).click();
+		await expect(page).toHaveURL(/[?&]entidad=no-existe-entidad/);
+		await expect(page.locator('#filtro-entidad')).toHaveValue('no-existe-entidad');
+
+		await page.goto('/admin/facturacion');
+		await page.locator('#desde').fill('2026-09-01');
+		await page.locator('#hasta').fill('2026-09-30');
+		await page.getByRole('button', { name: 'Ver periodo' }).click();
+		await expect(page).toHaveURL(/desde=2026-09-01&hasta=2026-09-30/);
+		await expect(page.getByText('Ventas en el periodo: 0')).toBeVisible();
 	});
 
 	test('@BE-FR-85 un anuncio con fecha inválida conserva lo escrito sin JavaScript (UXEF FORM-005)', async ({

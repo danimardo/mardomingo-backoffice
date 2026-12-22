@@ -21,6 +21,8 @@
 		name?: string;
 		value?: string;
 		formaction?: string;
+		/** Id del formulario al que pertenece el botón cuando está fuera de él (paginación de filtros). */
+		form?: string;
 		disabled?: boolean;
 		busy?: boolean;
 		/** Estado de «opción actual» de un grupo de botones (`aria-pressed`). */
@@ -39,6 +41,7 @@
 		name,
 		value,
 		formaction,
+		form,
 		disabled = false,
 		busy = false,
 		pressed,
@@ -72,6 +75,7 @@
 		{name}
 		{value}
 		{formaction}
+		{form}
 		{disabled}
 		aria-busy={busy ? 'true' : undefined}
 		aria-pressed={pressed}

@@ -10,6 +10,9 @@
 	import FileField from '$lib/components/ui/FileField.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -104,18 +107,23 @@
 	<title>{m.admin_import_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_import_title()}</h1>
-<p>{m.admin_import_intro()}</p>
-<p><a href={resolve('/admin/apps')}>{m.admin_import_back()}</a></p>
-<section aria-labelledby="ayuda">
-	<h2 id="ayuda">{m.admin_import_help_heading()}</h2>
+<PageHeader title={m.admin_import_title()} description={m.admin_import_intro()}>
+	{#snippet actions()}
+		<Button href={resolve('/admin/apps')} variant="ghost">{m.admin_import_back()}</Button>
+	{/snippet}
+</PageHeader>
+
+<Card id="ayuda" title={m.admin_import_help_heading()}>
 	<p>{m.admin_import_help_intro({ version: data.formatVersion })}</p>
-	<p>
-		<a href={resolve('/admin/apps/importar/guia')} download>{m.admin_import_guide_link()}</a>
-		·
-		<a href={resolve('/admin/apps/importar/esquema')} download>{m.admin_import_schema_link()}</a>
-	</p>
-</section>
+	<div class="buttons">
+		<Button href={resolve('/admin/apps/importar/guia')} download variant="secondary"
+			>{m.admin_import_guide_link()}</Button
+		>
+		<Button href={resolve('/admin/apps/importar/esquema')} download variant="secondary"
+			>{m.admin_import_schema_link()}</Button
+		>
+	</div>
+</Card>
 
 {#if rejection !== null}
 	<Banner level="critical">
@@ -132,8 +140,7 @@
 	</ul>
 {/if}
 
-<section aria-labelledby="subir">
-	<h2 id="subir">{m.admin_import_upload_heading()}</h2>
+<Card id="subir" title={m.admin_import_upload_heading()}>
 	<form method="POST" action="?/previsualizar" enctype="multipart/form-data">
 		<FileField
 			id="fichero"
@@ -149,14 +156,14 @@
 			hint={m.admin_import_text_hint()}
 			rows={8}
 		/>
-		<p><Button type="submit" variant="primary">{m.admin_import_preview_button()}</Button></p>
+		<div class="buttons">
+			<Button type="submit" variant="primary">{m.admin_import_preview_button()}</Button>
+		</div>
 	</form>
-</section>
+</Card>
 
 {#if view !== null}
-	<section aria-labelledby="vista-previa">
-		<h2 id="vista-previa">{m.admin_import_preview_heading()}</h2>
-
+	<Card id="vista-previa" title={m.admin_import_preview_heading()}>
 		{#if formErrorText !== ''}
 			<ErrorSummary errors={fieldErrors} formError={formErrorText} />
 		{:else if Object.keys(fieldErrors).length > 0}
@@ -190,10 +197,10 @@
 			{#if view.plan.operations.length === 0}
 				<p>{m.admin_import_no_operations()}</p>
 			{/if}
-			<ul>
+			<ul class="operations">
 				{#each view.plan.operations as operation (operation.key)}
 					<li>
-						<article aria-labelledby={`op-titulo-${String(operation.index)}`}>
+						<article class="operation" aria-labelledby={`op-titulo-${String(operation.index)}`}>
 							<h4 id={`op-titulo-${String(operation.index)}`}>
 								{operation.name} (<code>{operation.key}</code>)
 							</h4>
@@ -210,82 +217,100 @@
 							{/if}
 							{#if operation.status === 'add'}
 								{@const at = String(operation.index)}
-								<Checkbox
-									id={`op-${at}-activa`}
-									name={`op.${operation.key}.activa`}
-									value="true"
-									checked={operation.effective.active}
-								>
-									{m.admin_import_op_active()}
-								</Checkbox>
-								<p>{m.admin_import_op_active_hint()}</p>
-								<TextField
-									id={`op-${at}-modelo`}
-									name={`op.${operation.key}.modelo`}
-									label={m.admin_import_op_model()}
-									value={operation.effective.model ?? ''}
-									error={fieldErrors[`op-${at}-modelo`] ?? ''}
-								/>
-								<Textarea
-									id={`op-${at}-respaldos`}
-									name={`op.${operation.key}.respaldos`}
-									label={m.admin_import_op_fallbacks()}
-									hint={m.admin_import_op_fallbacks_hint()}
-									value={operation.effective.fallbackModels.join('\n')}
-									rows={2}
-									error={fieldErrors[`op-${at}-respaldos`] ?? ''}
-								/>
-								<TextField
-									id={`op-${at}-tope`}
-									name={`op.${operation.key}.tope`}
-									label={m.admin_import_op_cost()}
-									hint={m.admin_import_op_cost_hint({ max: data.maxCostMicro })}
-									inputmode="numeric"
-									width="medium"
-									value={operation.effective.maxCostMicro === null
-										? ''
-										: String(operation.effective.maxCostMicro)}
-									error={fieldErrors[`op-${at}-tope`] ?? ''}
-								/>
-								<TextField
-									id={`op-${at}-margen`}
-									name={`op.${operation.key}.margen`}
-									label={m.admin_import_op_margin()}
-									hint={m.admin_import_op_margin_hint({ max: data.maxMarginPpm })}
-									inputmode="numeric"
-									width="medium"
-									value={operation.effective.marginPpm === null
-										? ''
-										: String(operation.effective.marginPpm)}
-									error={fieldErrors[`op-${at}-margen`] ?? ''}
-								/>
-								<TextField
-									id={`op-${at}-estimado`}
-									name={`op.${operation.key}.estimado`}
-									label={m.admin_import_op_estimated()}
-									hint={m.admin_import_op_estimated_hint()}
-									inputmode="numeric"
-									width="medium"
-									value={operation.effective.estimatedMaxCostMicroUsd === null
-										? ''
-										: String(operation.effective.estimatedMaxCostMicroUsd)}
-								/>
-								{#if operation.effective.primaryModel !== null}
-									<TextField
-										id={`op-${at}-principal`}
-										name={`op.${operation.key}.principal`}
-										label={m.admin_import_op_primary()}
-										value={operation.effective.primaryModel}
-										error={fieldErrors[`op-${at}-principal`] ?? ''}
-									/>
-									<TextField
-										id={`op-${at}-respaldo`}
-										name={`op.${operation.key}.respaldo`}
-										label={m.admin_import_op_backup()}
-										value={operation.effective.backupModel ?? ''}
-										error={fieldErrors[`op-${at}-respaldo`] ?? ''}
-									/>
-								{/if}
+								<FormGrid
+									><div data-span="12">
+										<Checkbox
+											id={`op-${at}-activa`}
+											name={`op.${operation.key}.activa`}
+											value="true"
+											checked={operation.effective.active}
+										>
+											{m.admin_import_op_active()}
+										</Checkbox>
+										<p class="hint">{m.admin_import_op_active_hint()}</p>
+									</div>
+									<div data-span="6">
+										<TextField
+											id={`op-${at}-modelo`}
+											name={`op.${operation.key}.modelo`}
+											label={m.admin_import_op_model()}
+											value={operation.effective.model ?? ''}
+											error={fieldErrors[`op-${at}-modelo`] ?? ''}
+										/>
+									</div>
+									<div data-span="6">
+										<Textarea
+											id={`op-${at}-respaldos`}
+											name={`op.${operation.key}.respaldos`}
+											label={m.admin_import_op_fallbacks()}
+											hint={m.admin_import_op_fallbacks_hint()}
+											value={operation.effective.fallbackModels.join('\n')}
+											rows={2}
+											error={fieldErrors[`op-${at}-respaldos`] ?? ''}
+										/>
+									</div>
+									<div data-span="3">
+										<TextField
+											id={`op-${at}-tope`}
+											name={`op.${operation.key}.tope`}
+											label={m.admin_import_op_cost()}
+											hint={m.admin_import_op_cost_hint({ max: data.maxCostMicro })}
+											inputmode="numeric"
+											width="medium"
+											value={operation.effective.maxCostMicro === null
+												? ''
+												: String(operation.effective.maxCostMicro)}
+											error={fieldErrors[`op-${at}-tope`] ?? ''}
+										/>
+									</div>
+									<div data-span="3">
+										<TextField
+											id={`op-${at}-margen`}
+											name={`op.${operation.key}.margen`}
+											label={m.admin_import_op_margin()}
+											hint={m.admin_import_op_margin_hint({ max: data.maxMarginPpm })}
+											inputmode="numeric"
+											width="medium"
+											value={operation.effective.marginPpm === null
+												? ''
+												: String(operation.effective.marginPpm)}
+											error={fieldErrors[`op-${at}-margen`] ?? ''}
+										/>
+									</div>
+									<div data-span="3">
+										<TextField
+											id={`op-${at}-estimado`}
+											name={`op.${operation.key}.estimado`}
+											label={m.admin_import_op_estimated()}
+											hint={m.admin_import_op_estimated_hint()}
+											inputmode="numeric"
+											width="medium"
+											value={operation.effective.estimatedMaxCostMicroUsd === null
+												? ''
+												: String(operation.effective.estimatedMaxCostMicroUsd)}
+										/>
+									</div>
+									{#if operation.effective.primaryModel !== null}
+										<div data-span="6">
+											<TextField
+												id={`op-${at}-principal`}
+												name={`op.${operation.key}.principal`}
+												label={m.admin_import_op_primary()}
+												value={operation.effective.primaryModel}
+												error={fieldErrors[`op-${at}-principal`] ?? ''}
+											/>
+										</div>
+										<div data-span="6">
+											<TextField
+												id={`op-${at}-respaldo`}
+												name={`op.${operation.key}.respaldo`}
+												label={m.admin_import_op_backup()}
+												value={operation.effective.backupModel ?? ''}
+												error={fieldErrors[`op-${at}-respaldo`] ?? ''}
+											/>
+										</div>
+									{/if}
+								</FormGrid>
 							{/if}
 						</article>
 					</li>
@@ -293,20 +318,69 @@
 			</ul>
 
 			{#if canConfirm}
-				<TextField
-					id="motivo"
-					name="motivo"
-					label={m.admin_import_reason_label()}
-					hint={m.admin_import_reason_hint()}
-					value={view.motivo}
-					maxlength={500}
-					error={fieldErrors['motivo'] ?? ''}
-					required
-				/>
-				<p>
-					<Button type="submit" variant="primary">{m.admin_import_confirm_button()}</Button>
-				</p>
+				<Card id="confirmacion" title={m.admin_import_confirm_heading()}>
+					<TextField
+						id="motivo"
+						name="motivo"
+						label={m.admin_import_reason_label()}
+						hint={m.admin_import_reason_hint()}
+						value={view.motivo}
+						maxlength={500}
+						error={fieldErrors['motivo'] ?? ''}
+						required
+					/>
+					<div class="buttons">
+						<Button type="submit" variant="primary">{m.admin_import_confirm_button()}</Button>
+					</div>
+				</Card>
 			{/if}
 		</form>
-	</section>
+	</Card>
 {/if}
+
+<style>
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+
+	form {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+
+	.operations {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.operation {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+		padding: var(--space-4);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-lg);
+	}
+
+	h3,
+	h4,
+	p {
+		margin: 0;
+	}
+
+	code {
+		overflow-wrap: anywhere;
+	}
+
+	.hint {
+		font-size: var(--font-size-sm);
+		color: var(--text-muted);
+	}
+</style>

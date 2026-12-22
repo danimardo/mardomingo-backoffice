@@ -3,13 +3,15 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FilterBar from '$lib/components/ui/FilterBar.svelte';
 	import { queryOfFilters } from '$lib/schemas/common/filters';
 	import type { PageData } from './$types';
 
@@ -64,55 +66,55 @@
 	<title>{m.consumption_title()}</title>
 </svelte:head>
 
-<h1>{m.consumption_title()}</h1>
+<PageHeader title={m.consumption_title()} />
 
 {#if Object.keys(data.errors).length > 0}
 	<Banner level="critical">{m.movements_filter_error()}</Banner>
 {/if}
 
-<form method="GET" action={resolve('/panel/consumo')}>
-	<fieldset>
-		<legend>{m.movements_filters_legend()}</legend>
-		<TextField
-			id="consumo-desde"
-			name="desde"
-			label={m.movements_from_label()}
-			value={data.echo.desde}
-			inputmode="numeric"
-			autocomplete="off"
-			width="short"
-			error={data.errors.desde ?? ''}
-		/>
-		<TextField
-			id="consumo-hasta"
-			name="hasta"
-			label={m.movements_to_label()}
-			value={data.echo.hasta}
-			inputmode="numeric"
-			autocomplete="off"
-			width="short"
-			error={data.errors.hasta ?? ''}
-		/>
-		<Select
-			id="consumo-app"
-			name="app"
-			label={m.movements_app_label()}
-			options={[{ value: '', label: m.movements_app_all() }, ...(data.appOptions ?? [])]}
-			value={data.filters?.app ?? ''}
-		/>
-		<Select
-			id="consumo-orden"
-			name="orden"
-			label={m.movements_order_label()}
-			options={[
-				{ value: 'desc', label: m.movements_order_desc() },
-				{ value: 'asc', label: m.movements_order_asc() }
-			]}
-			value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
-		/>
-		<Button type="submit" variant="primary">{m.movements_apply()}</Button>
-	</fieldset>
-</form>
+<FilterBar
+	label={m.movements_filters_legend()}
+	applyLabel={m.movements_apply()}
+	action={resolve('/panel/consumo')}
+>
+	<TextField
+		id="consumo-desde"
+		name="desde"
+		label={m.movements_from_label()}
+		value={data.echo.desde}
+		inputmode="numeric"
+		autocomplete="off"
+		width="short"
+		error={data.errors.desde ?? ''}
+	/>
+	<TextField
+		id="consumo-hasta"
+		name="hasta"
+		label={m.movements_to_label()}
+		value={data.echo.hasta}
+		inputmode="numeric"
+		autocomplete="off"
+		width="short"
+		error={data.errors.hasta ?? ''}
+	/>
+	<Select
+		id="consumo-app"
+		name="app"
+		label={m.movements_app_label()}
+		options={[{ value: '', label: m.movements_app_all() }, ...(data.appOptions ?? [])]}
+		value={data.filters?.app ?? ''}
+	/>
+	<Select
+		id="consumo-orden"
+		name="orden"
+		label={m.movements_order_label()}
+		options={[
+			{ value: 'desc', label: m.movements_order_desc() },
+			{ value: 'asc', label: m.movements_order_asc() }
+		]}
+		value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
+	/>
+</FilterBar>
 
 {#if rows.length > 0}
 	<DataTable caption={m.consumption_caption()} {columns} {rows} />
@@ -124,8 +126,10 @@
 		/>
 	{/if}
 {:else if Object.keys(data.errors).length === 0}
-	<EmptyState
-		variant={data.applied ? 'no-match' : 'empty'}
-		filter={[data.echo.desde, data.echo.hasta].join(' ').trim()}
-	/>
+	<Card>
+		<EmptyState
+			variant={data.applied ? 'no-match' : 'empty'}
+			filter={[data.echo.desde, data.echo.hasta].join(' ').trim()}
+		/>
+	</Card>
 {/if}

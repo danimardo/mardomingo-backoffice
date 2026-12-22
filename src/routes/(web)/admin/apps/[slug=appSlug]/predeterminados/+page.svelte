@@ -9,6 +9,9 @@
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -23,8 +26,14 @@
 	<title>{m.admin_defaults_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_defaults_title()}: {data.app.name}</h1>
-<p>{m.admin_defaults_intro()}</p>
+<PageHeader
+	title={`${m.admin_defaults_title()}: ${data.app.name}`}
+	description={m.admin_defaults_intro()}
+>
+	{#snippet actions()}
+		<Button href={resolve(`/admin/apps/${data.app.slug}`)} variant="ghost">{data.app.name}</Button>
+	{/snippet}
+</PageHeader>
 
 {#if data.saved !== null}
 	<p role="status">
@@ -39,33 +48,45 @@
 	<Banner level="critical">{m.admin_defaults_error()}</Banner>
 {/if}
 
-<form method="POST" action="?/guardarPredeterminados">
-	<Textarea
-		id="datos"
-		name="datos"
-		label={m.admin_defaults_json()}
-		rows={16}
-		value={written}
-		error={errors.datos
-			? category
-				? m.admin_defaults_json_category_invalid({ category })
-				: m.admin_defaults_json_invalid()
-			: ''}
-	/>
-	<TextField
-		id="motivo"
-		name="motivo"
-		label={m.admin_defaults_reason()}
-		required
-		maxlength={REASON_MAX_LENGTH}
-		{...reasonFieldOf(form)}
-	/>
-	<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_defaults_confirm()}</Checkbox>
-	<p><Button type="submit" variant="primary">{m.admin_defaults_save()}</Button></p>
-</form>
-
-<p>
-	<Button href={resolve(`/admin/apps/${data.app.slug}/predeterminados/copiar`)} variant="ghost"
-		>{m.admin_defaults_copy_link()}</Button
-	>
-</p>
+<Card
+	><form method="POST" action="?/guardarPredeterminados">
+		<FormGrid>
+			<div data-span="12">
+				<Textarea
+					mono
+					id="datos"
+					name="datos"
+					label={m.admin_defaults_json()}
+					rows={16}
+					value={written}
+					error={errors.datos
+						? category
+							? m.admin_defaults_json_category_invalid({ category })
+							: m.admin_defaults_json_invalid()
+						: ''}
+				/>
+			</div>
+			<div data-span="8">
+				<TextField
+					id="motivo"
+					name="motivo"
+					label={m.admin_defaults_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form)}
+				/>
+			</div>
+			<div data-span="4" data-align="end">
+				<Checkbox id="confirmado" name="confirmado" value="true"
+					>{m.admin_defaults_confirm()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="primary">{m.admin_defaults_save()}</Button><Button
+					href={resolve(`/admin/apps/${data.app.slug}/predeterminados/copiar`)}
+					variant="ghost">{m.admin_defaults_copy_link()}</Button
+				>
+			</div>
+		</FormGrid>
+	</form></Card
+>

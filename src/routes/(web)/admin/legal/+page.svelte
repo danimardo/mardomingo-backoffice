@@ -7,6 +7,11 @@
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { formStateOf } from '$lib/components/accounts/form-state';
 	import { resolve } from '$app/paths';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import DataTable from '$lib/components/ui/DataTable.svelte';
+	import Chip from '$lib/components/ui/Chip.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -15,14 +20,26 @@
 	// Tras un fallo se vuelve a pintar lo escrito (también sin JavaScript).
 	const state = $derived(formStateOf(form));
 	const writtenContent = $derived(String(state.values.contenido ?? ''));
+
+	const columns = [
+		{ key: 'document', label: m.admin_legal_col_document() },
+		{ key: 'version', label: m.admin_legal_col_version() },
+		{ key: 'reacceptance', label: m.admin_legal_col_reacceptance() }
+	];
+	const rows = $derived(
+		data.documents.map((doc) => [
+			doc.document,
+			doc.version ?? m.admin_legal_none(),
+			doc.requiresReacceptance ? m.admin_legal_reacceptance() : ''
+		])
+	);
 </script>
 
 <svelte:head>
 	<title>{m.admin_legal_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_legal_title()}</h1>
-<p>{m.admin_legal_intro()}</p>
+<PageHeader title={m.admin_legal_title()} description={m.admin_legal_intro()} />
 
 {#if data.saved !== null}
 	<p role="status">
@@ -37,52 +54,75 @@
 	<Banner level="critical">{m.admin_legal_error()}</Banner>
 {/if}
 
-<section aria-labelledby="vigentes">
-	<h2 id="vigentes">{m.admin_legal_current()}</h2>
-	<ul>
-		{#each data.documents as doc (doc.document)}
-			<li>
-				{doc.document} · {doc.version ?? m.admin_legal_none()}{doc.requiresReacceptance
-					? ` · ${m.admin_legal_reacceptance()}`
-					: ''}
-			</li>
-		{/each}
-	</ul>
-</section>
+<Card id="vigentes" title={m.admin_legal_current()}>
+	<DataTable caption={m.admin_legal_current()} hideCaption {columns} {rows}>
+		{#snippet cell(value: string, key: string)}
+			{#if key === 'document'}
+				<code>{value}</code>
+			{:else if key === 'reacceptance' && value !== ''}
+				<Chip tone="warn">{value}</Chip>
+			{:else}
+				{value}
+			{/if}
+		{/snippet}
+	</DataTable>
+</Card>
 
-<section aria-labelledby="publicar">
-	<h2 id="publicar">{m.admin_legal_publish()}</h2>
+<Card id="publicar" title={m.admin_legal_publish()}>
 	<form method="POST" action="?/publicar">
-		<TextField
-			id="documento"
-			name="documento"
-			label={m.admin_legal_document()}
-			hint="terms, privacy, aup, cookies…"
-			value={String(state.values.documento ?? '')}
-			error={errors.documento ?? ''}
-			required
-		/>
-		<TextField
-			id="version"
-			name="version"
-			label={m.admin_legal_version()}
-			hint="AAAA-MM-DD"
-			value={String(state.values.version ?? '')}
-			required
-		/>
-		<!-- Id propio: `contenido` lo usa el <main> del layout (salto al contenido). -->
-		<Textarea
-			id="contenido-documento"
-			name="contenido"
-			label={m.admin_legal_content()}
-			rows={16}
-			required
-			value={writtenContent}
-		/>
-		<Checkbox id="requiereReaceptacion" name="requiereReaceptacion" value="true"
-			>{m.admin_legal_require_reacceptance()}</Checkbox
-		>
-		<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_legal_confirm()}</Checkbox>
-		<p><Button type="submit" variant="primary">{m.admin_legal_submit()}</Button></p>
+		<FormGrid>
+			<div data-span="6">
+				<TextField
+					id="documento"
+					name="documento"
+					label={m.admin_legal_document()}
+					hint="terms, privacy, aup, cookies…"
+					value={String(state.values.documento ?? '')}
+					error={errors.documento ?? ''}
+					required
+				/>
+			</div>
+			<div data-span="6">
+				<TextField
+					id="version"
+					name="version"
+					label={m.admin_legal_version()}
+					hint="AAAA-MM-DD"
+					value={String(state.values.version ?? '')}
+					required
+				/>
+			</div>
+			<!-- Id propio: `contenido` lo usa el <main> del layout (salto al contenido). -->
+			<div data-span="12">
+				<Textarea
+					mono
+					id="contenido-documento"
+					name="contenido"
+					label={m.admin_legal_content()}
+					rows={16}
+					required
+					value={writtenContent}
+				/>
+			</div>
+			<div data-span="12">
+				<Checkbox id="requiereReaceptacion" name="requiereReaceptacion" value="true"
+					>{m.admin_legal_require_reacceptance()}</Checkbox
+				>
+			</div>
+			<div data-span="12">
+				<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_legal_confirm()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="primary">{m.admin_legal_submit()}</Button>
+			</div>
+		</FormGrid>
 	</form>
-</section>
+</Card>
+
+<style>
+	code {
+		font-family: var(--font-mono);
+		overflow-wrap: anywhere;
+	}
+</style>

@@ -134,3 +134,34 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - SC-008: el registro mide 1336 px de alto a 1440×900 (no cabe sin desplazamiento); objetivo rebajado al valor medido en `spec.md`.
 - No hay ningún campo corto en las pantallas de acceso, así que «campo corto ≤ 3 columnas» (T020) no se puede comprobar ahí; se comprobará en perfil y administración con `FormGrid`.
 - Capturas orientativas a 1440 px, claro: login y registro revisados a ojo. Móvil, oscuro, zoom 200 % y preferencias del sistema: **pendientes**.
+
+## Notas de la tanda 4 (US2, panel, 2026-12-22)
+
+- Hecho: `StatCard`, `Chip`, `FilterBar`, `PackCard`, `IncludedList`, `StepList`, `DetailList` y `BalanceHero` (con test y filas en `ACTIVOS.md`); `/panel` con saldo protagonista y columna lateral; `/panel/movimientos` con `FilterBar`; `/panel/apps` con `Chip`; cabecera común (`PageHeader`) en todas las pantallas del panel.
+- Desvíos: `PackCard` está creado pero `/panel/comprar` sigue con `PackList`, que ya tiene el aspecto del diseño; Consumo, Facturas, Sesiones, Bienvenida y Perfil solo estrenan cabecera (sin tarjetas, `StatCard`, `StepList` ni perfil en dos columnas).
+- El test `panel-estados` buscaba el saldo en `dt/dd`; se actualizó al nuevo marcado (`.stat`/`.value`). 310 E2E de Chromium del panel pasan tras ello.
+- Sin comprobar aún: saldos de 7–8 cifras a 320 px (UX-21), tablas-tarjeta a 390 px y capturas.
+- Repetido antes del commit (sesión de relevo): `verify:batch` en verde (112 s), `build` (45 s) y E2E de Chromium 309 de 310. El fallo, `no-js.spec.ts:64`, fue `net::ERR_NO_BUFFER_SPACE` al cargar un CSS (contención); `no-js.spec.ts` aislado pasa 14 de 14.
+
+## Notas de la tanda 5 (US2, resto del panel, 2026-12-22)
+
+- Hecho: comprar (paquetes con `PackCard`, chip de saldo, «Comprar por {precio}»), consumo y facturas con `FilterBar`, sesiones en tarjetas, bienvenida con `StepList`, perfil en dos columnas con atajos y `FormGrid`, borrar cuenta en dos zonas. Nuevo `ui/Card`.
+- Corregido: `/panel` anidaba dos regiones llamadas «Tu saldo» (venía de la tanda 4).
+- Desvíos: el perfil usa campos a ancho completo para las contraseñas (a media fila quedaban de unos 6 caracteres de ancho); la confirmación de contraseña ya existía y se conserva.
+- Observado y no cambiado: las pestañas del panel no incluyen «Perfil» (ya era así); «5000» sin separador de millares (formato existente).
+- Sin comprobar: zoom 200 %, `forced-colors` y `prefers-contrast` a mano, y saldo de 8 cifras a 320 px en la página (solo en el test de componente).
+
+## Notas de la tanda 6 (US3, administración, T040–T053, 2026-12-22)
+
+- Hecho: barra lateral agrupada (`AdminSidebar`, `admin-nav.ts`), `SettingRow`, las pantallas de administración de US3 en tarjetas con `FormGrid`, listado de apps en tarjetas con nº de operaciones y botón claro de importar, e importación por pasos.
+- `AdminSidebar` se creó desde cero: el `Sidebar` del catálogo exige estado y contexto de JavaScript. Sin fila en `ACTIVOS.md`. Única mejora con JavaScript: en móvil desplaza la sección actual a la vista.
+- Cambios aditivos en componentes (sin romper usos): `DataTable` (`cell`, `hideCaption`, parte textos largos en móvil), `EmptyState` (`title`, `body`), `FilterBar` (`id`, `variant`), `Button` (`form`), `Textarea` (`mono`), `StatCard` (`headingId`), `FormGrid` (`data-align="end"`, `data-actions`), `PageHeader` (acciones centradas).
+- Cambios de servidor (excepción a «solo presentación»): `operationCountsForAdmin` (lectura, T047a) y `scope` en las respuestas de fallo de `guardarParametros` y `guardarLimites`, para abrir la fila que falló (T050, T051).
+- Economía y Protecciones ganan un botón «Guardar» en cada fila (antes solo se guardaba tras la vista previa), como pide la especificación; sigue pidiendo motivo y confirmación, e Intro sigue previsualizando.
+- Listado de apps: «Importar una aplicación» es la acción primaria y «Crear app» pasa a secundaria.
+- Usuario: bolsas, facturas, pagos, consumo y movimientos siguen como listas (la especificación no pide tablas). Usuarios y Auditoría paginan con botones `form=`, no con `Pagination`.
+- Observado y no cambiado: el selector «Tipo» de «Nueva operación» nace sin valor; las listas de la ficha muestran fechas ISO y estados en inglés; «Confirmo la creación» es el texto de todas las confirmaciones de la ficha de app.
+- `tests/http/comprar-view-model.test.ts` fallaba desde T030 (`b503c9d` añadió `balanceMicro` a la vista y `test:http` no se ejecutó): se actualizó la lista de claves esperadas.
+- E2E: `admin-contenido` y `apps-importar` juntos con 2 workers pueden fallar al registrar a la vez la cuenta administradora (carrera del propio arnés); con `--workers=1` pasan. No se ha tocado el arnés.
+- Medidas a 1440 px con las filas plegadas: Protecciones 1492 px (antes unos 4670); Economía 1888 px con tipo de cambio y precio manual lado a lado (antes unos 4328, medidos con 9 parámetros; ahora hay 13): SC-003 se cumple en las dos.
+- Sin verificar: zoom 200 %, `forced-colors`, `prefers-contrast`, lector de pantalla real y `ADMIN_NAV_STYLE = 'tabs'` en navegador (solo en test de componente). Las capturas de regresión visual no se han generado.

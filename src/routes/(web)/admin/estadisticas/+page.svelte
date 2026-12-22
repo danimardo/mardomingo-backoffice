@@ -7,6 +7,11 @@
 	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -15,98 +20,165 @@
 	function euros(cents: number | null): string {
 		return cents === null ? m.admin_stats_no_data() : formatEuros(cents);
 	}
+
+	const weekColumns = [
+		{ key: 'week', label: m.admin_stats_week() },
+		{ key: 'downloads', label: m.admin_stats_stage_downloads(), align: 'end' as const },
+		{ key: 'signups', label: m.admin_stats_stage_signups(), align: 'end' as const },
+		{ key: 'verified', label: m.admin_stats_stage_verified(), align: 'end' as const },
+		{ key: 'login', label: m.admin_stats_stage_first_login(), align: 'end' as const },
+		{ key: 'operation', label: m.admin_stats_stage_first_operation(), align: 'end' as const }
+	];
+	const countText = (value: number | null | undefined): string =>
+		String(value ?? m.admin_stats_no_data());
+	const weekRows = $derived(
+		(data.stats?.funnelWeeks ?? []).map((row) => [
+			row.week,
+			countText(row.counts.descargas),
+			countText(row.counts.altas),
+			countText(row.counts.verificadas),
+			countText(row.counts.primer_login),
+			countText(row.counts.primera_operacion)
+		])
+	);
+	const groupColumns = [
+		{ key: 'key', label: m.admin_stats_group_key() },
+		{ key: 'operations', label: m.admin_stats_group_operations(), align: 'end' as const },
+		{ key: 'cost', label: m.admin_stats_group_cost(), align: 'end' as const },
+		{ key: 'unconverted', label: m.admin_stats_group_unconverted(), align: 'end' as const }
+	];
+	const groupRows = $derived(
+		(data.stats?.groups ?? []).map((group) => [
+			group.key,
+			String(group.operations),
+			euros(group.costEurCents),
+			String(group.unconverted)
+		])
+	);
 </script>
 
 <svelte:head>
 	<title>{m.admin_stats_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_stats_title()}</h1>
-<p>{m.admin_stats_intro()}</p>
+<PageHeader title={m.admin_stats_title()} description={m.admin_stats_intro()} />
 
-<form method="GET" action={resolve('/admin/estadisticas')}>
-	<TextField
-		id="desde"
-		name="desde"
-		label={m.admin_billing_from()}
-		value={data.desde}
-		hint="AAAA-MM-DD"
-	/>
-	<TextField
-		id="hasta"
-		name="hasta"
-		label={m.admin_billing_to()}
-		value={data.hasta}
-		hint="AAAA-MM-DD"
-	/>
-	<TextField id="app" name="app" label={m.admin_stats_app_filter()} value={data.app} />
-	<TextField
-		id="operacion"
-		name="operacion"
-		label={m.admin_stats_operation_filter()}
-		value={data.operacion}
-	/>
-	<Select
-		id="agrupacion"
-		name="agrupacion"
-		label={m.admin_stats_grouping()}
-		value={data.agrupacion}
-		options={[
-			{ value: 'dia', label: m.admin_stats_group_day() },
-			{ value: 'app', label: m.admin_stats_group_app() },
-			{ value: 'operacion', label: m.admin_stats_group_operation() },
-			{ value: 'usuario', label: m.admin_stats_group_user() }
-		]}
-	/>
-	<Select
-		id="embudo"
-		name="embudo"
-		label={m.admin_stats_funnel_mode()}
-		value={data.embudo}
-		options={[
-			{ value: 'semanal', label: m.admin_stats_funnel_weekly() },
-			{ value: 'acumulado', label: m.admin_stats_funnel_cumulative() }
-		]}
-	/>
-	<p>{m.admin_stats_filter_note()}</p>
-	<p><Button type="submit" variant="primary">{m.admin_billing_filter()}</Button></p>
-</form>
+<Card
+	><form method="GET" action={resolve('/admin/estadisticas')}>
+		<FormGrid>
+			<div data-span="3">
+				<TextField
+					id="desde"
+					name="desde"
+					label={m.admin_billing_from()}
+					value={data.desde}
+					hint="AAAA-MM-DD"
+				/>
+			</div>
+			<div data-span="3">
+				<TextField
+					id="hasta"
+					name="hasta"
+					label={m.admin_billing_to()}
+					value={data.hasta}
+					hint="AAAA-MM-DD"
+				/>
+			</div>
+			<div data-span="3">
+				<TextField id="app" name="app" label={m.admin_stats_app_filter()} value={data.app} />
+			</div>
+			<div data-span="3">
+				<TextField
+					id="operacion"
+					name="operacion"
+					label={m.admin_stats_operation_filter()}
+					value={data.operacion}
+				/>
+			</div>
+			<div data-span="3">
+				<Select
+					id="agrupacion"
+					name="agrupacion"
+					label={m.admin_stats_grouping()}
+					value={data.agrupacion}
+					options={[
+						{ value: 'dia', label: m.admin_stats_group_day() },
+						{ value: 'app', label: m.admin_stats_group_app() },
+						{ value: 'operacion', label: m.admin_stats_group_operation() },
+						{ value: 'usuario', label: m.admin_stats_group_user() }
+					]}
+				/>
+			</div>
+			<div data-span="3">
+				<Select
+					id="embudo"
+					name="embudo"
+					label={m.admin_stats_funnel_mode()}
+					value={data.embudo}
+					options={[
+						{ value: 'semanal', label: m.admin_stats_funnel_weekly() },
+						{ value: 'acumulado', label: m.admin_stats_funnel_cumulative() }
+					]}
+				/>
+			</div>
+			<p>{m.admin_stats_filter_note()}</p>
+			<div data-actions>
+				<Button type="submit" variant="primary">{m.admin_billing_filter()}</Button>
+			</div>
+		</FormGrid>
+	</form></Card
+>
 
 {#if data.stats === null}
-	<p>{m.admin_billing_no_period()}</p>
+	<EmptyState variant="empty" title={m.admin_billing_no_period()} />
 {:else}
-	<section aria-labelledby="ingresos-costes">
-		<h2 id="ingresos-costes">{m.admin_stats_money()}</h2>
+	<Card id="ingresos-costes" title={m.admin_stats_money()}>
 		<dl>
-			<dt>{m.admin_stats_revenue()}</dt>
-			<dd>{euros(data.stats.revenueEurCents)}</dd>
-			<dt>{m.admin_stats_cost()}</dt>
-			<dd>{euros(data.stats.costEurCents)}</dd>
-			<dt>{m.admin_stats_margin()}</dt>
-			<dd>{euros(data.stats.marginEurCents)}</dd>
-			<dt>{m.admin_stats_cancellation_cost()}</dt>
-			<dd>{euros(data.stats.cancellationCostEurCents)}</dd>
-			<dt>{m.admin_stats_real_purchases()}</dt>
-			<dd>{data.stats.realPurchases}</dd>
-			<dt>{m.admin_stats_simulated_purchases()}</dt>
-			<dd>{data.stats.simulatedPurchases}</dd>
+			<div>
+				<dt>{m.admin_stats_revenue()}</dt>
+				<dd>{euros(data.stats.revenueEurCents)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_cost()}</dt>
+				<dd>{euros(data.stats.costEurCents)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_margin()}</dt>
+				<dd>{euros(data.stats.marginEurCents)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_cancellation_cost()}</dt>
+				<dd>{euros(data.stats.cancellationCostEurCents)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_real_purchases()}</dt>
+				<dd>{data.stats.realPurchases}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_simulated_purchases()}</dt>
+				<dd>{data.stats.simulatedPurchases}</dd>
+			</div>
 		</dl>
-	</section>
+	</Card>
 
-	<section aria-labelledby="perdidas">
-		<h2 id="perdidas">{m.admin_stats_losses()}</h2>
+	<Card id="perdidas" title={m.admin_stats_losses()}>
 		<dl>
-			<dt>{m.admin_stats_absorbed_debt()}</dt>
-			<dd>{formatCredits(data.stats.absorbedDebtMicro)}</dd>
-			<dt>{m.admin_stats_absorbed_replay()}</dt>
-			<dd>{formatCredits(data.stats.absorbedReplayMicro)}</dd>
-			<dt>{m.admin_stats_forfeited()}</dt>
-			<dd>{formatCredits(data.stats.forfeitedMicro)}</dd>
+			<div>
+				<dt>{m.admin_stats_absorbed_debt()}</dt>
+				<dd>{formatCredits(data.stats.absorbedDebtMicro)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_absorbed_replay()}</dt>
+				<dd>{formatCredits(data.stats.absorbedReplayMicro)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_forfeited()}</dt>
+				<dd>{formatCredits(data.stats.forfeitedMicro)}</dd>
+			</div>
 		</dl>
-	</section>
+	</Card>
 
-	<section aria-labelledby="embudo">
-		<h2 id="embudo">{m.admin_stats_funnel()}</h2>
+	<Card id="embudo-resumen" title={m.admin_stats_funnel()}>
 		<p>{m.admin_stats_downloads_pending()}</p>
 		<ul>
 			{#each data.stats.funnel as step (step.stage)}
@@ -114,66 +186,30 @@
 			{/each}
 		</ul>
 		<p>{m.admin_stats_active_users({ count: String(data.stats.activeUsers) })}</p>
-	</section>
+	</Card>
 
-	<section aria-labelledby="embudo-semanas">
-		<h2 id="embudo-semanas">{m.admin_stats_funnel_weeks_heading()}</h2>
-		<table>
-			<thead>
-				<tr>
-					<th scope="col">{m.admin_stats_week()}</th>
-					<th scope="col">{m.admin_stats_stage_downloads()}</th>
-					<th scope="col">{m.admin_stats_stage_signups()}</th>
-					<th scope="col">{m.admin_stats_stage_verified()}</th>
-					<th scope="col">{m.admin_stats_stage_first_login()}</th>
-					<th scope="col">{m.admin_stats_stage_first_operation()}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each data.stats.funnelWeeks as row (row.week)}
-					<tr>
-						<th scope="row">{row.week}</th>
-						<td>{row.counts.descargas ?? m.admin_stats_no_data()}</td>
-						<td>{row.counts.altas ?? m.admin_stats_no_data()}</td>
-						<td>{row.counts.verificadas ?? m.admin_stats_no_data()}</td>
-						<td>{row.counts.primer_login ?? m.admin_stats_no_data()}</td>
-						<td>{row.counts.primera_operacion ?? m.admin_stats_no_data()}</td>
-					</tr>
-				{:else}
-					<tr><td colspan="6">{m.admin_stats_no_data()}</td></tr>
-				{/each}
-			</tbody>
-		</table>
-	</section>
+	<Card id="embudo-semanas" title={m.admin_stats_funnel_weeks_heading()}>
+		<DataTable
+			caption={m.admin_stats_funnel_weeks_heading()}
+			hideCaption
+			columns={weekColumns}
+			rows={weekRows}
+		/>
+		{#if data.stats.funnelWeeks.length === 0}<p>{m.admin_stats_no_data()}</p>{/if}
+	</Card>
 
 	{#if data.stats.groups.length > 0}
-		<section aria-labelledby="por-grupo">
-			<h2 id="por-grupo">{m.admin_stats_groups_heading()}</h2>
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">{m.admin_stats_group_key()}</th>
-						<th scope="col">{m.admin_stats_group_operations()}</th>
-						<th scope="col">{m.admin_stats_group_cost()}</th>
-						<th scope="col">{m.admin_stats_group_unconverted()}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.stats.groups as group (group.key)}
-						<tr>
-							<th scope="row">{group.key}</th>
-							<td>{group.operations}</td>
-							<td>{euros(group.costEurCents)}</td>
-							<td>{group.unconverted}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</section>
+		<Card id="por-grupo" title={m.admin_stats_groups_heading()}>
+			<DataTable
+				caption={m.admin_stats_groups_heading()}
+				hideCaption
+				columns={groupColumns}
+				rows={groupRows}
+			/>
+		</Card>
 	{/if}
 
-	<section aria-labelledby="serie-diaria">
-		<h2 id="serie-diaria">{m.admin_stats_daily()}</h2>
+	<Card id="serie-diaria" title={m.admin_stats_daily()}>
 		<ChartContainer
 			title={m.admin_stats_chart_revenue()}
 			period={`${data.desde} – ${data.hasta}`}
@@ -194,9 +230,31 @@
 				value: day.costEurCents === null ? null : day.costEurCents / 100
 			}))}
 		/>
-	</section>
+	</Card>
 
 	{#if data.stats.unconvertedOperations > 0}
 		<p>{m.admin_billing_unconverted({ count: String(data.stats.unconvertedOperations) })}</p>
 	{/if}
 {/if}
+
+<style>
+	dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: var(--space-4);
+		margin: 0;
+	}
+
+	dt {
+		grid-row: 1;
+		color: var(--text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	dd {
+		margin: 0;
+		font-size: var(--font-size-xl);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+</style>

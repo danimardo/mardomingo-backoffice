@@ -2,6 +2,7 @@
 	// W21 · resultado de la compra: paquete, precio con IVA incluido, créditos, saldo nuevo y, si se repitió, el aviso (UX-05).
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
 	import type { PageData } from './$types';
@@ -14,7 +15,7 @@
 	<title>{m.payments_result_title()}</title>
 </svelte:head>
 
-<h1>{m.payments_result_title()}</h1>
+<PageHeader title={m.payments_result_title()} />
 
 {#if data.repeated}
 	<Notice tone="info">

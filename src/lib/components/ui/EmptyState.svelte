@@ -10,12 +10,24 @@
 	let {
 		variant,
 		filter = '',
+		title,
+		body,
 		actions
-	}: { variant: 'empty' | 'no-match'; filter?: string; actions?: Snippet } = $props();
+	}: {
+		variant: 'empty' | 'no-match';
+		filter?: string;
+		/** Texto propio de la pantalla; sustituye al genérico (título y explicación). */
+		title?: string;
+		body?: string;
+		actions?: Snippet;
+	} = $props();
 </script>
 
 <section class="empty" aria-live="polite">
-	{#if variant === 'no-match'}
+	{#if title !== undefined}
+		<h2>{title}</h2>
+		{#if body !== undefined}<p>{body}</p>{/if}
+	{:else if variant === 'no-match'}
 		<h2>{m.empty_no_match_title()}</h2>
 		<p>{m.empty_no_match_body({ filter })}</p>
 	{:else}

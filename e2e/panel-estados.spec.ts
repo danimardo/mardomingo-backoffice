@@ -24,11 +24,11 @@ test('@BE-FR-54 el saldo muestra la deuda y los documentos pendientes de la cuen
 }) => {
 	const balance = page.getByRole('region', { name: 'Tu saldo' });
 	// El fixture consume toda la bolsa y deja 50 créditos de deuda: el saldo total es negativo y no hay bolsas con saldo.
+	await expect(balance.locator('.stat', { hasText: 'Saldo total' }).locator('.value')).toHaveText(
+		'−50'
+	);
 	await expect(
-		balance.locator('dt', { hasText: 'Saldo total' }).locator('xpath=following-sibling::dd[1]')
-	).toHaveText('−50');
-	await expect(
-		balance.locator('dt', { hasText: 'Deuda pendiente' }).locator('xpath=following-sibling::dd[1]')
+		balance.locator('.stat', { hasText: 'Deuda pendiente' }).locator('.value')
 	).toHaveText('50');
 	await expect(page.getByText('Todavía no tienes créditos.', { exact: false })).toBeVisible();
 

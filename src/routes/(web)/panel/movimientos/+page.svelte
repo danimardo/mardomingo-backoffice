@@ -4,10 +4,12 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import FilterBar from '$lib/components/ui/FilterBar.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
@@ -58,56 +60,56 @@
 	<title>{m.movements_title()}</title>
 </svelte:head>
 
-<h1>{m.movements_title()}</h1>
+<PageHeader title={m.movements_title()} />
 
 {#if Object.keys(data.errors).length > 0}
 	<Banner level="critical">{m.movements_filter_error()}</Banner>
 {/if}
 
-<form method="GET" action={resolve('/panel/movimientos')}>
-	<fieldset>
-		<legend>{m.movements_filters_legend()}</legend>
-		<TextField
-			id="filtro-desde"
-			name="desde"
-			label={m.movements_from_label()}
-			value={data.echo.desde ?? ''}
-			inputmode="numeric"
-			autocomplete="off"
-			width="short"
-			hint={m.movements_hint()}
-			error={data.errors.desde ?? ''}
-		/>
-		<TextField
-			id="filtro-hasta"
-			name="hasta"
-			label={m.movements_to_label()}
-			value={data.echo.hasta ?? ''}
-			inputmode="numeric"
-			autocomplete="off"
-			width="short"
-			error={data.errors.hasta ?? ''}
-		/>
-		<Select
-			id="filtro-app"
-			name="app"
-			label={m.movements_app_label()}
-			options={[{ value: '', label: m.movements_app_all() }, ...data.appOptions]}
-			value={data.filters?.app ?? ''}
-		/>
-		<Select
-			id="filtro-orden"
-			name="orden"
-			label={m.movements_order_label()}
-			options={[
-				{ value: 'desc', label: m.movements_order_desc() },
-				{ value: 'asc', label: m.movements_order_asc() }
-			]}
-			value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
-		/>
-		<Button type="submit" variant="primary">{m.movements_apply()}</Button>
-	</fieldset>
-</form>
+<FilterBar
+	label={m.movements_filters_legend()}
+	applyLabel={m.movements_apply()}
+	action={resolve('/panel/movimientos')}
+>
+	<TextField
+		id="filtro-desde"
+		name="desde"
+		label={m.movements_from_label()}
+		value={data.echo.desde ?? ''}
+		inputmode="numeric"
+		autocomplete="off"
+		width="short"
+		hint={m.movements_hint()}
+		error={data.errors.desde ?? ''}
+	/>
+	<TextField
+		id="filtro-hasta"
+		name="hasta"
+		label={m.movements_to_label()}
+		value={data.echo.hasta ?? ''}
+		inputmode="numeric"
+		autocomplete="off"
+		width="short"
+		error={data.errors.hasta ?? ''}
+	/>
+	<Select
+		id="filtro-app"
+		name="app"
+		label={m.movements_app_label()}
+		options={[{ value: '', label: m.movements_app_all() }, ...data.appOptions]}
+		value={data.filters?.app ?? ''}
+	/>
+	<Select
+		id="filtro-orden"
+		name="orden"
+		label={m.movements_order_label()}
+		options={[
+			{ value: 'desc', label: m.movements_order_desc() },
+			{ value: 'asc', label: m.movements_order_asc() }
+		]}
+		value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
+	/>
+</FilterBar>
 
 {#if data.exportHref !== null}
 	<p><Button href={data.exportHref} variant="secondary">{m.movements_export()}</Button></p>
