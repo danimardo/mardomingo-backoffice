@@ -251,3 +251,12 @@ Fallos de motor (T072):
 - **Intermitentes**, distintos en cada pasada: `appearance.spec.ts:300` (Firefox, posición de desplazamiento), `oauth.spec.ts:321` (Firefox), `public.spec.ts:178` («Importing a module script failed», WebKit), `privacy.spec.ts:116` (WebKit móvil), `sesion.spec.ts:254` (tiempo agotado; a 1366 px tarda unos 27 s de 30 en WebKit) y `sesion.spec.ts:233` sin JavaScript (WebKit cancela la carga de una hoja de estilos al navegar).
 - Todas las pruebas que fallaron o quedaron sin ejecutar en WebKit y Firefox han pasado después al menos una vez aisladas.
 - Propuesta, sin aplicar: ejecutar cada navegador con su propio servidor y esperar a `load` antes de enviar formularios en `sesion.spec.ts`.
+
+### Matriz de navegadores corregida (T072)
+
+- `test:e2e:cross-browser` ejecuta cada navegador por separado (`scripts/e2e-cross-browser.mjs`), con su servidor y su base. Ningún límite, plazo ni aserción cambia; sin reintentos ni omisiones nuevas.
+- Causa principal de los intermitentes en Firefox y WebKit: sin GPU, las manchas animadas de `AppBackground` cuestan 300-400 ms por fotograma (18 ms en Chromium; unos 20 ms quietas). Esos tres proyectos emulan ahora `prefers-reduced-motion`; el producto no cambia. **Sin verificar** en un dispositivo real sin aceleración.
+- Carreras de las pruebas: navegar o escribir antes de terminar la carga (`public`, `sesion`, `privacy`, `appearance`) y alta simultánea de la cuenta administradora por dos workers.
+- Observado y no corregido: dos altas simultáneas con el mismo email responden 500.
+- Sobre `34bcef4`: `validate` pasa (2463 tests, 510 E2E; 20 min), `legal-critico7` y `admin-cierre` 7 de 7 (con `setup`, `--no-deps --workers=1`; 36 s) y la matriz pasa (1683, 105 omitidas; 53 min): Chromium 510, Firefox 397, WebKit 388 y WebKit móvil 388.
+- En la primera pasada fallaron, además: dos pruebas de Chromium por `ERR_NO_BUFFER_SPACE` de Windows (una en `validate` y otra en la matriz) y dos de WebKit móvil por un inicio de sesión sin respuesta en 5 s, **sin causa confirmada**. No se han repetido.
