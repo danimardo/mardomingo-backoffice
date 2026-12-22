@@ -673,6 +673,30 @@ for (const scheme of ['light', 'dark'] as const) {
 	}
 }
 
+// Pantallas sueltas del rediseño (004, T066 y T068): estructura y acciones. Axe en claro y oscuro las cubre el bucle anterior.
+test('@UX-13 la ficha de operación, la entrada de auditoría y la copia de predeterminados conservan campos y acciones', async ({
+	page
+}) => {
+	await loginAsAdmin(page);
+
+	await page.goto('/admin/apps/secretario/operaciones/improve');
+	await expect(page.getByRole('heading', { level: 1, name: /Operación de IA/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Volver a la aplicación' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Parámetros de la operación' })).toBeVisible();
+	await expect(page.locator('#tiempoMs')).toBeVisible();
+	await expect(page.locator('#motivo-operacion')).toBeVisible();
+
+	await page.goto(`/admin/auditoria/${auditEntryId()}`);
+	await expect(page.getByRole('link', { name: 'Volver a la auditoría' })).toBeVisible();
+	await expect(page.locator('pre')).toHaveCount(2);
+
+	await page.goto('/admin/apps/secretario/predeterminados/copiar');
+	await expect(
+		page.getByRole('heading', { level: 1, name: /Copiar a predeterminados/ })
+	).toBeVisible();
+	await expect(page.locator('input[name="vista"][value="propia"]')).toBeAttached();
+});
+
 // Administración en móvil (T322; 16.8 mobile-first): las páginas clave entran en 390×844 sin desbordamiento horizontal.
 test.describe('administración en móvil', () => {
 	for (const route of ['/admin', '/admin/usuarios', '/admin/facturacion']) {

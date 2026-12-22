@@ -68,7 +68,7 @@ test('@critical el login con una cuenta verificada abre el panel y el cierre de 
 
 test('@critical la recuperación cambia la contraseña con el enlace del email y deja entrar con la nueva', async ({
 	page
-}) => {
+}, testInfo) => {
 	await page.goto('/recuperar');
 	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Email').fill(email);
@@ -80,6 +80,11 @@ test('@critical la recuperación cambia la contraseña con el enlace del email y
 	).toBeVisible();
 
 	await page.goto(`/recuperar/nueva?token=${encodeURIComponent(resetTokenFor(email))}`);
+	// 004 (T063): el formulario con enlace válido, sin violaciones en los dos temas.
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		await checkAccessibility(page, testInfo);
+	}
 	await page.getByLabel('Nueva contraseña').fill(PASSWORD);
 	await page.getByRole('button', { name: 'Guardar la nueva contraseña' }).click();
 	await page.mouse.move(0, 0);

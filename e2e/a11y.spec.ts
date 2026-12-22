@@ -5,7 +5,8 @@ import { checkAccessibility } from './fixtures/axe';
 import { staticPublicRoutes } from './fixtures/routes';
 
 // Las rutas con parámetros dinámicos se añaden a mano con un valor sembrado (la landing de Secretario).
-const routes = [...staticPublicRoutes(), '/apps/secretario'];
+// `/email/confirmar` sin token solo enseña el aviso: con uno cualquiera pinta el formulario de confirmación (004, T064).
+const routes = [...staticPublicRoutes(), '/apps/secretario', '/email/confirmar?token=cualquiera'];
 
 // Páginas estáticas del panel (T273): solo las que no dependen de un id concreto.
 const panelRoutes = [

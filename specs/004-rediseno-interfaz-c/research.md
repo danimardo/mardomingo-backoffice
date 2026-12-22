@@ -187,3 +187,14 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - Sin cambiar: el rol (`user`, `tester`, `admin`), el identificador de app y la clave de operación se muestran como se guardan; los valores de parámetros en Economía y Protecciones siguen sin separador (son el valor del campo); los contadores (no son créditos ni importes) tampoco.
 - Observado y no cambiado: la caducidad de una bolsa gratuita ajustada con «30/06» se muestra «01/07» (la medianoche que cierra el día), igual en el panel del usuario y en su ficha.
 - El panel y la ficha de usuario siguen con fechas distintas: las tablas del panel muestran `AAAA-MM-DD`.
+
+## Notas de la tanda 8 (US5, pantallas sueltas, T062–T069, 2026-12-22)
+
+- Hecho: `/autorizar/[id]` con botones a ancho completo; resumen de compra en `Card` + `DetailList` con «Volver a tu cuenta» como acción primaria; ficha de operación, entrada de auditoría, reembolso y copia de predeterminados en tarjetas con `FormGrid`.
+- Corregido: desde la tanda 3, el estilo de enlaces secundarios de `AuthCard` (`ul` en fila y sin viñetas) afectaba también a las listas de permisos y documentos de `/autorizar/[id]`. Ahora solo se aplica a las listas sin clase.
+- T062: el botón primario sigue diciendo «Permitir» (no «Autorizar»): los textos actuales se conservan y «Autorizar» no está entre los textos nuevos aprobados; lo usan además los E2E de la spec 003.
+- **Bloqueo T063:** el formulario de nueva contraseña tiene un solo campo. El segundo («Repite la contraseña») exige añadir `passwordConfirm` a `ResetPasswordSchema`, y la spec es de solo presentación. `publicas/nueva.md` dice «conservar el actual» y lo da como sugerencia. Decide el propietario.
+- **Bloqueo T064:** `/verificar` redirige a `/panel/bienvenida` y `/email/confirmar` a `/panel/perfil` o `/login` (con `aviso=email_changed`). No hay estado de éxito que pintar en esas rutas sin cambiar las acciones del servidor. Sus pasos de confirmación y de error ya usan `AuthCard`.
+- Textos nuevos: `admin_operation_app` («Aplicación») y `admin_operation_back` («Volver a la aplicación»).
+- T068: la pantalla no tiene tabla (son grupos de casillas), así que no hay tabla-tarjeta que aplicar; los grupos van a dos columnas.
+- E2E añadidos o ampliados y **sin ejecutar**: `a11y`, `sesion`, `verificacion`, `oauth`, `ux-matrix-pago`, `admin-contenido` y `admin-cierre`. Sin comprobar tampoco: capturas, 320/390 px, zoom 200 % y preferencias del sistema en estas pantallas.

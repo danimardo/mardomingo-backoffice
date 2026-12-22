@@ -1,9 +1,13 @@
 <script lang="ts">
 	// W41 · `/admin/apps/[slug]/operaciones/[key]`: ficha de una operación de IA y su activación (T311; BE-FR-77). La comprobación
 	// del modelo viene del catálogo guardado. Sin JavaScript funciona igual.
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import Card from '$lib/components/ui/Card.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import DetailList from '$lib/components/ui/DetailList.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { formStateOf } from '$lib/components/accounts/form-state';
@@ -23,219 +27,304 @@
 	<title>{m.admin_operation_title()}</title>
 </svelte:head>
 
-<h1>{m.admin_operation_title()}: {data.operation.key}</h1>
-<p>
-	{data.app.name} · {data.operation.kind} · {data.operation.model ?? m.admin_operation_no_model()}
-</p>
-
-{#if data.saved !== null}
-	<p role="status">
-		{m.admin_notice_saved()}
-		<a href="{resolve('/admin/auditoria')}/{encodeURIComponent(data.saved)}"
-			>{m.admin_notice_audit_link()}</a
+<PageHeader title={`${m.admin_operation_title()}: ${data.operation.key}`}>
+	{#snippet actions()}
+		<Button href={resolve(`/admin/apps/${data.app.slug}`)} variant="ghost"
+			>{m.admin_operation_back()}</Button
 		>
-	</p>
-{/if}
+	{/snippet}
+</PageHeader>
 
-{#if form?.formError}
-	<Banner level="critical">{m.admin_operation_error()}</Banner>
-{/if}
-
-<section aria-labelledby="estado">
-	<h2 id="estado">{m.admin_operation_status()}</h2>
-	<p>{data.operation.active ? m.admin_operation_active() : m.admin_operation_inactive()}</p>
-	{#if data.rejection}
-		<Banner level="warning">{m.admin_operation_rejection()}: {data.rejection}</Banner>
+<div class="stack">
+	{#if data.saved !== null}
+		<p role="status">
+			{m.admin_notice_saved()}
+			<a href="{resolve('/admin/auditoria')}/{encodeURIComponent(data.saved)}"
+				>{m.admin_notice_audit_link()}</a
+			>
+		</p>
 	{/if}
-</section>
 
-{#if !data.operation.active}
-	<section aria-labelledby="activar">
-		<h2 id="activar">{m.admin_operation_activate()}</h2>
-		<form method="POST" action="?/activar">
-			<TextField
-				id="motivo"
-				name="motivo"
-				label={m.admin_operation_reason()}
-				required
-				maxlength={REASON_MAX_LENGTH}
-				{...reasonFieldOf(form, 'activar')}
-			/>
-			<Checkbox id="confirmado" name="confirmado" value="true"
-				>{m.admin_operation_confirm()}</Checkbox
-			>
-			<p>
-				<Button type="submit" variant="primary" disabled={!data.activatable}>
-					{m.admin_operation_activate()}
-				</Button>
-			</p>
-		</form>
-	</section>
-{/if}
+	{#if form?.formError}
+		<Banner level="critical">{m.admin_operation_error()}</Banner>
+	{/if}
 
-{#if data.operation.active}
-	<section aria-labelledby="desactivar">
-		<h2 id="desactivar">{m.admin_operation_deactivate()}</h2>
-		<form method="POST" action="?/desactivar">
-			<TextField
-				id="motivo-desactivar"
-				name="motivo"
-				label={m.admin_operation_reason()}
-				required
-				maxlength={REASON_MAX_LENGTH}
-				{...reasonFieldOf(form, 'desactivar')}
-			/>
-			<Checkbox id="confirmado-desactivar" name="confirmado" value="true"
-				>{m.admin_operation_confirm_deactivate()}</Checkbox
-			>
-			<p><Button type="submit" variant="secondary">{m.admin_operation_deactivate()}</Button></p>
-		</form>
-	</section>
-{/if}
-
-{#if data.operation.mode === 'plantilla'}
-	<section aria-labelledby="plantilla">
-		<h2 id="plantilla">{m.admin_operation_template()}</h2>
-		<p>{m.admin_operation_template_hint()}</p>
-		<form method="POST" action="?/guardarPlantilla">
-			<Textarea
-				id="plantilla-texto"
-				name="plantilla"
-				label={m.admin_operation_template_body()}
-				rows={16}
-				required
-				value={templateWritten}
-				error={templateError}
-			/>
-			<Checkbox id="confirmado-plantilla" name="confirmado" value="true"
-				>{m.admin_operation_confirm_template()}</Checkbox
-			>
-			<p><Button type="submit" variant="primary">{m.admin_operation_template_save()}</Button></p>
-		</form>
-	</section>
-{/if}
-
-<section aria-labelledby="parametros">
-	<h2 id="parametros">{m.admin_operation_settings()}</h2>
-	<p>{m.admin_operation_settings_hint()}</p>
-	<form method="POST" action="?/guardarOperacion">
-		<TextField
-			id="tiempoMs"
-			name="tiempoMs"
-			label={m.admin_operation_timeout()}
-			value={data.operation.timeoutMs.toString()}
-			required
+	<Card id="estado" title={m.admin_operation_status()}>
+		<DetailList
+			items={[
+				{ label: m.admin_operation_app(), value: data.app.name },
+				{ label: m.admin_apps_operation_kind(), value: data.operation.kind, mono: true },
+				{
+					label: m.admin_import_op_model(),
+					value: data.operation.model ?? m.admin_operation_no_model(),
+					mono: true
+				},
+				{
+					label: m.admin_operation_status(),
+					value: data.operation.active ? m.admin_operation_active() : m.admin_operation_inactive()
+				}
+			]}
 		/>
-		<TextField
-			id="tokensSalida"
-			name="tokensSalida"
-			label={m.admin_operation_max_tokens()}
-			value={data.operation.maxOutputTokens?.toString() ?? ''}
-		/>
-		<TextField
-			id="temperaturaMilli"
-			name="temperaturaMilli"
-			label={m.admin_operation_temperature()}
-			value={data.operation.temperatureMilli.toString()}
-			required
-		/>
-		<TextField
-			id="costeMaximoMicro"
-			name="costeMaximoMicro"
-			label={m.admin_operation_max_cost()}
-			value={data.operation.maxCostMicro.toString()}
-			required
-		/>
-		<TextField
-			id="motivo-operacion"
-			name="motivo"
-			label={m.admin_operation_reason()}
-			required
-			maxlength={REASON_MAX_LENGTH}
-			{...reasonFieldOf(form, 'operacion')}
-		/>
-		<Checkbox id="confirmado-operacion" name="confirmado" value="true"
-			>{m.admin_operation_confirm_settings()}</Checkbox
-		>
-		<p><Button type="submit" variant="primary">{m.admin_operation_save_settings()}</Button></p>
-	</form>
-</section>
-
-{#if data.operation.groupLabel !== null}
-	<section aria-labelledby="grupo">
-		<h2 id="grupo">{m.admin_operation_group()}: {data.operation.groupLabel}</h2>
-		<p>{m.admin_operation_group_hint()}</p>
-		<form method="POST" action="?/previsualizarGrupo">
-			<TextField
-				id="tiempoMs-grupo"
-				name="tiempoMs"
-				label={m.admin_operation_timeout()}
-				value={data.operation.timeoutMs.toString()}
-				required
-			/>
-			<TextField
-				id="tokensSalida-grupo"
-				name="tokensSalida"
-				label={m.admin_operation_max_tokens()}
-				value={data.operation.maxOutputTokens?.toString() ?? ''}
-			/>
-			<TextField
-				id="temperaturaMilli-grupo"
-				name="temperaturaMilli"
-				label={m.admin_operation_temperature()}
-				value={data.operation.temperatureMilli.toString()}
-				required
-			/>
-			<TextField
-				id="costeMaximoMicro-grupo"
-				name="costeMaximoMicro"
-				label={m.admin_operation_max_cost()}
-				value={data.operation.maxCostMicro.toString()}
-				required
-			/>
-			<TextField
-				id="motivo-grupo"
-				name="motivo"
-				label={m.admin_operation_reason()}
-				required
-				maxlength={REASON_MAX_LENGTH}
-				{...reasonFieldOf(form, 'grupo')}
-			/>
-			<p><Button type="submit" variant="secondary">{m.admin_operation_group_preview()}</Button></p>
-		</form>
-
-		{#if form?.groupPreview}
-			<h3>{m.admin_operation_group_preview_title()}</h3>
-			<p>{form.groupPreview.keys.join(', ')}</p>
-			<form method="POST" action="?/aplicarAlGrupo">
-				<input type="hidden" name="tiempoMs" value={form.groupPreview.settings.timeoutMs} />
-				<input
-					type="hidden"
-					name="tokensSalida"
-					value={form.groupPreview.settings.maxOutputTokens ?? ''}
-				/>
-				<input
-					type="hidden"
-					name="temperaturaMilli"
-					value={form.groupPreview.settings.temperatureMilli}
-				/>
-				<input
-					type="hidden"
-					name="costeMaximoMicro"
-					value={form.groupPreview.settings.maxCostMicro}
-				/>
-				<TextField
-					id="motivo-aplicar-grupo"
-					name="motivo"
-					label={m.admin_operation_reason()}
-					required
-					maxlength={REASON_MAX_LENGTH}
-				/>
-				<Checkbox id="confirmado-grupo" name="confirmado" value="true"
-					>{m.admin_operation_confirm_group()}</Checkbox
-				>
-				<p><Button type="submit" variant="primary">{m.admin_operation_group_apply()}</Button></p>
-			</form>
+		{#if data.rejection}
+			<Banner level="warning">{m.admin_operation_rejection()}: {data.rejection}</Banner>
 		{/if}
-	</section>
-{/if}
+	</Card>
+
+	{#if !data.operation.active}
+		<Card id="activar" title={m.admin_operation_activate()}>
+			<form method="POST" action="?/activar">
+				<FormGrid>
+					<div data-span="8">
+						<TextField
+							id="motivo"
+							name="motivo"
+							label={m.admin_operation_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'activar')}
+						/>
+					</div>
+					<div data-span="4" data-align="end">
+						<Checkbox id="confirmado" name="confirmado" value="true"
+							>{m.admin_operation_confirm()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="primary" disabled={!data.activatable}>
+							{m.admin_operation_activate()}
+						</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	{/if}
+
+	{#if data.operation.active}
+		<Card id="desactivar" title={m.admin_operation_deactivate()}>
+			<form method="POST" action="?/desactivar">
+				<FormGrid>
+					<div data-span="8">
+						<TextField
+							id="motivo-desactivar"
+							name="motivo"
+							label={m.admin_operation_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'desactivar')}
+						/>
+					</div>
+					<div data-span="4" data-align="end">
+						<Checkbox id="confirmado-desactivar" name="confirmado" value="true"
+							>{m.admin_operation_confirm_deactivate()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="secondary">{m.admin_operation_deactivate()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	{/if}
+
+	{#if data.operation.mode === 'plantilla'}
+		<Card id="plantilla" title={m.admin_operation_template()}>
+			<p>{m.admin_operation_template_hint()}</p>
+			<form method="POST" action="?/guardarPlantilla">
+				<FormGrid>
+					<div>
+						<Textarea
+							id="plantilla-texto"
+							name="plantilla"
+							label={m.admin_operation_template_body()}
+							rows={16}
+							required
+							value={templateWritten}
+							error={templateError}
+						/>
+					</div>
+					<div>
+						<Checkbox id="confirmado-plantilla" name="confirmado" value="true"
+							>{m.admin_operation_confirm_template()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="primary">{m.admin_operation_template_save()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	{/if}
+
+	<Card id="parametros" title={m.admin_operation_settings()}>
+		<p>{m.admin_operation_settings_hint()}</p>
+		<form method="POST" action="?/guardarOperacion">
+			<FormGrid>
+				<div data-span="3">
+					<TextField
+						id="tiempoMs"
+						name="tiempoMs"
+						label={m.admin_operation_timeout()}
+						value={data.operation.timeoutMs.toString()}
+						required
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="tokensSalida"
+						name="tokensSalida"
+						label={m.admin_operation_max_tokens()}
+						value={data.operation.maxOutputTokens?.toString() ?? ''}
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="temperaturaMilli"
+						name="temperaturaMilli"
+						label={m.admin_operation_temperature()}
+						value={data.operation.temperatureMilli.toString()}
+						required
+					/>
+				</div>
+				<div data-span="3">
+					<TextField
+						id="costeMaximoMicro"
+						name="costeMaximoMicro"
+						label={m.admin_operation_max_cost()}
+						value={data.operation.maxCostMicro.toString()}
+						required
+					/>
+				</div>
+				<div data-span="8">
+					<TextField
+						id="motivo-operacion"
+						name="motivo"
+						label={m.admin_operation_reason()}
+						required
+						maxlength={REASON_MAX_LENGTH}
+						{...reasonFieldOf(form, 'operacion')}
+					/>
+				</div>
+				<div data-span="4" data-align="end">
+					<Checkbox id="confirmado-operacion" name="confirmado" value="true"
+						>{m.admin_operation_confirm_settings()}</Checkbox
+					>
+				</div>
+				<div data-actions>
+					<Button type="submit" variant="primary">{m.admin_operation_save_settings()}</Button>
+				</div>
+			</FormGrid>
+		</form>
+	</Card>
+
+	{#if data.operation.groupLabel !== null}
+		<Card id="grupo" title={`${m.admin_operation_group()}: ${data.operation.groupLabel}`}>
+			<p>{m.admin_operation_group_hint()}</p>
+			<form method="POST" action="?/previsualizarGrupo">
+				<FormGrid>
+					<div data-span="3">
+						<TextField
+							id="tiempoMs-grupo"
+							name="tiempoMs"
+							label={m.admin_operation_timeout()}
+							value={data.operation.timeoutMs.toString()}
+							required
+						/>
+					</div>
+					<div data-span="3">
+						<TextField
+							id="tokensSalida-grupo"
+							name="tokensSalida"
+							label={m.admin_operation_max_tokens()}
+							value={data.operation.maxOutputTokens?.toString() ?? ''}
+						/>
+					</div>
+					<div data-span="3">
+						<TextField
+							id="temperaturaMilli-grupo"
+							name="temperaturaMilli"
+							label={m.admin_operation_temperature()}
+							value={data.operation.temperatureMilli.toString()}
+							required
+						/>
+					</div>
+					<div data-span="3">
+						<TextField
+							id="costeMaximoMicro-grupo"
+							name="costeMaximoMicro"
+							label={m.admin_operation_max_cost()}
+							value={data.operation.maxCostMicro.toString()}
+							required
+						/>
+					</div>
+					<div data-span="12">
+						<TextField
+							id="motivo-grupo"
+							name="motivo"
+							label={m.admin_operation_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'grupo')}
+						/>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="secondary">{m.admin_operation_group_preview()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+
+			{#if form?.groupPreview}
+				<h3>{m.admin_operation_group_preview_title()}</h3>
+				<p>{form.groupPreview.keys.join(', ')}</p>
+				<form method="POST" action="?/aplicarAlGrupo">
+					<input type="hidden" name="tiempoMs" value={form.groupPreview.settings.timeoutMs} />
+					<input
+						type="hidden"
+						name="tokensSalida"
+						value={form.groupPreview.settings.maxOutputTokens ?? ''}
+					/>
+					<input
+						type="hidden"
+						name="temperaturaMilli"
+						value={form.groupPreview.settings.temperatureMilli}
+					/>
+					<input
+						type="hidden"
+						name="costeMaximoMicro"
+						value={form.groupPreview.settings.maxCostMicro}
+					/><FormGrid>
+						<div data-span="8">
+							<TextField
+								id="motivo-aplicar-grupo"
+								name="motivo"
+								label={m.admin_operation_reason()}
+								required
+								maxlength={REASON_MAX_LENGTH}
+							/>
+						</div>
+						<div data-span="4" data-align="end">
+							<Checkbox id="confirmado-grupo" name="confirmado" value="true"
+								>{m.admin_operation_confirm_group()}</Checkbox
+							>
+						</div>
+						<div data-actions>
+							<Button type="submit" variant="primary">{m.admin_operation_group_apply()}</Button>
+						</div>
+					</FormGrid>
+				</form>
+			{/if}
+		</Card>
+	{/if}
+</div>
+
+<style>
+	.stack {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-5);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: var(--font-size-md);
+	}
+</style>
