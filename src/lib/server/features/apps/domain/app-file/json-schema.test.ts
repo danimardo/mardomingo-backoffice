@@ -1,4 +1,5 @@
 // JSON Schema del fichero de aplicación (spec 005, IM-FR-28): se genera del mismo Zod que valida, así que no puede desfasarse.
+import { format, resolveConfig } from 'prettier';
 import { describe, expect, it } from 'vitest';
 import { FORMAT_VERSION } from './format';
 import { appFileJsonSchema } from './json-schema';
@@ -69,7 +70,12 @@ describe('appFileJsonSchema', () => {
 	});
 
 	it('es estable: coincide con la instantánea revisada (un cambio de formato cambia la instantánea)', async () => {
-		await expect(JSON.stringify(schema, null, '\t') + '\n').toMatchFileSnapshot(
+		const file = 'docs/apps/app-file.schema.snapshot.json';
+		const text = await format(JSON.stringify(schema), {
+			...(await resolveConfig(file)),
+			filepath: file
+		});
+		await expect(text).toMatchFileSnapshot(
 			'../../../../../../../docs/apps/app-file.schema.snapshot.json'
 		);
 	});

@@ -124,6 +124,7 @@ export { AppFile, FORMAT_VERSION, fileIssuesOf, type FileIssue } from './domain/
 export { parseAppFileText, type ParsedFile, type RejectReason } from './domain/app-file/parse';
 export { appFileJsonSchema } from './domain/app-file/json-schema';
 export { exportAppFile, type ExportResult } from './domain/app-file/export';
+export { exportApp } from './export-app';
 export type {
 	ImportLimits,
 	ImportPlan,

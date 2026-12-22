@@ -94,7 +94,7 @@ async function previewDocument(text: string): Promise<string> {
 	return outcome.view.documento;
 }
 
-describe('previsualizar', () => {
+describe('[BE-FR-101/CA3] previsualizar', () => {
 	it('muestra lo que se añadiría y no escribe nada', async () => {
 		const before = counts();
 		const outcome = await previewImportForm(composition(), pasted(fileJson()));
@@ -155,7 +155,7 @@ describe('previsualizar', () => {
 	});
 });
 
-describe('confirmar', () => {
+describe('[BE-FR-102/CA3] confirmar', () => {
 	it('importa con lo que decide el administrador y no con lo que dice el fichero', async () => {
 		const documento = await previewDocument(fileJson());
 		const outcome = confirmImport(
@@ -201,7 +201,7 @@ describe('confirmar', () => {
 		expect(counts()).toEqual(before);
 	});
 
-	it('exige un motivo y devuelve la vista previa con lo que el administrador había escrito', async () => {
+	it('[BE-FR-102/CA6] exige un motivo y devuelve la vista previa con lo que el administrador había escrito', async () => {
 		const documento = await previewDocument(fileJson());
 		const before = counts();
 		const outcome = confirmImport(
@@ -229,7 +229,7 @@ describe('confirmar', () => {
 		expect(counts().operations).toBe(before.operations + 1);
 	});
 
-	it('registra la confirmación y los rechazos con códigos y recuentos, sin contenido', async () => {
+	it('[BE-FR-104/CA2] registra la confirmación y los rechazos con códigos y recuentos, sin contenido', async () => {
 		const documento = await previewDocument(fileJson());
 		confirmImport(
 			composition(),

@@ -160,10 +160,11 @@ describe('valores de settings (3.1)', () => {
 		expect(parseSettingValue('app_import_max_kb', 0).success).toBe(false);
 		expect(parseSettingValue('app_import_max_operations', 50).success).toBe(true);
 		expect(parseSettingValue('app_import_max_operations', 1.5).success).toBe(false);
-		expect(parseSettingValue('app_import_max_operation_cost_micro', 250_000_000).success).toBe(true);
+		expect(parseSettingValue('app_import_max_operation_cost_micro', 250_000_000).success).toBe(
+			true
+		);
 		expect(parseSettingValue('app_import_max_operation_cost_micro', -1).success).toBe(false);
 		expect(parseSettingValue('app_import_max_margin_ppm', 4_000_000).success).toBe(true);
 		expect(parseSettingValue('app_import_max_margin_ppm', 999_999).success).toBe(false);
 	});
-
 });

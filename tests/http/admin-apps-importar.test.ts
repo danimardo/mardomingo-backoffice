@@ -31,6 +31,18 @@ function scalar(sql: string, ...params: string[]): number {
 const appCount = () => scalar('SELECT COUNT(*) AS n FROM apps');
 const appsNamed = (slug: string) => scalar('SELECT COUNT(*) AS n FROM apps WHERE slug = ?', slug);
 
+function operationOf(key: string) {
+	return {
+		key,
+		name: 'Descripción de un prompt',
+		kind: 'chat',
+		max_output_tokens: 80,
+		timeout_ms: 30_000,
+		capabilities: { image_input: false, structured_output: false, tools: false },
+		proposal: { model: 'http/modelo-uno', max_cost_micro: 500_000 }
+	};
+}
+
 function fileText(slug: string, extra: Record<string, unknown> = {}): string {
 	return JSON.stringify({
 		format_version: 1,
@@ -41,17 +53,7 @@ function fileText(slug: string, extra: Record<string, unknown> = {}): string {
 			links: { landing: { type: 'internal' } }
 		},
 		sync_schema: { categories: { notes: { strategy: 'block' } } },
-		operations: [
-			{
-				key: 'describe_prompt',
-				name: 'Descripción de un prompt',
-				kind: 'chat',
-				max_output_tokens: 80,
-				timeout_ms: 30_000,
-				capabilities: { image_input: false, structured_output: false, tools: false },
-				proposal: { model: 'http/modelo-uno', max_cost_micro: 500_000 }
-			}
-		],
+		operations: [operationOf('describe_prompt')],
 		...extra
 	});
 }
@@ -115,7 +117,7 @@ beforeAll(async () => {
 	});
 });
 
-describe('acceso (IM-FR-01)', () => {
+describe('[BE-FR-102/CA1] acceso (IM-FR-09)', () => {
 	it('un visitante anónimo es enviado al login', async () => {
 		const result = await send(baseUrl, PAGE, { host: admin.webHost });
 		expect(result.status).toBe(303);
@@ -145,7 +147,7 @@ describe('acceso (IM-FR-01)', () => {
 	});
 });
 
-describe('comprobación de origen (IM-FR-18)', () => {
+describe('[BE-FR-102/CA1] comprobación de origen (IM-FR-18)', () => {
 	it('un POST con origen ajeno se rechaza y no escribe nada', async () => {
 		const before = appCount();
 		const { body, contentType } = multipart({ texto: fileText('http-origen') });
@@ -165,7 +167,7 @@ describe('comprobación de origen (IM-FR-18)', () => {
 	});
 });
 
-describe('previsualizar y confirmar (IM-FR-05 a IM-FR-16)', () => {
+describe('[BE-FR-102/CA2] previsualizar y confirmar (IM-FR-10 a IM-FR-17)', () => {
 	it('la vista previa muestra lo que se añadiría y no escribe nada; subir fichero o pegar texto da lo mismo', async () => {
 		const before = appCount();
 		const text = fileText('http-vista');
@@ -291,5 +293,125 @@ describe('enlaces', () => {
 		});
 		expect(result.status).toBe(200);
 		expect(result.text).toContain('/admin/apps/importar');
+	});
+});
+
+describe('[BE-FR-103/CA1] exportar (spec 005, IM-FR-21 a IM-FR-24)', () => {
+	it('descarga secretario como fichero JSON reimportable, sin caché', async () => {
+		const result = await send(baseUrl, '/admin/apps/secretario/exportar', {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		expect(result.status).toBe(200);
+		expect(result.headers['content-type']).toContain('application/json');
+		expect(result.headers['content-disposition']).toBe(
+			'attachment; filename="secretario.app.json"'
+		);
+		expect(result.headers['cache-control']).toContain('no-store');
+		const file: unknown = JSON.parse(result.text);
+		expect(file).toMatchObject({ format_version: 1, app: { slug: 'secretario' } });
+		expect(result.text).not.toContain('created_at');
+	});
+
+	it('lo exportado se vuelve a importar con otro slug', async () => {
+		const exported = await send(baseUrl, '/admin/apps/secretario/exportar', {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		const copy = exported.text.replace('"slug": "secretario"', '"slug": "http-copia"');
+		expect(copy).not.toBe(exported.text);
+		const { body, contentType } = multipart({ texto: copy });
+		const preview = await postMultipart(admin, `${PAGE}?/previsualizar`, body, contentType);
+		expect(preview.status).toBe(200);
+		expect(preview.text).toContain('http-copia');
+		expect(preview.text).toContain('Se añadirá');
+	});
+
+	it('una app inexistente responde 404 y una cuenta normal 403', async () => {
+		const missing = await send(baseUrl, '/admin/apps/no-existe/exportar', {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		expect(missing.status).toBe(404);
+		const forbidden = await send(baseUrl, '/admin/apps/secretario/exportar', {
+			host: user.webHost,
+			headers: { cookie: user.cookie }
+		});
+		expect(forbidden.status).toBe(403);
+		const anonymous = await send(baseUrl, '/admin/apps/secretario/exportar', {
+			host: admin.webHost
+		});
+		expect(anonymous.status).toBe(303);
+	});
+});
+
+describe('[BE-FR-101/CA2] guía y esquema (spec 005, IM-FR-07 e IM-FR-08)', () => {
+	it('descarga la guía en Markdown y el JSON Schema, solo el administrador', async () => {
+		const guide = await send(baseUrl, `${PAGE}/guia`, {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		expect(guide.status).toBe(200);
+		expect(guide.headers['content-type']).toContain('text/markdown');
+		expect(guide.text).toContain('Guía del fichero de aplicación');
+
+		const schema = await send(baseUrl, `${PAGE}/esquema`, {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		expect(schema.status).toBe(200);
+		expect(schema.headers['content-disposition']).toContain('app-file.schema.json');
+		expect(JSON.parse(schema.text)).toMatchObject({ type: 'object' });
+
+		for (const path of [`${PAGE}/guia`, `${PAGE}/esquema`]) {
+			const forbidden = await send(baseUrl, path, {
+				host: user.webHost,
+				headers: { cookie: user.cookie }
+			});
+			expect(forbidden.status).toBe(403);
+			const anonymous = await send(baseUrl, path, { host: admin.webHost });
+			expect(anonymous.status).toBe(303);
+		}
+	});
+});
+
+describe('[BE-FR-102/CA5] ajustes de importación (T004b)', () => {
+	it('se editan en Economía y el límite de operaciones se aplica a la siguiente importación', async () => {
+		const page = await send(baseUrl, '/admin/economia', {
+			host: admin.webHost,
+			headers: { cookie: admin.cookie }
+		});
+		expect(page.status).toBe(200);
+		for (const key of [
+			'app_import_max_kb',
+			'app_import_max_operations',
+			'app_import_max_operation_cost_micro',
+			'app_import_max_margin_ppm'
+		]) {
+			expect(page.text).toContain(key);
+		}
+		const save = (value: number, reason: string) =>
+			postAdmin(
+				admin,
+				'/admin/economia?/guardarParametros',
+				new URLSearchParams({
+					clave: 'app_import_max_operations',
+					valor: String(value),
+					motivo: reason,
+					confirmado: 'true'
+				}).toString()
+			);
+		await save(1, 'Probar el límite de operaciones');
+		try {
+			const two = fileText('http-limite', {
+				operations: [operationOf('describe_prompt'), operationOf('otra')]
+			});
+			const { body, contentType } = multipart({ texto: two });
+			const result = await postMultipart(admin, `${PAGE}?/previsualizar`, body, contentType);
+			expect(result.status).toBe(400);
+			expect(appsNamed('http-limite')).toBe(0);
+		} finally {
+			await save(50, 'Restaurar el límite de operaciones');
+		}
 	});
 });

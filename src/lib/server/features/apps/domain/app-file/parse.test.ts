@@ -33,7 +33,7 @@ function parse(value: unknown) {
 	return parseAppFileText(JSON.stringify(value));
 }
 
-describe('parseAppFileText', () => {
+describe('[BE-FR-101/CA1] parseAppFileText', () => {
 	it('acepta un fichero válido', () => {
 		const result = parse(valid());
 		expect(result.ok).toBe(true);

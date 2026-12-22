@@ -103,7 +103,7 @@ function operationsOf(slug: string) {
 		.all();
 }
 
-describe('importApp · app nueva (US1)', () => {
+describe('[BE-FR-102/CA3] importApp · app nueva (US1)', () => {
 	it('crea la app y sus operaciones con los valores del administrador, no con los del fichero', () => {
 		const file = fileOf('mi-app', [operation('a'), operation('b')]);
 		const result = importApp(
@@ -148,7 +148,7 @@ describe('importApp · app nueva (US1)', () => {
 		});
 	});
 
-	it('guarda una única entrada de auditoría con el motivo recortado y sin el contenido del fichero', () => {
+	it('[BE-FR-104/CA1] guarda una única entrada de auditoría con el motivo recortado y sin el contenido del fichero', () => {
 		const file = fileOf('mi-app', [operation('a'), operation('b')]);
 		const result = importApp(ctx.deps, ctx.adminId, input(file, {}, '  Alta de la app  '));
 
@@ -166,7 +166,7 @@ describe('importApp · app nueva (US1)', () => {
 		expect(text).not.toContain('Operación a');
 	});
 
-	it('emite el evento de confirmación sin nombres ni contenido', () => {
+	it('[BE-FR-104/CA2] emite el evento de confirmación sin nombres ni contenido', () => {
 		importApp(ctx.deps, ctx.adminId, input(fileOf('mi-app', [operation('a'), operation('b')])));
 		const [event] = eventsNamed(ctx.logger, 'apps.import.confirmed');
 		expect(event?.fields).toEqual({ appSlug: 'mi-app', created: true, added: 2 });
@@ -179,7 +179,7 @@ describe('importApp · app nueva (US1)', () => {
 	});
 });
 
-describe('importApp · rechazos sin escrituras', () => {
+describe('[BE-FR-102/CA5] importApp · rechazos sin escrituras', () => {
 	it.each([
 		['vacío', ''],
 		['en blanco', '   '],
@@ -243,7 +243,7 @@ describe('importApp · rechazos sin escrituras', () => {
 	});
 });
 
-describe('previewImport', () => {
+describe('[BE-FR-102/CA2] previewImport', () => {
 	it('no escribe nada y emite el evento con recuentos', () => {
 		const before = counts();
 		const plan = previewImport(ctx.deps, input(fileOf('mi-app', [operation('a'), operation('b')])));
@@ -262,7 +262,7 @@ describe('previewImport', () => {
 	});
 });
 
-describe('importApp · añadir a una app existente (US2)', () => {
+describe('[BE-FR-102/CA4] importApp · añadir a una app existente (US2)', () => {
 	function secretarioRows() {
 		return f.db.select().from(appOperations).where(eq(appOperations.appId, SEEDED_APP_ID)).all();
 	}

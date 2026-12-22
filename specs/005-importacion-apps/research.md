@@ -95,3 +95,12 @@ Medida en `Z:\mardomingo-backoffice-005` sobre `main` (`ec3b275`) con las especi
 - **Comprobación de origen (IM-FR-18)**: la hace el _hook_ global (`originCheck` en `hooks.server.ts`) y está probada con una petición de origen ajeno en `tests/http/admin-apps-importar.test.ts`.
 - **Slug `importar`**: el patrón de slug lo admite y colisionaría con la ruta `/admin/apps/importar` (la estática gana). No se ha cambiado la regla de slugs; queda anotado.
 - **Pruebas lentas por contención**: `email-timing` y `per-email-limits` fallaron una vez en el lote ampliado y pasan aisladas y en la repetición (mismo patrón que la línea base).
+
+## Notas de US3, US4 y US5 (2026-12-21)
+
+- **Ajustes `app_import_*` (T004b)**: se editan en `/admin/economia` (parámetros globales, con vista previa, motivo y confirmación), añadiéndolos a su lista; no se crea otra pantalla.
+- **Ejemplo de Secretario (T029)**: generado exportando la app sembrada y añadiendo `describe_prompt` y `describe_snippet`; sin `$schema`, porque la URL del esquema exige sesión de administrador.
+- **Coherencia de ejemplos (T031)**: el test comprueba que los tres ejemplos pasan el lector del importador (`AppFile`) y que la guía nombra todos los campos del esquema; no comprueba que sus modelos existan en el catálogo (dependen del catálogo vivo de cada despliegue; el administrador los valida en la vista previa).
+- **Batería de rechazos y privacidad (T033, T036)**: ya cubiertas por `parse.test.ts`, `web/app-file.int.test.ts` (vista previa y confirmación, incluido el registro sin contenido) y `import-app.int.test.ts`; no se creó un fichero aparte `rechazos.int.test.ts`.
+- **Prueba con un agente (T032, SC-005)**: pendiente, no verificable automáticamente.
+- **Validación completa (T042)**: `pnpm validate` en verde el 2026-12-21 (1846 s; 2379 tests y 488 E2E). La primera pasada falló en `per-email-limits` (test de tiempos, contención, pasa aislado). El E2E de importación corre solo en Chromium, como `admin-contenido` (un único administrador por base); `test:e2e:cross-browser` no se ha ejecutado.

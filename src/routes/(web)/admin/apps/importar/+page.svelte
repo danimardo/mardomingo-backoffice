@@ -106,6 +106,15 @@
 <h1>{m.admin_import_title()}</h1>
 <p>{m.admin_import_intro()}</p>
 <p><a href={resolve('/admin/apps')}>{m.admin_import_back()}</a></p>
+<section aria-labelledby="ayuda">
+	<h2 id="ayuda">{m.admin_import_help_heading()}</h2>
+	<p>{m.admin_import_help_intro({ version: data.formatVersion })}</p>
+	<p>
+		<a href={resolve('/admin/apps/importar/guia')} download>{m.admin_import_guide_link()}</a>
+		·
+		<a href={resolve('/admin/apps/importar/esquema')} download>{m.admin_import_schema_link()}</a>
+	</p>
+</section>
 
 {#if rejection !== null}
 	<Banner level="critical">
