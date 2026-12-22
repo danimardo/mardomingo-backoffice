@@ -5,10 +5,14 @@
 	// «aspecto nativo»: el cursor, la selección y el subrayado son los del navegador.
 	import type { Snippet } from 'svelte';
 
-	type Variant = 'primary' | 'secondary' | 'ghost';
+	type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 	interface Props {
 		variant?: Variant;
+		/** `sm`: más compacto con puntero fino; en pantallas táctiles sigue midiendo 44 px (política de 16.5). */
+		size?: 'md' | 'sm';
+		/** Ocupa todo el ancho disponible. */
+		block?: boolean;
 		/** Si se da, el control es un enlace; el llamador debe pasar la ruta ya resuelta. */
 		href?: string;
 		/** Con `href`, el enlace descarga el fichero y el router de SvelteKit no lo intercepta (WebKit en Linux no emitía la descarga). */
@@ -27,6 +31,8 @@
 
 	let {
 		variant = 'secondary',
+		size = 'md',
+		block = false,
 		href,
 		download = false,
 		type = 'button',
@@ -44,7 +50,8 @@
 {#if href !== undefined}
 	<!-- eslint-disable svelte/no-navigation-without-resolve --  -->
 	<a
-		class="button {variant}"
+		class="button {variant} {size}"
+		class:block
 		class:busy
 		href={disabled ? undefined : href}
 		download={download ? '' : undefined}
@@ -58,7 +65,8 @@
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
 	<button
-		class="button {variant}"
+		class="button {variant} {size}"
+		class:block
 		class:busy
 		{type}
 		{name}
@@ -152,6 +160,29 @@
 
 	.ghost:hover {
 		color: var(--color-accent-hover);
+	}
+
+	/* Peligro: solo para borrados. Contorno y texto de peligro sobre fondo transparente. */
+	.danger {
+		color: var(--color-danger);
+		background: transparent;
+		border: 1px solid var(--color-danger);
+	}
+
+	.danger:hover {
+		background: var(--color-danger-soft);
+	}
+
+	.block {
+		width: 100%;
+	}
+
+	@media (pointer: fine) {
+		.sm {
+			min-height: 36px;
+			padding: var(--space-1) var(--space-3);
+			font-size: var(--font-size-sm);
+		}
 	}
 
 	.button:active:not([disabled]) {

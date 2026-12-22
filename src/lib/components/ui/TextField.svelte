@@ -105,7 +105,7 @@
 	.control {
 		min-height: 44px;
 		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-field);
 		background: var(--surface-field);
 		color: var(--color-text-primary);

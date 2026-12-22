@@ -46,3 +46,32 @@ describe('Button', () => {
 		expect(screen.getByRole('button', { name: 'Claro' }).getAttribute('aria-pressed')).toBe('true');
 	});
 });
+
+describe('Button: variante de peligro, tamaño pequeño y ancho completo (RD-FR-06)', () => {
+	it('aplica las clases de variante, tamaño y ancho sin cambiar el comportamiento', () => {
+		render(Button, {
+			props: {
+				variant: 'danger',
+				size: 'sm',
+				block: true,
+				type: 'submit',
+				children: label('Borrar')
+			}
+		});
+
+		const button = screen.getByRole('button', { name: 'Borrar' });
+		expect(button.classList.contains('danger')).toBe(true);
+		expect(button.classList.contains('sm')).toBe(true);
+		expect(button.classList.contains('block')).toBe(true);
+		expect(button.getAttribute('type')).toBe('submit');
+	});
+
+	it('por defecto es secundario, de tamaño normal y sin ancho completo', () => {
+		render(Button, { props: { children: label('Hola') } });
+
+		const button = screen.getByRole('button', { name: 'Hola' });
+		expect(button.classList.contains('secondary')).toBe(true);
+		expect(button.classList.contains('md')).toBe(true);
+		expect(button.classList.contains('block')).toBe(false);
+	});
+});

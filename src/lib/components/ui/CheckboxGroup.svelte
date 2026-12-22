@@ -94,10 +94,64 @@
 	}
 
 	.option input {
-		/* 24 px: mínimo de objetivo táctil (WCAG 2.2 AA). */
+		/* Casilla con el color de marca (RD-FR-05): `appearance: none` y la marca se dibuja con un pseudoelemento, sin icono.
+		   24 px: mínimo de objetivo táctil (WCAG 2.2 AA). */
+		appearance: none;
+		-webkit-appearance: none;
+		display: grid;
+		place-content: center;
+		flex: none;
 		width: 1.5rem;
 		height: 1.5rem;
 		margin: 0;
+		border: 1.5px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		background: var(--surface-raised);
+	}
+
+	.option input::after {
+		content: '';
+		width: 0.375rem;
+		height: 0.6875rem;
+		border: solid var(--color-on-primary);
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg) translate(-1px, -1px);
+		opacity: 0;
+	}
+
+	.option input:checked {
+		background: var(--interactive-primary);
+		border-color: var(--interactive-primary);
+	}
+
+	.option input:checked::after {
+		opacity: 1;
+	}
+
+	.option input:focus-visible {
+		outline: 3px solid var(--color-focus-ring);
+		outline-offset: 2px;
+	}
+
+	.option input[aria-invalid='true'] {
+		border-color: var(--border-field-error);
+	}
+
+	.option input:disabled {
+		opacity: 0.5;
+	}
+
+	/* Colores forzados: el navegador quita fondos, así que la marca y el borde usan los colores del sistema. */
+	@media (forced-colors: active) {
+		.option input:checked {
+			forced-color-adjust: none;
+			background: Highlight;
+			border-color: Highlight;
+		}
+
+		.option input:checked::after {
+			border-color: HighlightText;
+		}
 	}
 
 	.message {

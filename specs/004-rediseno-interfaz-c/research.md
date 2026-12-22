@@ -115,3 +115,8 @@ No quedaban `NEEDS CLARIFICATION` en el Technical Context. Esta fase recoge las 
 | E2E Chromium `accounts`, `no-js`, `a11y` | 144 pasan                                                                                                               | 172 s  |
 
 Conclusión: la base está verde. Los dos fallos son de contención y no se atribuyen al rediseño; si reaparecen, se ejecutan aislados antes de tocar nada.
+
+## Notas de la tanda 1 (T005–T008, 2026-12-22)
+
+- E2E Chromium de `accounts`, `no-js` y `a11y` tras el cambio: 145 pasan y 1 falla (`/registro` en oscuro) en la primera pasada; en la repetición de `a11y` falla otra distinta (`/panel/sesiones` en oscuro); aisladas y en dos pasadas completas posteriores pasan todas. Se trata como intermitencia bajo carga (no reproducida), no se ha investigado la causa; si reaparece, mirar primero el guard de consola de `e2e/fixtures/index.ts`.
+- `Button` gana `size` (`sm` solo reduce a 36 px con puntero fino) y `block`, y la variante `danger`; `Notice` pasa a punto de color + cuerpo (el mapa de `level` está en `contracts/ui-contract.md`).
