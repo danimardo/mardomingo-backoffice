@@ -130,7 +130,11 @@ export const AppStatusSchema = z
 				id: z.string(),
 				level: z.enum(['info', 'warning', 'critical']),
 				message: z.string(),
-				link: z.url().nullable()
+				link: z.url().nullable(),
+				endsAt: z.iso
+					.datetime()
+					.nullable()
+					.meta({ description: 'Fin del anuncio; null: sin fecha de fin' })
 			})
 		)
 	})

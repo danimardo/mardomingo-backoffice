@@ -13,7 +13,7 @@ permissions:
 
 env:
   NODE_VERSION: 24.21.0
-  PNPM_VERSION: 12.8.1
+  PNPM_VERSION: 12.10.0
   PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.64.0-noble
 
 jobs:

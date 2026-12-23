@@ -20,9 +20,11 @@ import {
 	type FunnelMode,
 	type StatsGrouping
 } from '$lib/server/features/stats';
-import { toCivilDate } from '$lib/shared/time';
-import { madridPeriodBounds } from '$lib/shared/dates';
+import { toCivilDate, toEpochMs } from '$lib/shared/time';
+import { addDays, civilDateOf, madridPeriodBounds } from '$lib/shared/dates';
 import type { PageServerLoad } from './$types';
+
+const DEFAULT_PERIOD_DAYS = 30;
 
 const GROUPINGS = Object.freeze([
 	'dia',
@@ -57,8 +59,13 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 	if (access.kind !== 'allow') error(403);
 	setHeaders({ 'cache-control': 'private, no-store' });
 
-	const desde = url.searchParams.get('desde') ?? '';
-	const hasta = url.searchParams.get('hasta') ?? '';
+	let desde = url.searchParams.get('desde') ?? '';
+	let hasta = url.searchParams.get('hasta') ?? '';
+	// Sin periodo, los últimos 30 días de Madrid, hoy incluido. Un periodo a medias o mal escrito conserva el aviso.
+	if (desde === '' && hasta === '') {
+		hasta = civilDateOf(toEpochMs(Date.now()));
+		desde = addDays(toCivilDate(hasta), -(DEFAULT_PERIOD_DAYS - 1));
+	}
 	const app = url.searchParams.get('app') ?? '';
 	const operacion = url.searchParams.get('operacion') ?? '';
 	const agrupacion = groupingOf(url.searchParams.get('agrupacion'));

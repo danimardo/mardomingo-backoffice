@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Estados: sin sesión (enlaces de entrada y registro) o con sesión (menú cerrado o abierto, con «Administración» solo para
-	// administradores). Teclado: Enter o Espacio abren el `<summary>` y los enlaces son nativos; sin JavaScript no hay Escape
-	// (T361). Temas: tokens en claro y oscuro. Efectos reducidos: fondo sólido, sin cristal ni transiciones.
+	// administradores). Teclado: Enter o Espacio abren el `<summary>` y los enlaces son nativos; con JavaScript se cierra al
+	// elegir, al pulsar fuera y con Escape (sin él no hay Escape, T361). Temas: tokens en claro y oscuro. Efectos reducidos: fondo sólido, sin cristal ni transiciones.
 	// Menú de cuenta de la cabecera (T044; 16.5). Sin sesión, «Entrar» y «Crear cuenta»; con sesión, un menú con el panel, la
 	// administración (solo a quien pasa su guarda) y «Salir». Es un `<details>`: abre y cierra sin JavaScript y el teclado
 	// lo maneja el navegador. «Salir» lleva a la página de cierre de sesión (W15), que lo hace por formulario. Los enlaces en
@@ -15,17 +15,37 @@
 	}
 
 	let { signedIn, isAdmin }: Props = $props();
+
+	// El menú vive en la cabecera, que no se recarga al navegar en el cliente: se cierra al elegir, al pulsar fuera y con
+	// Escape. Sin JavaScript sigue siendo el `<details>` nativo.
+	let menu: HTMLDetailsElement | undefined = $state();
+
+	function close(): void {
+		if (menu) menu.open = false;
+	}
+
+	function closeOnOutsideClick(event: MouseEvent): void {
+		if (event.target instanceof Node && !menu?.contains(event.target)) close();
+	}
+
+	function closeOnEscape(event: KeyboardEvent): void {
+		if (event.key !== 'Escape' || !menu?.open) return;
+		close();
+		menu.querySelector('summary')?.focus();
+	}
 </script>
 
+<svelte:window onclick={closeOnOutsideClick} onkeydown={closeOnEscape} />
+
 {#if signedIn}
-	<details class="menu">
+	<details class="menu" bind:this={menu}>
 		<summary>{m.account_menu_label()}</summary>
 		<ul>
-			<li><a href={resolve('/panel')}>{m.account_my_account()}</a></li>
+			<li><a href={resolve('/panel')} onclick={close}>{m.account_my_account()}</a></li>
 			{#if isAdmin}
-				<li><a href={resolve('/admin')}>{m.account_admin()}</a></li>
+				<li><a href={resolve('/admin')} onclick={close}>{m.account_admin()}</a></li>
 			{/if}
-			<li><a href={resolve('/logout')}>{m.account_sign_out()}</a></li>
+			<li><a href={resolve('/logout')} onclick={close}>{m.account_sign_out()}</a></li>
 		</ul>
 	</details>
 {:else}

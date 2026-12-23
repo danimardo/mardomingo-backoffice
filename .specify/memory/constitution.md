@@ -602,7 +602,7 @@ constitución.
 | Node.js | **24.21.0** (LTS «Krypton») | `engines.node: ">=24.21.0 <25"`. Node 26 no se usa hasta que sea LTS y se enmiende esta tabla. |
 | Imagen Docker | `node:24.21.0-trixie-slim` | Debian 13; incluye ffmpeg del repositorio de Debian. |
 | ffmpeg / ffprobe | **7.1.x** (paquete de Debian 13 «trixie») | Medición de la duración del audio (BE-FR-44). |
-| pnpm | **12.8.1** | Campo `packageManager` en `package.json`. `pnpm-lock.yaml` versionado; el CI usa `--frozen-lockfile`. |
+| pnpm | **12.10.0** | Campo `packageManager` en `package.json`. `pnpm-lock.yaml` versionado; el CI usa `--frozen-lockfile`. |
 | TypeScript | **6.0.3** | `strict: true`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`. TypeScript 7 queda excluido porque SvelteKit 2, svelte-check y typescript-eslint no lo admiten todavía. |
 | Litestream | **0.5.17** | Replicación continua a Backblaze B2 (región UE). |
 
@@ -618,7 +618,7 @@ constitución.
 | CLI de andamiaje | `sv` | **1.1.1** |
 | BD (driver) | `better-sqlite3` / `@types/better-sqlite3` | **13.0.3** / **9.6.0** |
 | ORM | `drizzle-orm` / `drizzle-kit` | **0.45.4** / **0.31.11** (no se usan las versiones 1.0 beta ni rc) |
-| Autenticación | `better-auth` | **1.7.7** (plugins `bearer` y `admin`; adaptador Drizzle). El captcha (Turnstile) y los límites de autenticación son propios de la funcionalidad `accounts` (D-02), porque por la API de servidor no actúan ni el plugin `captcha` ni el `rateLimit` |
+| Autenticación | `better-auth` | **1.7.16** (plugins `bearer` y `admin`; adaptador Drizzle). El captcha (Turnstile) y los límites de autenticación son propios de la funcionalidad `accounts` (D-02), porque por la API de servidor no actúan ni el plugin `captcha` ni el `rateLimit` |
 | Validación | `zod` | **4.6.5** |
 | OpenAPI | `zod-openapi` | **6.0.2** |
 | i18n | `@inlang/paraglide-js` | **2.27.0** (solo `es`) |
