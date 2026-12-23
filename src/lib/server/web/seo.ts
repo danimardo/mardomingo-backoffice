@@ -13,6 +13,7 @@ export const PRIVATE_PREFIXES: readonly string[] = Object.freeze([
 	'/recuperar',
 	'/verificar',
 	'/email',
+	'/invitacion',
 	'/cuenta-borrada',
 	'/client-errors'
 ]);

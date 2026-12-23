@@ -450,6 +450,7 @@ async function loadSession(event: RequestEvent, headers: Headers): Promise<void>
 }
 
 const REGISTER_PATH = '/registro';
+const INVITATION_PATH = '/invitacion';
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
 /** Añade el origen de Turnstile a `script-src` y `frame-src` de una política CSP; el resto de la política no cambia. */
@@ -485,7 +486,12 @@ const turnstileCsp: Handle = async ({ event, resolve }) => {
 function setSecurityHeaders(response: Response, pathname: string): void {
 	response.headers.set('strict-transport-security', 'max-age=31536000');
 	response.headers.set('x-content-type-options', 'nosniff');
-	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	// El enlace de invitación va en la URL (spec 009): como `Referer` solo sale el origen. No se usa `no-referrer`, que haría
+	// que el navegador enviara `Origin: null` al enviar el formulario y la comprobación de origen lo rechazaría.
+	response.headers.set(
+		'referrer-policy',
+		pathname === INVITATION_PATH ? 'strict-origin' : 'strict-origin-when-cross-origin'
+	);
 	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
 	const robots = robotsTagOf(pathname);
 	if (robots !== null) response.headers.set('x-robots-tag', robots);

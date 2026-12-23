@@ -33,7 +33,16 @@
 	<title>{m.admin_users_title()}</title>
 </svelte:head>
 
-<PageHeader title={m.admin_users_title()} description={m.admin_users_intro()} />
+<PageHeader title={m.admin_users_title()} description={m.admin_users_intro()}>
+	{#snippet actions()}
+		<Button href={resolve('/admin/usuarios/invitaciones')} variant="ghost"
+			>{m.admin_invitations_title()}</Button
+		>
+		<Button href={resolve('/admin/usuarios/invitar')} variant="primary"
+			>{m.admin_invitations_new_title()}</Button
+		>
+	{/snippet}
+</PageHeader>
 
 <FilterBar
 	id="busqueda-form"
