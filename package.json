@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@12.8.1",
+	"packageManager": "pnpm@12.10.0",
 	"engines": {
 		"node": ">=24.21.0 <25"
 	},
@@ -49,7 +49,7 @@
 	},
 	"dependencies": {
 		"@lucide/svelte": "1.69.0",
-		"better-auth": "1.7.7",
+		"better-auth": "1.7.16",
 		"better-sqlite3": "13.0.3",
 		"croner": "10.0.1",
 		"drizzle-orm": "0.45.4",
