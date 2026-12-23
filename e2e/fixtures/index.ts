@@ -1,7 +1,9 @@
 // Fixture base de las pruebas E2E (T-PLAY-001). Cada prueba importa `test` y `expect` de aquí.
 // El fixture automático `guard` falla la prueba ante cualquier `pageerror`, `console.error`, petición fallida,
-// respuesta 5xx o petición a un origen distinto del de la aplicación (Historias.md 15.17).
+// respuesta 5xx o petición a un origen distinto del de la aplicación (Historias.md 15.17). La única excepción común es el
+// falso `ERR_ABORTED` de Chromium sobre un cuerpo ya entregado (`delivered-aborts.ts`).
 import { test as base, expect } from '@playwright/test';
+import { watchDeliveredAborts } from './delivered-aborts';
 
 // Marca de «no recargado» que usan las pruebas de navegación sin recarga.
 declare global {
@@ -55,8 +57,10 @@ export const test = base.extend<GuardOptions & { guard: undefined }>({
 				if (url.origin !== origin) report(`externo: ${request.url()}`);
 			});
 
+			const aborts = browserName === 'chromium' ? await watchDeliveredAborts(page) : null;
 			await use(undefined);
-			expect(problems, problems.join('\n')).toEqual([]);
+			const found = aborts === null ? problems : await aborts.discount(problems);
+			expect(found, found.join('\n')).toEqual([]);
 		},
 		{ auto: true }
 	]
