@@ -6,7 +6,7 @@ Migración `0024`: solo `CREATE TABLE` y `CREATE INDEX`. No cambia ni recrea nin
 
 | Columna           | Tipo / regla                                       |
 | ----------------- | -------------------------------------------------- |
-| `id`              | texto, PK (`inv_…`)                                |
+| `id`              | texto, PK (`ivt_…`; `inv_` ya es de las facturas)  |
 | `email`           | texto en minúsculas; nulo tras aceptar o purgar    |
 | `message`         | texto ≤ 500; nulo si no hay, tras aceptar o purgar |
 | `locale`          | texto, `'es'` por defecto (spec 007 lo ampliará)   |

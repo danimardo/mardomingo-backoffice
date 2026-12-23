@@ -40,7 +40,7 @@ export function invitationFormValues(form: FormData): InvitationFormValues {
 	return {
 		correo: textOf(form, 'correo'),
 		creditos: textOf(form, 'creditos'),
-		caducidad: textOf(form, 'caducidad') === 'nunca' ? 'nunca' : 'dias',
+		caducidad: textOf(form, 'caducidad') === 'sin' ? 'sin' : 'dias',
 		dias: textOf(form, 'dias'),
 		mensaje: textOf(form, 'mensaje'),
 		sinTope: textOf(form, 'sinTope') === 'true' ? 'true' : '',

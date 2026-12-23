@@ -142,3 +142,57 @@ describe('aceptar', () => {
 		expect((await get(`/invitacion?token=${token}`)).text).not.toContain('name="password"');
 	});
 });
+
+describe('seguir y anular', () => {
+	it('la lista y la ficha son solo de administración, y anular exige motivo', async () => {
+		expect((await get('/admin/usuarios/invitaciones', regular.cookie)).status).toBe(403);
+		const other = `otra.${String(Date.now())}@ejemplo.es`;
+		const preview = await postAdmin(
+			admin,
+			'/admin/usuarios/invitar?/revisar',
+			fields().replace(encodeURIComponent(INVITED), encodeURIComponent(other))
+		);
+		const key = /name="clave" value="([A-Za-z0-9-]+)"/.exec(preview.text)?.[1] ?? '';
+		const sent = await postAdmin(
+			admin,
+			'/admin/usuarios/invitar?/enviar',
+			`${fields().replace(encodeURIComponent(INVITED), encodeURIComponent(other))}&confirmado=true&clave=${key}`
+		);
+		const detail = String(sent.headers.location).split('?')[0] ?? '';
+
+		const list = await get('/admin/usuarios/invitaciones?orden=correo&dir=asc', admin.cookie);
+		expect(list.status).toBe(200);
+		expect(list.text).toContain(other);
+		expect((await postAdmin(regular, `${detail}?/anular`, 'motivo=x')).status).toBe(403);
+		expect((await postAdmin(admin, `${detail}?/anular`, 'motivo=')).status).toBe(400);
+		expect((await postAdmin(admin, `${detail}?/reenviar`, '')).status).toBe(429);
+		const revoked = await postAdmin(admin, `${detail}?/anular`, 'motivo=error');
+		expect(revoked.status).toBe(303);
+		expect(String(revoked.headers.location)).toContain('auditoria=');
+	});
+});
+
+describe('respuestas públicas neutras (IN-FR-027)', () => {
+	it('todo enlace que no sirve enseña el mismo aviso, sin datos ni formulario', async () => {
+		for (const bad of [token, 'a'.repeat(43), '']) {
+			const page = await get(`/invitacion?token=${bad}`);
+
+			expect(page.status).toBe(200);
+			expect(page.text).toContain('Este enlace no sirve');
+			expect(page.text).not.toContain(INVITED);
+			expect(page.text).not.toContain('name="password"');
+		}
+	});
+
+	it('un envío con contraseñas distintas no las devuelve', async () => {
+		const result = await send(baseUrl, `/invitacion?/aceptar&token=${'a'.repeat(43)}`, {
+			method: 'POST',
+			host: admin.webHost,
+			headers: { ...FORM_HEADERS, origin: admin.webOrigin },
+			body: 'password=secreta-uno-123&passwordConfirm=secreta-dos-123'
+		});
+
+		expect(result.status).toBe(400);
+		expect(result.text).not.toContain('secreta-uno-123');
+	});
+});

@@ -65,7 +65,7 @@ async function signIn(password: string): Promise<boolean> {
 	}
 }
 
-describe('aceptar', () => {
+describe('aceptar [BE-FR-109/CA1] [BE-FR-109/CA2] [BE-FR-109/CA3] [BE-FR-110/CA3] [BE-FR-110/CA4]', () => {
 	it('crea la cuenta verificada con aceptaciones y saldo, gasta el enlace y vacía la invitación', async () => {
 		const token = await invite({ message: 'Hola' });
 		expect(fixture.accounts.invitations.byToken(token, null)).toEqual({

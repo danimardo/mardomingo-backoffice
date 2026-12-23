@@ -17,7 +17,7 @@ function parse(overrides: Record<string, string> = {}) {
 	return parseInvitationForm(invitationFormValues(form));
 }
 
-describe('parseInvitationForm', () => {
+describe('parseInvitationForm [BE-FR-108/CA1]', () => {
 	it('normaliza el correo y deja el mensaje vacío como ausente', () => {
 		expect(parse()).toEqual({
 			ok: true,
@@ -33,7 +33,7 @@ describe('parseInvitationForm', () => {
 	});
 
 	it('admite importe 0, sin caducidad y sin tope diario', () => {
-		expect(parse({ creditos: '0', caducidad: 'nunca', dias: '', sinTope: 'true' })).toMatchObject({
+		expect(parse({ creditos: '0', caducidad: 'sin', dias: '', sinTope: 'true' })).toMatchObject({
 			ok: true,
 			data: { credits: 0, expiryDays: null, noDailyCap: true }
 		});

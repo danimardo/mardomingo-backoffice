@@ -39,7 +39,7 @@ export const actions: Actions = {
 		if (!parsed.ok) return fail(400, { values, errors: parsed.errors });
 		const composition = getComposition();
 		const check = composition.accounts.invitations.check(parsed.data.email);
-		if (check.status !== 'free') return fail(409, { values, errors: {}, conflict: check });
+		if (check.status !== 'free') return fail(400, { values, errors: {}, conflict: check });
 		const creditsPerEur = Number(getSetting(composition.apps, 'credits_per_eur_purchase'));
 		return {
 			values,
@@ -72,7 +72,7 @@ export const actions: Actions = {
 				...parsed.data
 			});
 			if (outcome.status === 'account_exists' || outcome.status === 'pending_exists')
-				return fail(409, { values, errors: {}, conflict: outcome });
+				return fail(400, { values, errors: {}, conflict: outcome });
 			const notice =
 				outcome.status === 'repeated' ? '' : outcome.sent ? '?aviso=sent' : '?aviso=send_failed';
 			target = `${resolve('/admin/usuarios/invitaciones')}/${encodeURIComponent(outcome.id)}${notice}`;

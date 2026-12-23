@@ -47,7 +47,7 @@ function reserve(amountMicro: number) {
 	});
 }
 
-describe('grantGift', () => {
+describe('grantGift [BE-FR-110/CA1] [BE-FR-110/CA2]', () => {
 	it('abona una sola vez por invitación', () => {
 		expect(gift()).toBe('granted');
 		expect(gift()).toBe('already_granted');

@@ -42,7 +42,7 @@ const revoke = (id: string) =>
 const erase = (id: string) =>
 	service().erase({ adminId: ADMIN_ID, id, reason: 'lo pide la persona' });
 
-describe('reenviar', () => {
+describe('reenviar [BE-FR-108/CA3]', () => {
 	it('genera un enlace nuevo de 7 días e invalida el anterior, como mucho una vez por minuto', async () => {
 		const id = await invite();
 		const first = invitationTokenFor(fixture);
@@ -110,7 +110,7 @@ describe('anular y borrar datos', () => {
 	});
 });
 
-describe('retención (IN-FR-026, SC-005)', () => {
+describe('retención (IN-FR-026, SC-005) [BE-FR-111/CA2] [BE-FR-112/CA1]', () => {
 	it('a los 30 días de caducar o anular borra correo, mensaje y enlace; antes, no', async () => {
 		const revoked = await invite({ email: 'a@ejemplo.es', message: 'm' });
 		await invite({ email: 'b@ejemplo.es', message: 'm' });
@@ -172,7 +172,7 @@ describe('lista y detalle', () => {
 	});
 });
 
-describe('borrado y exportación de la cuenta (IN-FR-028)', () => {
+describe('borrado y exportación de la cuenta (IN-FR-028) [BE-FR-111/CA3]', () => {
 	it('la exportación lleva fechas, importe y caducidad, y el borrado anula el motivo', async () => {
 		await invite();
 		await accept(invitationTokenFor(fixture));

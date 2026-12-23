@@ -34,7 +34,9 @@ const adminRoutes = [
 	'/admin/facturacion',
 	'/admin/legal',
 	'/admin/protecciones',
-	'/admin/usuarios'
+	'/admin/usuarios',
+	'/admin/usuarios/invitaciones',
+	'/admin/usuarios/invitar'
 ];
 
 test('la lista de rutas cubre todas las páginas de src/routes', () => {

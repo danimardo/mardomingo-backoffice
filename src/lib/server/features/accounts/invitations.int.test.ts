@@ -40,7 +40,7 @@ function insertAccount(email: string, extra: { emailVerified?: boolean; banned?:
 	return `usr_${email}`;
 }
 
-describe('crear una invitación', () => {
+describe('crear una invitación [BE-FR-108/CA2] [BE-FR-111/CA1]', () => {
 	it('envía un correo con el enlace, queda pendiente y no crea cuenta ni saldo', async () => {
 		const result = await create({ email: 'Ana@Ejemplo.es ', message: 'Hola' });
 

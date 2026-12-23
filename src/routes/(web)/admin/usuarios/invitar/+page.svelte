@@ -140,7 +140,7 @@
 					value={values.caducidad ?? 'dias'}
 					options={[
 						{ value: 'dias', label: m.admin_invitations_expiry_in_days() },
-						{ value: 'nunca', label: m.admin_invitations_no_expiry() }
+						{ value: 'sin', label: m.admin_invitations_no_expiry() }
 					]}
 				/>
 			</div>

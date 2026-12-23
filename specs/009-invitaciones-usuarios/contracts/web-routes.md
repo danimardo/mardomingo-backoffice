@@ -14,9 +14,15 @@ Sin cambios en `/api/v1` ni en el OpenAPI. Todo funciona sin JavaScript (form ac
 
 ## Pública
 
-| Ruta                    | Entrada                                                                                                          | Resultado                                                                                                                                                                                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/invitacion` (GET)     | `token`                                                                                                          | Válido: correo (no editable), saldo, caducidad y formulario. No válido (usado, caducado, anulado, sustituido, inventado o con cuenta verificada): el mismo aviso con el correo de soporte, sin datos. Con sesión abierta: pide cerrarla. |
-| `/invitacion` `aceptar` | `token`, `password`, `passwordConfirm`, `acceptTerms`, `acceptPrivacy`, `acceptAup`, `ageDeclaration`, versiones | Éxito: 303 a `/panel` con sesión (o a `/login` si la sesión no se abre). 400 sin devolver contraseñas; versión legal cambiada: 409 con las vigentes; 429 por IP.                                                                         |
+| Ruta                    | Entrada                                                                                                          | Resultado                                                                                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/invitacion` (GET)     | `token`                                                                                                          | Válido: correo (no editable), saldo, caducidad y formulario. No válido (usado, caducado, anulado, sustituido, inventado o de una cuenta bloqueada): el mismo aviso con el correo de soporte, sin datos. Con sesión abierta: pide cerrarla. |
+| `/invitacion` `aceptar` | `token`, `password`, `passwordConfirm`, `acceptTerms`, `acceptPrivacy`, `acceptAup`, `ageDeclaration`, versiones | Éxito: 303 a `/panel` con sesión (o a `/login` si la sesión no se abre). 400 sin devolver contraseñas; versión legal cambiada: 409 con las vigentes; 429 por IP.                                                                           |
 
-Cabeceras de `/invitacion`: `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`.
+Cabeceras de `/invitacion`: `Cache-Control: private, no-store`, `Referrer-Policy: strict-origin`, `X-Robots-Tag: noindex`.
+
+`strict-origin` y no `no-referrer`: con `no-referrer` el navegador envía `Origin: null` en el formulario sin JavaScript y la
+comprobación de origen lo rechazaría; con `strict-origin` tampoco sale el enlace como `Referer`, solo el origen.
+
+Con una cuenta verificada el enlace vale (IN-FR-030). Acciones de la ruta: `aceptar` y `salir` (cierra la sesión abierta y vuelve
+al enlace).

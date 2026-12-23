@@ -14,7 +14,7 @@ Decisiones tomadas sin consultar al propietario (está ausente): en cada duda, l
 - **Motivo**: IN-FR-014 (no recuperable). Mismo patrón que el código del ADR 0013; no es un token de sesión ni un hash de contraseña.
 - **Alternativas**: tabla `verification` de Better Auth (no da un solo estado por invitación); JWT (no se puede anular sin estado).
 - **Límite conocido**: la consulta va en la URL, como `/verificar` y `/recuperar/nueva`; la aplicación no la registra (registra la ruta),
-  pero el registro de accesos del proxy sí podría. Se sirve con `Referrer-Policy: no-referrer` y `Cache-Control: no-store`.
+  pero el registro de accesos del proxy sí podría. Se sirve con `Referrer-Policy: strict-origin` (no `no-referrer`, que deja `Origin: null` en el envío del formulario) y `Cache-Control: no-store`.
 
 ## R-03 · Alta atómica sin `signUpEmail`
 
