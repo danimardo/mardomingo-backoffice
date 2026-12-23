@@ -13,7 +13,7 @@ description: 'Lista de tareas de la 008: cargo conocido y límite de cargo por p
 ## Phase 2: Foundational
 
 - [x] T002 Reproducir y corregir `debt_cap` sin causa (`ai/service.ts`, `ai/debt-cap.int.test.ts`, `.specify/bugs/`), en commit propio.
-- [ ] T003 Migración aditiva `limit_absorbed_micro` en `ai/schema.ts` y `drizzle/0023_*.sql`, con prueba en `db/migrations.int.test.ts` y sección en `docs/operaciones/migraciones.md`.
+- [x] T003 Migración aditiva `limit_absorbed_micro` en `ai/schema.ts` y `drizzle/0023_*.sql`, con prueba en `db/migrations.int.test.ts` y sección en `docs/operaciones/migraciones.md`.
 
 ## Phase 3: US1 · Cargo conocido (P1) (LC-FR-01 a 04, 16)
 
