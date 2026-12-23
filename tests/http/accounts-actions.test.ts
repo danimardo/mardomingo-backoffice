@@ -110,6 +110,22 @@ describe('registro (W08) con captcha, aceptaciones y email', () => {
 		expect(emailVerifiedOf(REGISTER_EMAIL.toLowerCase())).toBe(0);
 	});
 
+	it('dos envíos a la vez con el mismo correo (doble clic) responden los dos con éxito y queda una cuenta', async () => {
+		const email = 'doble.envio.acciones@ejemplo.es';
+		const body = REGISTER_BODY.replace(
+			encodeURIComponent(REGISTER_EMAIL),
+			encodeURIComponent(email)
+		);
+
+		const results = await Promise.all([
+			post('/registro?/registrar', body),
+			post('/registro?/registrar', body)
+		]);
+
+		expect(results.map((result) => result.status)).toEqual([200, 200]);
+		expect(emailVerifiedOf(email)).toBe(0);
+	});
+
 	it('sin una de las cuatro aceptaciones no crea la cuenta', async () => {
 		const email = 'sin.aceptacion.acciones@ejemplo.es';
 		const body = REGISTER_BODY.replace(

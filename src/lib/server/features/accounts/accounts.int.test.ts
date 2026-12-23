@@ -17,7 +17,7 @@ import {
 	type AccountsFixture
 } from '../../../../../tests/builders/accounts';
 import { createAccounts } from './index';
-import { user } from './schema';
+import { account, user } from './schema';
 import { termsAcceptances } from '../legal/schema';
 
 let fixture: AccountsFixture;
@@ -94,6 +94,26 @@ describe('registro (W08)', () => {
 			expect(item?.version).toBe(VERSIONS[document]);
 			expect(typeof item?.acceptedAt).toBe('number');
 		}
+	});
+
+	it('[BE-FR-01/CA5] dos altas a la vez con el mismo email responden igual y crean una sola cuenta, sin efectos repetidos', async () => {
+		const results = await Promise.all([
+			fixture.accounts.register(registration()),
+			fixture.accounts.register(registration())
+		]);
+
+		expect(results).toEqual([{ sentTo: EMAIL }, { sentTo: EMAIL }]);
+		expect(db().select().from(user).all()).toHaveLength(1);
+		expect(db().select().from(account).all()).toHaveLength(1);
+		expect(db().select().from(termsAcceptances).all()).toHaveLength(4);
+		expect(fixture.mail.sent).toHaveLength(1);
+		expect(eventsNamed(fixture.logger, 'accounts.signup.completed')).toHaveLength(1);
+		expect(eventsNamed(fixture.logger, 'accounts.signup.rejected')).toHaveLength(1);
+		// El intento que no crea nada suelta su hueco: con el límite de tres altas por IP caben otras dos.
+		for (const email of ['dos@ejemplo.es', 'tres@ejemplo.es']) {
+			await fixture.accounts.register(registration({ email }));
+		}
+		expect(db().select().from(user).all()).toHaveLength(3);
 	});
 
 	it('[BE-FR-01/CA3] sin captcha válido no se crea nada', async () => {
