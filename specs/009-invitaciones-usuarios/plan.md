@@ -32,7 +32,7 @@ nuevas y ningún cambio en `/api/v1`. Decisiones en [research.md](./research.md)
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | I. Dinero                | **Cumple.** Enteros en µc; regalo en la misma `BEGIN IMMEDIATE` que el alta; `gift_buckets.invitation_id` único; ledger solo de inserción.              |
 | II. Privacidad           | **Cumple.** Correo y mensaje se anulan al aceptar o a los 30 días; auditoría y logs sin ellos; información en el propio correo. Textos legales: borrador. |
-| III. Seguridad           | **Cumple, con ADR 0015.** Contraseña con el hasher de Better Auth; token de un solo uso guardado como resumen; anti-enumeración; límite por IP.          |
+| III. Seguridad           | **Cumple según ADR 0015** (lectura de «tokens propios», por confirmar). Contraseña con el hasher de Better Auth; token de un solo uso guardado como resumen; anti-enumeración; límite por IP.          |
 | IV. Monolito modular     | **Cumple** (Architecture Check).                                                                                                                        |
 | V. Test-first            | **Cumple.** Dominio e integración (dinero, concurrencia, antiabuso) antes de implementar.                                                               |
 | VI. Contrato             | **No aplica a la API.** Formularios con Zod; contrato de rutas en `contracts/`.                                                                         |
