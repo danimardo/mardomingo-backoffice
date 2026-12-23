@@ -16,6 +16,7 @@ import {
 	boolCheck,
 	enumCheck,
 	epochMs,
+	micro,
 	nonNegativeCheck,
 	nowMs as now
 } from '$lib/server/db/columns';
@@ -252,5 +253,70 @@ export const oauthAuthorizations = sqliteTable(
 		index('oauth_authorizations_expires_idx').on(table.expiresAt),
 		index('oauth_authorizations_app_created_idx').on(table.appId, table.createdAt),
 		index('oauth_authorizations_user_idx').on(table.userId)
+	]
+);
+
+export const INVITATION_STATUSES = Object.freeze([
+	'pending',
+	'expired',
+	'revoked',
+	'accepted'
+] as const);
+export const INVITATION_SEND_STATUSES = Object.freeze(['sending', 'sent', 'failed'] as const);
+
+// Invitaciones con saldo de regalo (spec 009; ADR 0015; data-model.md). Del enlace solo se guarda su resumen (`sha256`). El
+// correo, el mensaje y el resumen se anulan al aceptar o a los 30 días de anular o caducar (IN-FR-026).
+export const invitations = sqliteTable(
+	'invitations',
+	{
+		id: text('id').primaryKey(),
+		email: text('email'),
+		message: text('message'),
+		locale: text('locale').notNull().default('es'),
+		tokenHash: text('token_hash').unique(),
+		amountMicro: micro('amount_micro').notNull(),
+		expiryDays: integer('expiry_days'),
+		noDailyCap: bool('no_daily_cap').notNull().default(false),
+		reason: text('reason'),
+		revokeReason: text('revoke_reason'),
+		adminId: text('admin_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'restrict' }),
+		status: text('status', { enum: INVITATION_STATUSES }).notNull(),
+		sendStatus: text('send_status', { enum: INVITATION_SEND_STATUSES }).notNull(),
+		sendCount: integer('send_count').notNull().default(1),
+		formKey: text('form_key').notNull().unique(),
+		createdAt: epochMs('created_at').notNull(),
+		lastSentAt: epochMs('last_sent_at').notNull(),
+		linkExpiresAt: epochMs('link_expires_at').notNull(),
+		resolvedAt: epochMs('resolved_at'),
+		userId: text('user_id').references(() => user.id, { onDelete: 'restrict' })
+	},
+	(table) => [
+		check('invitations_status_enum', enumCheck(table.status.name, INVITATION_STATUSES)),
+		check(
+			'invitations_send_status_enum',
+			enumCheck(table.sendStatus.name, INVITATION_SEND_STATUSES)
+		),
+		check('invitations_amount_non_negative', nonNegativeCheck(table.amountMicro.name)),
+		check(
+			'invitations_expiry_days_range',
+			sql`${sql.identifier('expiry_days')} IS NULL OR ${sql.identifier('expiry_days')} BETWEEN 1 AND 365`
+		),
+		check('invitations_send_count_positive', sql`${sql.identifier('send_count')} >= 1`),
+		check('invitations_no_daily_cap_bool', boolCheck(table.noDailyCap.name)),
+		check(
+			'invitations_user_only_accepted',
+			sql`${sql.identifier('user_id')} IS NULL OR ${sql.identifier('status')} = 'accepted'`
+		),
+		// Una sola pendiente por dirección (IN-FR-005).
+		uniqueIndex('invitations_pending_email_unique')
+			.on(table.email)
+			.where(
+				sql`${sql.identifier('status')} = 'pending' AND ${sql.identifier('email')} IS NOT NULL`
+			),
+		index('invitations_created_idx').on(table.createdAt),
+		index('invitations_status_link_idx').on(table.status, table.linkExpiresAt),
+		index('invitations_user_idx').on(table.userId)
 	]
 );
