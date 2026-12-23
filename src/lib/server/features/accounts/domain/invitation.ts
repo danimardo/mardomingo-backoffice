@@ -36,11 +36,13 @@ export function isLinkUsable(
 	return row.status === 'pending' && row.linkExpiresAt > now;
 }
 
-/** ¿La cuenta con ese correo impide invitarlo? Solo una verificada y no borrada (IN-FR-004). */
+/** ¿La cuenta con ese correo impide invitarlo? Una verificada o bloqueada y no borrada (IN-FR-004). */
 export function blocksInvitation(
-	account: { readonly emailVerified: boolean; readonly deleted: boolean } | undefined
+	account:
+		| { readonly emailVerified: boolean; readonly banned: boolean; readonly deleted: boolean }
+		| undefined
 ): boolean {
-	return account !== undefined && account.emailVerified && !account.deleted;
+	return account !== undefined && !account.deleted && (account.emailVerified || account.banned);
 }
 
 export function creditsFitInvitation(credits: number): boolean {

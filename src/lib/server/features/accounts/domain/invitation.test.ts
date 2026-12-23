@@ -67,10 +67,12 @@ describe('isLinkUsable', () => {
 });
 
 describe('blocksInvitation (IN-FR-004)', () => {
-	it('una cuenta verificada, bloqueada o no, impide invitar; una sin verificar o inexistente, no', () => {
-		expect(blocksInvitation({ emailVerified: true, deleted: false })).toBe(true);
-		expect(blocksInvitation({ emailVerified: false, deleted: false })).toBe(false);
-		expect(blocksInvitation({ emailVerified: true, deleted: true })).toBe(false);
+	it('una cuenta verificada o bloqueada impide invitar; una sin verificar, borrada o inexistente, no', () => {
+		const account = { emailVerified: false, banned: false, deleted: false };
+		expect(blocksInvitation({ ...account, emailVerified: true })).toBe(true);
+		expect(blocksInvitation({ ...account, banned: true })).toBe(true);
+		expect(blocksInvitation(account)).toBe(false);
+		expect(blocksInvitation({ emailVerified: true, banned: true, deleted: true })).toBe(false);
 		expect(blocksInvitation(undefined)).toBe(false);
 	});
 });
