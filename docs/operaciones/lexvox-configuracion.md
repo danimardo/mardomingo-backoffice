@@ -231,6 +231,20 @@ Límites: los modelos son la propuesta de la sección 4, sin precio en `model_ca
 usar el simulador de OpenRouter con `perf:seed`); la voz usa los modelos `gpt-4o-mini-tts` y `gemini-3.8-flash-tts`; no sustituye al alta
 real en el panel, que debe hacer el propietario con sus modelos y precios aprobados.
 
+### 8.1 Probar el cargo conocido y el límite por petición (spec 008)
+
+Contra esa instancia local con simuladores:
+
+| Qué forzar                           | Cómo                                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `supportsMaxChargeMicro`             | `GET /api/v1/app/status` con `X-App-Id: lexvox`.                                                                |
+| `413 CHARGE_LIMIT_EXCEEDED`          | Enviar `maxChargeMicro: 1` (en transcripción, campo del formulario). `details.estimatedMicro` dice cuánto pide. |
+| `409 DUPLICATE_REQUEST` con el cargo | Repetir una petición entregada con la misma `Idempotency-Key`.                                                  |
+| `originalChargedMicro`               | Cerrar la conexión después de que responda el simulador y repetir con la misma clave.                           |
+
+Contra un servidor **anterior**: chat, imagen y voz responden `400` (`field: "body"`) si reciben `maxChargeMicro`; la
+transcripción lo ignora. Por eso la app consulta el indicador antes de enviarlo.
+
 ## 9. Antes de la apertura del 2026-12-29
 
 Lista de lo que depende del propietario o de quien administre el servidor, por orden. Nada de esto se ha hecho en producción.

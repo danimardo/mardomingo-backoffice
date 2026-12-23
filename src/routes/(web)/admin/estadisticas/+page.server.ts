@@ -114,6 +114,7 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 			unconvertedOperations: stats.totals.unconvertedOperations,
 			absorbedDebtMicro: stats.totals.absorbedDebtMicro,
 			absorbedReplayMicro: stats.totals.absorbedReplayMicro,
+			absorbedLimitMicro: stats.totals.absorbedLimitMicro,
 			forfeitedMicro: stats.totals.forfeitedMicro,
 			activeUsers: stats.totals.activeUsers,
 			signupsByApp: [...stats.totals.signupsByApp.entries()],

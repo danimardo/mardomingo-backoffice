@@ -33,18 +33,26 @@ function errorOf(text: string): { code: unknown; details: Record<string, unknown
 	return { code: error.code, details: isRecord(error.details) ? error.details : {} };
 }
 
-/** Cuerpo multipart con `operation` y `file`, como lo envía el cliente de E08. */
+/** Cuerpo multipart con `operation`, `file` y, si se indica, `maxChargeMicro`, como lo envía el cliente de E08. */
 function multipart(
 	operation: string,
 	file: Uint8Array | null,
 	fileName = 'nota.wav',
-	mime = 'audio/wav'
+	mime = 'audio/wav',
+	maxChargeMicro?: string
 ): Uint8Array {
 	const parts: Buffer[] = [
 		Buffer.from(
 			`--${BOUNDARY}\r\nContent-Disposition: form-data; name="operation"\r\n\r\n${operation}\r\n`
 		)
 	];
+	if (maxChargeMicro !== undefined) {
+		parts.push(
+			Buffer.from(
+				`--${BOUNDARY}\r\nContent-Disposition: form-data; name="maxChargeMicro"\r\n\r\n${maxChargeMicro}\r\n`
+			)
+		);
+	}
 	if (file !== null) {
 		parts.push(
 			Buffer.from(
@@ -158,6 +166,34 @@ describe('POST /api/v1/ai/transcribe', () => {
 		const result = await transcribe('transcription', tooBig);
 
 		expect(result.status).toBe(413);
+	});
+});
+
+describe('POST /api/v1/ai/transcribe con máximo de cargo (BE-FR-106)', () => {
+	const withLimit = (maxChargeMicro: string) =>
+		send(baseUrl, '/api/v1/ai/transcribe', {
+			method: 'POST',
+			host: apiHost,
+			headers: multipartHeaders,
+			body: multipart('transcription', silentWav(2), 'nota.wav', 'audio/wav', maxChargeMicro)
+		});
+
+	it('rechaza por debajo de la estimación y no lo descarta en silencio', async () => {
+		const result = await withLimit('1');
+
+		expect(result.status).toBe(413);
+		expect(errorOf(result.text)).toMatchObject({
+			code: 'CHARGE_LIMIT_EXCEEDED',
+			details: { maxChargeMicro: 1 }
+		});
+	});
+
+	it('un valor que no es un entero positivo responde 400 en maxChargeMicro', async () => {
+		for (const invalid of ['', '0', '-1', '1.5', '1e9', 'mucho']) {
+			const result = await withLimit(invalid);
+			expect(result.status).toBe(400);
+			expect(errorOf(result.text).details).toEqual({ field: 'maxChargeMicro' });
+		}
 	});
 });
 

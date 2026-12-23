@@ -30,6 +30,7 @@ export const AI_ERROR_CODES: readonly ErrorCode[] = Object.freeze([
 	'PAYLOAD_TOO_LARGE',
 	'AUDIO_TOO_LONG',
 	'OPERATION_TOO_EXPENSIVE',
+	'CHARGE_LIMIT_EXCEEDED',
 	'VOICE_UNAVAILABLE',
 	'UPGRADE_REQUIRED',
 	'RATE_LIMITED',
@@ -110,7 +111,7 @@ export const ERROR_EXAMPLES: readonly ErrorExample[] = Object.freeze([
 	{
 		code: 'DUPLICATE_REQUEST',
 		when: 'La misma Idempotency-Key ya se entregó',
-		details: { operationId: 'op_01HZX8K2' }
+		details: { operationId: 'op_01HZX8K2', chargedMicro: 776_480 }
 	},
 	{
 		code: 'PAYLOAD_TOO_LARGE',
@@ -136,6 +137,11 @@ export const ERROR_EXAMPLES: readonly ErrorExample[] = Object.freeze([
 	{
 		code: 'OPERATION_TOO_EXPENSIVE',
 		when: 'El coste máximo estimado supera el tope de la operación'
+	},
+	{
+		code: 'CHARGE_LIMIT_EXCEEDED',
+		when: 'La estimación por lo alto supera `maxChargeMicro`; no se llama al proveedor ni se cobra',
+		details: { estimatedMicro: 50_000_000, maxChargeMicro: 40_000_000 }
 	},
 	{
 		code: 'VOICE_UNAVAILABLE',

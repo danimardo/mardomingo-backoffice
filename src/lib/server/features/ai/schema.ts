@@ -62,6 +62,8 @@ export const aiOperations = sqliteTable(
 		chargedMicro: micro('charged_micro').notNull().default(toMicro(0)),
 		absorbedMicro: micro('absorbed_micro').notNull().default(toMicro(0)),
 		absorbedReason: text('absorbed_reason', { enum: ABSORBED_REASONS }),
+		/** Lo que supera `maxChargeMicro` de la petición (spec 008): lo asume el propietario, sin movimiento de saldo. */
+		limitAbsorbedMicro: micro('limit_absorbed_micro').notNull().default(toMicro(0)),
 		truncated: bool('truncated').notNull().default(false),
 		flagged: bool('flagged').notNull().default(false),
 		durationMs: integer('duration_ms'),
@@ -99,6 +101,10 @@ export const aiOperations = sqliteTable(
 		),
 		check('ai_operations_charged_non_negative', sql`${sql.identifier('charged_micro')} >= 0`),
 		check('ai_operations_absorbed_non_negative', sql`${sql.identifier('absorbed_micro')} >= 0`),
+		check(
+			'ai_operations_limit_absorbed_non_negative',
+			sql`${sql.identifier('limit_absorbed_micro')} >= 0`
+		),
 		check(
 			'ai_operations_hold_positive',
 			sql`${sql.identifier('hold_micro')} IS NULL OR ${sql.identifier('hold_micro')} > 0`

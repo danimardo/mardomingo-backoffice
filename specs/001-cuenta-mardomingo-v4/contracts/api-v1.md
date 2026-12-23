@@ -108,13 +108,13 @@ Idempotency-Key, If-Match`, `Access-Control-Allow-Methods: GET, POST, PUT` y `Ac
 
 Para un mismo **usuario** y `Idempotency-Key`, durante `idempotency_window_minutes` (10 por defecto):
 
-| Estado de la operación anterior                           | Respuesta                                          | ¿Llama al proveedor? | ¿Cobra?                                  |
-| --------------------------------------------------------- | -------------------------------------------------- | -------------------- | ---------------------------------------- |
-| En curso                                                  | `409 REQUEST_IN_PROGRESS`                          | No                   | No                                       |
-| Terminada y **entregada**                                 | `409 DUPLICATE_REQUEST`, `details.operationId`     | No                   | No                                       |
-| Terminada pero **no entregada** (`undelivered`)           | Se ejecuta de nuevo, `200` con nuevo `operationId` | Sí                   | **No** (coste registrado como absorbido) |
-| Fallida o cancelada antes de que respondiera el proveedor | Se ejecuta de nuevo con normalidad                 | Sí                   | Según BE-FR-21                           |
-| Sin cabecera o fuera de ventana                           | Petición independiente                             | Sí                   | Sí                                       |
+| Estado de la operación anterior                           | Respuesta                                                                     | ¿Llama al proveedor? | ¿Cobra?                                  |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------- | ---------------------------------------- |
+| En curso                                                  | `409 REQUEST_IN_PROGRESS`                                                     | No                   | No                                       |
+| Terminada y **entregada**                                 | `409 DUPLICATE_REQUEST`, `details.operationId` y `details.chargedMicro` (§12) | No                   | No                                       |
+| Terminada pero **no entregada** (`undelivered`)           | Se ejecuta de nuevo, `200` con nuevo `operationId`                            | Sí                   | **No** (coste registrado como absorbido) |
+| Fallida o cancelada antes de que respondiera el proveedor | Se ejecuta de nuevo con normalidad                                            | Sí                   | Según BE-FR-21                           |
+| Sin cabecera o fuera de ventana                           | Petición independiente                                                        | Sí                   | Sí                                       |
 
 - La clave se compara por usuario (índice único parcial sobre (`user_id`, `idempotency_key`) solo para el
   estado `in_progress` de `ai_operations`, D-12, que permite repetir tras `undelivered` o fallo), no por app
@@ -677,3 +677,41 @@ redirigir un formulario a otro origen, de ahí la página intermedia (ADR 0013).
 `browser_login_enabled` (booleano, `false` por defecto) y `browser_login_redirect_path` (texto que empieza por `/`, sin consulta,
 ≤ 100 caracteres, `/callback` por defecto). Con el flujo desactivado, `GET /autorizar` muestra la página de error y
 `POST /auth/token` responde `INVALID_GRANT`.
+
+## 12. Enmienda de la spec `008-limite-cargo-api` (cargo conocido y límite de cargo por petición)
+
+**Fecha**: 2026-12-23. **Aditivo**: una app que no envíe nada nuevo recibe el mismo cargo, los mismos errores y la misma
+respuesta, salvo los campos informativos. Requisitos: BE-FR-105 a 107. Importes en microcréditos.
+
+### 12.1 Cargo conocido y reintentos (amplía §1.6)
+
+- `409 DUPLICATE_REQUEST` añade `details.chargedMicro`: lo que se cobró por esa clave.
+- La repetición gratuita de una operación cobrada y no entregada responde `200` con `chargedMicro: 0` y
+  `originalChargedMicro`. Ninguna otra respuesta lleva `originalChargedMicro`.
+- Ambos importes son siempre los del **cargo original** (saldo más deuda, ya recortado al máximo si lo había), también cuando
+  la última operación con la clave fue una repetición con cobro 0.
+- **Gratis hasta entregar**: mientras no haya una entrega y dure la ventana (contada desde el último intento), cualquier
+  reintento con la misma clave es gratuito, aunque una repetición anterior falle, se cancele o se rechace.
+
+### 12.2 Máximo de cargo por petición
+
+- `/ai/chat`, `/ai/image` y `/ai/speech` (campo JSON) y `/ai/transcribe` (campo del formulario) admiten `maxChargeMicro`
+  opcional: entero mayor o igual que 1. Otro valor: `400 VALIDATION_ERROR`, `details.field = "maxChargeMicro"`. Ausente: sin
+  límite.
+- Si la estimación por lo alto (la que se reserva) lo supera: `413 CHARGE_LIMIT_EXCEEDED`, con `details.estimatedMicro` y
+  `details.maxChargeMicro`; sin llamar al proveedor, sin reserva y sin cargo. La misma clave puede repetirse con un máximo mayor.
+- Si cabe, `chargedMicro` nunca lo supera, tampoco contando la deuda. La diferencia la asume el propietario.
+- Orden: después de `OPERATION_TOO_EXPENSIVE` y antes de saldo y reserva (§1.8, entre 13 y 14). El máximo no sustituye al
+  saldo: con saldo insuficiente la respuesta sigue siendo `402`.
+- No se evalúa en `409` ni en una repetición gratuita. No acorta la respuesta (para eso, `maxOutputTokens`).
+- La estimación usa el proveedor o modelo más caro; en operaciones sin estimación ajustada es el coste máximo de la operación.
+
+| HTTP | `code`                  | Cuándo                                                  | `details`                          | Endpoints |
+| ---- | ----------------------- | ------------------------------------------------------- | ---------------------------------- | --------- |
+| 413  | `CHARGE_LIMIT_EXCEEDED` | La estimación supera el `maxChargeMicro` de la petición | `estimatedMicro`, `maxChargeMicro` | `/ai/*`   |
+
+### 12.3 E01 · `GET /app/status` y servidores anteriores
+
+`supportsMaxChargeMicro: true` en la raíz (`schemaVersion` sigue en 1). **La app consulta este indicador antes de enviar el
+campo**: un servidor anterior responde `400 VALIDATION_ERROR` (`details.field = "body"`) en chat, imagen y voz, y en la
+transcripción **ignora el campo y cobra sin límite**.

@@ -65,6 +65,7 @@ function asOperation(cost: OperationCostFact): OperationStatsFact {
 		chargedMicro: 0,
 		absorbedMicro: 0,
 		absorbedReason: null,
+		limitAbsorbedMicro: 0,
 		usedFallback: false,
 		truncated: false,
 		fxRateId: cost.fxRateId
