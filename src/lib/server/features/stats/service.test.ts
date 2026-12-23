@@ -31,6 +31,8 @@ function deps(overrides: Partial<StatsDeps> = {}): StatsDeps {
 		paymentFacts: () => [],
 		operationFacts: () => [],
 		forfeits: () => [],
+		gifts: () => [],
+		invitationSignups: () => 0,
 		signups: () => [],
 		firstLogins: () => [],
 		activeUsers: () => 0,
@@ -242,5 +244,21 @@ describe('embudo por semanas (W45, T320)', () => {
 				}
 			}
 		]);
+	});
+});
+
+describe('invitaciones (spec 009)', () => {
+	it('suma el saldo regalado y las altas por invitación sin tocar ingresos ni margen', () => {
+		const stats = statsForPeriod(
+			deps({ gifts: () => [{ micro: 400_000 }, { micro: 600_000 }], invitationSignups: () => 2 }),
+			PERIOD
+		);
+
+		expect(stats.totals).toMatchObject({
+			giftedMicro: 1_000_000,
+			invitationSignups: 2,
+			revenueEurCents: null,
+			marginEurCents: null
+		});
 	});
 });

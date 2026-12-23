@@ -44,6 +44,8 @@ function deps(
 		paymentFacts: (p) => f.payments.paymentFactsBetween(p),
 		operationFacts: (p) => costs(p).map(asOperation),
 		forfeits: () => [],
+		gifts: () => [],
+		invitationSignups: () => 0,
 		signups: () => [],
 		firstLogins: () => [],
 		activeUsers: () => 0,

@@ -29,6 +29,9 @@ export interface StatsDeps {
 	readonly paymentFacts: (period: StatsPeriod) => readonly PaymentFactRow[];
 	readonly operationFacts: (period: StatsPeriod) => readonly OperationStatsFact[];
 	readonly forfeits: (period: StatsPeriod) => readonly ForfeitFact[];
+	/** Saldo de regalo de las invitaciones aceptadas (spec 009). */
+	readonly gifts: (period: StatsPeriod) => readonly { readonly micro: number }[];
+	readonly invitationSignups: (period: StatsPeriod) => number;
 	readonly signups: (period: StatsPeriod) => readonly SignupFact[];
 	readonly firstLogins: (period: StatsPeriod) => readonly FirstLoginFact[];
 	readonly activeUsers: (period: StatsPeriod) => number;
@@ -89,6 +92,8 @@ export interface PeriodStats {
 		readonly absorbedReplayMicro: number;
 		readonly absorbedLimitMicro: number;
 		readonly forfeitedMicro: number;
+		readonly giftedMicro: number;
+		readonly invitationSignups: number;
 		readonly activeUsers: number;
 		readonly signupsByApp: ReadonlyMap<string, number>;
 		readonly firstLoginsByApp: ReadonlyMap<string, number>;
@@ -267,6 +272,8 @@ export function statsForPeriod(
 			absorbedReplayMicro: absorbedByReason.get('undelivered_replay') ?? 0,
 			absorbedLimitMicro: operations.reduce((sum, row) => sum + row.limitAbsorbedMicro, 0),
 			forfeitedMicro: deps.forfeits(period).reduce((sum, row) => sum + row.micro, 0),
+			giftedMicro: deps.gifts(period).reduce((sum, row) => sum + row.micro, 0),
+			invitationSignups: deps.invitationSignups(period),
 			activeUsers: deps.activeUsers(period),
 			signupsByApp,
 			firstLoginsByApp,

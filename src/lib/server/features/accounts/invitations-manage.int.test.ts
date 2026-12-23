@@ -10,6 +10,8 @@ import {
 	type InvitationsFixture
 } from '../../../../../tests/builders/invitations';
 import { adminAudit } from '../audit/schema';
+import { giftsBetween } from '../credits';
+import { invitationSignupsBetween } from './stats-facts';
 import { invitations, user } from './schema';
 
 const DAY = 86_400_000;
@@ -186,5 +188,28 @@ describe('borrado y exportación de la cuenta (IN-FR-028)', () => {
 		]);
 		fixture.accounts.eraseInvitationsOf(userId);
 		expect(row()).toMatchObject({ reason: null, revokeReason: null });
+	});
+});
+
+describe('estadísticas (IN-FR-023)', () => {
+	it('da el saldo regalado y las altas creadas por invitación, no las cuentas que ya existían', async () => {
+		await invite({ email: 'nueva@ejemplo.es', credits: 3 });
+		fixture.clock.advance(1000);
+		await accept(invitationTokenFor(fixture, 'nueva@ejemplo.es'));
+		await invite({ email: 'antigua@ejemplo.es', credits: 2 });
+		db()
+			.insert(user)
+			.values({ id: 'usr_antigua', name: '', email: 'antigua@ejemplo.es', emailVerified: true })
+			.run();
+		fixture.clock.advance(1000);
+		await accept(invitationTokenFor(fixture, 'antigua@ejemplo.es'));
+		const period = { fromMs: 0, toMs: fixture.clock.now() };
+
+		expect(
+			giftsBetween(db(), period)
+				.map((row) => row.micro)
+				.sort()
+		).toEqual([2_000_000, 3_000_000]);
+		expect(invitationSignupsBetween(db(), period)).toBe(1);
 	});
 });

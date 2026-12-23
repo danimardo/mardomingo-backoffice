@@ -495,6 +495,7 @@ export {
 export {
 	activeUsersBetween,
 	firstLoginsBetween,
+	invitationSignupsBetween,
 	signupsBetween,
 	type FirstLoginFact,
 	type SignupFact

@@ -1237,5 +1237,7 @@
 	"accounts_invite_invalid_title": "Este enlace no sirve",
 	"accounts_invite_invalid_body": "Puede haber caducado, haberse usado ya o haber sido sustituido por otro más reciente. Si necesitas uno nuevo, escribe a {email}.",
 	"accounts_invite_session_open": "Has iniciado sesión con otra cuenta. Ciérrala para aceptar la invitación.",
-	"accounts_invite_logout": "Cerrar sesión"
+	"accounts_invite_logout": "Cerrar sesión",
+	"admin_stats_gifted": "Saldo regalado",
+	"admin_stats_invitation_signups": "Altas por invitación"
 }
