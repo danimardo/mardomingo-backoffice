@@ -20,12 +20,15 @@
 	);
 </script>
 
-<div class="field">
-	<label class="label" for={id}>{label}</label>
-	{#if hint !== ''}
-		<p id="{id}-hint" class="hint">{hint}</p>
-	{/if}
-	<div class="row">
+<div class="field" data-field>
+	<!-- La ayuda va con la etiqueta (la regla se lee antes de escribir): comparten pista en `field-rows`. -->
+	<div class="head" data-part="label">
+		<label class="label" for={id}>{label}</label>
+		{#if hint !== ''}
+			<p id="{id}-hint" class="hint">{hint}</p>
+		{/if}
+	</div>
+	<div class="row" data-part="control">
 		<input
 			{id}
 			{name}
@@ -40,7 +43,7 @@
 		</button>
 	</div>
 	{#if error !== ''}
-		<p id="{id}-error" class="error">{error}</p>
+		<p id="{id}-error" class="error" data-part="error">{error}</p>
 	{/if}
 </div>
 
@@ -52,6 +55,10 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-2);
 		font-family: var(--font-ui);
+	}
+	.head {
+		display: grid;
+		gap: var(--space-2);
 	}
 	.label {
 		font-size: var(--font-size-sm);

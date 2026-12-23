@@ -36,13 +36,14 @@
 	);
 </script>
 
-<div class="field" class:disabled>
-	<label class="label" for={id}>
+<div class="field" class:disabled data-field>
+	<label class="label" data-part="label" for={id}>
 		{label}
 		{#if required}<span aria-hidden="true">*</span>{/if}
 	</label>
 	<input
 		class="control"
+		data-part="control"
 		class:invalid={error !== ''}
 		{id}
 		{name}
@@ -54,10 +55,10 @@
 		aria-describedby={describedBy}
 	/>
 	{#if hint !== ''}
-		<p id="{id}-hint" class="message">{hint}</p>
+		<p id="{id}-hint" class="message" data-part="hint">{hint}</p>
 	{/if}
 	{#if error !== ''}
-		<p id="{id}-error" class="message error">
+		<p id="{id}-error" class="message error" data-part="error">
 			<Icon name="alert-triangle" size={16} />
 			<span>{error}</span>
 		</p>
