@@ -4,7 +4,12 @@
 import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
 import { immediateTransaction } from '$lib/server/db/tx';
-import { emailOfUser, type Accounts, type ProfileExport } from '$lib/server/features/accounts';
+import {
+	emailOfUser,
+	type Accounts,
+	type InvitationExport,
+	type ProfileExport
+} from '$lib/server/features/accounts';
 import {
 	anonymizeOperationsBefore,
 	exportOperations,
@@ -71,6 +76,8 @@ export interface UserDataExport {
 	readonly payments: readonly PaymentExport[];
 	readonly invoices: readonly InvoiceView[];
 	readonly legalAcceptances: readonly AcceptanceExport[];
+	/** Invitaciones con las que se creó o premió la cuenta (IN-FR-028). Campo añadido: `schemaVersion` sigue en 1. */
+	readonly invitations: readonly InvitationExport[];
 }
 
 /** Todo lo que la plataforma guarda de la cuenta, por dueña. El contenido nunca se registra: solo la duración. */
@@ -103,7 +110,8 @@ export function exportUserData(deps: PrivacyDeps, userId: string): UserDataExpor
 		})),
 		payments: deps.payments.exportPayments(userId),
 		invoices: deps.invoicing.invoicesFor(deps.payments.paymentIdsOf(userId)),
-		legalAcceptances: exportAcceptances(deps.legal, userId)
+		legalAcceptances: exportAcceptances(deps.legal, userId),
+		invitations: deps.accounts.exportInvitations(userId)
 	};
 	deps.logger.emit('privacy.export.generated', {
 		durationMs: Math.round(performance.now() - started)
@@ -150,6 +158,7 @@ export async function deleteAccount(
 			deps.credits.releaseOpenHolds(input.userId);
 			forfeitedMicro = deps.credits.forfeitAll(input.userId, input.reason).forfeitedMicro;
 			deps.accounts.revokeAllSessions(input.userId);
+			deps.accounts.eraseInvitationsOf(input.userId);
 			deps.invoicing.deleteBillingProfile(input.userId);
 			deleteAllForUser(deps.sync, input.userId);
 			if (!deps.accounts.anonymizeUser(input.userId)) throw new AlreadyDeleted();
@@ -184,6 +193,7 @@ export function applyRetention(deps: PrivacyDeps): RetentionReport {
 	const other =
 		deps.accounts.purgeAuthAttempts(cutoffs.attemptsBefore) +
 		deps.accounts.purgeExpiredVerifications(cutoffs.verificationsExpiredBefore) +
+		deps.accounts.purgeInvitations() +
 		deps.credits.purgeReleasedHolds(cutoffs.holdsReleasedBefore) +
 		purgeAlertKeysBefore(deps, cutoffs.alertsBefore);
 	deps.logger.emit('privacy.retention.applied', { reason: 'sessions', count: sessions });

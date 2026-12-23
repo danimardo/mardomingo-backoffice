@@ -48,6 +48,7 @@ describe('exportación de datos (BE-FR-08)', () => {
 		const data = f.privacy.exportUserData(f.userId);
 
 		expect(data.schemaVersion).toBe(1);
+		expect(data.invitations).toEqual([]);
 		expect(data.profile).toMatchObject({
 			id: f.userId,
 			email: `${f.userId}@ejemplo.es`,

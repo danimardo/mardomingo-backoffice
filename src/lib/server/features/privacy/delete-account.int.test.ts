@@ -13,9 +13,11 @@ import {
 	welcomeHashOf,
 	type PrivacyFixture
 } from '../../../../../tests/builders/privacy';
+import { toMicro } from '$lib/shared/money';
 import { toEpochMs } from '$lib/shared/time';
 import {
 	account,
+	invitations,
 	loginAttempts,
 	session,
 	user,
@@ -405,6 +407,36 @@ describe('borrado de cuenta (BE-FR-07)', () => {
 		expect(outcome.status).toBe('deleted');
 		expect(events('privacy.account.deleted').map((event) => event.fields)).toEqual([
 			{ reason: 'inactivity' }
+		]);
+	});
+});
+
+describe('invitación de la cuenta borrada (spec 009, IN-FR-028)', () => {
+	it('anula sus motivos y conserva el importe', async () => {
+		db()
+			.insert(invitations)
+			.values({
+				id: 'ivt_borrada',
+				amountMicro: toMicro(5_000_000),
+				noDailyCap: false,
+				reason: 'alta de prueba',
+				adminId: debtor,
+				status: 'accepted',
+				sendStatus: 'sent',
+				sendCount: 1,
+				formKey: 'formulario-borrado',
+				createdAt: toEpochMs(1),
+				lastSentAt: toEpochMs(1),
+				linkExpiresAt: toEpochMs(2),
+				resolvedAt: toEpochMs(2),
+				userId: saver
+			})
+			.run();
+
+		await deleteAccount(f.deps, { userId: saver, reason: 'user', password: PRIVACY_PASSWORD });
+
+		expect(db().select().from(invitations).all()).toEqual([
+			expect.objectContaining({ reason: null, amountMicro: 5_000_000, userId: saver })
 		]);
 	});
 });
