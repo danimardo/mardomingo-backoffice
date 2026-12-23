@@ -56,6 +56,9 @@ El saldo de los usuarios es dinero real. Ningún atajo justifica ponerlo en ries
 
 - La autenticación se hace **solo con Better Auth**, con sesiones opacas en BD. PROHIBIDO
   implementar hashing de contraseñas, sesiones o tokens propios, y PROHIBIDOS los JWT de sesión.
+  «Tokens propios» se refiere a los de **autenticación y de sesión**: un enlace o código de un solo uso
+  de un caso de uso concreto (el código del ADR 0013, la invitación del ADR 0015) es admisible si se
+  registra en un ADR, es aleatorio, caduca, se guarda solo como resumen y no sirve como sesión.
 - **Toda entrada externa** (cuerpo, query, cabeceras, formularios, webhooks, respuestas de
   proveedores y JSON de la BD) se valida con un esquema **Zod** antes de usarse.
 - Los secretos solo se leen de variables de entorno, según la sección «Configuración y variables
@@ -1133,4 +1136,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 3.3.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-19
+**Version**: 3.3.1 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-23

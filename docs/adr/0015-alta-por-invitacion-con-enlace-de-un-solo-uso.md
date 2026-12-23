@@ -27,6 +27,5 @@ asíncrona y crea la cuenta sin verificar.
 - `accounts` escribe en las tablas de Better Auth con su formato de credencial; al actualizar Better Auth, el test de integración que inicia
   sesión con una cuenta invitada debe pasar.
 - No hay hashing de contraseñas ni sesiones propios.
-- El principio III prohíbe «tokens propios». Aquí se entiende, como en el ADR 0013, referido a los tokens de autenticación y de sesión: el
-  de invitación solo permite crear una cuenta una vez. Si el propietario lo lee en sentido estricto, hay que enmendar la constitución antes
-  de implementar.
+- El principio III prohíbe «tokens propios», referido a los de autenticación y de sesión (constitución 3.3.1, aclaración del
+  2026-12-23): el de invitación solo permite crear una cuenta, o fijar su contraseña, una vez y no es una sesión.

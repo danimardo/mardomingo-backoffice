@@ -4,28 +4,28 @@ Migración `0024`: solo `CREATE TABLE` y `CREATE INDEX`. No cambia ni recrea nin
 
 ## `invitations` (dueña `accounts`)
 
-| Columna            | Tipo / regla                                                                  |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `id`               | texto, PK (`inv_…`)                                                           |
-| `email`            | texto en minúsculas; nulo tras aceptar o purgar                               |
-| `message`          | texto ≤ 500; nulo si no hay, tras aceptar o purgar                            |
-| `locale`           | texto, `'es'` por defecto (spec 007 lo ampliará)                              |
-| `token_hash`       | texto único; nulo tras aceptar, anular o purgar                               |
-| `amount_micro`     | entero ≥ 0                                                                    |
-| `expiry_days`      | entero 1–365; nulo = sin caducidad                                            |
-| `no_daily_cap`     | booleano, falso por defecto                                                   |
-| `reason`           | texto 1–500; nulo solo tras borrar la cuenta                                  |
-| `revoke_reason`    | texto 1–500, nulo                                                             |
-| `admin_id`         | FK `user` (restrict)                                                          |
-| `status`           | `pending`, `expired`, `revoked`, `accepted`                                   |
-| `send_status`      | `sending`, `sent`, `failed`                                                   |
-| `send_count`       | entero ≥ 1                                                                    |
-| `form_key`         | texto único (doble envío)                                                     |
-| `created_at`       | ms                                                                            |
-| `last_sent_at`     | ms                                                                            |
-| `link_expires_at`  | ms                                                                            |
-| `resolved_at`      | ms, nulo mientras está pendiente                                              |
-| `user_id`          | FK `user` (restrict), solo en `accepted`                                      |
+| Columna           | Tipo / regla                                       |
+| ----------------- | -------------------------------------------------- |
+| `id`              | texto, PK (`inv_…`)                                |
+| `email`           | texto en minúsculas; nulo tras aceptar o purgar    |
+| `message`         | texto ≤ 500; nulo si no hay, tras aceptar o purgar |
+| `locale`          | texto, `'es'` por defecto (spec 007 lo ampliará)   |
+| `token_hash`      | texto único; nulo tras aceptar, anular o purgar    |
+| `amount_micro`    | entero ≥ 0                                         |
+| `expiry_days`     | entero 1–365; nulo = sin caducidad                 |
+| `no_daily_cap`    | booleano, falso por defecto                        |
+| `reason`          | texto 1–500; nulo solo tras borrar la cuenta       |
+| `revoke_reason`   | texto 1–500, nulo                                  |
+| `admin_id`        | FK `user` (restrict)                               |
+| `status`          | `pending`, `expired`, `revoked`, `accepted`        |
+| `send_status`     | `sending`, `sent`, `failed`                        |
+| `send_count`      | entero ≥ 1                                         |
+| `form_key`        | texto único (doble envío)                          |
+| `created_at`      | ms                                                 |
+| `last_sent_at`    | ms                                                 |
+| `link_expires_at` | ms                                                 |
+| `resolved_at`     | ms, nulo mientras está pendiente                   |
+| `user_id`         | FK `user` (restrict), solo en `accepted`           |
 
 Índices: único parcial `(email) WHERE status = 'pending' AND email IS NOT NULL`; `(created_at)`; `(status, link_expires_at)`; `(user_id)`.
 
