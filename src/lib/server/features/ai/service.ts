@@ -804,7 +804,7 @@ export async function billAndClose(
 		let lowBalance: 'notified' | 'rearmed' | null = null;
 		let charged = 0;
 		let absorbed = 0;
-		let absorbedReason: 'undelivered_replay' | null = null;
+		let absorbedReason: 'undelivered_replay' | 'debt_cap' | null = null;
 		if (input.replay) {
 			absorbed = chargeMicro;
 			absorbedReason = 'undelivered_replay';
@@ -817,6 +817,8 @@ export async function billAndClose(
 			lowBalance = charge.lowBalance;
 			charged = charge.chargedMicro;
 			absorbed = charge.absorbedMicro;
+			// Lo que no cabe en el saldo ni en `max_debt` se registra con su causa (BE-FR-17); la tabla la exige.
+			if (absorbed > 0) absorbedReason = 'debt_cap';
 		}
 		const patch: OperationPatch = {
 			status,
