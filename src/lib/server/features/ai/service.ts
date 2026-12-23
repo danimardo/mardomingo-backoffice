@@ -75,7 +75,7 @@ import {
 	countFlaggedSince,
 	insertOperation,
 	interruptInProgress,
-	lastOperationByKey,
+	operationsByKey,
 	pricesOf,
 	replaceModelCache,
 	updateOperation,
@@ -350,14 +350,15 @@ export function rowOf(
 
 /**
  * Pasos 9 y 10 de §8: documentos legales pendientes (TERMS_ACCEPTANCE_REQUIRED) e idempotencia (BE-FR-81). Lanza si la
- * petición no puede seguir; si sigue, devuelve si es la repetición de una operación no entregada (sin cobro).
+ * petición no puede seguir; si sigue, devuelve si es la repetición de una operación no entregada (sin cobro) y, en ese caso,
+ * cuánto se cobró por ella.
  */
 export function admissionOf(
 	deps: AiDeps,
 	ctx: ChatContext,
 	operation: string,
 	now: EpochMs
-): { readonly replay: boolean } {
+): { readonly replay: boolean; readonly originalChargedMicro: number | null } {
 	const key = ctx.idempotencyKey;
 
 	// Documentos legales pendientes (TERMS_ACCEPTANCE_REQUIRED).
@@ -371,20 +372,16 @@ export function admissionOf(
 
 	// Idempotencia
 	const windowMs = numberSetting(deps, 'idempotency_window_minutes') * 60_000;
-	const last =
-		key === null
-			? undefined
-			: lastOperationByKey(deps.db, {
-					userId: ctx.userId,
-					key,
-					since: toEpochMs(now - windowMs)
-				});
+	const rows = key === null ? [] : operationsByKey(deps.db, { userId: ctx.userId, key });
 	const decision: IdempotencyDecision = decideIdempotency({
 		key,
-		last:
-			last === undefined
-				? undefined
-				: { status: last.status, createdAt: last.createdAt, operationId: last.id },
+		history: rows.map((row) => ({
+			status: row.status,
+			createdAt: row.createdAt,
+			operationId: row.id,
+			paid: row.holdMicro !== null,
+			chargedMicro: row.chargedMicro
+		})),
 		now,
 		windowMs
 	});
@@ -393,18 +390,19 @@ export function admissionOf(
 	}
 	if (decision.action === 'duplicate') {
 		reject(deps, operation, 'duplicate_request', 'DUPLICATE_REQUEST', {
-			operationId: decision.operationId
+			operationId: decision.operationId,
+			chargedMicro: decision.chargedMicro
 		});
 	}
-	const replayOfUndelivered = decision.replayOfUndelivered;
-	if (replayOfUndelivered && last !== undefined) {
+	if (!decision.replayOfUndelivered) return { replay: false, originalChargedMicro: null };
+	const last = rows[0];
+	if (last !== undefined) {
 		deps.logger.emit('ai.idempotency.replayed', {
 			operationId: last.id,
 			reason: 'undelivered_retry'
 		});
 	}
-
-	return { replay: replayOfUndelivered };
+	return { replay: true, originalChargedMicro: decision.originalChargedMicro };
 }
 
 /**
@@ -428,7 +426,7 @@ export async function runChat(
 	const key = ctx.idempotencyKey;
 
 	// Pasos 9 y 10: documentos legales e idempotencia (compartido con la transcripción y la imagen).
-	const { replay } = admissionOf(deps, ctx, body.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, body.operation, now);
 
 	// Paso 11: la operación existe, está activa y es de chat. Sin fila si no es válida.
 	const op = chatOperationOf(deps.apps, ctx.appId, body.operation);
@@ -613,6 +611,7 @@ export async function runChat(
 		operation: body.operation,
 		holdId: reserved.holdId,
 		replay,
+		originalChargedMicro,
 		now,
 		result,
 		holdMicro: holdAmount,
@@ -712,6 +711,7 @@ interface SettleOk {
 	readonly operation: string;
 	readonly holdId: string | null;
 	readonly replay: boolean;
+	readonly originalChargedMicro: number | null;
 	readonly now: EpochMs;
 	readonly result: Extract<ProviderResult, { kind: 'ok' }>;
 	readonly holdMicro: number;
@@ -960,6 +960,7 @@ async function settleOk(
 		truncated: outcome.truncated,
 		operationId: input.operationId,
 		chargedMicro: billing.charged,
+		...originalChargeOf(input.originalChargedMicro),
 		balance: {
 			totalMicro: view.totalMicro,
 			reservedMicro: view.reservedMicro,
@@ -968,6 +969,11 @@ async function settleOk(
 		},
 		usage: { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }
 	};
+}
+
+/** `originalChargedMicro` solo en la repetición gratuita (BE-FR-105): las demás respuestas no lo incluyen. */
+export function originalChargeOf(micro: number | null): { originalChargedMicro?: number } {
+	return micro === null ? {} : { originalChargedMicro: micro };
 }
 
 /** Arranque: las operaciones que quedaron en curso pasan a `interrupted`, sin cobro (FR-028, BE-FR-71). */

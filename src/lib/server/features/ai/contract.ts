@@ -88,6 +88,8 @@ export interface ChatResponseBody {
 	readonly truncated: boolean;
 	readonly operationId: string;
 	readonly chargedMicro: number;
+	/** Solo en la repetición gratuita de una operación no entregada: lo que se cobró la primera vez (BE-FR-105). */
+	readonly originalChargedMicro?: number;
 	readonly balance: {
 		readonly totalMicro: number;
 		readonly reservedMicro: number;
@@ -157,6 +159,7 @@ export interface SpeechResponseBody {
 	readonly characters: number;
 	readonly operationId: string;
 	readonly chargedMicro: number;
+	readonly originalChargedMicro?: number;
 	readonly balance: ChatResponseBody['balance'];
 	readonly usage: { readonly characters: number };
 }
@@ -168,6 +171,7 @@ export interface TranscriptionResponseBody {
 	readonly audioSeconds: number;
 	readonly operationId: string;
 	readonly chargedMicro: number;
+	readonly originalChargedMicro?: number;
 	readonly balance: ChatResponseBody['balance'];
 }
 
@@ -176,5 +180,6 @@ export interface ImageResponseBody {
 	readonly imageDataUrl: string;
 	readonly operationId: string;
 	readonly chargedMicro: number;
+	readonly originalChargedMicro?: number;
 	readonly balance: ChatResponseBody['balance'];
 }

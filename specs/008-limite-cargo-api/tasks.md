@@ -17,9 +17,9 @@ description: 'Lista de tareas de la 008: cargo conocido y límite de cargo por p
 
 ## Phase 3: US1 · Cargo conocido (P1) (LC-FR-01 a 04, 16)
 
-- [ ] T004 [US1] Pruebas de la cadena en `ai/domain/idempotency.test.ts` y `ai/charge-known.int.test.ts`.
-- [ ] T005 [US1] `ai/domain/idempotency.ts` y `keyHistory` en `ai/repository.ts`.
-- [ ] T006 [US1] `details.chargedMicro` y `originalChargedMicro` en `ai/service.ts`, `media.ts`, `speech.ts` y `contract.ts`.
+- [x] T004 [US1] Pruebas de la cadena en `ai/domain/idempotency.test.ts` y `ai/charge-known.int.test.ts`.
+- [x] T005 [US1] `ai/domain/idempotency.ts` y `operationsByKey` en `ai/repository.ts`.
+- [x] T006 [US1] `details.chargedMicro` y `originalChargedMicro` en `ai/service.ts`, `media.ts`, `speech.ts` y `contract.ts`.
 
 ## Phase 4: US2 · Límite por petición (P2) (LC-FR-05 a 10, 12, 15)
 

@@ -35,6 +35,7 @@ import {
 	admissionOf,
 	billAndClose,
 	callProvider,
+	originalChargeOf,
 	numberSetting,
 	reject,
 	rowOf,
@@ -127,7 +128,7 @@ async function transcriptionFlow(
 	admitFrequency: () => void
 ): Promise<TranscriptionResponseBody | null> {
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'transcription' || op.transcription === null) {
@@ -440,6 +441,7 @@ async function transcriptionFlow(
 			audioSeconds: Math.round(billedSeconds),
 			operationId,
 			chargedMicro: billing.charged,
+			...originalChargeOf(originalChargedMicro),
 			balance: {
 				totalMicro: view.totalMicro,
 				reservedMicro: view.reservedMicro,
@@ -483,7 +485,7 @@ export async function runImage(
 		userId: ctx.userId
 	});
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'image') {
@@ -587,6 +589,7 @@ export async function runImage(
 			holdAmount,
 			now,
 			replay,
+			originalChargedMicro,
 			messages,
 			temperature: op.temperatureMilli / 1000
 		});
@@ -608,6 +611,7 @@ async function imageAfterReserve(
 		readonly holdAmount: number;
 		readonly now: EpochMs;
 		readonly replay: boolean;
+		readonly originalChargedMicro: number | null;
 		readonly messages: readonly ChatMessage[];
 		readonly temperature: number;
 	}
@@ -680,6 +684,7 @@ async function imageAfterReserve(
 		imageDataUrl: outcome.imageDataUrl,
 		operationId,
 		chargedMicro: billing.charged,
+		...originalChargeOf(input.originalChargedMicro),
 		balance: {
 			totalMicro: view.totalMicro,
 			reservedMicro: view.reservedMicro,

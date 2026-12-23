@@ -27,6 +27,7 @@ import {
 	admissionOf,
 	billAndClose,
 	numberSetting,
+	originalChargeOf,
 	protectionsOf,
 	reject,
 	rowOf,
@@ -93,7 +94,7 @@ async function speechFlow(
 	admitFrequency: () => void
 ): Promise<SpeechResponseBody | null> {
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'speech' || op.speech === null) {
@@ -303,6 +304,7 @@ async function speechFlow(
 			characters,
 			operationId,
 			chargedMicro: billing.charged,
+			...originalChargeOf(originalChargedMicro),
 			balance: {
 				totalMicro: view.totalMicro,
 				reservedMicro: view.reservedMicro,
