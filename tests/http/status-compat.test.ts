@@ -10,6 +10,7 @@ const apiHost = new URL(baseUrl).host;
 
 const AdditiveStatus = z.object({
 	schemaVersion: z.number().int(),
+	supportsMaxChargeMicro: z.literal(true),
 	limits: z.object({
 		requestsPerMinute: z.number().int(),
 		maxConcurrent: z.number().int().nullable(),

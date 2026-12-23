@@ -87,6 +87,7 @@ export interface PeriodStats {
 		readonly fallbackOperations: number;
 		readonly absorbedDebtMicro: number;
 		readonly absorbedReplayMicro: number;
+		readonly absorbedLimitMicro: number;
 		readonly forfeitedMicro: number;
 		readonly activeUsers: number;
 		readonly signupsByApp: ReadonlyMap<string, number>;
@@ -264,6 +265,7 @@ export function statsForPeriod(
 			fallbackOperations: operations.filter((operation) => operation.usedFallback).length,
 			absorbedDebtMicro: absorbedByReason.get('debt_cap') ?? 0,
 			absorbedReplayMicro: absorbedByReason.get('undelivered_replay') ?? 0,
+			absorbedLimitMicro: operations.reduce((sum, row) => sum + row.limitAbsorbedMicro, 0),
 			forfeitedMicro: deps.forfeits(period).reduce((sum, row) => sum + row.micro, 0),
 			activeUsers: deps.activeUsers(period),
 			signupsByApp,

@@ -8,6 +8,8 @@ const VariableName = z
 	.string()
 	.regex(/^[a-z][a-z0-9_]*$/)
 	.max(64);
+/** Máximo de cargo que la app acepta por la petición, en microcréditos (BE-FR-106). Ausente: sin límite. */
+const MaxChargeMicro = z.int().positive();
 const OperationKey = z
 	.string()
 	.regex(/^[a-z][a-z0-9_-]*$/)
@@ -72,7 +74,8 @@ export const ChatRequestBody = z.strictObject({
 	tools: z.array(Tool).min(1).optional(),
 	tool_choice: ToolChoice.optional(),
 	/** Tope de salida opcional (spec 002, LV-FR-05): la reserva usa la entrada real más este valor. Máximo: el de la operación. */
-	maxOutputTokens: z.number().int().min(1).optional()
+	maxOutputTokens: z.number().int().min(1).optional(),
+	maxChargeMicro: MaxChargeMicro.optional()
 });
 export type ChatRequestBody = z.infer<typeof ChatRequestBody>;
 
@@ -114,7 +117,14 @@ export function idempotencyKeyOf(
 export function transcriptionFormOf(maxAudioBytes: number) {
 	return z.strictObject({
 		operation: OperationKey,
-		file: z.file().max(maxAudioBytes)
+		file: z.file().max(maxAudioBytes),
+		// En un formulario llega como texto: solo dígitos, sin ceros a la izquierda ni coerciones.
+		maxChargeMicro: z
+			.string()
+			.regex(/^[1-9]\d*$/)
+			.transform(Number)
+			.pipe(MaxChargeMicro)
+			.optional()
 	});
 }
 
@@ -122,7 +132,8 @@ export function transcriptionFormOf(maxAudioBytes: number) {
 export const ImageRequestBody = z.strictObject({
 	operation: OperationKey,
 	prompt: z.string().min(1).max(2_000_000).optional(),
-	variables: z.record(VariableName, z.string().max(2_000_000)).optional()
+	variables: z.record(VariableName, z.string().max(2_000_000)).optional(),
+	maxChargeMicro: MaxChargeMicro.optional()
 });
 export type ImageRequestBody = z.infer<typeof ImageRequestBody>;
 
@@ -147,7 +158,8 @@ export const SpeechRequestBody = z.strictObject({
 		A: z.string().min(1).max(32).optional(),
 		B: z.string().min(1).max(32).optional()
 	}),
-	speed: z.number().min(0.5).max(2).optional()
+	speed: z.number().min(0.5).max(2).optional(),
+	maxChargeMicro: MaxChargeMicro.optional()
 });
 export type SpeechRequestBody = z.infer<typeof SpeechRequestBody>;
 

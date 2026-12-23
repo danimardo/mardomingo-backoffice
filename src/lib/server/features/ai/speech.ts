@@ -26,6 +26,7 @@ import {
 	abandonUnexpected,
 	admissionOf,
 	billAndClose,
+	guardRequestLimit,
 	numberSetting,
 	originalChargeOf,
 	protectionsOf,
@@ -168,6 +169,13 @@ async function speechFlow(
 		});
 		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
 	}
+	guardRequestLimit(deps, ctx, op, {
+		operation: input.operation,
+		estimateMicro,
+		maxChargeMicro: input.maxChargeMicro,
+		replay,
+		now
+	});
 
 	// Transacción 1: fila en curso y reserva (BE-FR-71). Una repetición tras `undelivered` no reserva.
 	const holdAmount = Math.max(1, estimateMicro);
@@ -269,6 +277,7 @@ async function speechFlow(
 			operation: input.operation,
 			holdId,
 			replay,
+			maxChargeMicro: input.maxChargeMicro,
 			now,
 			holdMicro: holdAmount,
 			provider: config.provider,

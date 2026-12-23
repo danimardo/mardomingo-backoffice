@@ -23,6 +23,7 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, () => string>> = Object.
 	PAYLOAD_TOO_LARGE: m.errors_payload_too_large,
 	AUDIO_TOO_LONG: m.errors_audio_too_long,
 	OPERATION_TOO_EXPENSIVE: m.errors_operation_too_expensive,
+	CHARGE_LIMIT_EXCEEDED: m.errors_charge_limit_exceeded,
 	UPGRADE_REQUIRED: m.errors_upgrade_required,
 	RATE_LIMITED: m.errors_rate_limited,
 	LOGIN_TEMPORARILY_LOCKED: m.errors_login_temporarily_locked,

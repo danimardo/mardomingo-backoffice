@@ -24,6 +24,8 @@ export const ERROR_CODES = Object.freeze({
 	PAYLOAD_TOO_LARGE: 413,
 	AUDIO_TOO_LONG: 413,
 	OPERATION_TOO_EXPENSIVE: 413,
+	// Spec 008: la estimación supera el máximo que fija la app para la petición (`maxChargeMicro`).
+	CHARGE_LIMIT_EXCEEDED: 413,
 	// Spec 002 (LexVox): registrados; el rechazo de contenido solo los usa con CONTENT_REJECTION_MODE = 'new-code'.
 	CONTENT_REJECTED: 422,
 	VOICE_UNAVAILABLE: 422,
