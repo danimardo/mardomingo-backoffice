@@ -2,6 +2,8 @@
 // viene y cuándo caduca. El saldo lo calcula `getBalance`; esto solo muestra las bolsas.
 import { desc, eq } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
+import { expiryOrNull } from './domain/gift';
+import { giftBucketIdsOf } from './repository';
 import { creditBuckets } from './schema';
 
 export interface AdminBucketRow {
@@ -19,8 +21,10 @@ export function bucketsForAdmin(
 	userId: string,
 	limit: number
 ): AdminBucketRow[] {
+	const gifts = giftBucketIdsOf(db, userId);
 	return db
 		.select({
+			id: creditBuckets.id,
 			kind: creditBuckets.kind,
 			source: creditBuckets.source,
 			initialMicro: creditBuckets.initialMicro,
@@ -33,5 +37,10 @@ export function bucketsForAdmin(
 		.where(eq(creditBuckets.userId, userId))
 		.orderBy(desc(creditBuckets.createdAt))
 		.limit(limit)
-		.all();
+		.all()
+		.map(({ id, ...row }) => ({
+			...row,
+			source: gifts.has(id) ? 'gift' : row.source,
+			expiresAt: expiryOrNull(row.expiresAt)
+		}));
 }

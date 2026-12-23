@@ -14,7 +14,8 @@ export type EmailReason =
 	| 'email_change_requested_notice'
 	| 'email_changed_notice'
 	| 'legal_update'
-	| 'inactivity_notice';
+	| 'inactivity_notice'
+	| 'invitation';
 
 /** Tipo de alerta al administrador, sin la clave (que puede llevar ids de usuario). */
 export type AlertType =

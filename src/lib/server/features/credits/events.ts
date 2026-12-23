@@ -14,7 +14,7 @@ export interface CreditsLogFields {
 	'credits.debt.settled': Record<string, never>;
 	'credits.bucket.granted': {
 		kind: 'free' | 'paid';
-		source: 'welcome' | 'purchase' | 'adjustment';
+		source: 'welcome' | 'purchase' | 'adjustment' | 'gift';
 	};
 	'credits.welcome.denied': { reason: 'hash_granted' | 'account_has_welcome' | 'disabled' };
 	'credits.adjustment.applied': { direction: 'credit' | 'debit'; kind: 'free' | 'paid' };

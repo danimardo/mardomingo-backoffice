@@ -16,6 +16,7 @@ import { startOfMadridDay, lastValidDayOf } from '$lib/shared/dates';
 import { toMicro } from '$lib/shared/money';
 import { balanceReasonOf, type BalanceReason } from './domain/balance-reason';
 import { dailyCapVerdict } from './domain/daily-cap';
+import { expiryOrNull, giftExpiryOf } from './domain/gift';
 import { applyForfeit } from './domain/forfeit';
 import { lowBalanceVerdict, type LowBalanceEvent } from './domain/low-balance';
 import {
@@ -64,7 +65,12 @@ import {
 	setLowBalanceNotified,
 	setLowBalanceThreshold as writeLowBalanceThreshold,
 	freeBucketsExpiringSoon,
-	markExpiryWarned
+	markExpiryWarned,
+	giftBucketIdsOf,
+	hasGiftOf,
+	insertDailyCapExemption,
+	insertGiftBucket,
+	isDailyCapExempt
 } from './repository';
 
 export interface CreditsDeps {
@@ -134,6 +140,67 @@ export function grantWelcome(
 		insertMovements(tx, movementRows(input.userId, result.lines), idsOf(deps, 'mov'), now);
 		deps.logger.emit('credits.bucket.granted', { kind: 'free', source: 'welcome' });
 		return { status: 'granted', amountMicro: amount, expiresAt: toEpochMs(expiresAt) };
+	});
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Saldo de regalo de una invitación (spec 009; IN-FR-019 a 022, 031)
+
+export type GiftOutcome = 'granted' | 'already_granted' | 'nothing';
+
+/**
+ * Abona el regalo de una invitación como saldo gratuito (R-05): bolsa `adjustment` con su movimiento, y una fila en
+ * `gift_buckets` cuyo índice único impide abonar dos veces la misma invitación. No marca compra real. Con importe 0 no crea
+ * nada. El motivo del administrador queda en el movimiento, que la persona no ve.
+ */
+export function grantGift(
+	deps: CreditsDeps,
+	input: {
+		readonly userId: string;
+		readonly invitationId: string;
+		readonly amountMicro: number;
+		/** Días desde hoy (Madrid) hasta la caducidad; `null`, sin caducidad. */
+		readonly expiryDays: number | null;
+		readonly adminId: string;
+		readonly reason: string;
+	}
+): GiftOutcome {
+	const reason = requireReason(input.reason);
+	return immediateTransaction(deps.db, (tx): GiftOutcome => {
+		if (input.amountMicro === 0) return 'nothing';
+		if (hasGiftOf(tx, input.invitationId)) return 'already_granted';
+		const now = deps.clock.now();
+		const before = loadState(tx, input.userId);
+		const id = deps.ids('bkt');
+		const result = applyCredit(before, {
+			id,
+			kind: 'free',
+			source: 'adjustment',
+			amount: input.amountMicro,
+			expiresAt: giftExpiryOf(now, input.expiryDays),
+			createdAt: now,
+			type: 'adjustment'
+		});
+		persistState(tx, input.userId, before, result.state, now);
+		insertGiftBucket(tx, id, input.invitationId, now);
+		lowBalanceAfter(deps, tx, input.userId, now);
+		insertMovements(
+			tx,
+			movementRows(input.userId, result.lines, { adminId: input.adminId, adminReason: reason }),
+			idsOf(deps, 'mov'),
+			now
+		);
+		if (result.lines.some((line) => line.type === 'debt_settlement'))
+			deps.logger.emit('credits.debt.settled', {});
+		deps.logger.emit('credits.bucket.granted', { kind: 'free', source: 'gift' });
+		return 'granted';
+	});
+}
+
+/** Deja la cuenta fuera del tope diario de las cuentas sin compras (IN-FR-031); el freno global sigue aplicándose. */
+export function exemptFromDailyCap(deps: CreditsDeps, userId: string): void {
+	immediateTransaction(deps.db, (tx) => {
+		insertDailyCapExemption(tx, userId, deps.clock.now());
 	});
 }
 
@@ -209,7 +276,8 @@ export function reserve(
 			activeHoldsMicro: reservedOf(tx, input.userId, deps.clock.now()),
 			newHoldMicro: input.amountMicro,
 			capMicro: numberSetting(deps, 'daily_cap_no_purchase'),
-			hasRealPurchase: hasRealPurchaseOf(tx, input.userId)
+			hasRealPurchase: hasRealPurchaseOf(tx, input.userId),
+			exempt: isDailyCapExempt(tx, input.userId)
 		});
 		if (!dailyCap.ok) {
 			deps.logger.emit('credits.hold.rejected', { reason: dailyCap.reason });
@@ -774,9 +842,24 @@ export function applyChargeback(
 
 export const MOVEMENTS_PAGE_SIZE = 25;
 
+/** Tipo que se muestra: el regalo de una invitación es un ajuste positivo sobre una bolsa de regalo. */
+export type MovementKind = LineType | 'gift';
+
+function kindOfMovement(
+	gifts: ReadonlySet<string>,
+	row: { readonly type: LineType; readonly amountMicro: number; readonly bucketId: string | null }
+): MovementKind {
+	const isGift =
+		row.type === 'adjustment' &&
+		row.amountMicro > 0 &&
+		row.bucketId !== null &&
+		gifts.has(row.bucketId);
+	return isGift ? 'gift' : row.type;
+}
+
 export interface MovementRow {
 	readonly createdAt: EpochMs;
-	readonly type: LineType;
+	readonly type: MovementKind;
 	readonly amountMicro: number;
 	readonly appId: string | null;
 }
@@ -816,7 +899,8 @@ export function movementsPage(
 			createdAt: creditMovements.createdAt,
 			type: creditMovements.type,
 			amountMicro: creditMovements.amountMicro,
-			appId: creditMovements.appId
+			appId: creditMovements.appId,
+			bucketId: creditMovements.bucketId
 		})
 		.from(creditMovements)
 		.where(and(...conditions))
@@ -824,8 +908,14 @@ export function movementsPage(
 		.limit(MOVEMENTS_PAGE_SIZE + 1)
 		.offset((input.page - 1) * MOVEMENTS_PAGE_SIZE)
 		.all();
+	const gifts = giftBucketIdsOf(deps.db, input.userId);
 	return {
-		rows: found.slice(0, MOVEMENTS_PAGE_SIZE),
+		rows: found.slice(0, MOVEMENTS_PAGE_SIZE).map((row) => ({
+			createdAt: row.createdAt,
+			type: kindOfMovement(gifts, row),
+			amountMicro: row.amountMicro,
+			appId: row.appId
+		})),
 		pagination: {
 			page: input.page,
 			hasPrevious: input.page > 1,
@@ -840,33 +930,41 @@ export interface MovementExportRow extends MovementRow {
 
 /** Todos los movimientos de la cuenta, del más antiguo al más reciente, para la exportación RGPD (BE-FR-08). */
 export function movementsForExport(deps: CreditsDeps, userId: string): MovementExportRow[] {
+	const gifts = giftBucketIdsOf(deps.db, userId);
 	return deps.db
 		.select({
 			createdAt: creditMovements.createdAt,
 			type: creditMovements.type,
 			amountMicro: creditMovements.amountMicro,
 			appId: creditMovements.appId,
-			paymentId: creditMovements.paymentId
+			paymentId: creditMovements.paymentId,
+			bucketId: creditMovements.bucketId
 		})
 		.from(creditMovements)
 		.where(eq(creditMovements.userId, userId))
 		.orderBy(asc(creditMovements.createdAt), asc(creditMovements.id))
-		.all();
+		.all()
+		.map(({ bucketId, ...row }) => ({
+			...row,
+			type: kindOfMovement(gifts, { ...row, bucketId })
+		}));
 }
 
 export interface BucketView {
 	readonly kind: BucketKind;
-	readonly source: BucketSource;
+	readonly source: BucketSource | 'gift';
 	readonly remainingMicro: number;
-	/** Último día de Madrid en que vale la bolsa gratuita; nulo en las de pago (BE-FR-16). */
+	/** Último día de Madrid en que vale la bolsa gratuita; nulo en las de pago (BE-FR-16) y en las que no caducan. */
 	readonly expiresOn: CivilDate | null;
 	readonly simulated: boolean;
 }
 
 /** Bolsas con saldo de la cuenta, para el resumen del panel (BE-FR-49.1). Sin ids internos. */
 export function bucketsOf(deps: CreditsDeps, userId: string): BucketView[] {
+	const gifts = giftBucketIdsOf(deps.db, userId);
 	return deps.db
 		.select({
+			id: creditBuckets.id,
 			kind: creditBuckets.kind,
 			source: creditBuckets.source,
 			remainingMicro: creditBuckets.remainingMicro,
@@ -877,13 +975,16 @@ export function bucketsOf(deps: CreditsDeps, userId: string): BucketView[] {
 		.where(and(eq(creditBuckets.userId, userId), gt(creditBuckets.remainingMicro, toMicro(0))))
 		.orderBy(asc(creditBuckets.createdAt), asc(creditBuckets.id))
 		.all()
-		.map((row) => ({
-			kind: row.kind,
-			source: row.source,
-			remainingMicro: row.remainingMicro,
-			expiresOn: row.expiresAt === null ? null : lastValidDayOf(row.expiresAt),
-			simulated: row.simulated
-		}));
+		.map((row) => {
+			const expiresAt = expiryOrNull(row.expiresAt);
+			return {
+				kind: row.kind,
+				source: gifts.has(row.id) ? ('gift' as const) : row.source,
+				remainingMicro: row.remainingMicro,
+				expiresOn: expiresAt === null ? null : lastValidDayOf(expiresAt),
+				simulated: row.simulated
+			};
+		});
 }
 
 /** Umbral de saldo bajo de la cuenta y si el saldo total está por debajo (W18, BE-FR-49.7). Sin umbral, nunca está por debajo. */
