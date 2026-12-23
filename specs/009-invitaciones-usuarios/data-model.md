@@ -33,7 +33,7 @@ Migración `0024`: solo `CREATE TABLE` y `CREATE INDEX`. No cambia ni recrea nin
 
 ```text
 (crear) → pending
-pending → accepted   (aceptar el enlace, o verificar una cuenta propia, con link_expires_at > ahora)
+pending → accepted   (aceptar el enlace, con link_expires_at > ahora)
 pending → revoked    (anular o borrar datos)
 pending → expired    (vencida: al crear o reenviar a esa dirección, o en la tarea diaria)
 pending → pending    (reenviar: token, link_expires_at y send_count nuevos)

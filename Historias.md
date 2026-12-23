@@ -887,7 +887,7 @@ Requisitos de la funcionalidad `specs/009-invitaciones-usuarios/` (2026-12-23). 
 
 - CA1: es saldo gratuito identificado como «saldo de regalo», sin factura, pago ni ingreso, y se suma a la bienvenida si existe.
 - CA2: puede no caducar; entonces se consume después del gratuito que caduca y antes del comprado.
-- CA3: quien se registra por su cuenta con una invitación vigente lo recibe al verificar, una sola vez.
+- CA3: el regalo solo se cobra desde el enlace; si ya existe una cuenta verificada con ese correo, el enlace fija contraseña nueva, cierra sus sesiones y abona una sola vez.
 - CA4: la exención «sin tope diario» se elige al invitar, se audita y no afecta al freno global.
 
 **BE-FR-111 — Auditoría, retención y derechos** (IN-FR-025, 026, 028).

@@ -21,7 +21,7 @@
 7. **Solo el administrador** invita, **de una en una**.
 8. El correo de las invitaciones **caducadas o anuladas se borra a los 30 días**, sin conservar huella.
 9. Al invitar se elige **«sin tope diario»** (desmarcado por defecto); el freno global se aplica siempre.
-10. Si la persona invitada **se registra por su cuenta**, el regalo se le abona al verificar su correo, mientras la invitación siga vigente.
+10. El regalo se cobra **solo desde el enlace de invitación**, donde la persona fija una contraseña nueva y se cierran las demás sesiones, también si antes se había registrado por su cuenta.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -99,7 +99,7 @@ El propietario consulta en la auditoría quién invitó, a quién y cuánto; el 
 
 ### Edge Cases
 
-- **Registro normal con el mismo correo mientras hay invitación**: la web responde como siempre, sin revelar la invitación. Si la cuenta queda sin verificar y la persona abre después el enlace, la aceptación (que demuestra el control del correo) sustituye esa cuenta sin verificar por la nueva, con la contraseña que acaba de poner; la antigua no tenía saldo ni datos. Al verificar el correo de una cuenta registrada por su cuenta con una invitación vigente, se abona el regalo una sola vez (IN-FR-030).
+- **Registro normal con el mismo correo mientras hay invitación**: la web responde como siempre, sin revelar la invitación. Si la cuenta queda sin verificar y la persona abre después el enlace, la aceptación (que demuestra el control del correo) sustituye esa cuenta sin verificar por la nueva, con la contraseña que acaba de poner; la antigua no tenía saldo ni datos. Verificar el correo de esa cuenta no abona el regalo; si la persona abre después el enlace, se aplica a su cuenta (IN-FR-030).
 - **Mayúsculas y alias**: la dirección se compara sin distinguir mayúsculas. Si otra cuenta comparte la forma normalizada (puntos o `+etiqueta`), se avisa al administrador antes de enviar, pero puede invitar.
 - **Cuenta bloqueada o borrada**: una bloqueada cuenta como cuenta existente. Un correo de una cuenta borrada está libre y se puede invitar.
 - **Sesión abierta**: si quien abre el enlace tiene sesión iniciada en otra cuenta, se le pide cerrarla; la invitación no toca esa cuenta.
@@ -140,7 +140,7 @@ El propietario consulta en la auditoría quién invitó, a quién y cuánto; el 
 - **IN-FR-016**: La aceptación no la frena ni consume el límite de altas por IP.
 - **IN-FR-017**: Crear la cuenta verificada, registrar las aceptaciones, abonar el saldo y marcar la invitación como aceptada DEBE ocurrir todo o nada, y una sola vez.
 - **IN-FR-018**: La cuenta creada por invitación DEBE ser una cuenta normal: mismos derechos, protecciones, recuperación de contraseña, borrado y exportación, salvo la exención de IN-FR-031.
-- **IN-FR-030**: Si una persona con invitación vigente verifica una cuenta registrada por su cuenta, DEBE recibir el regalo en ese momento, una sola vez, con la caducidad contada desde entonces; la invitación pasa a «aceptada» y su enlace deja de funcionar. Una invitación caducada o anulada no abona nada.
+- **IN-FR-030**: El regalo DEBE cobrarse solo desde el enlace de invitación; registrarse o verificar el correo por otra vía no abona nada. Si al aceptar ya existe una cuenta verificada con ese correo, DEBE conservarse, quedar con la contraseña que la persona fija en ese momento, cerrar todas sus sesiones anteriores (web y apps), registrar las aceptaciones y abonar el regalo una sola vez, sin repetir la bienvenida. Una cuenta bloqueada se trata como enlace no válido.
 - **IN-FR-031**: El administrador PUEDE marcar «sin tope diario» al invitar (desmarcado por defecto); esa cuenta queda exenta del tope diario de las cuentas sin compras, nunca del freno global. La exención se audita.
 
 **Saldo**
@@ -196,7 +196,7 @@ Decididos al redactar; el propietario puede cambiarlos.
 ## Dudas resueltas
 
 - **D-1** (2026-12-23): la exención del tope diario se elige en cada invitación (IN-FR-031).
-- **D-2** (2026-12-23): el regalo se abona al verificar (IN-FR-030).
+- **D-2** (2026-12-23, revisada el mismo día): el regalo se cobra solo desde el enlace, con contraseña nueva y cierre de las demás sesiones (IN-FR-030). Sustituye a «se abona al verificar», que permitía que un tercero registrara antes la dirección y conservara la contraseña de la cuenta con regalo.
 
 ## Dependencias
 

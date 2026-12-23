@@ -85,8 +85,8 @@ docs/adr/0015-*.md · docs/operaciones/migraciones.md
 
 ## Riesgos
 
-- Cuenta registrada por un tercero con el correo invitado: si el invitado pulsa su correo de verificación, activa una cuenta con contraseña
-  ajena, ahora con regalo (IN-FR-030, decidido por el propietario). La recuperación de contraseña la devuelve a su dueño.
+- Cuenta registrada por un tercero con el correo invitado: verificarla no abona nada; el enlace fija contraseña nueva y cierra las
+  sesiones (IN-FR-030, R-11).
 - Saldo sin caducidad como fecha centinela (R-04); volver a una imagen anterior muestra el año 9999 y no respeta la exención del tope.
 - El enlace puede quedar en el registro de accesos del proxy (R-02).
 - Base jurídica del correo a una persona sin cuenta: pendiente del profesional legal; publicar los textos es del propietario.

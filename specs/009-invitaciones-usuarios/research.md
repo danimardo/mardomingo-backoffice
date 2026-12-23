@@ -74,13 +74,15 @@ Decisiones tomadas sin consultar al propietario (está ausente): en cada duda, l
 
 - Al aceptar, se borra la cuenta sin verificar (como `purgeUnverified`) y se crea la nueva en la misma transacción (lo fija la spec). Solo si
   `email_verified = false` y no está borrada; si el borrado falla por una clave foránea, no se crea nada.
-- Si ya hay una cuenta verificada (p. ej. por cambio de email posterior a la invitación), el enlace se trata como no válido y nada cambia.
+- Si ya hay una cuenta verificada (registro propio o cambio de email posteriores a la invitación), se conserva y se le aplica R-11.
+  Si está bloqueada, el enlace se trata como no válido y nada cambia.
 
-## R-11 · Regalo al verificar una cuenta propia (IN-FR-030)
+## R-11 · Aceptar con una cuenta verificada ya existente (IN-FR-030)
 
-- Solo lo reclama el gancho `onEmailVerified`, con sus errores capturados y registrados (la verificación no falla por esto).
-- **No** hay tarea de reconciliación: si el proceso cae entre la verificación y el abono, la invitación queda «pendiente» y el administrador
-  lo resuelve con un ajuste manual. Abonar a posteriori sin saber cuándo se verificó no es prudente con dinero.
+- En la misma transacción: nueva contraseña (`hashPassword`) en su fila de `account`, borrado de todas sus filas de `session`,
+  aceptaciones, regalo, exención e invitación `accepted`. No se repite la bienvenida ni se tocan su saldo ni sus datos.
+- Quien se hubiera adelantado a registrar la dirección pierde la contraseña y las sesiones.
+- `onEmailVerified` no interviene: verificar una cuenta nunca abona el regalo.
 
 ## R-12 · Importes y fechas
 
