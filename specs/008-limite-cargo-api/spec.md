@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft (una decisión pendiente del propietario)
+**Status**: Implementada en la rama (decisiones cerradas)
 
 **Input**: Petición del programador de la app LexVox, con decisiones del propietario del 2026-12-23: informar de lo ya cobrado cuando se repite una operación y permitir que la app fije un máximo de cargo por petición. Todo aditivo: la app Secretario no cambia.
 
@@ -163,7 +163,7 @@ Comprobado leyendo el código actual, sin ejecutarlo:
 
 ## Dependencias y riesgos
 
-- **Defecto previo que bloquea LC-FR-14** (detectado por lectura, no reproducido): el servicio de IA no asigna causa a lo absorbido por superar `max_debt`, y el registro de operaciones exige una causa cuando hay importe absorbido. Previsiblemente el cobro falla en lugar de registrar la pérdida (BE-FR-17), y la causa de deuda no llega nunca a las estadísticas. Debe reproducirse y corregirse antes de reutilizar ese mecanismo.
+- **Defecto previo que bloquea LC-FR-14** (detectado por lectura; reproducido y corregido el 2026-12-23, `.specify/bugs/absorbido-por-deuda-sin-causa/`): el servicio de IA no asigna causa a lo absorbido por superar `max_debt`, y el registro de operaciones exige una causa cuando hay importe absorbido. Previsiblemente el cobro falla en lugar de registrar la pérdida (BE-FR-17), y la causa de deuda no llega nunca a las estadísticas. Debe reproducirse y corregirse antes de reutilizar ese mecanismo.
 - La estimación de chat se basa en caracteres por token; el coste real puede superarla, y con límites ajustados el propietario asumirá más diferencias.
 - Afecta a dinero: tests del dominio antes de implementar (cargo recortado, deuda, cadena de repeticiones).
 
