@@ -173,6 +173,11 @@
 										"type": "string",
 										"format": "binary",
 										"description": "Audio, acotado por max_audio_mb de la app"
+									},
+									"maxChargeMicro": {
+										"type": "integer",
+										"minimum": 1,
+										"description": "Máximo de cargo de la petición, en micro-créditos"
 									}
 								}
 							}
@@ -181,7 +186,7 @@
 				},
 				"responses": {
 					"200": {
-						"description": "Texto, proveedor usado (primary o backup), segundos, saldo; nunca el modelo"
+						"description": "Texto, proveedor usado (primary o backup), segundos, saldo; nunca el modelo. En una repetición gratuita, chargedMicro 0 y originalChargedMicro"
 					},
 					"400": {
 						"description": "Operación, fichero o Idempotency-Key no válidos, o audio ilegible"
@@ -192,8 +197,11 @@
 					"402": {
 						"description": "Saldo insuficiente"
 					},
+					"409": {
+						"description": "Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)"
+					},
 					"413": {
-						"description": "Audio demasiado largo (AUDIO_TOO_LONG) o fichero demasiado grande"
+						"description": "Audio demasiado largo (AUDIO_TOO_LONG), fichero demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)"
 					},
 					"502": {
 						"description": "Fallaron Voxtral y el respaldo (TRANSCRIPTION_FAILED, con motivos saneados)"
@@ -231,6 +239,11 @@
 											"type": "string",
 											"maxLength": 2000000
 										}
+									},
+									"maxChargeMicro": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
 									}
 								},
 								"required": ["operation"],
@@ -241,13 +254,19 @@
 				},
 				"responses": {
 					"200": {
-						"description": "Imagen como data URL, saldo y créditos cobrados"
+						"description": "Imagen como data URL, saldo y créditos cobrados (originalChargedMicro en una repetición gratuita)"
 					},
 					"400": {
 						"description": "Validación de la operación o de los campos"
 					},
 					"402": {
 						"description": "Saldo insuficiente"
+					},
+					"409": {
+						"description": "Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)"
+					},
+					"413": {
+						"description": "Contenido demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)"
 					},
 					"502": {
 						"description": "El modelo no devolvió imagen o falló"
@@ -315,6 +334,11 @@
 										"type": "number",
 										"minimum": 0.5,
 										"maximum": 2
+									},
+									"maxChargeMicro": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
 									}
 								},
 								"required": ["operation", "language", "turns", "voices"],
@@ -325,7 +349,7 @@
 				},
 				"responses": {
 					"200": {
-						"description": "Audio PCM s16le mono a 24 kHz en base64, duración, caracteres, saldo y créditos cobrados; nunca modelo ni proveedor"
+						"description": "Audio PCM s16le mono a 24 kHz en base64, duración, caracteres, saldo y créditos cobrados (originalChargedMicro en una repetición gratuita); nunca modelo ni proveedor"
 					},
 					"400": {
 						"description": "Validación de la operación, el idioma, los turnos, las voces, la velocidad o la cabecera Idempotency-Key"
@@ -340,10 +364,10 @@
 						"description": "Documentos legales pendientes"
 					},
 					"409": {
-						"description": "Petición en curso o ya entregada con esa clave"
+						"description": "Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)"
 					},
 					"413": {
-						"description": "Contenido por encima de las capacidades de la operación (details.maxChars, maxTurns o maxSpeakers) u operación demasiado cara"
+						"description": "Contenido por encima de las capacidades de la operación (details.maxChars, maxTurns o maxSpeakers), operación demasiado cara o CHARGE_LIMIT_EXCEEDED"
 					},
 					"422": {
 						"description": "VOICE_UNAVAILABLE: voz inexistente o retirada"
@@ -605,6 +629,11 @@
 										"type": "integer",
 										"minimum": 1,
 										"maximum": 9007199254740991
+									},
+									"maxChargeMicro": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
 									}
 								},
 								"required": ["operation"],
@@ -615,7 +644,7 @@
 				},
 				"responses": {
 					"200": {
-						"description": "Texto o JSON, saldo resumido y créditos cobrados; nunca modelo ni proveedor"
+						"description": "Texto o JSON, saldo resumido y créditos cobrados (originalChargedMicro en una repetición gratuita); nunca modelo ni proveedor"
 					},
 					"400": {
 						"description": "Validación de la operación, la forma o la cabecera Idempotency-Key"
@@ -630,10 +659,10 @@
 						"description": "Documentos legales pendientes"
 					},
 					"409": {
-						"description": "Petición en curso o ya entregada con esa clave"
+						"description": "Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)"
 					},
 					"413": {
-						"description": "Operación demasiado cara o contenido demasiado grande"
+						"description": "Operación demasiado cara, contenido demasiado grande o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)"
 					},
 					"429": {
 						"description": "Límite de frecuencia"
@@ -992,6 +1021,10 @@
 						},
 						"required": ["id", "name"],
 						"additionalProperties": false
+					},
+					"supportsMaxChargeMicro": {
+						"description": "El servidor admite maxChargeMicro en /ai/*. Si falta, no envíes el campo ni prometas un máximo",
+						"type": "boolean"
 					},
 					"minAppVersion": {
 						"type": ["string", "null"]

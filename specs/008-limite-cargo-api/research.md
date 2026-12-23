@@ -47,9 +47,9 @@ curso podría tomar los mismos números: se renumera al integrar.
 
 Cobertura: LC-FR-01 a 16 tienen tarea; sin tareas huérfanas; sin conflictos con la constitución. Hallazgos:
 
-| Gravedad | Hallazgo | Tratamiento |
-|---|---|---|
-| Baja | La spec decía «Draft (una decisión pendiente)» y ya está decidida (LC-FR-16). | Estado corregido. |
-| Baja | La spec daba el defecto de `debt_cap` por no reproducido. | Anotado como corregido. |
-| Media | LC-FR-12 («igual que hoy») frente a LC-FR-16 (reintento gratuito tras repetición fallida). | Manda la decisión del propietario; la diferencia solo favorece al usuario. |
-| Baja | `OPERATION_TOO_EXPENSIVE` sin `details` (anterior). | Fuera de alcance. |
+| Gravedad | Hallazgo                                                                                   | Tratamiento                                                                |
+| -------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Baja     | La spec decía «Draft (una decisión pendiente)» y ya está decidida (LC-FR-16).              | Estado corregido.                                                          |
+| Baja     | La spec daba el defecto de `debt_cap` por no reproducido.                                  | Anotado como corregido.                                                    |
+| Media    | LC-FR-12 («igual que hoy») frente a LC-FR-16 (reintento gratuito tras repetición fallida). | Manda la decisión del propietario; la diferencia solo favorece al usuario. |
+| Baja     | `OPERATION_TOO_EXPENSIVE` sin `details` (anterior).                                        | Fuera de alcance.                                                          |

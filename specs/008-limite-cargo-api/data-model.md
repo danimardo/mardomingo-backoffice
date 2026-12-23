@@ -2,8 +2,8 @@
 
 ## `ai_operations` (dueña: `ai`)
 
-| Columna nueva | Tipo | Regla |
-|---|---|---|
+| Columna nueva          | Tipo                       | Regla                                                                                    |
+| ---------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `limit_absorbed_micro` | INTEGER NOT NULL DEFAULT 0 | `>= 0`. Diferencia entre el cargo calculado y `maxChargeMicro`; sin movimiento de saldo. |
 
 Invariante de una operación cobrada con límite: `charged_micro + absorbed_micro + limit_absorbed_micro` = cargo sin límite ni tope

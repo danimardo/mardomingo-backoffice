@@ -23,22 +23,22 @@ description: 'Lista de tareas de la 008: cargo conocido y límite de cargo por p
 
 ## Phase 4: US2 · Límite por petición (P2) (LC-FR-05 a 10, 12, 15)
 
-- [ ] T007 [US2] Pruebas de `ai/domain/request-limit.test.ts` y `ai/request-limit.int.test.ts` (rechazo, recorte, deuda, repetición, cuatro endpoints).
-- [ ] T008 [US2] Código `CHARGE_LIMIT_EXCEEDED` en `shared/errors.ts`, `api/error-messages.ts`, `messages/es.json`, `api/error-examples.ts`.
-- [ ] T009 [US2] `ai/domain/request-limit.ts`, `contract.ts`, ruta de transcripción, rechazo, recorte y eventos.
+- [x] T007 [US2] Pruebas de `ai/domain/request-limit.test.ts` y `ai/request-limit.int.test.ts` (rechazo, recorte, deuda, repetición, cuatro endpoints).
+- [x] T008 [US2] Código `CHARGE_LIMIT_EXCEEDED` en `shared/errors.ts`, `api/error-messages.ts`, `messages/es.json`, `api/error-examples.ts`.
+- [x] T009 [US2] `ai/domain/request-limit.ts`, `contract.ts`, ruta de transcripción, rechazo, recorte y eventos.
 
 ## Phase 5: US3 · Descubrimiento (P2) (LC-FR-11, 13)
 
-- [ ] T010 [US3] `supportsMaxChargeMicro` en `api/app-status.ts` y `api/openapi.ts`, con prueba http en `tests/http/status-compat.test.ts`.
-- [ ] T011 [US3] Contrato en `specs/001-cuenta-mardomingo-v4/contracts/{api-v1,log-events}.md`, OpenAPI, `docs/api/` (`pnpm docs:api`) y entorno de LexVox (`docs/operaciones/lexvox-configuracion.md`).
+- [x] T010 [US3] `supportsMaxChargeMicro` en `api/app-status.ts` y `api/openapi.ts`, con prueba http en `tests/http/status-compat.test.ts`.
+- [x] T011 [US3] Contrato en `specs/001-cuenta-mardomingo-v4/contracts/{api-v1,log-events}.md`, OpenAPI, `docs/api/` (`pnpm docs:api`) y entorno de LexVox (`docs/operaciones/lexvox-configuracion.md`).
 
 ## Phase 6: US4 · Estadísticas (P3) (LC-FR-14)
 
-- [ ] T012 [US4] `absorbedLimitMicro` en `ai/stats-facts.ts`, `stats/service.ts` y `/admin/estadisticas`, con prueba.
+- [x] T012 [US4] `absorbedLimitMicro` en `ai/stats-facts.ts`, `stats/service.ts` y `/admin/estadisticas`, con prueba.
 
 ## Phase 7: Polish
 
-- [ ] T013 Enmiendas a `Historias.md` (BE-FR-105 a 107, BE-FR-81, 54, 7.2, modelo de datos, sección 13) y `ARCHITECTURE.md`.
+- [x] T013 Enmiendas a `Historias.md` (BE-FR-105 a 107, BE-FR-81, 54, 7.2, modelo de datos, sección 13) y `ARCHITECTURE.md`.
 - [ ] T014 En serie: `pnpm verify:batch`, `test:coverage`, `test:http`, `lint`, `build`.
 
 ## Dependencias

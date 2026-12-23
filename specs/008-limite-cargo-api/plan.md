@@ -26,17 +26,17 @@ propietario (LC-FR-16): un reintento que antes se volvía a cobrar tras una repe
 
 ## Constitution Check
 
-| Principio | Evaluación |
-|---|---|
-| I. Dinero | **Cumple.** Enteros en µc; el recorte es una función pura; cobro, deuda y causa en la misma transacción `BEGIN IMMEDIATE`; nunca se cobra más que sin límite. |
-| II y XI. Privacidad y logs | **Cumple.** Sin datos personales nuevos; eventos con identificadores, sin contenido ni importes. |
-| III. Seguridad | **Cumple.** El máximo lo fija el propio usuario y solo reduce su cargo; validado en la frontera. |
-| IV. Monolito modular | **Cumple** (Architecture Check). |
-| V. Test-first | **Cumple.** Dominio e integración antes de implementar. |
-| VI. Contrato | **Cumple.** Esquemas Zod, OpenAPI, contrato en Markdown y ejemplos actualizados. |
-| VII, VIII, X | **Cumple.** Sin literales de app, sin ajustes ni servicios nuevos. |
-| IX y XIII. Interfaz | **Cumple.** Una fila más en una lista `<dl>` existente de `/admin/estadisticas`; sin componentes ni estilos nuevos. |
-| XII. Fronteras | **Cumple.** `z.int().positive()` en JSON; en el formulario, expresión regular y transformación, sin `z.coerce`. |
+| Principio                  | Evaluación                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I. Dinero                  | **Cumple.** Enteros en µc; el recorte es una función pura; cobro, deuda y causa en la misma transacción `BEGIN IMMEDIATE`; nunca se cobra más que sin límite. |
+| II y XI. Privacidad y logs | **Cumple.** Sin datos personales nuevos; eventos con identificadores, sin contenido ni importes.                                                              |
+| III. Seguridad             | **Cumple.** El máximo lo fija el propio usuario y solo reduce su cargo; validado en la frontera.                                                              |
+| IV. Monolito modular       | **Cumple** (Architecture Check).                                                                                                                              |
+| V. Test-first              | **Cumple.** Dominio e integración antes de implementar.                                                                                                       |
+| VI. Contrato               | **Cumple.** Esquemas Zod, OpenAPI, contrato en Markdown y ejemplos actualizados.                                                                              |
+| VII, VIII, X               | **Cumple.** Sin literales de app, sin ajustes ni servicios nuevos.                                                                                            |
+| IX y XIII. Interfaz        | **Cumple.** Una fila más en una lista `<dl>` existente de `/admin/estadisticas`; sin componentes ni estilos nuevos.                                           |
+| XII. Fronteras             | **Cumple.** `z.int().positive()` en JSON; en el formulario, expresión regular y transformación, sin `z.coerce`.                                               |
 
 Sin violaciones. Revalidado tras el diseño: sin cambios.
 
@@ -45,12 +45,12 @@ Sin violaciones. Revalidado tras el diseño: sin cambios.
 - [x] Cumple la constitución sin violaciones.
 - [x] Ficheros nuevos en su sitio: `features/ai/domain/request-limit.ts` (regla pura), pruebas junto a la funcionalidad.
 - [x] **Aristas nuevas: ninguna.** `ai` sigue usando `credits` y `pricing` por su `index.ts`; `stats` lee de `ai` como antes; el
-  indicador se compone en `server/api/app-status.ts`.
+      indicador se compone en `server/api/app-status.ts`.
 - [x] Tablas nuevas: ninguna; la columna es de `ai_operations`, dueña `ai`.
 - [x] Las transacciones las abre el servicio de `ai`; sin `await` dentro. `credits` no cambia.
 - [x] Reutiliza `rowOf`, `reject`, `billAndClose`, `admissionOf`.
 - [x] Abstracciones: `request-limit.ts` (comparar y recortar, probado al 100 %); la decisión de idempotencia pasa a recibir el
-  historial de la clave para poder encontrar la ejecución de pago.
+      historial de la clave para poder encontrar la ejecución de pago.
 - [x] Eventos nuevos en `ai/events.ts`: `ai.charge.capped`, y el motivo `charge_limit_exceeded`.
 - [x] Tests según Historias 15: unit (dominio), integración (dinero), http (contrato).
 - [x] Interfaz: ver IX/XIII.
