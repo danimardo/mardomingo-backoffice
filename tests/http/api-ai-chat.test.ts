@@ -1,5 +1,5 @@
 // `POST /api/v1/ai/chat` contra el build y el simulador de OpenRouter (api-v1 E07, 1.6, 1.7; T178). Las pruebas se
-// ejecutan en orden: el saldo de la cuenta de chat sembrada es el hilo que las une. Cada cobro es de 776.480 µc (0,0004 USD
+// ejecutan en orden: el saldo de una cuenta propia es el hilo que las une (otros ficheros cobran en la compartida). Cada cobro es de 776.480 µc (0,0004 USD
 // con los valores por defecto; api-v1 7.3). Un fallo, una moderación o una cancelación no cobran.
 import { request } from 'node:http';
 import { afterEach, describe, expect, inject, it } from 'vitest';
@@ -7,7 +7,7 @@ import { send } from './client';
 import { CHAT_CALLS_PATH } from '../mock-servers/openrouter';
 
 const baseUrl = inject('httpBaseUrl');
-const token = inject('httpChatToken');
+const token = inject('httpChatBalanceToken');
 const mockUrl = inject('openrouterMockUrl');
 const apiHost = new URL(baseUrl).host;
 const WELCOME_MICRO = 1_000_000_000;

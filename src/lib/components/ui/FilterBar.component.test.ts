@@ -17,10 +17,11 @@ describe('FilterBar', () => {
 		expect(screen.getByLabelText('Desde')).toBeTruthy();
 	});
 
-	it('envuelve en una fila flexible', async () => {
+	it('envuelve en una rejilla con pistas compartidas por fila', async () => {
 		const { readFileSync } = await import('node:fs');
 		const source = readFileSync('src/lib/components/ui/FilterBar.svelte', 'utf-8');
 
-		expect(source).toContain('flex-wrap: wrap');
+		expect(source).toContain('repeat(auto-fill');
+		expect(source).toContain('field-rows');
 	});
 });

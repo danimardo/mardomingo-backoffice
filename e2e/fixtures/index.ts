@@ -1,7 +1,10 @@
 // Fixture base de las pruebas E2E (T-PLAY-001). Cada prueba importa `test` y `expect` de aquí.
 // El fixture automático `guard` falla la prueba ante cualquier `pageerror`, `console.error`, petición fallida,
-// respuesta 5xx o petición a un origen distinto del de la aplicación (Historias.md 15.17).
+// respuesta 5xx o petición a un origen distinto del de la aplicación (Historias.md 15.17). Las excepciones comunes son el
+// ruido de cada navegador sobre lo ya entregado: el `ERR_ABORTED` de Chromium (`delivered-aborts.ts`), la precarga de una
+// fuente en Firefox y lo de WebKit que se detalla abajo.
 import { test as base, expect } from '@playwright/test';
+import { watchDeliveredAborts } from './delivered-aborts';
 
 // Marca de «no recargado» que usan las pruebas de navegación sin recarga.
 declare global {
@@ -43,8 +46,20 @@ export const test = base.extend<GuardOptions & { guard: undefined }>({
 			page.on('console', (message) => {
 				if (message.type() === 'error') report(`console.error: ${message.text()}`);
 			});
+			// Firefox deja abierta la precarga (`rel=preload`) de una fuente que la prueba ya tiene y la cancela al cambiar de
+			// página (`NS_BINDING_ABORTED`; ocurre igual en `main`). Solo se descarta si esa misma fuente ya había llegado
+			// entera: una fuente que no carga sigue haciendo fallar la prueba.
+			const loadedFonts = new Set<string>();
+			page.on('requestfinished', (request) => {
+				if (request.url().endsWith('.woff2')) loadedFonts.add(request.url());
+			});
 			page.on('requestfailed', (request) => {
-				report(`requestfailed: ${request.url()} (${request.failure()?.errorText ?? 'sin motivo'})`);
+				const reason = request.failure()?.errorText ?? 'sin motivo';
+				const redundantPreload =
+					browserName === 'firefox' &&
+					reason === 'NS_BINDING_ABORTED' &&
+					loadedFonts.has(request.url());
+				if (!redundantPreload) report(`requestfailed: ${request.url()} (${reason})`);
 			});
 			page.on('response', (response) => {
 				if (response.status() >= 500) report(`5xx: ${String(response.status())} ${response.url()}`);
@@ -55,8 +70,10 @@ export const test = base.extend<GuardOptions & { guard: undefined }>({
 				if (url.origin !== origin) report(`externo: ${request.url()}`);
 			});
 
+			const aborts = browserName === 'chromium' ? await watchDeliveredAborts(page) : null;
 			await use(undefined);
-			expect(problems, problems.join('\n')).toEqual([]);
+			const found = aborts === null ? problems : await aborts.discount(problems);
+			expect(found, found.join('\n')).toEqual([]);
 		},
 		{ auto: true }
 	]

@@ -8,7 +8,7 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<div class="grid">
+<div class="field-rows grid">
 	{@render children()}
 </div>
 
@@ -17,6 +17,8 @@
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		gap: var(--space-4);
+		/* Compensa el margen inferior de la última fila (`field-rows`, app.css). */
+		margin-block-end: calc(-1 * var(--space-4));
 	}
 
 	.grid > :global(*) {
@@ -62,12 +64,6 @@
 
 	.grid > :global([data-span='11']) {
 		grid-column: span 11;
-	}
-
-	/* Una casilla junto a un campo se alinea con el control, no con la etiqueta. */
-	.grid > :global([data-align='end']) {
-		align-self: end;
-		padding-block: var(--space-3);
 	}
 
 	.grid > :global([data-actions]) {

@@ -45,3 +45,6 @@ Thumbs.db
 
 # Historial local de verificación (no se versiona)
 .local/
+
+# Caché de descargas de las extensiones de Spec Kit
+.specify/extensions/.cache/
