@@ -29,6 +29,8 @@ import { SEEDED_APP_ID } from '../../../../../tests/setup/integration.global-set
 import { and } from 'drizzle-orm';
 import type { ChatResponseBody } from './contract';
 
+const anyNumber: unknown = expect.any(Number);
+
 const CHARGE_MICRO = 776_480;
 
 let f: ChatFixture;
@@ -200,7 +202,10 @@ describe('flujo de chat (§8)', () => {
 
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
 			code: 'OPERATION_TOO_EXPENSIVE',
-			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
 		});
 		expect(f.gateway.chatCalls).toHaveLength(0);
 		expect(rowsOf()).toEqual([expect.objectContaining({ status: 'rejected', holdMicro: null })]);
@@ -234,7 +239,10 @@ describe('flujo de chat (§8)', () => {
 
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
 			code: 'OPERATION_TOO_EXPENSIVE',
-			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
 		});
 	});
 

@@ -11,6 +11,8 @@ import { IMAGE_KEY, mediaFixture, type MediaFixture } from '../../../../../tests
 import { runImage } from './media';
 import { aiOperations } from './schema';
 
+const anyNumber: unknown = expect.any(Number);
+
 const IMAGE_URL =
 	'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 /** Coste de 0,0004 USD de la respuesta simulada (400 µUSD) con los valores por defecto. */
@@ -104,7 +106,10 @@ describe('imagen (E09)', () => {
 			runImage(f.chat.deps, f.chat.context(), { operation: IMAGE_KEY, prompt: 'Un gato' })
 		).rejects.toMatchObject({
 			code: 'OPERATION_TOO_EXPENSIVE',
-			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
 		});
 		expect(f.chat.gateway.chatCalls).toHaveLength(0);
 	});

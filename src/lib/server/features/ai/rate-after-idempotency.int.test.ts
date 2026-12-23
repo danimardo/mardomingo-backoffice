@@ -15,6 +15,8 @@ import { SEEDED_APP_ID } from '../../../../../tests/setup/integration.global-set
 import { runImage, runTranscription } from './media';
 import { runChat } from './service';
 
+const anyNumber: unknown = expect.any(Number);
+
 const KEY = '7b0f3a52-4c1d-4e8a-9b6f-2d5e8c1a9f30';
 /** `ai_requests_per_minute` sembrado: 30. */
 const PER_MINUTE = 30;
@@ -150,7 +152,10 @@ describe('[C-39] imagen y transcripción: el mismo orden, y la ranura se libera 
 			})
 		).rejects.toMatchObject({
 			code: 'OPERATION_TOO_EXPENSIVE',
-			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
 		});
 
 		expect(slotsInFlight()).toEqual({ account: 0, app: 0 });
