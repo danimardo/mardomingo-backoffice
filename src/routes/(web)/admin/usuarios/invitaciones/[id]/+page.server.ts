@@ -33,7 +33,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	};
 };
 
-async function resolveWith(
+function resolveWith(
 	kind: 'revoke' | 'erase',
 	scope: 'anular' | 'borrarDatos',
 	input: { readonly adminId: string; readonly id: string; readonly form: FormData }

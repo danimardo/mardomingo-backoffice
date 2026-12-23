@@ -21,12 +21,12 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	const values = $derived<Readonly<Record<string, string>>>(
-		form && 'values' in form && form.values
+		form && 'values' in form
 			? { ...form.values }
 			: { caducidad: 'dias', dias: String(data.defaultDays) }
 	);
 	const errors = $derived<Readonly<Record<string, string>>>(
-		form && 'errors' in form && form.errors ? form.errors : {}
+		form && 'errors' in form ? form.errors : {}
 	);
 	const preview = $derived(form && 'preview' in form ? form.preview : null);
 	const conflict = $derived(form && 'conflict' in form ? form.conflict : null);

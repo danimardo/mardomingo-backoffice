@@ -145,7 +145,7 @@ describe('crear una invitación [BE-FR-108/CA2] [BE-FR-111/CA1]', () => {
 		expect(eventsNamed(fixture.logger, 'accounts.invitation.created')).toHaveLength(0);
 	});
 
-	it('[IN-FR-007] avisa de dominio desechable y de forma normalizada compartida', async () => {
+	it('[IN-FR-007] avisa de dominio desechable y de forma normalizada compartida', () => {
 		insertAccount('pepe@ejemplo.es', { emailVerified: true });
 		db().update(user).set({ emailNormalized: 'pepe@ejemplo.es' }).run();
 

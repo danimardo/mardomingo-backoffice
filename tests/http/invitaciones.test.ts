@@ -26,7 +26,7 @@ function mailsTo(address: string): string[] {
 	return readdirSync('.outbox')
 		.filter((name) => name.endsWith('.json'))
 		.sort()
-		.map((name) => JSON.parse(readFileSync(join('.outbox', name), 'utf8')) as unknown)
+		.map((name): unknown => JSON.parse(readFileSync(join('.outbox', name), 'utf8')))
 		.filter(
 			(mail): mail is { to: string; text: string } =>
 				typeof mail === 'object' && mail !== null && 'to' in mail && mail.to === address

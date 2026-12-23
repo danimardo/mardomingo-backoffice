@@ -50,7 +50,7 @@
 
 	function reasonError(scope: string): string {
 		if (!form || !('errors' in form) || form.scope !== scope) return '';
-		return invitationFieldError(form.errors?.motivo);
+		return invitationFieldError(form.errors.motivo);
 	}
 </script>
 
