@@ -172,6 +172,10 @@
 				<dd>{formatCredits(data.stats.absorbedReplayMicro)}</dd>
 			</div>
 			<div>
+				<dt>{m.admin_stats_absorbed_limit()}</dt>
+				<dd>{formatCredits(data.stats.absorbedLimitMicro)}</dd>
+			</div>
+			<div>
 				<dt>{m.admin_stats_forfeited()}</dt>
 				<dd>{formatCredits(data.stats.forfeitedMicro)}</dd>
 			</div>

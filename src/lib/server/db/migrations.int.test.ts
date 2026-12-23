@@ -533,3 +533,29 @@ describe('T008 (spec 003): la migración 0022 añade las autorizaciones y amplí
 		}).toThrow(/intent_enum/);
 	});
 });
+
+describe('spec 008: la migración 0023 añade lo absorbido por el límite de la petición', () => {
+	it('solo añade: las operaciones existentes quedan en 0 y no se admite un valor negativo', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0022_login_navegador') });
+		insertApp(open, 'lexvox', { categories: {} });
+		open.sqlite.exec(`
+			INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000);
+			INSERT INTO app_operations (id, app_id, key, name, kind, model, max_cost_micro, timeout_ms, capabilities, active, created_at, updated_at)
+			VALUES ('aop1', 'app_lexvox', 'translate_eco', 'Traducir', 'chat', 'm/modelo', 1000, 180000,
+			        '{"image_input":false,"structured_output":false,"tools":false}', 1, 1000, 1000);
+			INSERT INTO ai_operations (id, user_id, app_id, app_operation_id, status, charged_micro, created_at, completed_at)
+			VALUES ('op1', 'u1', 'app_lexvox', 'aop1', 'ok', 250, 2000, 2100);
+		`);
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(
+			open.sqlite.prepare('SELECT charged_micro, limit_absorbed_micro FROM ai_operations').all()
+		).toEqual([{ charged_micro: 250, limit_absorbed_micro: 0 }]);
+		expect(() => {
+			open.sqlite.exec('UPDATE ai_operations SET limit_absorbed_micro = -1');
+		}).toThrow(/limit_absorbed_non_negative/);
+	});
+});
