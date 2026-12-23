@@ -159,3 +159,50 @@
 		color: var(--color-accent-hover);
 	}
 }
+
+/* Filas de formulario alineadas (`FormGrid` y `FilterBar`): cada campo ocupa cuatro pistas compartidas con sus vecinos de
+   fila (etiqueta, control, ayuda y error). Una etiqueta de varias líneas baja los controles de toda la fila, no solo el
+   suyo. `:root` iguala y supera al `display` propio de cada campo. Los campos declaran `data-field` y sus partes `data-part`; la celda puede ser el propio campo o su envoltorio. */
+/* La separación entre filas va en el margen de cada celda, no en `row-gap`: con `subgrid`, el hueco del padre se sumaría
+   también entre las pistas vacías (sin ayuda ni error). Cada rejilla compensa el margen de su última fila. */
+:root .field-rows.field-rows {
+	row-gap: 0;
+}
+:root .field-rows > * {
+	margin-block-end: var(--space-4);
+}
+:root .field-rows > [data-field],
+:root .field-rows > :has(> [data-field]:only-child),
+:root .field-rows > * > [data-field]:only-child,
+:root .field-rows > [data-align='end'] {
+	display: grid;
+	grid-row: span 4;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: subgrid;
+	row-gap: 0;
+}
+.field-rows [data-field] > [data-part='label'] {
+	grid-row: 1;
+	align-self: end;
+}
+.field-rows [data-field] > [data-part='control'] {
+	grid-row: 2;
+	align-self: start;
+	margin-block-start: var(--space-2);
+}
+.field-rows [data-field] > [data-part='hint'] {
+	grid-row: 3;
+	align-self: start;
+	margin-block-start: var(--space-2);
+}
+.field-rows [data-field] > [data-part='error'] {
+	grid-row: 4;
+	align-self: start;
+	margin-block-start: var(--space-2);
+}
+/* Una casilla junto a un campo se alinea con el control, no con la etiqueta. */
+.field-rows > [data-align='end'] > * {
+	grid-row: 2;
+	align-self: center;
+	margin-block-start: var(--space-2);
+}
