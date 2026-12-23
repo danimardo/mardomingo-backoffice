@@ -3,6 +3,7 @@
 	// Paquete de créditos (RD-FR-12): nombre, créditos, precio ya formateado y una acción. La etiqueta de «más ventajoso»
 	// la pone quien llama (Paraglide); si se da, el paquete se resalta con borde y cinta de texto.
 	import type { Snippet } from 'svelte';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		name: string;
@@ -14,6 +15,10 @@
 		bonus?: string;
 		vat?: string;
 		rate?: string;
+		/** Para qué da el paquete (BE-FR-113): frases ya formateadas, con datos configurados. */
+		examples?: readonly string[];
+		/** Título de la lista de ejemplos. */
+		examplesLabel?: string;
 		/** Nivel del encabezado del nombre, según dónde se pinte. */
 		level?: 2 | 3;
 		children?: Snippet;
@@ -28,6 +33,8 @@
 		bonus = '',
 		vat = '',
 		rate = '',
+		examples = [],
+		examplesLabel = '',
 		level = 3,
 		children
 	}: Props = $props();
@@ -44,6 +51,16 @@
 		{#if vat !== ''}<span class="note">{vat}</span>{/if}
 	</p>
 	{#if rate !== ''}<p class="note">{rate}</p>{/if}
+	{#if examples.length > 0}
+		<div class="examples">
+			{#if examplesLabel !== ''}<p class="note">{examplesLabel}</p>{/if}
+			<ul>
+				{#each examples as example (example)}
+					<li><Icon name="check" size={18} /><span>{example}</span></li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
 	{#if children !== undefined}<div class="action">{@render children()}</div>{/if}
 </article>
 
@@ -61,7 +78,9 @@
 
 	.best {
 		border-color: var(--interactive-primary);
-		background: var(--surface-selected);
+		background:
+			linear-gradient(var(--surface-selected), var(--surface-selected)), var(--surface-raised);
+		box-shadow: var(--shadow-floating);
 	}
 
 	.ribbon {
@@ -116,6 +135,34 @@
 		background: var(--color-success-soft);
 		color: var(--text-success);
 		font-size: var(--font-size-sm);
+	}
+
+	.examples {
+		display: grid;
+		gap: var(--space-2);
+		padding-block-start: var(--space-3);
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.examples ul {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.examples li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
+		font-size: var(--font-size-sm);
+		overflow-wrap: anywhere;
+	}
+
+	.examples li :global(svg) {
+		flex: none;
+		color: var(--color-accent);
 	}
 
 	.action {

@@ -6,7 +6,8 @@ import {
 	orderParam,
 	pageOf,
 	pageParam,
-	selectInvoices
+	selectInvoices,
+	type InvoiceColumn
 } from './invoice-list';
 
 const invoices = [
@@ -44,5 +45,32 @@ describe('listado de facturas (UX-09)', () => {
 			pages: 3,
 			start: INVOICES_PAGE_SIZE * 2
 		});
+	});
+});
+
+describe('ordenar facturas por otra columna (BE-FR-116)', () => {
+	const rows = [
+		{ kind: 'full', issuedAt: 1, series: 'A', number: '10', amountEurCents: 500 },
+		{ kind: 'corrective', issuedAt: 2, series: 'A', number: '9', amountEurCents: 1000 },
+		{ kind: 'full', issuedAt: 3, series: 'A', number: '2', amountEurCents: 500 }
+	];
+	const dates = (column: InvoiceColumn, order: 'asc' | 'desc'): number[] =>
+		selectInvoices(rows, null, order, column).map((row) => row.issuedAt);
+
+	it('por tipo, número (numérico) e importe, con la fecha como desempate', () => {
+		expect(dates('tipo', 'asc')).toEqual([2, 1, 3]);
+		expect(dates('numero', 'asc')).toEqual([3, 2, 1]);
+		expect(dates('importe', 'desc')).toEqual([2, 3, 1]);
+		expect(dates('fecha', 'asc')).toEqual([1, 2, 3]);
+	});
+
+	it('sin serie, número ni importe ordena por fecha', () => {
+		const bare = [
+			{ kind: 'full', issuedAt: 2 },
+			{ kind: 'full', issuedAt: 1 }
+		];
+
+		expect(selectInvoices(bare, null, 'asc', 'numero').map((row) => row.issuedAt)).toEqual([1, 2]);
+		expect(selectInvoices(bare, null, 'asc', 'importe').map((row) => row.issuedAt)).toEqual([1, 2]);
 	});
 });

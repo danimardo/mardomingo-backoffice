@@ -83,11 +83,16 @@ function formatEs(day: string): string {
 }
 
 /** Query de la URL con los filtros y, opcionalmente, otra página. La usan la paginación y la exportación (sin JavaScript). */
-export function queryOfFilters(filters: PanelFilters, page: number | null): string {
+export function queryOfFilters(
+	filters: PanelFilters,
+	page: number | null,
+	column: string | null = null
+): string {
 	const params = new URLSearchParams();
 	if (filters.desde !== null) params.set('desde', formatEs(filters.desde));
 	if (filters.hasta !== null) params.set('hasta', formatEs(filters.hasta));
 	if (filters.app !== null) params.set('app', filters.app);
+	if (column !== null) params.set('columna', column);
 	if (filters.orden === 'asc') params.set('orden', 'asc');
 	if (page !== null && page > 1) params.set('pagina', String(page));
 	const query = params.toString();

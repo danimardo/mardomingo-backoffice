@@ -8,6 +8,7 @@ import { appNamesOf } from '$lib/server/features/apps';
 import { usedAppOptionsOf } from '$lib/server/web/used-apps';
 import { civilDateOf, madridMidnight, addDays } from '$lib/shared/dates';
 import { parsePanelFilters, queryOfFilters, type PanelFilters } from '$lib/schemas/common/filters';
+import { ariaSortOf, sortHref, sortOf } from '$lib/shared/sorting';
 import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { PageServerLoad } from './$types';
 
@@ -23,6 +24,10 @@ function rangeOf(filters: PanelFilters): {
 }
 
 const NO_ERRORS: Readonly<Record<string, string>> = Object.freeze({});
+
+/** Columnas de la URL y su columna en la consulta (BE-FR-116). */
+const COLUMNS = Object.freeze(['fecha', 'tipo', 'creditos'] as const);
+const SORT_BY = Object.freeze({ fecha: 'date', tipo: 'type', creditos: 'credits' } as const);
 
 export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const access = accessFor(locals.user, 'verified');
@@ -51,29 +56,46 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 			rows: [],
 			pagination: null,
 			exportHref: null,
+			column: null,
+			headers: null,
 			applied: false,
 			appOptions: []
 		};
 	}
 	const composition = getComposition();
 	const { fromMs, toMs } = rangeOf(parsed.value);
+	const sort = sortOf(url.searchParams, COLUMNS, { column: 'fecha', order: parsed.value.orden });
 	const page = composition.credits.movements({
 		userId: access.user.id,
 		fromMs,
 		toMs,
 		appId: parsed.value.app,
 		page: parsed.value.pagina,
-		order: parsed.value.orden
+		order: parsed.value.orden,
+		sortBy: SORT_BY[sort.column]
 	});
 	const appNames = appNamesOf(
 		composition.apps,
 		page.rows.flatMap((row) => (row.appId === null ? [] : [row.appId]))
 	);
 
+	// La columna por defecto no ensucia los enlaces.
+	const column = sort.column === 'fecha' ? null : sort.column;
+	const path = resolve('/panel/movimientos');
+	const header = (key: (typeof COLUMNS)[number]) => ({
+		sortHref: sortHref(path, url.searchParams, sort, key, key === 'fecha' ? 'desc' : 'asc'),
+		sort: ariaSortOf(sort, key)
+	});
 	return {
 		echo,
 		appOptions: usedAppOptionsOf(composition, access.user.id),
 		filters: parsed.value,
+		column,
+		headers: {
+			fecha: header('fecha'),
+			tipo: header('tipo'),
+			creditos: header('creditos')
+		},
 		errors: NO_ERRORS,
 		rows: page.rows.map((row) => ({
 			date: civilDateOf(row.createdAt),
@@ -83,8 +105,8 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		})),
 		pagination: {
 			...page.pagination,
-			previousHref: `${resolve('/panel/movimientos')}${queryOfFilters(parsed.value, page.pagination.page - 1)}`,
-			nextHref: `${resolve('/panel/movimientos')}${queryOfFilters(parsed.value, page.pagination.page + 1)}`
+			previousHref: `${resolve('/panel/movimientos')}${queryOfFilters(parsed.value, page.pagination.page - 1, column)}`,
+			nextHref: `${resolve('/panel/movimientos')}${queryOfFilters(parsed.value, page.pagination.page + 1, column)}`
 		},
 		exportHref: `${resolve('/panel/movimientos/exportar')}${queryOfFilters(parsed.value, null)}`,
 		applied: parsed.value.desde !== null || parsed.value.hasta !== null || parsed.value.app !== null

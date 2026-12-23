@@ -21,15 +21,46 @@ export function pageParam(value: string | null): number {
 	return Math.max(1, Number.parseInt(value ?? '1', 10) || 1);
 }
 
-/** Filtra por tipo y ordena por fecha de emisión sin modificar la lista original. */
-export function selectInvoices<T extends { readonly kind: string; readonly issuedAt: number }>(
+/** Columnas por las que se ordena la lista de facturas (BE-FR-116). */
+export const INVOICE_COLUMNS = Object.freeze(['fecha', 'tipo', 'numero', 'importe'] as const);
+export type InvoiceColumn = (typeof INVOICE_COLUMNS)[number];
+
+interface SortableInvoice {
+	readonly kind: string;
+	readonly issuedAt: number;
+	readonly series?: string;
+	readonly number?: string;
+	readonly amountEurCents?: number;
+}
+
+function compareBy(column: InvoiceColumn, a: SortableInvoice, b: SortableInvoice): number {
+	switch (column) {
+		case 'tipo':
+			return a.kind.localeCompare(b.kind);
+		case 'numero':
+			return `${a.series ?? ''}-${a.number ?? ''}`.localeCompare(
+				`${b.series ?? ''}-${b.number ?? ''}`,
+				'es',
+				{ numeric: true }
+			);
+		case 'importe':
+			return (a.amountEurCents ?? 0) - (b.amountEurCents ?? 0);
+		case 'fecha':
+			return a.issuedAt - b.issuedAt;
+	}
+}
+
+/** Filtra por tipo y ordena (por defecto, por fecha de emisión) sin modificar la lista original. */
+export function selectInvoices<T extends SortableInvoice>(
 	invoices: readonly T[],
 	kind: InvoiceKind | null,
-	order: InvoiceOrder
+	order: InvoiceOrder,
+	column: InvoiceColumn = 'fecha'
 ): T[] {
+	const sign = order === 'asc' ? 1 : -1;
 	return invoices
 		.filter((invoice) => kind === null || invoice.kind === kind)
-		.sort((a, b) => (order === 'asc' ? a.issuedAt - b.issuedAt : b.issuedAt - a.issuedAt));
+		.sort((a, b) => sign * (compareBy(column, a, b) || a.issuedAt - b.issuedAt));
 }
 
 /** Número de páginas (al menos 1) y la página efectiva, que nunca pasa del total. */

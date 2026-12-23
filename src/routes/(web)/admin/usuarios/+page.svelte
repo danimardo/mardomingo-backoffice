@@ -8,6 +8,7 @@
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Chip from '$lib/components/ui/Chip.svelte';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -18,14 +19,21 @@
 		return row.banned ? m.admin_users_state_blocked() : m.admin_users_state_active();
 	}
 
-	const columns = [
-		{ key: 'email', label: m.admin_users_col_email() },
-		{ key: 'role', label: m.admin_users_col_role() },
-		{ key: 'state', label: m.admin_users_col_state() },
+	const columns = $derived([
+		{ key: 'email', label: m.admin_users_col_email(), ...data.headers.email },
+		{ key: 'role', label: m.admin_users_col_role(), ...data.headers.rol },
+		{ key: 'state', label: m.admin_users_col_state(), ...data.headers.estado },
+		{ key: 'created', label: m.admin_users_col_created(), ...data.headers.alta },
 		{ key: 'open', label: m.admin_users_col_open() }
-	];
+	]);
 	const rows = $derived(
-		data.rows.map((row) => [row.email, row.role, stateOf(row), m.admin_users_open()])
+		data.rows.map((row) => [
+			row.email,
+			row.role,
+			stateOf(row),
+			formatDate(new Date(row.createdAt).toISOString()),
+			m.admin_users_open()
+		])
 	);
 </script>
 
@@ -43,6 +51,11 @@
 	action={resolve('/admin/usuarios')}
 >
 	<TextField id="busqueda" name="q" label={m.admin_users_search_label()} value={data.q} />
+	<!-- El orden viaja con la búsqueda y la paginación (BE-FR-116). -->
+	{#if data.sort.column !== 'alta' || data.sort.order !== 'desc'}
+		<input type="hidden" name="columna" value={data.sort.column} />
+		<input type="hidden" name="orden" value={data.sort.order} />
+	{/if}
 </FilterBar>
 
 {#if data.rows.length === 0}

@@ -176,6 +176,7 @@ export interface Credits {
 		readonly appId: string | null;
 		readonly page: number;
 		readonly order?: 'asc' | 'desc';
+		readonly sortBy?: 'date' | 'type' | 'credits';
 	}): MovementsPage;
 	/** Bolsa de bienvenida de la cuenta, para W19. */
 	welcomeOf(
