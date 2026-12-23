@@ -53,3 +53,13 @@ Cobertura: LC-FR-01 a 16 tienen tarea; sin tareas huérfanas; sin conflictos con
 | Baja     | La spec daba el defecto de `debt_cap` por no reproducido.                                  | Anotado como corregido.                                                    |
 | Media    | LC-FR-12 («igual que hoy») frente a LC-FR-16 (reintento gratuito tras repetición fallida). | Manda la decisión del propietario; la diferencia solo favorece al usuario. |
 | Baja     | `OPERATION_TOO_EXPENSIVE` sin `details` (anterior).                                        | Fuera de alcance.                                                          |
+
+## Verificación (2026-12-23, Windows, en serie, con otros trabajos en la máquina)
+
+| Orden                                        | Resultado                                                                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify:batch` (comparando contra `5e281bf`) | Superado en la última pasada (2490 tests, 2 omitidos; dominio de `ai` al 100 %).                                                                                                                 |
+| `test:coverage`                              | Con fallos por carga: 2 tests de `email-timing` en una pasada y 1 _timeout_ de `seed-lexvox-local` en otra; aislados pasan (4/4 y 7/7). Sin umbrales incumplidos (líneas 93,37 %, ramas 85,9 %). |
+| `test:http`                                  | 523/523.                                                                                                                                                                                         |
+| `lint`, `build`                              | Correctos.                                                                                                                                                                                       |
+| Playwright                                   | No ejecutado: lo hace la sesión que integra.                                                                                                                                                     |

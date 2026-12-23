@@ -39,7 +39,7 @@ description: 'Lista de tareas de la 008: cargo conocido y límite de cargo por p
 ## Phase 7: Polish
 
 - [x] T013 Enmiendas a `Historias.md` (BE-FR-105 a 107, BE-FR-81, 54, 7.2, modelo de datos, sección 13) y `ARCHITECTURE.md`.
-- [ ] T014 En serie: `pnpm verify:batch`, `test:coverage`, `test:http`, `lint`, `build`.
+- [x] T014 En serie: `pnpm verify:batch`, `test:coverage`, `test:http`, `lint`, `build`.
 
 ## Dependencias
 
