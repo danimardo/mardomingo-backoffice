@@ -97,7 +97,10 @@ describe('rechazo por límite (LC-FR-06, 10)', () => {
 
 		await expect(
 			runSpeech(f.deps, voiceDeps(), f.context(), { ...VOICE_BODY, maxChargeMicro: 1 })
-		).rejects.toMatchObject({ code: 'OPERATION_TOO_EXPENSIVE' });
+		).rejects.toMatchObject({
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+		});
 	});
 
 	it('el máximo no sustituye al saldo', async () => {

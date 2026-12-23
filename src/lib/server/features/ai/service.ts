@@ -581,7 +581,10 @@ export async function runChat(
 				rowOf(ctx, op, deps.ids('op'), key, now, 'rejected', 'OPERATION_TOO_EXPENSIVE')
 			);
 		});
-		reject(deps, body.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+		reject(deps, body.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+			estimatedMicro: estimateMicro,
+			maxMicro: eop.maxCostMicro
+		});
 	}
 	guardRequestLimit(deps, ctx, op, {
 		operation: body.operation,

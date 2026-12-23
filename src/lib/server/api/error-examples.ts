@@ -136,7 +136,8 @@ export const ERROR_EXAMPLES: readonly ErrorExample[] = Object.freeze([
 	},
 	{
 		code: 'OPERATION_TOO_EXPENSIVE',
-		when: 'El coste máximo estimado supera el tope de la operación'
+		when: 'El coste máximo estimado supera el tope de la operación',
+		details: { estimatedMicro: 50_000_000, maxMicro: 40_000_000 }
 	},
 	{
 		code: 'CHARGE_LIMIT_EXCEEDED',

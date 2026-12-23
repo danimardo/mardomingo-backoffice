@@ -199,7 +199,8 @@ describe('flujo de chat (§8)', () => {
 		f.setOperationMaxCost(1_000_000);
 
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
-			code: 'OPERATION_TOO_EXPENSIVE'
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
 		});
 		expect(f.gateway.chatCalls).toHaveLength(0);
 		expect(rowsOf()).toEqual([expect.objectContaining({ status: 'rejected', holdMicro: null })]);
@@ -232,7 +233,8 @@ describe('flujo de chat (§8)', () => {
 		f.setOperationMaxCost(1_000_000);
 
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
-			code: 'OPERATION_TOO_EXPENSIVE'
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
 		});
 	});
 

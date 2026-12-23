@@ -217,7 +217,10 @@ async function transcriptionFlow(
 					)
 				);
 			});
-			reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+			reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+				estimatedMicro: estimateMicro,
+				maxMicro: op.maxCostMicro
+			});
 		}
 		guardRequestLimit(deps, ctx, op, {
 			operation: input.operation,
@@ -565,7 +568,10 @@ export async function runImage(
 				rowOf(ctx, op, operationId, ctx.idempotencyKey, now, 'rejected', 'OPERATION_TOO_EXPENSIVE')
 			);
 		});
-		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+			estimatedMicro: estimateMicro,
+			maxMicro: op.maxCostMicro
+		});
 	}
 	guardRequestLimit(deps, ctx, op, {
 		operation: input.operation,

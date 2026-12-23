@@ -188,7 +188,8 @@ describe('voz (/ai/speech)', () => {
 			.where(eq(appOperations.key, KEY))
 			.run();
 		await expect(runSpeech(f.deps, speech, f.context(), body())).rejects.toMatchObject({
-			code: 'OPERATION_TOO_EXPENSIVE'
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
 		});
 		expect(gemini.calls).toHaveLength(0);
 	});

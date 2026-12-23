@@ -102,7 +102,10 @@ describe('imagen (E09)', () => {
 
 		await expect(
 			runImage(f.chat.deps, f.chat.context(), { operation: IMAGE_KEY, prompt: 'Un gato' })
-		).rejects.toMatchObject({ code: 'OPERATION_TOO_EXPENSIVE' });
+		).rejects.toMatchObject({
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+		});
 		expect(f.chat.gateway.chatCalls).toHaveLength(0);
 	});
 

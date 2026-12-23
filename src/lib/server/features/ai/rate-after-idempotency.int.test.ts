@@ -148,7 +148,10 @@ describe('[C-39] imagen y transcripción: el mismo orden, y la ranura se libera 
 				operation: TRANSCRIPTION_KEY,
 				audio: await f.audio('corto.webm')
 			})
-		).rejects.toMatchObject({ code: 'OPERATION_TOO_EXPENSIVE' });
+		).rejects.toMatchObject({
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: { estimatedMicro: expect.any(Number), maxMicro: expect.any(Number) }
+		});
 
 		expect(slotsInFlight()).toEqual({ account: 0, app: 0 });
 	});
