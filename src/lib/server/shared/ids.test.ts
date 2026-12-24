@@ -57,6 +57,7 @@ describe('generador de ids', () => {
 			'hld',
 			'mov',
 			'inv',
+			'ivt',
 			'pck',
 			'pay',
 			'op',

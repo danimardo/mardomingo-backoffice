@@ -6,6 +6,7 @@ import type { Db } from '$lib/server/db/client';
 import type { Tx } from '$lib/server/db/tx';
 import { toMicro } from '$lib/shared/money';
 import { toEpochMs, type EpochMs } from '$lib/shared/time';
+import { expiryOrNull } from './domain/gift';
 import type {
 	Bucket,
 	BucketKind,
@@ -19,6 +20,8 @@ import {
 	creditBuckets,
 	creditHolds,
 	creditMovements,
+	dailyCapExemptions,
+	giftBuckets,
 	userBalances,
 	welcomeGrants
 } from './schema';
@@ -463,7 +466,52 @@ export function expiredFreeBucketUsers(db: Db | Tx, now: number): string[] {
 	return rows.map((row) => row.userId);
 }
 
-/** Próxima caducidad de una bolsa gratuita con saldo, o `null`. */
+/** ¿Se abonó ya el regalo de esta invitación? */
+export function hasGiftOf(db: Db | Tx, invitationId: string): boolean {
+	return (
+		db
+			.select({ bucketId: giftBuckets.bucketId })
+			.from(giftBuckets)
+			.where(eq(giftBuckets.invitationId, invitationId))
+			.get() !== undefined
+	);
+}
+
+export function insertGiftBucket(
+	tx: Tx,
+	bucketId: string,
+	invitationId: string,
+	now: EpochMs
+): void {
+	tx.insert(giftBuckets).values({ bucketId, invitationId, createdAt: now }).run();
+}
+
+/** Bolsas de la cuenta que son un regalo de invitación. */
+export function giftBucketIdsOf(db: Pick<Db, 'select'>, userId: string): ReadonlySet<string> {
+	const rows = db
+		.select({ id: giftBuckets.bucketId })
+		.from(giftBuckets)
+		.innerJoin(creditBuckets, eq(creditBuckets.id, giftBuckets.bucketId))
+		.where(eq(creditBuckets.userId, userId))
+		.all();
+	return new Set(rows.map((row) => row.id));
+}
+
+export function isDailyCapExempt(db: Db | Tx, userId: string): boolean {
+	return (
+		db
+			.select({ userId: dailyCapExemptions.userId })
+			.from(dailyCapExemptions)
+			.where(eq(dailyCapExemptions.userId, userId))
+			.get() !== undefined
+	);
+}
+
+export function insertDailyCapExemption(tx: Tx, userId: string, now: EpochMs): void {
+	tx.insert(dailyCapExemptions).values({ userId, createdAt: now }).onConflictDoNothing().run();
+}
+
+/** Próxima caducidad de una bolsa gratuita con saldo, o `null`. Las que no caducan no cuentan. */
 export function nextFreeExpiry(db: Db | Tx, userId: string): number | null {
 	const row = db
 		.select({ at: sql<number | null>`min(${creditBuckets.expiresAt})` })
@@ -476,7 +524,7 @@ export function nextFreeExpiry(db: Db | Tx, userId: string): number | null {
 			)
 		)
 		.get();
-	return row?.at ?? null;
+	return expiryOrNull(row?.at ?? null);
 }
 
 /** Umbral de saldo bajo (W27, BE-FR-49.7). Cambiarlo vuelve a armar el aviso: el nuevo umbral puede volver a cruzarse. */

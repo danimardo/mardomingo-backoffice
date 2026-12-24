@@ -8,10 +8,11 @@ import {
 	accessFor,
 	activeUsersBetween,
 	firstLoginsBetween,
+	invitationSignupsBetween,
 	signupsBetween
 } from '$lib/server/features/accounts';
 import { firstOperationsBetween, operationStatsBetween } from '$lib/server/features/ai';
-import { forfeitsBetween } from '$lib/server/features/credits';
+import { forfeitsBetween, giftsBetween } from '$lib/server/features/credits';
 import { usdEurPpmOf } from '$lib/server/features/pricing';
 import {
 	releaseDownloadsBetween,
@@ -78,6 +79,8 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 			paymentFacts: (p) => composition.payments.paymentFactsBetween(p),
 			operationFacts: (p) => operationStatsBetween(composition.db, p),
 			forfeits: (p) => forfeitsBetween(composition.db, p),
+			gifts: (p) => giftsBetween(composition.db, p),
+			invitationSignups: (p) => invitationSignupsBetween(composition.db, p),
 			signups: (p) => signupsBetween(composition.db, p),
 			firstLogins: (p) => firstLoginsBetween(composition.db, p),
 			activeUsers: (p) => activeUsersBetween(composition.db, p),
@@ -123,6 +126,8 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 			absorbedReplayMicro: stats.totals.absorbedReplayMicro,
 			absorbedLimitMicro: stats.totals.absorbedLimitMicro,
 			forfeitedMicro: stats.totals.forfeitedMicro,
+			giftedMicro: stats.totals.giftedMicro,
+			invitationSignups: stats.totals.invitationSignups,
 			activeUsers: stats.totals.activeUsers,
 			signupsByApp: [...stats.totals.signupsByApp.entries()],
 			firstLoginsByApp: [...stats.totals.firstLoginsByApp.entries()],

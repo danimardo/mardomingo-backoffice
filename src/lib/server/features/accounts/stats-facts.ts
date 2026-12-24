@@ -1,10 +1,10 @@
 // Altas, primeros inicios de sesión por app y cuentas activas de un periodo (BE-FR-54; T318). Solo lectura de `user` y
 // `user_app_activity`. Las altas se cuentan por la app de origen (`signup_app_id`); una cuenta borrada conserva su alta.
-import { and, asc, gte, isNotNull, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import { civilDateOf } from '$lib/shared/dates';
 import { toEpochMs } from '$lib/shared/time';
-import { user, userAppActivity } from './schema';
+import { invitations, user, userAppActivity } from './schema';
 
 export interface SignupFact {
 	readonly date: string;
@@ -72,4 +72,27 @@ export function activeUsersBetween(
 			)
 		)
 		.all().length;
+}
+
+/**
+ * Cuentas creadas al aceptar una invitación en el periodo (spec 009). Una cuenta que ya existía y cobra el regalo no es un
+ * alta: solo cuenta la que se creó en el mismo instante en que se aceptó.
+ */
+export function invitationSignupsBetween(
+	db: Pick<Db, 'select'>,
+	input: { readonly fromMs: number; readonly toMs: number }
+): number {
+	return db
+		.select({ createdAt: user.createdAt, resolvedAt: invitations.resolvedAt })
+		.from(invitations)
+		.innerJoin(user, eq(user.id, invitations.userId))
+		.where(
+			and(
+				eq(invitations.status, 'accepted'),
+				gte(invitations.resolvedAt, toEpochMs(input.fromMs)),
+				lte(invitations.resolvedAt, toEpochMs(input.toMs))
+			)
+		)
+		.all()
+		.filter((row) => row.createdAt.getTime() === row.resolvedAt).length;
 }

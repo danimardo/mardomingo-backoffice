@@ -62,4 +62,19 @@ describe('dailyCapVerdict', () => {
 			})
 		).toEqual({ ok: true });
 	});
+
+	it('[IN-FR-031] una cuenta exenta por invitación queda fuera del tope', () => {
+		const input = {
+			costsTodayMicro: 900_000_000,
+			activeHoldsMicro: 0,
+			newHoldMicro: 900_000_000,
+			capMicro: CAP,
+			hasRealPurchase: false
+		};
+		expect(dailyCapVerdict({ ...input, exempt: true })).toEqual({ ok: true });
+		expect(dailyCapVerdict({ ...input, exempt: false })).toEqual({
+			ok: false,
+			reason: 'daily_free_limit'
+		});
+	});
 });

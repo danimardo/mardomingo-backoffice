@@ -4,7 +4,7 @@ import { and, asc, eq, gte, lte } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import { civilDateOf } from '$lib/shared/dates';
 import { toEpochMs } from '$lib/shared/time';
-import { creditMovements } from './schema';
+import { creditBuckets, creditMovements, giftBuckets } from './schema';
 
 export interface ForfeitFact {
 	readonly date: string;
@@ -31,4 +31,23 @@ export function forfeitsBetween(
 			date: civilDateOf(toEpochMs(row.createdAt)),
 			micro: 0 - row.amountMicro
 		}));
+}
+
+/** Saldo de regalo abonado en el periodo (spec 009; IN-FR-023). No es un ingreso: no sale de ningún pago. */
+export function giftsBetween(
+	db: Pick<Db, 'select'>,
+	input: { readonly fromMs: number; readonly toMs: number }
+): { readonly date: string; readonly micro: number }[] {
+	return db
+		.select({ createdAt: giftBuckets.createdAt, micro: creditBuckets.initialMicro })
+		.from(giftBuckets)
+		.innerJoin(creditBuckets, eq(creditBuckets.id, giftBuckets.bucketId))
+		.where(
+			and(
+				gte(giftBuckets.createdAt, toEpochMs(input.fromMs)),
+				lte(giftBuckets.createdAt, toEpochMs(input.toMs))
+			)
+		)
+		.all()
+		.map((row) => ({ date: civilDateOf(toEpochMs(row.createdAt)), micro: Number(row.micro) }));
 }

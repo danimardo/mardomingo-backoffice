@@ -182,6 +182,19 @@
 		</dl>
 	</Card>
 
+	<Card id="invitaciones" title={m.admin_invitations_title()}>
+		<dl>
+			<div>
+				<dt>{m.admin_stats_gifted()}</dt>
+				<dd>{formatCredits(data.stats.giftedMicro)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_invitation_signups()}</dt>
+				<dd>{data.stats.invitationSignups}</dd>
+			</div>
+		</dl>
+	</Card>
+
 	<Card id="embudo-resumen" title={m.admin_stats_funnel()}>
 		<p>{m.admin_stats_downloads_pending()}</p>
 		<ul>

@@ -15,6 +15,9 @@ import {
 	releaseOpenHolds,
 	grantPurchase,
 	grantWelcome,
+	grantGift,
+	exemptFromDailyCap,
+	type GiftOutcome,
 	releaseHold,
 	releaseOpenHoldsOnStartup,
 	type ChargebackOutcome,
@@ -48,6 +51,7 @@ import {
 	setLowBalanceThreshold,
 	movementsPage,
 	type BucketView,
+	type MovementKind,
 	type MovementRow,
 	type MovementsPage
 } from './service';
@@ -64,6 +68,8 @@ export type {
 	MovementExportRow,
 	MovementsPage,
 	MovementRow,
+	MovementKind,
+	GiftOutcome,
 	BalanceView,
 	AdjustOutcome,
 	ChargeOutcome,
@@ -86,6 +92,17 @@ export interface Credits {
 		readonly userId: string;
 		readonly emailNormalizedHash: string;
 	}): WelcomeOutcome;
+	/** Regalo de una invitación: una sola vez por `invitationId` (spec 009). */
+	grantGift(input: {
+		readonly userId: string;
+		readonly invitationId: string;
+		readonly amountMicro: number;
+		readonly expiryDays: number | null;
+		readonly adminId: string;
+		readonly reason: string;
+	}): GiftOutcome;
+	/** Deja la cuenta fuera del tope diario sin compras (IN-FR-031). */
+	exemptFromDailyCap(userId: string): void;
 	/** Reserva el coste máximo antes de llamar al proveedor (BE-FR-71). */
 	reserve(input: {
 		readonly userId: string;
@@ -187,6 +204,10 @@ export function createCredits(config: CreditsConfig): Credits {
 	const deps: CreditsDeps & { readonly auditDeps: AuditDeps } = config;
 	return {
 		grantWelcome: (input) => grantWelcome(deps, input),
+		grantGift: (input) => grantGift(deps, input),
+		exemptFromDailyCap: (userId) => {
+			exemptFromDailyCap(deps, userId);
+		},
 		reserve: (input) => reserve(deps, input),
 		chargeAndRelease: (input) => chargeAndRelease(deps, input),
 		release: (input) => releaseHold(deps, input),
@@ -232,6 +253,6 @@ export {
 	type FreeExpiryVerdict
 } from './domain/adjustment-rules';
 // Saldo anulado por borrado de cuentas (BE-FR-07 CA4; T318). Solo lectura.
-export { forfeitsBetween, type ForfeitFact } from './stats-facts';
+export { forfeitsBetween, giftsBetween, type ForfeitFact } from './stats-facts';
 // Bolsas de una cuenta para su ficha de administración (W35; T306). Solo lectura.
 export { bucketsForAdmin, type AdminBucketRow } from './admin-buckets';

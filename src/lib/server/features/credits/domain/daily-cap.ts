@@ -6,7 +6,7 @@ export type DailyCapVerdict =
 
 /**
  * Cobros del día, reservas activas y la nueva reserva no pueden superar el tope diario. Las cuentas con compra real
- * quedan exentas (BE-FR-11 CA2). El tope incluye la nueva reserva: llegar exactamente a él pasa.
+ * quedan exentas (BE-FR-11 CA2), y también las invitadas «sin tope diario» (IN-FR-031). El tope incluye la nueva reserva: llegar exactamente a él pasa.
  */
 export function dailyCapVerdict(input: {
 	readonly costsTodayMicro: number;
@@ -14,8 +14,9 @@ export function dailyCapVerdict(input: {
 	readonly newHoldMicro: number;
 	readonly capMicro: number;
 	readonly hasRealPurchase: boolean;
+	readonly exempt?: boolean;
 }): DailyCapVerdict {
-	if (input.hasRealPurchase) return { ok: true };
+	if (input.hasRealPurchase || input.exempt === true) return { ok: true };
 	const total = input.costsTodayMicro + input.activeHoldsMicro + input.newHoldMicro;
 	return total <= input.capMicro ? { ok: true } : { ok: false, reason: 'daily_free_limit' };
 }

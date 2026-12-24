@@ -169,6 +169,13 @@
       "when": 1798006753420,
       "tag": "0023_limite_por_peticion",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1798034999683,
+      "tag": "0024_invitaciones",
+      "breakpoints": true
     }
   ]
 }
