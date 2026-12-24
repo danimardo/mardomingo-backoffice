@@ -3,6 +3,7 @@
 import type { Appearance } from '$lib/appearance/preferences';
 import type { Logger } from '$lib/server/logging/logger';
 import type { SessionUser } from '$lib/server/features/accounts';
+import type { Locale } from '$lib/shared/locale';
 
 declare global {
 	namespace App {
@@ -15,6 +16,9 @@ declare global {
 			requestId: string;
 			log: Logger;
 			appearance: Appearance;
+			/** Idioma resuelto de la petición y etiqueta BCP 47 con la que se formatean fechas, números e importes. */
+			locale: Locale;
+			formatTag: string;
 			/** App de `X-App-Id` en la API (paso «app», L04); `null` en la web y en `/api/v1/health`. */
 			app: {
 				readonly id: string;

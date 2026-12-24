@@ -17,6 +17,7 @@ const UUID = '3f2b8c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
 const headers = {
 	'content-type': 'application/json',
 	accept: 'application/json',
+	'accept-language': 'es',
 	'x-app-id': 'secretario',
 	'x-app-version': '4.0.0',
 	authorization: `Bearer ${token}`
@@ -26,6 +27,7 @@ const headers = {
 const headersWithoutBearer = {
 	'content-type': 'application/json',
 	accept: 'application/json',
+	'accept-language': 'es',
 	'x-app-id': 'secretario'
 };
 

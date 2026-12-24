@@ -1,9 +1,15 @@
 // Texto de cada código de error, en español, desde Paraglide (contracts/api-v1.md 1.4). El mapa es
 // exhaustivo por tipo: un código nuevo sin mensaje no compila.
 import * as m from '$lib/paraglide/messages.js';
+import type { Locale as MessageLocale } from '$lib/paraglide/runtime.js';
 import type { ErrorCode } from '$lib/server/shared/errors';
 
-export const ERROR_MESSAGES: Readonly<Record<ErrorCode, () => string>> = Object.freeze({
+type ErrorMessage = (
+	inputs?: Record<string, never>,
+	options?: { locale?: MessageLocale }
+) => string;
+
+export const ERROR_MESSAGES: Readonly<Record<ErrorCode, ErrorMessage>> = Object.freeze({
 	VALIDATION_ERROR: m.errors_validation_error,
 	UNKNOWN_APP: m.errors_unknown_app,
 	UNAUTHENTICATED: m.errors_unauthenticated,

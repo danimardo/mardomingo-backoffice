@@ -1,6 +1,6 @@
 // Hooks del servidor (constitución, «Rutas y dominios», «Cabeceras» y principio XI; contracts/api-v1.md 1.8;
 // contracts/web-routes.md 1.4 y 1.8). `handle` aplica el orden de la constitución: contexto → host → origen
-// (solo web) → Paraglide → apariencia → app → sesión → cabeceras de seguridad.
+// (solo web) → apariencia → app → CORS → sesión → idioma (resolución propia y Paraglide) → cabeceras de seguridad.
 import { building } from '$app/environment';
 import {
 	isHttpError,
@@ -15,6 +15,7 @@ import { sequence } from '@sveltejs/kit/hooks';
 import { dirname, join } from 'node:path';
 import * as m from '$lib/paraglide/messages.js';
 import { paraglideMiddleware } from '$lib/paraglide/server.js';
+import type { Locale as MessageLocale } from '$lib/paraglide/runtime.js';
 import { appearanceAttributes, appearanceFromCookies } from '$lib/appearance/preferences';
 import { createComposition, type Composition } from '$lib/server/composition';
 import { sessionUserOf, touchActivity } from '$lib/server/features/accounts';
@@ -33,6 +34,7 @@ import { seedDefaults } from '$lib/server/seed';
 import { createRootLogger, type LogContext } from '$lib/server/logging/logger';
 import { createLogSink } from '$lib/server/logging/outputs';
 import { APP_VERSION } from '$lib/version';
+import { localeOfRequest, localeStep, messageLocaleOf } from '$lib/server/web/locale';
 import { robotsTagOf } from '$lib/server/web/seo';
 
 const API_PREFIX = '/api/v1/';
@@ -189,9 +191,10 @@ const requestContext: Handle = async ({ event, resolve }) => {
 			httpStatus: 500,
 			err: cause
 		});
+		const locale = messageLocaleOf(localeOfRequest(event));
 		const response = event.url.pathname.startsWith(API_PREFIX)
-			? apiErrorResponse('INTERNAL_ERROR')
-			: unexpectedErrorResponse(requestId);
+			? apiErrorResponse('INTERNAL_ERROR', { locale })
+			: unexpectedErrorResponse(requestId, locale);
 		response.headers.set('x-request-id', requestId);
 		setSecurityHeaders(response, event.url.pathname);
 		return response;
@@ -211,8 +214,10 @@ const requestContext: Handle = async ({ event, resolve }) => {
 };
 
 /** Página mínima de 500 de la web, con el código de referencia, para un fallo fuera del trazado de SvelteKit. */
-function unexpectedErrorResponse(requestId: string): Response {
-	const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${m.errors_unexpected()}</title></head><body><main><h1>${m.errors_unexpected()}</h1><p>${m.errors_reference_code()}: <code>${requestId}</code></p></main></body></html>`;
+function unexpectedErrorResponse(requestId: string, locale: MessageLocale): Response {
+	const title = m.errors_unexpected({}, { locale });
+	const reference = m.errors_reference_code({}, { locale });
+	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference}: <code>${requestId}</code></p></main></body></html>`;
 	return new Response(html, {
 		status: 500,
 		headers: { 'content-type': 'text/html; charset=utf-8' }
@@ -259,12 +264,14 @@ const originCheck: Handle = ({ event, resolve }) => {
 	if (reason === null) return resolve(event);
 
 	event.locals.log.emit('http.origin.rejected', { reason, httpStatus: 403 });
-	return rejectedFormResponse(event.locals.requestId);
+	return rejectedFormResponse(event.locals.requestId, messageLocaleOf(localeOfRequest(event)));
 };
 
 /** Página mínima de 403 con el código de referencia: la respuesta sale del contexto, con su cabecera. */
-function rejectedFormResponse(requestId: string): Response {
-	const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${m.errors_forbidden()}</title></head><body><main><h1>${m.errors_forbidden()}</h1><p>${m.errors_reference_code()}: <code>${requestId}</code></p></main></body></html>`;
+function rejectedFormResponse(requestId: string, locale: MessageLocale): Response {
+	const title = m.errors_forbidden({}, { locale });
+	const reference = m.errors_reference_code({}, { locale });
+	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference}: <code>${requestId}</code></p></main></body></html>`;
 	return new Response(html, {
 		status: 403,
 		headers: { 'content-type': 'text/html; charset=utf-8' }
@@ -276,7 +283,7 @@ function isFormRequest(request: Request): boolean {
 	return type !== undefined && FORM_CONTENT_TYPES.includes(type);
 }
 
-/** Paraglide: idioma de la petición y `lang`/`dir` de la página. Solo `es` (baseLocale). */
+/** Paraglide: aísla el idioma que ha resuelto `localeStep` y pinta `lang`/`dir` de la página. */
 const localization: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
 		event.request = request;
@@ -347,6 +354,13 @@ function corsHeaders(origin: string): Record<string, string> {
 	};
 }
 
+/** Error de CORS: sale antes del paso de idioma, así que lleva el idioma de forma explícita. */
+function originRejected(event: RequestEvent): Response {
+	return apiErrorResponse('ORIGIN_NOT_ALLOWED', {
+		locale: messageLocaleOf(localeOfRequest(event))
+	});
+}
+
 /**
  * CORS por app (BE-FR-65 CA2, D-19; T131). Solo en la API y solo con `Origin` (el escritorio no lo envía). El _preflight_
  * se responde si el origen figura en alguna app activa; una petición real, si figura en la app de `X-App-Id`.
@@ -371,7 +385,7 @@ const corsStep: Handle = async ({ event, resolve }) => {
 			reason: 'origin_not_allowed',
 			errorCode: 'ORIGIN_NOT_ALLOWED'
 		});
-		return apiErrorResponse('ORIGIN_NOT_ALLOWED');
+		return originRejected(event);
 	}
 
 	const app = event.locals.app;
@@ -381,7 +395,7 @@ const corsStep: Handle = async ({ event, resolve }) => {
 			reason: 'origin_not_allowed',
 			errorCode: 'ORIGIN_NOT_ALLOWED'
 		});
-		return apiErrorResponse('ORIGIN_NOT_ALLOWED');
+		return originRejected(event);
 	}
 	const response = await resolve(event);
 	for (const [name, value] of Object.entries(corsHeaders(origin))) {
@@ -417,7 +431,9 @@ const sessionStep: Handle = async ({ event, resolve }) => {
 					httpStatus: 500,
 					err: cause
 				});
-				return apiErrorResponse('INTERNAL_ERROR');
+				return apiErrorResponse('INTERNAL_ERROR', {
+					locale: messageLocaleOf(localeOfRequest(event))
+				});
 			}
 		}
 		const response = await resolve(event);
@@ -502,11 +518,12 @@ export const handle: Handle = sequence(
 	requestContext,
 	hostSeparation,
 	originCheck,
-	localization,
 	appearance,
 	appStep,
 	corsStep,
 	sessionStep,
+	localeStep,
+	localization,
 	turnstileCsp
 );
 

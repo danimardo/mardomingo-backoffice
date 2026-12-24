@@ -35,6 +35,9 @@ const data = {
 	appearance: { theme: 'system' as const },
 	clientLogLevel: 'info' as const,
 	publicWebUrl: 'http://localhost',
+	locale: 'es' as const,
+	formatTag: 'es-ES',
+	enabledLocales: ['es' as const],
 	isAdmin: true as const,
 	links: SECTIONS.map((section) => ({
 		href: `/admin${section}` as const,

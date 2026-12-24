@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { untrack, type Snippet } from 'svelte';
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import AppBackground from '$lib/components/layout/AppBackground.svelte';
 	import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
@@ -10,6 +11,7 @@
 	import { AppearanceState, applyToRoot, provideAppearance } from '$lib/design-system/theme.svelte';
 	import { setClientLogLevel } from '$lib/logging/client';
 	import * as m from '$lib/paraglide/messages.js';
+	import { baseLocale, toLocale } from '$lib/paraglide/runtime.js';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
@@ -18,6 +20,14 @@
 	const appearance = new AppearanceState(untrack(() => data.appearance));
 	provideAppearance(appearance);
 	setClientLogLevel(untrack(() => data.clientLogLevel));
+
+	// El navegador toma el idioma de `<html lang>` (hooks.client): se actualiza antes de volver a pintar con `{#key}`.
+	const locale = $derived.by(() => {
+		if (browser) document.documentElement.lang = data.locale;
+		return data.locale;
+	});
+	// El título queda fuera del `{#key}`: nombra su idioma para recalcularse con él.
+	const homeTitle = $derived(m.layout_home_title({}, { locale: toLocale(locale) ?? baseLocale }));
 
 	// Tras un envío de los controles, SvelteKit trae la apariencia nueva en `data`: se adopta sin recargar.
 	$effect(() => {
@@ -46,20 +56,22 @@
 		href="/fonts/poppins/poppins-latin-600-normal.woff2"
 		crossorigin="anonymous"
 	/>
-	<title>{m.layout_home_title()}</title>
+	<title>{homeTitle}</title>
 </svelte:head>
 
-<SkipLink />
-<AppBackground />
-<SiteHeader signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
-<main id="contenido" tabindex="-1" data-width={mainWidthOf(page.url.pathname)}>
-	{@render children()}
-</main>
-<SiteFooter
-	redirectTo={`${page.url.pathname}${page.url.search}`}
-	theme={appearance.theme}
-	supportEmail={data.supportEmail}
-/>
+{#key locale}
+	<SkipLink />
+	<AppBackground />
+	<SiteHeader signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
+	<main id="contenido" tabindex="-1" data-width={mainWidthOf(page.url.pathname)}>
+		{@render children()}
+	</main>
+	<SiteFooter
+		redirectTo={`${page.url.pathname}${page.url.search}`}
+		theme={appearance.theme}
+		supportEmail={data.supportEmail}
+	/>
+{/key}
 
 <style>
 	main {

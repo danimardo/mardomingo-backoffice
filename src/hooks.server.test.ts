@@ -39,7 +39,14 @@ vi.mock('@sveltejs/kit/hooks', () => ({
 			return run(0, event);
 		}
 }));
-vi.mock('$app/server', () => ({ getRequestEvent: () => undefined }));
+// La estrategia de Paraglide lee el idioma de la petición en curso: aquí, el último evento creado.
+const current = vi.hoisted((): { event: object } => ({ event: { locals: {} } }));
+vi.mock('$app/server', () => ({ getRequestEvent: () => current.event }));
+// Un segundo idioma activo de mentira: los mensajes compilados siguen siendo solo los españoles.
+vi.mock('$lib/paraglide/runtime.js', async (importOriginal) => ({
+	...(await importOriginal<typeof import('$lib/paraglide/runtime.js')>()),
+	locales: ['es', 'en']
+}));
 vi.mock('$lib/server/composition.cache', () => ({
 	getComposition: () => composition,
 	setComposition: () => undefined
@@ -47,11 +54,15 @@ vi.mock('$lib/server/composition.cache', () => ({
 
 const { handle } = await import('./hooks.server');
 
-function eventOf(path: string, headers: Record<string, string>): object {
+function eventOf(
+	path: string,
+	headers: Record<string, string>,
+	method = 'GET'
+): { locals: object } {
 	const url = new URL(path, 'https://example.test');
-	return {
+	const event = {
 		url,
-		request: new Request(url, { headers }),
+		request: new Request(url, { method, headers }),
 		route: { id: path },
 		locals: {},
 		cookies: { get: () => undefined },
@@ -61,6 +72,8 @@ function eventOf(path: string, headers: Record<string, string>): object {
 		isSubRequest: false,
 		isRemoteRequest: false
 	};
+	current.event = event;
+	return event;
 }
 
 // `RequestEvent` completo exige el `tracing` de SvelteKit (tipo `Span` de `@opentelemetry/api`, que no es dependencia): se
@@ -163,5 +176,44 @@ describe('[C-59] cabecera interna x-mm-client-ip', () => {
 
 		expect(seen.status).toBe(200);
 		expect(seen.route).toBeNull();
+	});
+});
+
+describe('[BE-FR-117] paso de idioma', () => {
+	async function localsFor(path: string, headers: Record<string, string>): Promise<object> {
+		const readSession = composition.accounts.readSession;
+		Reflect.set(composition.accounts, 'readSession', () => Promise.resolve(null));
+		try {
+			const event = eventOf(path, headers);
+			await run(event);
+			return event.locals;
+		} finally {
+			composition.accounts.readSession = readSession;
+		}
+	}
+
+	it('la administración es español aunque el navegador pida inglés', async () => {
+		const locals = await localsFor('/admin/usuarios', { 'accept-language': 'en-US' });
+		expect(locals).toMatchObject({ locale: 'es', formatTag: 'es-ES' });
+	});
+
+	it('la web toma el navegador y su región para los formatos', async () => {
+		const locals = await localsFor('/panel', { 'accept-language': 'en-US' });
+		expect(locals).toMatchObject({ locale: 'en', formatTag: 'en-US' });
+	});
+
+	it('[BE-FR-120] la API sin indicación responde en español y con ella, en el idioma pedido', async () => {
+		expect(await localsFor('/api/v1/health', {})).toMatchObject({ locale: 'es' });
+		expect(await localsFor('/api/v1/health', { 'accept-language': 'en' })).toMatchObject({
+			locale: 'en'
+		});
+	});
+
+	it('un error anterior al paso de idioma sale con su idioma declarado', async () => {
+		// Sin mensajes compilados en inglés, el texto y `lang` siguen siendo españoles (el idioma base).
+		const headers = { 'accept-language': 'en', 'content-type': 'text/plain' };
+		const response = await run(eventOf('/panel', headers, 'POST'));
+		expect(response.status).toBe(403);
+		expect(await response.text()).toContain('<html lang="es">');
 	});
 });

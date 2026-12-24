@@ -40,6 +40,8 @@ publicada; la versión fijada es Paraglide 2.27.0: lo que dependa de ella se com
 
 - **Decisión**: `$lib/format` recibe una etiqueta BCP 47 obligatoria: `idioma-región` del navegador si coincide el idioma; si
   no, `es-ES`, `en-GB`, `fr-FR`, `de-DE`, `it-IT`, `pt-PT`, `hi-IN`. Administración, `es-ES`. Zona `Europe/Madrid`.
+- Implementado en el lote 1: mientras solo haya un idioma activo no se usa la región del navegador (`es-ES` para todos), para
+  que los lotes anteriores al 7 no cambien lo que ve nadie. Con dos o más activos se aplica la regla de arriba.
 
 ## D-06. Contenido traducible
 

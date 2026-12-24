@@ -54,6 +54,8 @@ export function makeApiEvent(options: ApiEventOptions = {}): TestApiEvent {
 			requestId: '00000000-0000-4000-8000-000000000000',
 			log: logger,
 			appearance,
+			locale: 'es',
+			formatTag: 'es-ES',
 			app: null,
 			appRejection: null,
 			user: null,

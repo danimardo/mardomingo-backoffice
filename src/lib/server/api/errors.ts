@@ -1,5 +1,6 @@
 // Formateador de errores de la API: `{ error: { code, message, details } }` (contracts/api-v1.md 1.4).
 // Solo sale un código del catálogo, el texto de Paraglide y `details` documentados. Nunca la entrada recibida.
+import type { Locale as MessageLocale } from '$lib/paraglide/runtime.js';
 import { AppError, ERROR_CODES, type ErrorCode } from '$lib/server/shared/errors';
 import { ERROR_MESSAGES } from './error-messages';
 import { jsonResponse } from './headers';
@@ -16,6 +17,8 @@ export interface ApiErrorOptions {
 	readonly details?: Readonly<Record<string, unknown>>;
 	/** Solo `MAINTENANCE` lo usa: el texto lo escribe el administrador (BE-FR-47). */
 	readonly message?: string;
+	/** Idioma de `message`; sin él, el de la petición en curso. Obligado fuera del middleware de Paraglide. */
+	readonly locale?: MessageLocale;
 	readonly headers?: Readonly<Record<string, string>>;
 }
 
@@ -36,7 +39,9 @@ export function apiErrorBody(code: ErrorCode, options: ApiErrorOptions = {}): Ap
 	return {
 		error: {
 			code,
-			message: options.message ?? ERROR_MESSAGES[code](),
+			message:
+				options.message ??
+				ERROR_MESSAGES[code]({}, options.locale === undefined ? {} : { locale: options.locale }),
 			details: options.details ?? {}
 		}
 	};

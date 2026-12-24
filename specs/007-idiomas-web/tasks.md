@@ -14,16 +14,16 @@ tiempos. Lo no ejecutado se declara «no verificado».
 
 Objetivo: la maquinaria de idioma con solo `es` activo; ningún cambio visible.
 
-- [ ] T001 Fijar `use.locale: 'es-ES'` en `playwright.config.ts` y `Accept-Language: es` en los clientes de `tests/http/` y `tests/setup/http.global-setup.ts`; la suite actual pasa igual
-- [ ] T002 [P] Pruebas de `resolveLocale`, `formatTagOf` y `localizedText` (tablas de [contracts/locale.md](./contracts/locale.md): `q=0`, `*`, cabecera mal formada, `es-AR`, `ca,es,en`, `ja`, idioma guardado no activo; reserva pedido → `en` → `es`) con `fast-check` en `src/lib/shared/locale.test.ts`
-- [ ] T003 Implementar `Locale`, `resolveLocale({ enabled, surface, pathLocale, cookie, account, acceptLanguage })`, `formatTagOf` y `localizedText` (devuelve `{ text, lang }`) en `src/lib/shared/locale.ts`, cobertura 100 %
-- [ ] T004 [P] Prueba del paso de idioma (administración `es`; API; web; error antes del paso con idioma explícito) en `src/hooks.server.test.ts`
-- [ ] T005 Crear `src/lib/server/web/locale.ts`, poner el paso tras `sessionStep` en `src/hooks.server.ts`, tipar `locals.locale` y `locals.formatTag` en `src/app.d.ts` y pasar `{ locale }` explícito en `unexpectedErrorResponse`, `rejectedFormResponse` y `corsStep`
-- [ ] T006 En `vite.config.ts` usar `strategy: ['custom-request', 'baseLocale']`; registrar `defineCustomServerStrategy` en `src/lib/server/web/locale.ts` y `defineCustomClientStrategy` en `src/hooks.client.ts`; devolver `locale`, `formatTag` y `enabledLocales` en `src/routes/+layout.server.ts` y sincronizar `document.documentElement.lang` con `{#key}` en `src/routes/+layout.svelte` (comprobar antes en Context7 la firma de ambas funciones en la 2.27.0)
-- [ ] T007 [P] Prueba de `scripts/verify-messages.mjs` (clave que falta, variable distinta, plural sin `other`, clave sobrante, prefijo de administración exento) en `tests/scripts/verify-messages.test.ts`
-- [ ] T008 Implementar `scripts/verify-messages.mjs` (lee `locales` de `project.inlang/settings.json`; lista explícita de prefijos solo de administración comprobada con `grep` de sus usos) y enlazarlo en `package.json`, `scripts/verify-batch.mjs` y el CI
-- [ ] T009 [P] Test de arquitectura que falla si hay `m.…()` evaluado a nivel de módulo en `tests/architecture/messages-scope.test.ts`, y corregir los casos que señale
-- [ ] T010 Checkpoint del lote 1
+- [x] T001 Fijar `use.locale: 'es-ES'` en `playwright.config.ts` y `Accept-Language: es` en los clientes de `tests/http/` y `tests/setup/http.global-setup.ts`; la suite actual pasa igual
+- [x] T002 [P] Pruebas de `resolveLocale`, `formatTagOf` y `localizedText` (tablas de [contracts/locale.md](./contracts/locale.md): `q=0`, `*`, cabecera mal formada, `es-AR`, `ca,es,en`, `ja`, idioma guardado no activo; reserva pedido → `en` → `es`) con `fast-check` en `src/lib/shared/locale.test.ts`
+- [x] T003 Implementar `Locale`, `resolveLocale({ enabled, surface, pathLocale, cookie, account, acceptLanguage })`, `formatTagOf` y `localizedText` (devuelve `{ text, lang }`) en `src/lib/shared/locale.ts`, cobertura 100 %
+- [x] T004 [P] Prueba del paso de idioma (administración `es`; API; web; error antes del paso con idioma explícito) en `src/hooks.server.test.ts`
+- [x] T005 Crear `src/lib/server/web/locale.ts`, poner el paso tras `sessionStep` en `src/hooks.server.ts`, tipar `locals.locale` y `locals.formatTag` en `src/app.d.ts` y pasar `{ locale }` explícito en `unexpectedErrorResponse`, `rejectedFormResponse` y `corsStep`
+- [x] T006 En `vite.config.ts` usar `strategy: ['custom-request', 'baseLocale']`; registrar `defineCustomServerStrategy` en `src/lib/server/web/locale.ts` y `defineCustomClientStrategy` en `src/hooks.client.ts`; devolver `locale`, `formatTag` y `enabledLocales` en `src/routes/+layout.server.ts` y sincronizar `document.documentElement.lang` con `{#key}` en `src/routes/+layout.svelte` (comprobar antes en Context7 la firma de ambas funciones en la 2.27.0)
+- [x] T007 [P] Prueba de `scripts/verify-messages.mjs` (clave que falta, variable distinta, plural sin `other`, clave sobrante, prefijo de administración exento) en `tests/scripts/verify-messages.test.ts`
+- [x] T008 Implementar `scripts/verify-messages.mjs` (lee `locales` de `project.inlang/settings.json`; lista explícita de prefijos solo de administración comprobada con `grep` de sus usos) y enlazarlo en `package.json`, `scripts/verify-batch.mjs` y el CI
+- [x] T009 [P] Test de arquitectura que falla si hay `m.…()` evaluado a nivel de módulo en `tests/architecture/messages-scope.test.ts`, y corregir los casos que señale
+- [x] T010 Checkpoint del lote 1
 
 ## Fase 2: Lote 2, textos sin literales y formatos por idioma (depende del lote 1)
 

@@ -29,7 +29,8 @@ export function send(
 				port: url.port,
 				path,
 				method: options.method ?? 'GET',
-				headers: { host: options.host ?? url.host, ...options.headers }
+				// Las pruebas afirman textos en español: se pide de forma expresa (spec 007).
+				headers: { host: options.host ?? url.host, 'accept-language': 'es', ...options.headers }
 			},
 			(res) => {
 				const chunks: Buffer[] = [];

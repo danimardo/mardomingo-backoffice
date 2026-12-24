@@ -70,6 +70,8 @@ export default defineConfig({
 	use: {
 		// E2E_BASE_URL apunta el smoke a un despliegue real (T374); sin ella, el servidor local de la suite.
 		baseURL: process.env.E2E_BASE_URL ?? WEB_ORIGIN,
+		// La suite afirma textos en español: el navegador lo pide de forma expresa (spec 007).
+		locale: 'es-ES',
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		video: nightly ? 'retain-on-failure' : 'off'
