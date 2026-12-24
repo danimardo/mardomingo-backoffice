@@ -20,7 +20,7 @@ let sendOk: boolean;
 function run(): Promise<number> {
 	return runFreeCreditsExpiry({
 		credits: fixture.credits,
-		emailOf: () => 'cuenta@ejemplo.es',
+		recipientOf: () => ({ to: 'cuenta@ejemplo.es', locale: null }),
 		sendWarning: (warning) => {
 			sent.push(warning);
 			return Promise.resolve(sendOk);

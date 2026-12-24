@@ -6,6 +6,7 @@ import {
 	invitationReasonIssueOf,
 	messageIssueOf
 } from '$lib/server/features/accounts';
+import { isLocale } from '$lib/shared/locale';
 
 export interface InvitationFormData {
 	readonly email: string;
@@ -15,6 +16,8 @@ export interface InvitationFormData {
 	readonly message: string | null;
 	readonly noDailyCap: boolean;
 	readonly reason: string;
+	/** Idioma del correo y de la cuenta; español si el formulario no lo ofrece. */
+	readonly locale: string;
 }
 
 /** Valores tal como llegaron, para repintar el formulario. */
@@ -26,6 +29,7 @@ export interface InvitationFormValues {
 	readonly mensaje: string;
 	readonly sinTope: string;
 	readonly motivo: string;
+	readonly idioma: string;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -44,7 +48,8 @@ export function invitationFormValues(form: FormData): InvitationFormValues {
 		dias: textOf(form, 'dias'),
 		mensaje: textOf(form, 'mensaje'),
 		sinTope: textOf(form, 'sinTope') === 'true' ? 'true' : '',
-		motivo: textOf(form, 'motivo')
+		motivo: textOf(form, 'motivo'),
+		idioma: textOf(form, 'idioma') || 'es'
 	};
 }
 
@@ -78,6 +83,8 @@ export function parseInvitationForm(
 	const reasonIssue = invitationReasonIssueOf(values.motivo);
 	if (reasonIssue !== null) errors.motivo = reasonIssue;
 
+	if (!isLocale(values.idioma)) errors.idioma = 'validation_invalid';
+
 	if (Object.keys(errors).length > 0) return { ok: false, errors };
 	return {
 		ok: true,
@@ -87,7 +94,8 @@ export function parseInvitationForm(
 			expiryDays,
 			message: message === '' ? null : message,
 			noDailyCap: values.sinTope === 'true',
-			reason: values.motivo.trim()
+			reason: values.motivo.trim(),
+			locale: values.idioma
 		}
 	};
 }

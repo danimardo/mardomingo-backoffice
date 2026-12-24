@@ -39,6 +39,8 @@ import {
 	revokeAuthorization,
 	type OAuthAuthorization
 } from './oauth-repository';
+import { rememberLocale } from './locale';
+import type { Locale } from '$lib/shared/locale';
 import { bumpRateCounter, revocationMarksOf } from './repository';
 import { session, user } from './schema';
 import {
@@ -207,6 +209,8 @@ export function approveAuthorizationRequest(
 		readonly userId: string;
 		readonly acceptedTerms: boolean;
 		readonly remoteIp: string | null;
+		/** Lo que pide el navegador: solo se usa si la cuenta aún no tiene idioma. */
+		readonly localeHint?: Locale | undefined;
 	}
 ): ApproveResult {
 	const row = pendingRequest(deps, input.requestId);
@@ -264,6 +268,7 @@ export function approveAuthorizationRequest(
 		})
 	);
 	if (!approved) return { kind: 'gone' };
+	rememberLocale(deps, input.userId, input.localeHint, 'login');
 	deps.logger.emit('accounts.oauth.approved', { appId: row.appId });
 	return {
 		kind: 'approved',

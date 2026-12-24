@@ -45,7 +45,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	registrar: async ({ request, getClientAddress }) => {
+	registrar: async ({ request, locals, getClientAddress }) => {
 		const parsed = parseForm(RegisterSchema, await request.formData(), {
 			booleans: REGISTER_CHECKBOXES
 		});
@@ -58,6 +58,7 @@ export const actions: Actions = {
 				captchaToken: parsed.data['cf-turnstile-response'] ?? '',
 				remoteIp: clientIpOf(getClientAddress),
 				appSlug: parsed.data.app ?? null,
+				locale: locals.locale,
 				versions: {
 					terms: parsed.data.versionTerms,
 					privacy: parsed.data.versionPrivacy,

@@ -41,7 +41,9 @@ export function createAuth(deps: AuthDeps) {
 		}),
 		user: {
 			additionalFields: {
-				emailNormalized: { type: 'string', required: false, input: false }
+				emailNormalized: { type: 'string', required: false, input: false },
+				// Sin declararlo, Better Auth no lo devuelve con la sesión.
+				locale: { type: 'string', required: false, input: false }
 			}
 		},
 		session: {

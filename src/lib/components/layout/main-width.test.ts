@@ -21,7 +21,9 @@ describe('mainWidthOf (RD-FR-22)', () => {
 	it('el layout raíz aplica el ancho con data-width y fija 78, 62 y 56 rem', () => {
 		const layout = readFileSync('src/routes/+layout.svelte', 'utf-8');
 
-		expect(layout).toContain('data-width={mainWidthOf(page.url.pathname)}');
+		// La ruta llega sin el prefijo de idioma de las páginas públicas (spec 007).
+		expect(layout).toContain('unprefixedPathOf(page.url.pathname, page.params.lang)');
+		expect(layout).toContain('data-width={mainWidthOf(path)}');
 		expect(layout).toContain("main[data-width='admin']");
 		expect(layout).toContain('78rem');
 		expect(layout).toContain('62rem');

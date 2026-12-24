@@ -54,6 +54,10 @@ export const user = sqliteTable(
 		emailNormalized: text('email_normalized'),
 		signupAppId: text('signup_app_id').references(() => apps.id, { onDelete: 'restrict' }),
 		signupIp: text('signup_ip'),
+		// Idioma de la cuenta (spec 007): `null`, sin determinar (correos en español).
+		locale: text('locale'),
+		// Moneda orientativa (spec 007, lote 10): `null`, según el navegador; `none`, sin equivalencia; o ISO 4217.
+		currency: text('currency'),
 		lastActivityAt: epochMs('last_activity_at'),
 		inactivityWarnedAt: epochMs('inactivity_warned_at'),
 		deletedAt: epochMs('deleted_at'),

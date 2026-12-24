@@ -4,26 +4,47 @@
 	// enviarse. Los documentos legales están siempre a un enlace (BE-FR-60, BE-FR-70 CA2).
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import type { RouteParams } from '$app/types';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import type { Theme } from '$lib/appearance/preferences';
 
+	/** Parámetro de idioma de los enlaces a páginas públicas; en español no lleva. */
+	type PublicLang = RouteParams<'/(web)/(public)/[[lang=publicLocale]]'>['lang'];
+
 	interface Props {
+		lang?: PublicLang;
 		redirectTo: string;
 		theme: Theme;
 		supportEmail?: string | null;
 	}
 
-	let { redirectTo, theme, supportEmail = null }: Props = $props();
+	let { lang, redirectTo, theme, supportEmail = null }: Props = $props();
 </script>
 
 <footer class="footer" data-surface="glass">
 	<div class="info">
 		<nav aria-label={m.layout_footer_nav_label()}>
 			<ul>
-				<li><a href={resolve('/terminos')}>{m.layout_footer_terms()}</a></li>
-				<li><a href={resolve('/privacidad')}>{m.layout_footer_privacy()}</a></li>
-				<li><a href={resolve('/cookies')}>{m.layout_footer_cookies()}</a></li>
-				<li><a href={resolve('/uso-aceptable')}>{m.layout_footer_aup()}</a></li>
+				<li>
+					<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/terminos', { lang })}
+						>{m.layout_footer_terms()}</a
+					>
+				</li>
+				<li>
+					<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/privacidad', { lang })}
+						>{m.layout_footer_privacy()}</a
+					>
+				</li>
+				<li>
+					<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/cookies', { lang })}
+						>{m.layout_footer_cookies()}</a
+					>
+				</li>
+				<li>
+					<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/uso-aceptable', { lang })}
+						>{m.layout_footer_aup()}</a
+					>
+				</li>
 			</ul>
 		</nav>
 		{#if supportEmail !== null && supportEmail !== ''}

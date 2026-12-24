@@ -5,7 +5,7 @@ import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
 import { immediateTransaction } from '$lib/server/db/tx';
 import {
-	emailOfUser,
+	recipientOf,
 	type Accounts,
 	type InvitationExport,
 	type ProfileExport
@@ -254,11 +254,11 @@ export async function processInactive(deps: PrivacyDeps): Promise<InactiveReport
 			deps.logger.emit('privacy.inactive.cancelled', {});
 			cancelled += 1;
 		} else if (decision === 'warn') {
-			const to = emailOfUser(deps.db, candidate.userId);
-			if (to === null) continue;
+			const recipient = recipientOf(deps.db, candidate.userId);
+			if (recipient === null) continue;
 			const sent = await sendAccountEmail(deps.notifications, {
 				reason: 'inactivity_notice',
-				to,
+				...recipient,
 				link: `${deps.publicWebUrl}/login`,
 				inactivity: config,
 				idempotencyKey: `inactivity-notice-${candidate.userId}-${civilDateOf(now)}`

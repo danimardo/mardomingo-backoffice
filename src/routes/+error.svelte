@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import Button from '$lib/components/ui/Button.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { publicLangOf } from '$lib/shared/locale';
 
 	const title = $derived(
 		page.status === 404
@@ -15,6 +17,7 @@
 					: m.error_unexpected_title()
 	);
 	const requestId = $derived(page.error?.requestId ?? '');
+	const lang = publicLangOf(getLocale());
 </script>
 
 <svelte:head>
@@ -28,4 +31,6 @@
 {#if requestId !== ''}
 	<p>{m.errors_reference_code()} <code>{requestId}</code></p>
 {/if}
-<Button href={resolve('/')} variant="primary">{m.error_go_home()}</Button>
+<Button href={resolve('/(web)/(public)/[[lang=publicLocale]]', { lang })} variant="primary"
+	>{m.error_go_home()}</Button
+>

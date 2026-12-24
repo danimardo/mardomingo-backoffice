@@ -9,6 +9,7 @@ const PRIVACY = 'https://cuenta.mardomingo.com/privacidad';
 const SUPPORT = 'soporte@mardomingo.com';
 
 const input = (overrides: Partial<InvitationEmailInput> = {}): InvitationEmailInput => ({
+	locale: 'es',
 	link: LINK,
 	credits: 10_000,
 	expiryDays: 90,

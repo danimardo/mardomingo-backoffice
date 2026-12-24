@@ -8,6 +8,7 @@ import { safeRedirect } from '$lib/server/features/accounts';
 import { parseForm } from '$lib/server/forms';
 import { AppError } from '$lib/server/shared/errors';
 import { clientIpOf, failureOf } from '$lib/server/web/actions';
+import { localeHintOf } from '$lib/server/web/locale';
 import type { Actions, PageServerLoad } from './$types';
 
 const NOTICES = Object.freeze([
@@ -28,7 +29,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	entrar: async ({ request, getClientAddress }) => {
+	entrar: async (event) => {
+		const { request, getClientAddress } = event;
 		const parsed = parseForm(LoginSchema, await request.formData());
 		if (!parsed.ok) return parsed.failure;
 
@@ -38,7 +40,8 @@ export const actions: Actions = {
 				email: parsed.data.email,
 				password: parsed.data.password,
 				redirectTo: parsed.data.redirectTo,
-				remoteIp: clientIpOf(getClientAddress)
+				remoteIp: clientIpOf(getClientAddress),
+				localeHint: localeHintOf(event)
 			});
 			destination = result.redirectTo;
 		} catch (error) {

@@ -31,7 +31,7 @@ import {
 	type AlertDeps,
 	type NotificationsDeps
 } from '$lib/server/features/notifications';
-import { emailOfUser } from '$lib/server/features/accounts';
+import { recipientOf } from '$lib/server/features/accounts';
 import {
 	eurCentsOf,
 	guardAccessAndBrake,
@@ -922,11 +922,11 @@ export async function notifyLowBalance(
 	now: EpochMs
 ): Promise<void> {
 	if (deps.notifications === undefined) return;
-	const to = emailOfUser(deps.db, userId);
-	if (to === null) return;
+	const recipient = recipientOf(deps.db, userId);
+	if (recipient === null) return;
 	await sendAccountEmail(deps.notifications, {
 		reason: 'low_balance',
-		to,
+		...recipient,
 		idempotencyKey: `low-balance:${userId}:${String(now)}`
 	});
 }

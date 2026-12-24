@@ -19,9 +19,12 @@
 	import PackCard from '$lib/components/ui/PackCard.svelte';
 	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
+	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { publicLangOf } from '$lib/shared/locale';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const lang = publicLangOf(getLocale());
 
 	type Example = PageData['packs'][number]['examples'][number];
 
@@ -189,7 +192,9 @@
 
 	<p class="closing">
 		<Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button>
-		<a href={resolve('/terminos')}>{m.prices_terms_link()}</a>
+		<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/terminos', { lang })}
+			>{m.prices_terms_link()}</a
+		>
 	</p>
 </div>
 

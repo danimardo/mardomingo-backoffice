@@ -6,6 +6,8 @@ import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
 import { accessFor, reportDenial } from '$lib/server/features/accounts';
 import { billingProfileOf } from '$lib/server/features/invoicing';
+import { enabledLocales, writeLocaleCookie } from '$lib/server/web/locale';
+import { AccountLocaleSchema } from '$lib/schemas/accounts/locale';
 import { ChangeEmailSchema } from '$lib/schemas/accounts/change-email';
 import { LowBalanceAlertSchema, thresholdMicroOf } from '$lib/schemas/accounts/low-balance-alert';
 import { BillingProfile } from '$lib/schemas/invoicing/billing-profile';
@@ -53,11 +55,29 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		exportFailed: url.searchParams.get('aviso') === 'export_failed',
 		saved: url.searchParams.get('aviso') ?? null,
 		threshold: getComposition().credits.lowBalance(access.user.id).thresholdMicro,
-		billing: billingFormOf(access.user.id)
+		billing: billingFormOf(access.user.id),
+		// Con un solo idioma no hay nada que elegir: la tarjeta no se pinta.
+		accountLocales: enabledLocales().length > 1 ? enabledLocales() : [],
+		accountLocale: access.user.locale ?? locals.locale
 	};
 };
 
 export const actions: Actions = {
+	guardarIdioma: async ({ request, locals, cookies }) => {
+		const access = accessFor(locals.user, 'verified');
+		if (access.kind !== 'allow') {
+			const login = resolve('/login');
+			redirect(303, login);
+		}
+		const parsed = parseForm(AccountLocaleSchema, await request.formData());
+		if (!parsed.ok) return parsed.failure;
+		if (!getComposition().accounts.setLocale(access.user.id, parsed.data.locale))
+			return fail(400, { errors: { locale: 'validation_invalid' }, values: {} });
+		// La elección guardada en el navegador manda sobre la de la cuenta: se actualizan las dos.
+		writeLocaleCookie(cookies, parsed.data.locale);
+		const done = `${resolve('/panel/perfil')}?aviso=locale_saved`;
+		redirect(303, done);
+	},
 	guardarAvisoSaldo: async ({ request, locals }) => {
 		const access = accessFor(locals.user, 'verified');
 		if (access.kind !== 'allow') {

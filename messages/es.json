@@ -522,6 +522,10 @@
 	"profile_billing_city": "Ciudad",
 	"profile_billing_country": "País (código de dos letras)",
 	"profile_billing_submit": "Guardar datos de facturación",
+	"profile_language_heading": "Idioma",
+	"profile_language_label": "Idioma de la web y de los correos",
+	"profile_language_submit": "Guardar idioma",
+	"profile_language_saved": "Idioma guardado.",
 	"profile_billing_saved": "Datos de facturación guardados.",
 	"profile_billing_error": "Revisa los datos de facturación.",
 	"invoices_full_requested": "Hemos registrado tu solicitud de factura completa. La emitiremos cuando el servicio de facturación esté activo.",
@@ -877,6 +881,7 @@
 	"admin_home_no_alerts": "No hay alertas activas.",
 	"admin_home_brake": "Freno de coste",
 	"admin_home_accounts": "Cuentas registradas: {count}",
+	"admin_invitations_language": "Idioma",
 	"notifications_invitation_subject": "Te han invitado a Cuenta Mardomingo",
 	"notifications_invitation_body": "Has recibido una invitación para crear tu cuenta en Cuenta Mardomingo.",
 	"notifications_invitation_gift": [

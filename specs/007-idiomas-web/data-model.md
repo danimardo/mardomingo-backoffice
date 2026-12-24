@@ -19,6 +19,8 @@ aplicación puede arrancar sobre la base migrada. Se generan con `drizzle-kit ge
 - `user.locale`: `null` = cuenta anterior sin determinar (correos en español). Se fija al registrarse, al aceptar una
   invitación, en el perfil o con el selector con sesión. Un inicio de sesión lo fija **solo si es `null`**, con la cookie o,
   si no, con `Accept-Language`; sin ninguna de las dos, sigue `null`.
+- Con un solo idioma activo no se guarda nada en `user.locale` (ni en el alta, ni al iniciar sesión, ni al aceptar una
+  invitación): nadie ha podido elegir, y así esas cuentas toman el del navegador en su primer acceso cuando haya más.
 - `user.currency`: `null` = según el navegador; `'none'` = sin equivalencia; si no, código ISO 4217.
 - El borrado de cuenta pone ambos a `null`; la exportación los incluye.
 

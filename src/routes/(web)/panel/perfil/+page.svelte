@@ -11,6 +11,7 @@
 	import UnsavedChangesGuard from '$lib/components/ui/UnsavedChangesGuard.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import PasswordField from '$lib/components/ui/PasswordField.svelte';
+	import { LOCALE_NAMES } from '$lib/shared/locale';
 	import { formStateOf } from '$lib/components/accounts/form-state';
 	import type { ActionData, PageData } from './$types';
 
@@ -66,6 +67,9 @@
 {#if data.saved === 'threshold_saved'}
 	<Banner level="info">{m.profile_threshold_saved()}</Banner>
 {/if}
+{#if data.saved === 'locale_saved'}
+	<Banner level="info">{m.profile_language_saved()}</Banner>
+{/if}
 {#if data.saved === 'billing_saved'}
 	<Banner level="info">{m.profile_billing_saved()}</Banner>
 {/if}
@@ -75,6 +79,9 @@
 
 <nav class="shortcuts" aria-label={m.profile_shortcuts_label()}>
 	<a href="#perfil-cambio-email">{m.profile_email_label()}</a>
+	{#if data.accountLocales.length > 0}
+		<a href="#perfil-idioma">{m.profile_language_heading()}</a>
+	{/if}
 	<a href="#perfil-datos-fiscales">{m.profile_billing_heading()}</a>
 	<a href="#perfil-aviso-saldo">{m.profile_alert_heading()}</a>
 	<a href="#perfil-contrasena">{m.profile_password_heading()}</a>
@@ -123,6 +130,30 @@
 				</FormGrid>
 			</form>
 		</Card>
+		{#if data.accountLocales.length > 0}
+			<Card id="perfil-idioma" title={m.profile_language_heading()}>
+				<form method="POST" action="?/guardarIdioma">
+					<FormGrid>
+						<div data-span="6">
+							<Select
+								id="perfil-idioma-valor"
+								name="locale"
+								label={m.profile_language_label()}
+								value={data.accountLocale}
+								options={data.accountLocales.map((locale) => ({
+									value: locale,
+									label: LOCALE_NAMES[locale]
+								}))}
+								error={errors.locale ?? ''}
+							/>
+						</div>
+						<div>
+							<Button type="submit" variant="secondary">{m.profile_language_submit()}</Button>
+						</div>
+					</FormGrid>
+				</form>
+			</Card>
+		{/if}
 		<Card id="perfil-aviso-saldo" title={m.profile_alert_heading()}>
 			<form method="POST" action="?/guardarAvisoSaldo">
 				<FormGrid>

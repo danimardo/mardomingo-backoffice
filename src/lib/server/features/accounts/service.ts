@@ -28,6 +28,9 @@ import { normalizeEmail } from './domain/email';
 import { canonicalIp, rateLimitKeyOf } from './domain/ip-key';
 import { revokedSince, sessionIdsOf } from './close-session';
 import { safeRedirect } from './domain/redirect';
+import { storableLocaleOf } from './domain/locale';
+import { localeOfUser, rememberLocale } from './locale';
+import type { Locale } from '$lib/shared/locale';
 import { hashNormalizedEmail } from './email-hash';
 import {
 	lockReachedBy,
@@ -69,6 +72,7 @@ export interface AccountsBase {
 	readonly adminEmail: string | null;
 	/** Envío de los emails de cuenta sin esperarlos (C-17). */
 	readonly emails: EmailDispatcher;
+	readonly enabledLocales: () => readonly Locale[];
 }
 
 export interface AccountsDeps extends AccountsBase {
@@ -83,6 +87,8 @@ export interface RegisterInput {
 	readonly appSlug: string | null;
 	readonly versions: { readonly terms: string; readonly privacy: string; readonly aup: string };
 	readonly ageDeclared: boolean;
+	/** Idioma de la pantalla de registro. */
+	readonly locale?: Locale;
 }
 
 export interface LoginInput {
@@ -90,6 +96,8 @@ export interface LoginInput {
 	readonly password: string;
 	readonly redirectTo: string | undefined;
 	readonly remoteIp: string | null;
+	/** Lo que pide el navegador: solo se usa si la cuenta aún no tiene idioma. */
+	readonly localeHint?: Locale | undefined;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -293,10 +301,12 @@ async function createAccount(
 	const appId =
 		input.appSlug === null ? null : (findActiveAppBySlug(deps.apps, input.appSlug)?.id ?? null);
 	const minAge = numberSetting(deps, 'min_age');
+	const locale = storableLocaleOf(deps.enabledLocales(), input.locale);
 	immediateTransaction(deps.db, (tx: Tx) => {
 		setSignupMetadata(tx, created.user.id, {
 			emailNormalized: normalizeEmail(input.email),
 			signupAppId: appId,
+			locale,
 			// Completa y en forma canónica (C-33): sigue siendo la prueba del alta y su /64 es un prefijo de texto fijo.
 			signupIp: input.remoteIp === null ? null : canonicalIp(input.remoteIp)
 		});
@@ -321,6 +331,7 @@ async function createAccount(
 
 	// El envío lo hace Better Auth con su token; el callback de `auth.ts` construye el enlace y lo entrega a notifications.
 	await deps.auth.api.sendVerificationEmail({ body: { email: input.email } });
+	if (locale !== null) deps.logger.emit('accounts.locale.set', { reason: 'signup' });
 	deps.logger.emit('accounts.signup.completed', {});
 	return { sentTo: input.email };
 }
@@ -567,17 +578,18 @@ async function authenticate(deps: AccountsDeps, input: LoginInput): Promise<stri
 	// cambió (o la sesión ya no existe), se borra la sesión nueva y el login falla como una contraseña errónea: la contraseña
 	// ya no es la de la cuenta (o la cuenta ya no existe, y el intento cuenta exista o no, BE-FR-67 CA1). Una revocación que
 	// llegue después de esta transacción ya encuentra la sesión y la borra.
-	const intact = immediateTransaction(deps.db, (tx) => {
+	const owner = immediateTransaction(deps.db, (tx) => {
 		const ownerId = sessionOwnerOf(tx, token);
 		const after = ownerId === undefined ? undefined : loginCredentialOf(tx, { userId: ownerId });
 		if (!credentialUnchanged(before, after)) {
 			deleteSessionByToken(tx, token);
-			return false;
+			return null;
 		}
 		clearLoginAttempts(tx, attempt.key);
-		return true;
+		return { userId: ownerId };
 	});
-	if (!intact) return rejectAsInvalidCredentials(deps, attempt);
+	if (owner === null) return rejectAsInvalidCredentials(deps, attempt);
+	if (owner.userId !== undefined) rememberLocale(deps, owner.userId, input.localeHint, 'login');
 	return token;
 }
 
@@ -603,6 +615,8 @@ export interface AppLoginInput {
 	readonly appId: string;
 	readonly deviceName: string | null;
 	readonly appVersion: string | null;
+	/** `Accept-Language` de la app: solo se usa si la cuenta aún no tiene idioma. */
+	readonly localeHint?: Locale | undefined;
 }
 
 export interface AppLoginResult {
@@ -625,7 +639,8 @@ export async function loginFromApp(
 		email: input.email,
 		password: input.password,
 		redirectTo: undefined,
-		remoteIp: input.remoteIp
+		remoteIp: input.remoteIp,
+		localeHint: input.localeHint
 	});
 	return issueAppSession(deps, {
 		token,
@@ -807,6 +822,7 @@ export async function resetPassword(
 		await sendAccountEmail(deps.notifications, {
 			reason: 'password_changed',
 			to: target.email,
+			locale: localeOfUser(deps.db, target.id),
 			idempotencyKey: randomUUID()
 		});
 	}

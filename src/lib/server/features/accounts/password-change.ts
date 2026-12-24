@@ -7,6 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import { immediateTransaction } from '$lib/server/db/tx';
 import { sendAccountEmail } from '$lib/server/features/notifications';
+import { localeOfUser } from './locale';
 import { AppError } from '$lib/server/shared/errors';
 import { lockReachedBy, reservePasswordAttempt, sessionAttemptKeyOf } from './password-attempts';
 import { deletePendingEmailChanges, deleteResetTokens } from './pending-tokens';
@@ -94,6 +95,7 @@ export async function changePassword(
 	await sendAccountEmail(deps.notifications, {
 		reason: 'password_changed',
 		to: owner.email,
+		locale: localeOfUser(deps.db, owner.id),
 		idempotencyKey: randomUUID()
 	});
 	const count = revokedSince(deps.db, owner.id, sessionsBefore);

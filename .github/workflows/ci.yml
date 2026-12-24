@@ -113,14 +113,6 @@ jobs:
         if: steps.sensible.outputs.navegadores == 'todos'
         run: pnpm exec playwright test --project=firefox
 
-      # WebKit se ejecuta y se informa, pero no bloquea (decisión del propietario, 2026-10-14): sus fallos en Linux (login,
-      # teclado, contraste en oscuro) están pendientes de investigar; el resultado queda en los artefactos.
-      - name: 6. E2E en WebKit (informativo, no bloquea)
-        id: webkit
-        if: steps.sensible.outputs.navegadores == 'todos'
-        continue-on-error: true
-        run: pnpm exec playwright test --project=webkit --project=mobile-webkit
-
       # Specs que cambian la base entera: cada uno en su paso, con base nueva (publicar una versión legal y activar el
       # mantenimiento afectan a todas las cuentas). Incluyen el `@critical` de la aceptación legal sin JavaScript (T288, T322).
       - name: 6. E2E de aceptación legal (crítico 7 y 10)
@@ -130,7 +122,7 @@ jobs:
         run: pnpm exec playwright test --project=setup --project=admin-cierre --no-deps
 
       - name: 6. Artefactos de fallo
-        if: failure() || steps.webkit.outcome == 'failure'
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-fallos
@@ -173,6 +165,59 @@ jobs:
       # generada de `tokens.css` coincide con `scripts/generate-tokens.mjs` (nadie la edita a mano). Dentro de la puerta 10.
       - name: 10. Contraste de tokens
         run: pnpm tokens:check
+
+  # WebKit se ejecuta y se informa, pero no bloquea (decisión del propietario, 2026-10-14): sus fallos en Linux (login,
+  # teclado, contraste en oscuro) están pendientes de investigar; el resultado queda en los artefactos. Va en un trabajo
+  # aparte porque tarda media hora y, dentro de las diez puertas, agotaba su tiempo máximo.
+  webkit:
+    name: WebKit (informativo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Instalar pnpm
+        run: npm install --global pnpm@${{ env.PNPM_VERSION }}
+
+      - name: Detectar cambios sensibles
+        id: sensible
+        run: |
+          if git diff --name-only "origin/${GITHUB_BASE_REF:-main}...HEAD" 2>/dev/null | grep -Eq '(^src/routes/|^src/lib/components/|^src/app\.css$|^src/lib/design-system/)'; then
+            echo "ejecutar=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "ejecutar=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar dependencias, ffmpeg y navegadores
+        if: steps.sensible.outputs.ejecutar == 'si'
+        run: |
+          pnpm install --frozen-lockfile
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+          pnpm exec playwright install --with-deps webkit
+
+      - name: E2E en WebKit
+        if: steps.sensible.outputs.ejecutar == 'si'
+        run: |
+          pnpm exec paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide
+          pnpm build
+          pnpm exec playwright test --project=webkit --project=mobile-webkit
+
+      - name: Artefactos de fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-fallos-webkit
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
 
   # Humo tras el despliegue de producción (T374; ADR 0011: sin staging). El humo está en `deploy-smoke.yml` y aquí se
   # llama como reutilizable, solo en `main`. Desactivado mientras producción esté cerrada a Internet (los servidores de

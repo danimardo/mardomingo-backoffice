@@ -2,15 +2,20 @@
 // factura emitida por el proveedor. Sin enlace: la factura se consulta en el panel.
 import * as m from '$lib/paraglide/messages.js';
 import { renderLayout, type EmailContent } from './layout';
+import { messageLocaleOf } from '$lib/server/shared/locales';
+import type { Locale } from '$lib/shared/locale';
 
 export interface InvoiceAvailableInput {
+	readonly locale: Locale;
 	readonly supportEmail: string;
 }
 
 export function invoiceAvailableEmail(input: InvoiceAvailableInput): EmailContent {
+	const options = { locale: messageLocaleOf(input.locale) };
 	return renderLayout({
-		subject: m.notifications_invoice_available_subject(),
-		lead: m.notifications_invoice_available_body(),
+		locale: input.locale,
+		subject: m.notifications_invoice_available_subject({}, options),
+		lead: m.notifications_invoice_available_body({}, options),
 		appName: null,
 		supportEmail: input.supportEmail
 	});

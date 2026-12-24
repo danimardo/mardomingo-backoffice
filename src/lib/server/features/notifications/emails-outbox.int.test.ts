@@ -17,52 +17,65 @@ const TRIGGERS: readonly {
 }[] = [
 	{
 		name: 'verificación',
-		email: { reason: 'verification', to: TO, link: LINK, idempotencyKey: 'k1' },
+		email: { locale: null, reason: 'verification', to: TO, link: LINK, idempotencyKey: 'k1' },
 		link: true
 	},
 	{
 		name: 'recuperación',
-		email: { reason: 'password_reset', to: TO, link: LINK, idempotencyKey: 'k2' },
+		email: { locale: null, reason: 'password_reset', to: TO, link: LINK, idempotencyKey: 'k2' },
 		link: true
 	},
 	{
 		name: 'contraseña cambiada',
-		email: { reason: 'password_changed', to: TO, idempotencyKey: 'k3' },
+		email: { locale: null, reason: 'password_changed', to: TO, idempotencyKey: 'k3' },
 		link: false
 	},
 	{
 		name: 'cambio de email',
-		email: { reason: 'email_change_verify', to: TO, link: LINK, idempotencyKey: 'k4' },
+		email: {
+			locale: null,
+			reason: 'email_change_verify',
+			to: TO,
+			link: LINK,
+			idempotencyKey: 'k4'
+		},
 		link: true
 	},
 	{
 		name: 'aviso de cambio de email',
-		email: { reason: 'email_changed_notice', to: TO, idempotencyKey: 'k5' },
+		email: { locale: null, reason: 'email_changed_notice', to: TO, idempotencyKey: 'k5' },
 		link: false
 	},
 	{
 		name: 'aviso de petición de cambio de email',
-		email: { reason: 'email_change_requested_notice', to: TO, idempotencyKey: 'k5b' },
+		email: { locale: null, reason: 'email_change_requested_notice', to: TO, idempotencyKey: 'k5b' },
 		link: false
 	},
 	{
 		name: 'saldo bajo',
-		email: { reason: 'low_balance', to: TO, idempotencyKey: 'k6' },
+		email: { locale: null, reason: 'low_balance', to: TO, idempotencyKey: 'k6' },
 		link: false
 	},
 	{
 		name: 'caducidad del saldo gratuito',
-		email: { reason: 'free_expiry_warning', to: TO, expiry: { days: 7 }, idempotencyKey: 'k7' },
+		email: {
+			locale: null,
+			reason: 'free_expiry_warning',
+			to: TO,
+			expiry: { days: 7 },
+			idempotencyKey: 'k7'
+		},
 		link: false
 	},
 	{
 		name: 'cambio legal',
-		email: { reason: 'legal_update', to: TO, idempotencyKey: 'k8' },
+		email: { locale: null, reason: 'legal_update', to: TO, idempotencyKey: 'k8' },
 		link: false
 	},
 	{
 		name: 'inactividad',
 		email: {
+			locale: null,
 			reason: 'inactivity_notice',
 			to: TO,
 			link: LINK,

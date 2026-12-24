@@ -23,6 +23,7 @@ describe('sendAccountEmail', () => {
 		const { deps, sender, logger } = depsWith();
 
 		const sent = await sendAccountEmail(deps, {
+			locale: null,
 			reason: 'verification',
 			to: ADDRESS,
 			link: 'https://cuenta.mardomingo.com/verificar?token=abc',
@@ -45,6 +46,7 @@ describe('sendAccountEmail', () => {
 		const { deps, sender } = depsWith();
 
 		const sent = await sendAccountEmail(deps, {
+			locale: null,
 			reason: 'password_changed',
 			to: ADDRESS,
 			idempotencyKey: 'password-changed-1'
@@ -58,6 +60,7 @@ describe('sendAccountEmail', () => {
 		const { deps, sender } = depsWith();
 
 		const sent = await sendAccountEmail(deps, {
+			locale: null,
 			reason: 'password_reset',
 			to: ADDRESS,
 			idempotencyKey: 'password-reset-1'
@@ -72,6 +75,7 @@ describe('sendAccountEmail', () => {
 		sender.fail('rate_limit_exceeded');
 
 		const sent = await sendAccountEmail(deps, {
+			locale: null,
 			reason: 'verification',
 			to: ADDRESS,
 			link: 'https://cuenta.mardomingo.com/verificar?token=abc',
@@ -91,6 +95,7 @@ describe('sendAccountEmail', () => {
 		sender.fail('validation_error');
 
 		await sendAccountEmail(deps, {
+			locale: null,
 			reason: 'verification',
 			to: ADDRESS,
 			link: 'https://cuenta.mardomingo.com/verificar?token=abc',

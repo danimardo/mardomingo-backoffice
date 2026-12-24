@@ -9,6 +9,7 @@ import { firstIssuePath, jsonBodyOf } from '$lib/server/api/body';
 import { getComposition } from '$lib/server/composition.cache';
 import { AppLoginBody } from '$lib/server/features/accounts';
 import { clientIpOf } from '$lib/server/web/actions';
+import { localeHintOf } from '$lib/server/web/locale';
 
 export const POST = apiRoute(async (event) => {
 	const app = requireApp(event);
@@ -21,7 +22,8 @@ export const POST = apiRoute(async (event) => {
 		remoteIp: clientIpOf(event.getClientAddress),
 		appId: app.id,
 		deviceName: app.deviceName,
-		appVersion: app.version
+		appVersion: app.version,
+		localeHint: localeHintOf(event)
 	});
 	return jsonResponse(result, { status: 200, headers: { 'cache-control': 'no-store' } });
 });

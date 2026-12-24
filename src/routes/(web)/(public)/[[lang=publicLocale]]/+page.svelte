@@ -10,9 +10,12 @@
 	import Faq from '$lib/components/ui/Faq.svelte';
 	import FeatureGrid from '$lib/components/ui/FeatureGrid.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { publicLangOf } from '$lib/shared/locale';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const lang = publicLangOf(getLocale());
 
 	const tabs = [
 		{
@@ -99,8 +102,11 @@
 							{#if app.landing.kind === 'external' && app.landing.url !== null}
 								<Button href={app.landing.url}>{m.landing_app_external({ name: app.name })}</Button>
 							{:else}
-								<Button href={resolve(`/apps/${app.slug}`)}
-									>{m.landing_app_more({ name: app.name })}</Button
+								<Button
+									href={resolve('/(web)/(public)/[[lang=publicLocale]]/apps/[slug=appSlug]', {
+										lang,
+										slug: app.slug
+									})}>{m.landing_app_more({ name: app.name })}</Button
 								>
 							{/if}
 						</div>
@@ -109,7 +115,11 @@
 			{/each}
 		</ul>
 	{/if}
-	<p class="prices"><a href={resolve('/precios')}>{m.landing_prices_link()}</a></p>
+	<p class="prices">
+		<a href={resolve('/(web)/(public)/[[lang=publicLocale]]/precios', { lang })}
+			>{m.landing_prices_link()}</a
+		>
+	</p>
 </section>
 
 <div class="block">

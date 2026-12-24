@@ -6,6 +6,20 @@ export const LOCALES = Object.freeze(['es', 'en', 'fr', 'de', 'it', 'pt', 'hi'] 
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Nombre de cada idioma en su propia lengua: no se traduce (ID-FR-004). */
+export const LOCALE_NAMES: Readonly<Record<Locale, string>> = Object.freeze({
+	es: 'Español',
+	en: 'English',
+	fr: 'Français',
+	de: 'Deutsch',
+	it: 'Italiano',
+	pt: 'Português',
+	hi: 'हिन्दी'
+});
+
+/** Idiomas con dirección propia (`/en/precios`): el español va sin prefijo. */
+export type PrefixLocale = Exclude<Locale, 'es'>;
+
 export type LocaleSurface = 'admin' | 'public' | 'web' | 'api' | 'email';
 
 export interface ResolveLocaleInput {
@@ -65,27 +79,60 @@ function baseLanguageOf(tag: string): string {
 	return tag.split('-', 1).join('').toLowerCase();
 }
 
+/** Primer idioma activo del navegador; si declara preferencia y ninguno está activo, inglés; sin preferencia, nada. */
+function browserLocaleOf(
+	enabled: readonly Locale[],
+	acceptLanguage: string | null | undefined
+): Locale | undefined {
+	const tags = preferredTags(acceptLanguage);
+	if (tags.length === 0) return undefined;
+	const admitted = tags
+		.map((tag) => activeOf(enabled, baseLanguageOf(tag)))
+		.find((locale) => locale !== undefined);
+	return admitted ?? fallbackOf(enabled);
+}
+
+function activeOf(
+	enabled: readonly Locale[],
+	value: string | null | undefined
+): Locale | undefined {
+	return isLocale(value) && enabled.includes(value) ? value : undefined;
+}
+
+function fallbackOf(enabled: readonly Locale[]): Locale {
+	return enabled.includes('en') ? 'en' : 'es';
+}
+
+/**
+ * Preferencia declarada en la web: elección guardada, cuenta o navegador. `undefined` si no hay ninguna (buscadores), y
+ * entonces una dirección pública sin prefijo no se redirige.
+ */
+export function preferredLocaleOf(
+	input: Pick<ResolveLocaleInput, 'enabled' | 'cookie' | 'account' | 'acceptLanguage'>
+): Locale | undefined {
+	return (
+		activeOf(input.enabled, input.cookie) ??
+		activeOf(input.enabled, input.account) ??
+		browserLocaleOf(input.enabled, input.acceptLanguage)
+	);
+}
+
 export function resolveLocale(input: ResolveLocaleInput): Locale {
 	const { surface } = input;
 	if (surface === 'admin') return 'es';
 
-	const active = (value: string | null | undefined): Locale | undefined =>
-		isLocale(value) && input.enabled.includes(value) ? value : undefined;
-
-	if (surface === 'email') return active(input.account) ?? 'es';
+	if (surface === 'email') return activeOf(input.enabled, input.account) ?? 'es';
 	// Una página pública sin prefijo se sirve en español; llevar a otra versión es cosa de la redirección.
-	if (surface === 'public') return active(input.pathLocale) ?? 'es';
+	if (surface === 'public') return activeOf(input.enabled, input.pathLocale) ?? 'es';
 
-	const fallback: Locale = input.enabled.includes('en') ? 'en' : 'es';
-	const tags = preferredTags(input.acceptLanguage);
-	const browser =
-		tags.length === 0
-			? undefined
-			: (tags.map((tag) => active(baseLanguageOf(tag))).find((locale) => locale !== undefined) ??
-				fallback);
-
-	if (surface === 'api') return browser ?? active(input.account) ?? 'es';
-	return active(input.cookie) ?? active(input.account) ?? browser ?? fallback;
+	if (surface === 'api') {
+		return (
+			browserLocaleOf(input.enabled, input.acceptLanguage) ??
+			activeOf(input.enabled, input.account) ??
+			'es'
+		);
+	}
+	return preferredLocaleOf(input) ?? fallbackOf(input.enabled);
 }
 
 /** Etiqueta BCP 47 para formatear: `idioma-región` del navegador si el idioma coincide; si no, la del idioma. */
@@ -116,4 +163,52 @@ export function localizedText(
 		if (text !== undefined && text !== '') return { text, lang };
 	}
 	return { text: spanish, lang: 'es' };
+}
+
+export function isPrefixLocale(value: unknown, enabled: readonly string[]): value is PrefixLocale {
+	return isLocale(value) && value !== 'es' && enabled.includes(value);
+}
+
+/** Valor del parámetro `lang` de los enlaces a páginas públicas para la pantalla en `locale`. */
+export function publicLangOf(locale: string): PrefixLocale | undefined {
+	return isLocale(locale) && locale !== 'es' ? locale : undefined;
+}
+
+/** Dirección de una página pública (dada sin prefijo) en un idioma. */
+export function localizedPathOf(path: string, locale: Locale): string {
+	if (locale === 'es') return path;
+	return path === '/' ? `/${locale}` : `/${locale}${path}`;
+}
+
+/** Quita el prefijo `lang` que la ruta ha reconocido. */
+export function unprefixedPathOf(pathname: string, lang: string | undefined): string {
+	if (lang === undefined) return pathname;
+	const prefix = `/${lang}`;
+	if (pathname === prefix) return '/';
+	return pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
+}
+
+export interface AlternateLink {
+	readonly hreflang: Locale | 'x-default';
+	readonly href: string;
+}
+
+/**
+ * Versiones de una página pública (ID-FR-012): una por idioma activo y `x-default`, la inglesa, si está activa. Con un solo
+ * idioma no hay versiones que declarar.
+ */
+export function alternateLinksOf(
+	webBaseUrl: string,
+	path: string,
+	enabled: readonly Locale[]
+): AlternateLink[] {
+	if (enabled.length < 2) return [];
+	const base = webBaseUrl.replace(/\/$/, '');
+	const hrefOf = (locale: Locale): string => `${base}${localizedPathOf(path, locale)}`;
+	const links: AlternateLink[] = enabled.map((locale) => ({
+		hreflang: locale,
+		href: hrefOf(locale)
+	}));
+	if (enabled.includes('en')) links.push({ hreflang: 'x-default', href: hrefOf('en') });
+	return links;
 }

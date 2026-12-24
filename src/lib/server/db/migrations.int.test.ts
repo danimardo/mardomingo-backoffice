@@ -575,7 +575,7 @@ describe('spec 009: la migración 0024 añade las invitaciones sin tocar lo que 
 			.prepare("select name, sql from sqlite_master where type = 'table' order by name")
 			.all();
 
-		applyMigrations(open.sqlite, open.db, 'drizzle');
+		applyMigrations(open.sqlite, open.db, migrationsUpTo('0024_invitaciones'));
 
 		expect(namesOf(open, 'table').filter((name) => !tablesBefore.includes(name))).toEqual([
 			'daily_cap_exemptions',
@@ -610,5 +610,25 @@ describe('spec 009: la migración 0024 añade las invitaciones sin tocar lo que 
 		expect(() => {
 			open.sqlite.exec("INSERT INTO gift_buckets (bucket_id, invitation_id) VALUES ('b2', 'i1')");
 		}).toThrow(/UNIQUE/);
+	});
+});
+
+describe('spec 007: la migración 0025 añade el idioma y la moneda de la cuenta', () => {
+	it('solo añade dos columnas nulas y conserva las cuentas', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0024_invitaciones') });
+		open.sqlite.exec(
+			"INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000)"
+		);
+		const tablesBefore = namesOf(open, 'table');
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(namesOf(open, 'table')).toEqual(tablesBefore);
+		expect(open.sqlite.prepare('SELECT email, locale, currency FROM user').all()).toEqual([
+			{ email: 'a@b.es', locale: null, currency: null }
+		]);
+		expect(open.sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 	});
 });

@@ -3,6 +3,7 @@
 	import { untrack, type Snippet } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
+	import AlternateLinks from '$lib/components/layout/AlternateLinks.svelte';
 	import AppBackground from '$lib/components/layout/AppBackground.svelte';
 	import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/layout/SiteHeader.svelte';
@@ -12,6 +13,7 @@
 	import { setClientLogLevel } from '$lib/logging/client';
 	import * as m from '$lib/paraglide/messages.js';
 	import { baseLocale, toLocale } from '$lib/paraglide/runtime.js';
+	import { alternateLinksOf, publicLangOf, unprefixedPathOf } from '$lib/shared/locale';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
@@ -28,6 +30,14 @@
 	});
 	// El título queda fuera del `{#key}`: nombra su idioma para recalcularse con él.
 	const homeTitle = $derived(m.layout_home_title({}, { locale: toLocale(locale) ?? baseLocale }));
+
+	// Ruta sin el prefijo de idioma, y si es una de las páginas que tienen versiones por idioma.
+	const path = $derived(unprefixedPathOf(page.url.pathname, page.params.lang));
+	const hasVersions = $derived(
+		page.status === 200 && page.route.id?.includes('[[lang=publicLocale]]') === true
+	);
+
+	const lang = $derived(publicLangOf(data.locale));
 
 	// Tras un envío de los controles, SvelteKit trae la apariencia nueva en `data`: se adopta sin recargar.
 	$effect(() => {
@@ -59,14 +69,22 @@
 	<title>{homeTitle}</title>
 </svelte:head>
 
+{#if hasVersions}
+	<AlternateLinks
+		links={alternateLinksOf(data.publicWebUrl, path, data.enabledLocales)}
+		locale={data.locale}
+	/>
+{/if}
+
 {#key locale}
 	<SkipLink />
 	<AppBackground />
-	<SiteHeader signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
-	<main id="contenido" tabindex="-1" data-width={mainWidthOf(page.url.pathname)}>
+	<SiteHeader {lang} signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
+	<main id="contenido" tabindex="-1" data-width={mainWidthOf(path)}>
 		{@render children()}
 	</main>
 	<SiteFooter
+		{lang}
 		redirectTo={`${page.url.pathname}${page.url.search}`}
 		theme={appearance.theme}
 		supportEmail={data.supportEmail}

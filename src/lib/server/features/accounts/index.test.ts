@@ -11,12 +11,13 @@ describe('sessionUserOf', () => {
 		expect(sessionUserOf({ ...ROW, banned: false, role: 'user,admin' })).toEqual({
 			...ROW,
 			banned: false,
-			role: 'user,admin'
+			role: 'user,admin',
+			locale: null
 		});
 	});
 
 	it('sin rol ni marca de bloqueo, es un usuario normal no bloqueado', () => {
-		expect(sessionUserOf(ROW)).toEqual({ ...ROW, banned: false, role: 'user' });
+		expect(sessionUserOf(ROW)).toEqual({ ...ROW, banned: false, role: 'user', locale: null });
 	});
 
 	it('la marca de bloqueo nula no bloquea; la verdadera, sí', () => {

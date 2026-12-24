@@ -9,6 +9,8 @@ export interface SessionUser {
 	readonly banned: boolean;
 	/** Roles separados por comas (`user`, `tester`, `admin`). */
 	readonly role: string;
+	/** Idioma de la cuenta; `null` o ausente si aún no está determinado. */
+	readonly locale?: string | null;
 }
 
 export type Requirement = 'user' | 'verified' | 'admin';

@@ -1,4 +1,4 @@
-// Email de la cuenta para los avisos de otras funcionalidades (T254). Solo lee `user`: `accounts` es la única dueña de ese email.
+// Email e idioma de la cuenta para los avisos de otras funcionalidades (T254). Solo lee `user`: `accounts` es la única dueña de ese email.
 import { eq } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import { user } from './schema';
@@ -11,8 +11,18 @@ export function signupAppIdOf(db: Db, userId: string): string | null {
 	);
 }
 
-export function emailOfUser(db: Db, userId: string): string | null {
+/** A quién se escribe y en qué idioma (BE-FR-121). */
+export interface Recipient {
+	readonly to: string;
+	readonly locale: string | null;
+}
+
+export function recipientOf(db: Db, userId: string): Recipient | null {
 	return (
-		db.select({ email: user.email }).from(user).where(eq(user.id, userId)).get()?.email ?? null
+		db
+			.select({ to: user.email, locale: user.locale })
+			.from(user)
+			.where(eq(user.id, userId))
+			.get() ?? null
 	);
 }

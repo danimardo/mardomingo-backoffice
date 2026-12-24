@@ -2,6 +2,8 @@
 // con los textos de Paraglide. Texto plano completo (el enlace también va visible), pie con el email de soporte y
 // `color-scheme light dark`. Ningún dato dinámico llega al HTML sin escapar.
 import * as m from '$lib/paraglide/messages.js';
+import { messageLocaleOf } from '$lib/server/shared/locales';
+import type { Locale } from '$lib/shared/locale';
 import tokensCss from '$lib/design-system/tokens.css?raw';
 
 /** Valor de un token de email de `tokens.css` (`--email-*`); falla al cargar si falta, nunca en silencio. */
@@ -29,6 +31,8 @@ export interface EmailAction {
 }
 
 export interface LayoutInput {
+	/** Idioma del destinatario: textos fijos y `lang` del HTML. */
+	readonly locale: Locale;
 	readonly subject: string;
 	readonly lead: string;
 	readonly action?: EmailAction;
@@ -57,15 +61,19 @@ export function escapeHtml(value: string): string {
 }
 
 export function renderLayout(input: LayoutInput): EmailContent {
-	const appLine = input.appName === null ? [] : [m.notifications_app_line({ app: input.appName })];
+	const options = { locale: messageLocaleOf(input.locale) };
+	const appLine =
+		input.appName === null ? [] : [m.notifications_app_line({ app: input.appName }, options)];
 	const actionText =
 		input.action === undefined
 			? []
-			: [m.notifications_action_line({ label: input.action.label, url: input.action.url })];
+			: [
+					m.notifications_action_line({ label: input.action.label, url: input.action.url }, options)
+				];
 	const footer = [
-		m.notifications_footer_brand(),
-		m.notifications_footer_support({ email: input.supportEmail }),
-		m.notifications_footer_automatic()
+		m.notifications_footer_brand({}, options),
+		m.notifications_footer_support({ email: input.supportEmail }, options),
+		m.notifications_footer_automatic({}, options)
 	];
 	const paragraphs = input.paragraphs ?? [];
 	const closing = input.closing ?? [];
@@ -103,7 +111,7 @@ export function renderLayout(input: LayoutInput): EmailContent {
 			: `<p>${escapeHtml(input.quote.label)}</p>` +
 				`<blockquote style="margin:0;padding:0 0 0 12px;border-left:3px solid ${ACTION_BG};white-space:pre-wrap;">${escapeHtml(input.quote.text)}</blockquote>`;
 	const html =
-		'<!doctype html><html lang="es"><head><meta charset="utf-8">' +
+		`<!doctype html><html lang="${input.locale}"><head><meta charset="utf-8">` +
 		'<meta name="color-scheme" content="light dark">' +
 		'<meta name="supported-color-schemes" content="light dark">' +
 		`<title>${escapeHtml(input.subject)}</title>` +

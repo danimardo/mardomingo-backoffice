@@ -11,6 +11,7 @@ import { AppError } from '$lib/server/shared/errors';
 import { requireReason } from '$lib/server/shared/reason';
 import type { IdGenerator } from '$lib/server/shared/ids';
 import { session, user } from './schema';
+import type { Recipient } from './user-email';
 
 export interface AdminUsersDeps {
 	readonly db: Db;
@@ -285,12 +286,11 @@ export function accountView(deps: Pick<AdminUsersDeps, 'db'>, userId: string): A
 	};
 }
 
-/** Direcciones de las cuentas verificadas y no borradas: a ellas llega un aviso de versión legal informativa (BE-FR-70). */
-export function verifiedUserEmails(deps: Pick<AdminUsersDeps, 'db'>): string[] {
+/** Direcciones e idiomas de las cuentas verificadas y no borradas: a ellas llega un aviso de versión legal informativa (BE-FR-70). */
+export function verifiedRecipients(deps: Pick<AdminUsersDeps, 'db'>): Recipient[] {
 	return deps.db
-		.select({ email: user.email })
+		.select({ to: user.email, locale: user.locale })
 		.from(user)
 		.where(and(eq(user.emailVerified, true), isNull(user.deletedAt)))
-		.all()
-		.map((row) => row.email);
+		.all();
 }

@@ -15,6 +15,9 @@ import { hashNormalizedEmail } from './email-hash';
 import { normalizeEmail } from './domain/email';
 import type { LegalDeps } from '$lib/server/features/legal';
 import { createEmailDispatcher } from './email-dispatch';
+import { enabledLocales } from '$lib/server/shared/locales';
+import type { Locale } from '$lib/shared/locale';
+import { localeOfUser, setLocale } from './locale';
 import { sendAccountEmail, type NotificationsDeps } from '$lib/server/features/notifications';
 import { createAuth, type Auth } from './auth';
 import {
@@ -134,7 +137,7 @@ export type { InactivityCandidate } from './retention';
 export { sessionsOf, type SessionView } from './sessions';
 export { sessionDtoOf, type SessionDto } from './presenters';
 export { closeOtherSession, closeOtherSessions } from './close-session';
-export { emailOfUser, signupAppIdOf } from './user-email';
+export { recipientOf, signupAppIdOf, type Recipient } from './user-email';
 export { appsUsedBy } from './apps-used';
 export { touchActivity } from './activity';
 export type { EmailChangeConfirmOutcome, EmailChangeRequestOutcome } from './email-change';
@@ -169,6 +172,8 @@ export interface AccountsConfig {
 	readonly authSecret: string;
 	/** Origen público de la web: `BETTER_AUTH_URL` y base de los enlaces de los emails. */
 	readonly publicWebUrl: string;
+	/** Idiomas activos; por defecto, los compilados. */
+	readonly enabledLocales?: () => readonly Locale[];
 	/** Solo en la web: escribe la cookie desde las actions. */
 	readonly requestEvent?: () => RequestEvent;
 }
@@ -204,6 +209,8 @@ export interface Invitations {
 
 export interface Accounts {
 	readonly invitations: Invitations;
+	/** Idioma elegido en el perfil. `false` si no está activo o solo hay uno. */
+	setLocale(userId: string, locale: Locale): boolean;
 	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
 	purgeInvitations(): number;
 	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
@@ -292,6 +299,7 @@ export interface Accounts {
 		readonly userId: string;
 		readonly acceptedTerms: boolean;
 		readonly remoteIp: string | null;
+		readonly localeHint?: Locale | undefined;
 	}): ApproveResult;
 	/** «Cancelar»: la app recibe `error=access_denied`. */
 	denyAuthorization(requestId: string): DenyResult;
@@ -333,7 +341,8 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		legal: config.legal,
 		emailHashKey: config.emailHashKey,
 		adminEmail: config.adminEmail,
-		emails
+		emails,
+		enabledLocales: config.enabledLocales ?? enabledLocales
 	};
 
 	const auth = createAuth({
@@ -341,22 +350,24 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		secret: config.authSecret,
 		baseUrl: config.publicWebUrl,
 		// Better Auth espera la promesa del callback: el envío se lanza sin esperarlo (C-17).
-		sendVerification: (email, _userId, token) => {
+		sendVerification: (email, userId, token) => {
 			emails.dispatch(() =>
 				sendAccountEmail(config.notifications, {
 					reason: 'verification',
 					to: email,
+					locale: localeOfUser(config.db, userId),
 					link: linkTo(config.publicWebUrl, '/verificar', token),
 					idempotencyKey: keyOf('verification', token)
 				})
 			);
 			return Promise.resolve();
 		},
-		sendPasswordReset: (email, _userId, token) => {
+		sendPasswordReset: (email, userId, token) => {
 			emails.dispatch(() =>
 				sendAccountEmail(config.notifications, {
 					reason: 'password_reset',
 					to: email,
+					locale: localeOfUser(config.db, userId),
 					link: linkTo(config.publicWebUrl, '/recuperar/nueva', token),
 					idempotencyKey: keyOf('password-reset', token)
 				})
@@ -399,6 +410,7 @@ export function createAccounts(config: AccountsConfig): Accounts {
 			eraseInvitationsOf(invitationDeps, userId);
 		},
 		drainEmails: () => emails.drain(),
+		setLocale: (userId, locale) => setLocale(deps, userId, locale),
 		changePassword: (headers, input) => changePassword(deps, headers, input),
 		checkCurrentPassword: (userId, password) => checkCurrentPassword(deps, userId, password),
 		revokeAllSessions: (userId) => revokeAllSessions(deps, userId),
@@ -448,7 +460,8 @@ const SESSION_USER = z.object({
 	email: z.string(),
 	emailVerified: z.boolean(),
 	banned: z.boolean().nullish(),
-	role: z.string().nullish()
+	role: z.string().nullish(),
+	locale: z.string().nullish()
 });
 
 /** Usuario de la sesión en la forma que usan los guards; `null` si la forma no encaja. */
@@ -460,7 +473,8 @@ export function sessionUserOf(raw: unknown): SessionUser | null {
 		email: parsed.data.email,
 		emailVerified: parsed.data.emailVerified,
 		banned: parsed.data.banned === true,
-		role: parsed.data.role ?? 'user'
+		role: parsed.data.role ?? 'user',
+		locale: parsed.data.locale ?? null
 	};
 }
 /**
@@ -482,7 +496,7 @@ export {
 	setTester,
 	unblockUser,
 	userCount,
-	verifiedUserEmails,
+	verifiedRecipients,
 	accountView,
 	type AccountView,
 	ADMIN_USERS_PAGE_SIZE,
