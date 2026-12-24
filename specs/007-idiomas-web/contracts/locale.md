@@ -40,3 +40,8 @@ sin activar no se publica ninguno), y `<link rel="canonical">` propio.
 ## API
 
 Sin cambios de forma. `error.message` sigue la fila «API». Se documenta `Accept-Language` como cabecera opcional en OpenAPI.
+
+## Enlace al texto vinculante (ID-FR-022)
+
+`?idioma=es` en una página pública sin prefijo anula la redirección por preferencia. Solo lo usa el enlace al español de los
+documentos legales; sin él, quien prefiere otro idioma volvería a la página de la que viene.

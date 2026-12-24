@@ -2,6 +2,7 @@
 	// Documento legal vigente (W04–W07; T351). Siempre sobre una superficie opaca: es texto largo que se lee entero y no
 	// admite cristal (16.3). El HTML lo genera el servidor con `renderMarkdown`, que escapa toda la entrada.
 	import type { Snippet } from 'svelte';
+	import Banner from '$lib/components/ui/Banner.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 
 	interface Props {
@@ -11,17 +12,38 @@
 		publishedOn: string;
 		/** HTML ya generado y escapado por el servidor. */
 		contentHtml: string;
+		/** Idioma del texto enseñado. */
+		contentLang?: 'es' | 'en';
+		/** Dirección del español vinculante; solo cuando la página está en otro idioma (ID-FR-022). */
+		bindingHref?: string | null;
 		/** Contenido propio de la pantalla (la lista de cookies), dentro de la misma tarjeta. */
 		children?: Snippet;
 	}
 
-	let { title, version, publishedOn, contentHtml, children }: Props = $props();
+	let {
+		title,
+		version,
+		publishedOn,
+		contentHtml,
+		contentLang = 'es',
+		bindingHref = null,
+		children
+	}: Props = $props();
 </script>
 
 <article class="legal">
 	<h1>{title}</h1>
 	<p class="meta">{m.legal_document_meta({ version, date: publishedOn })}</p>
-	<div class="content">
+	{#if bindingHref !== null}
+		<Banner level="info">
+			{m.legal_binding_notice()}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dirección resuelta en el servidor -->
+			<a href={bindingHref} hreflang="es" rel="alternate" data-sveltekit-reload
+				>{m.legal_binding_link()}</a
+			>
+		</Banner>
+	{/if}
+	<div class="content" lang={contentLang}>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- HTML escapado por `renderMarkdown` (T347), no entrada de usuario -->
 		{@html contentHtml}
 	</div>

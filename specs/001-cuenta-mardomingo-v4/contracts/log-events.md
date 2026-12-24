@@ -154,12 +154,13 @@ valores permitidos de `reason`, `status` u `operation`.
 
 ### 3.4 `legal`
 
-| Código                      | Nivel | `msg`                                           | Campos propios                                                                                                      | Cuándo                                         | Alerta |
-| --------------------------- | ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------ |
-| `legal.document.published`  | info  | `Versión de documento legal publicada`          | `reason` {`terms`, `privacy`, `cookies`, `aup`}, `status` {`requires_acceptance`, `informative`}                    | El administrador publica una versión           | —      |
-| `legal.acceptance.recorded` | info  | `Aceptación legal registrada`                   | `count` (documentos aceptados)                                                                                      | Registro, `/me/accept-terms` o aviso del panel | —      |
-| `legal.acceptance.rejected` | info  | `Aceptación legal rechazada`                    | `reason` {`version_not_current`, `duplicate_document`}, `errorCode`                                                 | Versión que no es la vigente                   | —      |
-| `legal.acceptance.required` | info  | `Operación bloqueada por documentos pendientes` | `reason` (`terms_pending`), `errorCode` (`TERMS_ACCEPTANCE_REQUIRED`), `count` (pendientes), `operation` (si es IA) | IA o sincronización con versiones pendientes   | —      |
+| Código                        | Nivel | `msg`                                           | Campos propios                                                                                                      | Cuándo                                                       | Alerta |
+| ----------------------------- | ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
+| `legal.document.published`    | info  | `Versión de documento legal publicada`          | `reason` {`terms`, `privacy`, `cookies`, `aup`}, `status` {`requires_acceptance`, `informative`}                    | El administrador publica una versión                         | —      |
+| `legal.translation.published` | info  | `Traducción legal publicada`                    | —                                                                                                                   | El administrador publica el inglés de una versión (spec 007) | —      |
+| `legal.acceptance.recorded`   | info  | `Aceptación legal registrada`                   | `count` (documentos aceptados)                                                                                      | Registro, `/me/accept-terms` o aviso del panel               | —      |
+| `legal.acceptance.rejected`   | info  | `Aceptación legal rechazada`                    | `reason` {`version_not_current`, `duplicate_document`}, `errorCode`                                                 | Versión que no es la vigente                                 | —      |
+| `legal.acceptance.required`   | info  | `Operación bloqueada por documentos pendientes` | `reason` (`terms_pending`), `errorCode` (`TERMS_ACCEPTANCE_REQUIRED`), `count` (pendientes), `operation` (si es IA) | IA o sincronización con versiones pendientes                 | —      |
 
 ### 3.5 `pricing`
 

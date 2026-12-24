@@ -75,7 +75,8 @@ export const actions: Actions = {
 			getComposition(),
 			access.user,
 			await request.formData(),
-			resolve('/panel/comprar')
+			resolve('/panel/comprar'),
+			locals.locale
 		);
 		if (result.kind === 'failure') return result.failure;
 		redirect(303, result.location);

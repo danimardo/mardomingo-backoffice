@@ -72,7 +72,8 @@ export const actions: Actions = {
 			userId: user.id,
 			acceptedTerms: form.get('acceptTerms') !== null,
 			remoteIp: clientIpOf(getClientAddress),
-			localeHint: localeHintOf(event)
+			localeHint: localeHintOf(event),
+			shownIn: locals.locale
 		});
 		switch (result.kind) {
 			case 'approved':

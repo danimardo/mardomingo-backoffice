@@ -83,6 +83,8 @@ function formatTagForRequest(event: LocaleRequest, locale: Locale): string {
  */
 function redirectPathOf(event: RequestEvent, account: string | null): string | undefined {
 	if (event.request.method !== 'GET' && event.request.method !== 'HEAD') return undefined;
+	// El enlace al español vinculante desde un documento legal (ID-FR-022) no puede volver a redirigirse.
+	if (event.url.searchParams.get('idioma') === 'es') return undefined;
 	const preferred = preferredLocaleOf({
 		enabled: enabledLocales(),
 		cookie: event.cookies.get(LOCALE_COOKIE),

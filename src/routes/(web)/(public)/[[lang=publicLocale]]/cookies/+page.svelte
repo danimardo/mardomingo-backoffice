@@ -28,6 +28,8 @@
 	version={data.document.version}
 	publishedOn={data.document.publishedOn}
 	contentHtml={data.document.contentHtml}
+	contentLang={data.document.contentLang}
+	bindingHref={data.bindingHref}
 >
 	<section aria-labelledby="cookies-lista">
 		<h2 id="cookies-lista">{m.legal_cookies_list_title()}</h2>

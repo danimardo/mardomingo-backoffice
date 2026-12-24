@@ -107,7 +107,8 @@ export const actions: Actions = {
 				appId: null,
 				ip: clientIpOf(getClientAddress),
 				now: toEpochMs(composition.clock.now()),
-				accepted
+				accepted,
+				shownIn: locals.locale
 			});
 		} catch (error) {
 			if (error instanceof AppError) return fail(409, { errors: { documents: error.code } });

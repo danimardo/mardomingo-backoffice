@@ -12,16 +12,17 @@ Las cookies son pequeños ficheros que la web guarda en tu navegador. Sirven par
 
 Usamos solo cookies técnicas, es decir, estrictamente necesarias para el funcionamiento de la web o para recordar una preferencia que tú eliges.
 
-| Nombre                                                                                   | Para qué sirve                                                                                    | Duración                                                                                                            | Atributos                                                               |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `better-auth.session_token` (en HTTPS aparece como `__Secure-better-auth.session_token`) | Mantiene tu sesión iniciada en la web. La emite la propia web.                                    | 30 días desde el último uso. Se renueva con cada uso, al pasar más de 24 horas desde la última renovación.          | `HttpOnly`, `Secure`, `SameSite=Lax`. Solo en `backend.mardomingo.com`. |
-| `mdm_theme`                                                                              | Recuerda tu elección de tema. Valor `light` o `dark`; si no existe, se sigue el tema del sistema. | 1 año [VERIFICAR TÉCNICO: la especificación dice que se mantiene hasta que elijas «Sistema»; el código fija 1 año]. | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                         |
+| Nombre                                                                                   | Para qué sirve                                                                                                                   | Duración                                                                                                            | Atributos                                                               |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `better-auth.session_token` (en HTTPS aparece como `__Secure-better-auth.session_token`) | Mantiene tu sesión iniciada en la web. La emite la propia web.                                                                   | 30 días desde el último uso. Se renueva con cada uso, al pasar más de 24 horas desde la última renovación.          | `HttpOnly`, `Secure`, `SameSite=Lax`. Solo en `backend.mardomingo.com`. |
+| `mdm_theme`                                                                              | Recuerda tu elección de tema. Valor `light` o `dark`; si no existe, se sigue el tema del sistema.                                | 1 año [VERIFICAR TÉCNICO: la especificación dice que se mantiene hasta que elijas «Sistema»; el código fija 1 año]. | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                         |
+| `mm_locale`                                                                              | Recuerda el idioma que eliges en la web. Valor: el código de uno de los idiomas activos. Solo se guarda cuando eliges un idioma. | 1 año                                                                                                               | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.                         |
 
 El nombre de la cookie de sesión depende de la biblioteca de autenticación (Better Auth) y de la configuración del servidor. [VERIFICAR TÉCNICO: nombre exacto en producción.]
 
-**Alcance.** Las cookies solo se envían al sitio web de la cuenta (`backend.mardomingo.com`). Las aplicaciones y la API no usan cookies: se conectan con un token que la propia aplicación guarda. Las dos cookies de preferencias se envían también sin sesión iniciada, porque el tema debe aplicarse en todas las páginas.
+**Alcance.** Las cookies solo se envían al sitio web de la cuenta (`backend.mardomingo.com`). Las aplicaciones y la API no usan cookies: se conectan con un token que la propia aplicación guarda. Las cookies de preferencias se envían también sin sesión iniciada, porque el tema y el idioma deben aplicarse en todas las páginas.
 
-**Qué contienen.** El valor de `better-auth.session_token` es un identificador aleatorio que enlaza tu navegador con tu sesión. Por eso lo tratamos como dato personal, como se explica en la política de privacidad. Las dos cookies de preferencias solo guardan una de las opciones permitidas; no contienen datos personales.
+**Qué contienen.** El valor de `better-auth.session_token` es un identificador aleatorio que enlaza tu navegador con tu sesión. Por eso lo tratamos como dato personal, como se explica en la política de privacidad. Las cookies de preferencias solo guardan una de las opciones permitidas; no contienen datos personales.
 
 ## 3. Cookies de terceros
 
@@ -41,6 +42,7 @@ Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Te
 
 - si borras `better-auth.session_token`, cerrarás tu sesión en la web;
 - si borras `mdm_theme`, la web volverá al tema del sistema;
+- si borras `mm_locale`, la web volverá a elegir el idioma automáticamente;
 - si bloqueas las cookies técnicas, es posible que no puedas iniciar sesión ni usar el panel.
 
 Para cambiar el tema o reducir transparencias y movimientos, usa el selector de la propia web, que funciona también sin JavaScript. Cada navegador tiene su propio apartado de cookies en su configuración; la ayuda del fabricante explica cómo borrarlas.
@@ -51,7 +53,7 @@ Si cierras sesión desde el panel, o revocas una sesión desde otro dispositivo,
 
 **¿Por qué no aparece un aviso de cookies?** Porque la web solo usa cookies estrictamente necesarias o preferencias que tú eliges. Consulta el apartado 4 sobre la base de esta decisión.
 
-**¿Qué pasa si borro las cookies del navegador?** Cerrarás tu sesión y la web volverá a los valores por defecto: tema del sistema y efectos normales. Tu cuenta y tu saldo no se ven afectados.
+**¿Qué pasa si borro las cookies del navegador?** Cerrarás tu sesión y la web volverá a los valores por defecto: tema del sistema, idioma automático y efectos normales. Tu cuenta y tu saldo no se ven afectados.
 
 **¿Puedo usar la web sin cookies?** No puedes iniciar sesión ni usar el panel. Sí puedes ver las páginas públicas, como la landing o los términos.
 
@@ -74,6 +76,7 @@ Responsable: [NOMBRE DEL TITULAR], NIF [NIF], [DOMICILIO].
 ## Notas para el revisor (eliminar antes de publicar)
 
 - Fuentes: BE-FR-60 (solo cookies técnicas, sin analítica de terceros), UX-TEMA y UX-EFECTOS de `Historias.md` 16.4, y el código de preferencias de apariencia (`src/lib/appearance/preferences.ts` y la ruta `preferencias`).
-- Las dos cookies de preferencias se fijan con `httpOnly`, `secure`, `sameSite: lax`, `Path=/` y 1 año. La especificación dice que se mantienen hasta que el usuario elija «Sistema»: hay que decidir cuál es la regla correcta y, si cambia, corregir el código o el texto.
+- `mm_locale` procede de la spec 007 (idiomas de la web). Se añade al publicar el inglés.
+- La cookie `mdm_theme` se fija con `httpOnly`, `secure`, `sameSite: lax`, `Path=/` y 1 año. La especificación dice que se mantiene hasta que el usuario elija «Sistema»: hay que decidir cuál es la regla correcta y, si cambia, corregir el código o el texto.
 - La cookie de sesión la emite Better Auth con su configuración por defecto (`session.expiresIn` de 30 días y `updateAge` de 24 horas). No se usa caché de sesión en cookie (`cookieCache`), así que no hay una segunda cookie de sesión.
 - Turnstile: revisar qué cookies establece.

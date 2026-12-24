@@ -211,6 +211,7 @@ describe('documentos legales (W04–W07)', () => {
 			);
 			expect(Object.keys(document).sort()).toStrictEqual([
 				'contentHtml',
+				'contentLang',
 				'kind',
 				'publishedOn',
 				'version'

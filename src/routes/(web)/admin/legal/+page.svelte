@@ -13,24 +13,33 @@
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import Chip from '$lib/components/ui/Chip.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { reasonFieldOf, REASON_MAX_LENGTH } from '$lib/schemas/common/reason';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
-	// Tras un fallo se vuelve a pintar lo escrito (también sin JavaScript).
-	const state = $derived(formStateOf(form));
+	// Tras un fallo se vuelve a pintar lo escrito (también sin JavaScript), solo en el formulario que falló.
+	const englishForm = $derived(form !== null && 'scope' in form && form.scope === 'ingles');
+	const state = $derived(formStateOf(englishForm ? null : form));
+	const english = $derived(formStateOf(englishForm ? form : null));
 	const writtenContent = $derived(String(state.values.contenido ?? ''));
 
 	const columns = [
 		{ key: 'document', label: m.admin_legal_col_document() },
 		{ key: 'version', label: m.admin_legal_col_version() },
-		{ key: 'reacceptance', label: m.admin_legal_col_reacceptance() }
+		{ key: 'reacceptance', label: m.admin_legal_col_reacceptance() },
+		{ key: 'english', label: m.admin_legal_col_english() }
 	];
 	const rows = $derived(
 		data.documents.map((doc) => [
 			doc.document,
 			doc.version ?? m.admin_legal_none(),
-			doc.requiresReacceptance ? m.admin_legal_reacceptance() : ''
+			doc.requiresReacceptance ? m.admin_legal_reacceptance() : '',
+			doc.version === null
+				? ''
+				: doc.english
+					? m.admin_legal_english_published()
+					: m.admin_legal_english_missing()
 		])
 	);
 </script>
@@ -78,7 +87,7 @@
 					label={m.admin_legal_document()}
 					hint="terms, privacy, aup, cookies…"
 					value={String(state.values.documento ?? '')}
-					error={errors.documento ?? ''}
+					error={englishForm ? '' : (errors.documento ?? '')}
 					required
 				/>
 			</div>
@@ -115,6 +124,64 @@
 			</div>
 			<div data-actions>
 				<Button type="submit" variant="primary">{m.admin_legal_submit()}</Button>
+			</div>
+		</FormGrid>
+	</form>
+</Card>
+
+<Card id="ingles" title={m.admin_legal_english_title()}>
+	<p>{m.admin_legal_english_intro()}</p>
+	<form method="POST" action="?/publicarIngles">
+		<FormGrid>
+			<div data-span="6">
+				<TextField
+					id="ingles-documento"
+					name="documento"
+					label={m.admin_legal_english_document()}
+					hint="terms, privacy, aup, cookies…"
+					value={String(english.values.documento ?? '')}
+					error={englishForm ? (errors.documento ?? '') : ''}
+					required
+				/>
+			</div>
+			<div data-span="6">
+				<TextField
+					id="ingles-version"
+					name="version"
+					label={m.admin_legal_english_version()}
+					hint="AAAA-MM-DD"
+					value={String(english.values.version ?? '')}
+					required
+				/>
+			</div>
+			<div data-span="12">
+				<Textarea
+					mono
+					id="ingles-contenido"
+					name="contenido"
+					label={m.admin_legal_english_content()}
+					rows={16}
+					required
+					value={String(english.values.contenido ?? '')}
+				/>
+			</div>
+			<div data-span="12">
+				<TextField
+					id="ingles-motivo"
+					name="motivo"
+					label={m.admin_legal_english_reason()}
+					required
+					maxlength={REASON_MAX_LENGTH}
+					{...reasonFieldOf(form, 'ingles')}
+				/>
+			</div>
+			<div data-span="12">
+				<Checkbox id="ingles-confirmado" name="confirmado" value="true"
+					>{m.admin_legal_english_confirm()}</Checkbox
+				>
+			</div>
+			<div data-actions>
+				<Button type="submit" variant="secondary">{m.admin_legal_english_submit()}</Button>
 			</div>
 		</FormGrid>
 	</form>

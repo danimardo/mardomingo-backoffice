@@ -340,3 +340,14 @@ restricción; la migración está editada a mano para añadirla en el propio `AD
 - **Volver a una imagen anterior**: arranca con el esquema nuevo; no lee la columna y las filas que cree quedan con `'{}'`. Lo que se
   hubiera traducido se conserva para cuando vuelva la imagen nueva.
 - Si otra rama integrada antes ha usado el número 0026, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0027 · Legales en inglés: `legal_translations` y `terms_acceptances.locale` (spec 007)
+
+Crea la tabla `legal_translations` (solo inserción, con sus dos triggers) y añade a `terms_acceptances` la columna `locale`, nula.
+**Solo aditiva**: no recrea ninguna tabla ni cambia ninguna fila. La migración no publica ni siembra ningún texto en inglés.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo; ignora la tabla y la columna, y las aceptaciones que registre
+  quedan sin idioma.
+- Los triggers impiden corregir o borrar una traducción publicada: para corregirla se publica otra, y vale la última.

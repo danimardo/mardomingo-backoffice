@@ -92,6 +92,15 @@ describe('[BE-FR-118] redirección de una dirección sin prefijo', () => {
 		expect(panel.locals).toMatchObject({ locale: 'fr' });
 	});
 
+	it('el enlace al español vinculante no vuelve a redirigirse', async () => {
+		const { response, locals } = await run('/terminos?idioma=es', {
+			cookie: 'fr',
+			headers: { 'accept-language': 'fr' }
+		});
+		expect(response.status).toBe(200);
+		expect(locals).toMatchObject({ locale: 'es' });
+	});
+
 	it('una petición de datos se redirige con el mecanismo de SvelteKit', async () => {
 		const attempt = run('/precios', {
 			isDataRequest: true,

@@ -300,6 +300,7 @@ export interface Accounts {
 		readonly acceptedTerms: boolean;
 		readonly remoteIp: string | null;
 		readonly localeHint?: Locale | undefined;
+		readonly shownIn?: Locale | undefined;
 	}): ApproveResult;
 	/** «Cancelar»: la app recibe `error=access_denied`. */
 	denyAuthorization(requestId: string): DenyResult;

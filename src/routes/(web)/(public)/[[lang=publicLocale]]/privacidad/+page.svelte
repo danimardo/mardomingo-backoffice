@@ -15,4 +15,6 @@
 	version={data.document.version}
 	publishedOn={data.document.publishedOn}
 	contentHtml={data.document.contentHtml}
+	contentLang={data.document.contentLang}
+	bindingHref={data.bindingHref}
 />

@@ -77,12 +77,12 @@ longitud que el español; columna corrupta: se registra y se usa el español.
 
 ## Fase 6: Lote 6, legales en inglés (US5, depende del lote 1)
 
-- [ ] T042 [P] [US5] Pruebas: publicar el inglés no pide reaceptar; se muestra el inglés con aviso y enlace; sin inglés, español con aviso; la aceptación guarda `locale` (BE-FR-124) en `src/lib/server/features/legal/translations.int.test.ts`
-- [ ] T043 [US5] Tabla `legal_translations` (solo inserción, triggers) y `terms_acceptances.locale` nulo en `features/legal/schema.ts`; migración y nota
-- [ ] T044 [US5] Publicar y leer traducciones en `features/legal/{publish,repository,service}.ts`; registrar `locale` en `accept-documents.ts`, registro, invitación, panel y compra; incluirlo en `export.ts`
-- [ ] T045 [US5] Publicación del inglés (por versión, con motivo y auditoría) en `src/routes/(web)/admin/legal/` y aviso de prevalencia en `src/lib/components/legal/LegalDocument.svelte` y `src/lib/server/web/legal-page.ts`
-- [ ] T046 [P] [US5] Redactar como **borrador** el inglés de los documentos vigentes y el cambio de la política de cookies (`mm_locale`) en `docs/legal/`; los publica el propietario
-- [ ] T047 [US5] Checkpoint del lote 6
+- [x] T042 [P] [US5] Pruebas: publicar el inglés no pide reaceptar; se muestra el inglés con aviso y enlace; sin inglés, español con aviso; la aceptación guarda `locale` (BE-FR-124) en `src/lib/server/features/legal/translations.int.test.ts`
+- [x] T043 [US5] Tabla `legal_translations` (solo inserción, triggers) y `terms_acceptances.locale` nulo en `features/legal/schema.ts`; migración y nota
+- [x] T044 [US5] Publicar y leer traducciones en `features/legal/{publish,repository,service}.ts`; registrar `locale` en `accept-documents.ts`, registro, invitación, panel y compra; incluirlo en `export.ts`
+- [x] T045 [US5] Publicación del inglés (por versión, con motivo y auditoría) en `src/routes/(web)/admin/legal/` y aviso de prevalencia en `src/lib/components/legal/LegalDocument.svelte` y `src/lib/server/web/legal-page.ts`
+- [x] T046 [P] [US5] Redactar como **borrador** el inglés de los documentos vigentes y el cambio de la política de cookies (`mm_locale`) en `docs/legal/`; los publica el propietario
+- [x] T047 [US5] Checkpoint del lote 6
 
 ## Fase 7: Lote 7, inglés activo (US1, US2, US3; depende de los lotes 2 a 6)
 

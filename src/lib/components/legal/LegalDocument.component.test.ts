@@ -28,4 +28,20 @@ describe('LegalDocument', () => {
 
 		expect(screen.getByRole('article').textContent).toContain('Lista de cookies');
 	});
+
+	it('fuera del español avisa de qué texto vincula, enlaza a él y marca el idioma del contenido', () => {
+		const { container } = render(LegalDocument, {
+			props: { ...props, contentLang: 'en', bindingHref: '/terminos?idioma=es' }
+		});
+
+		expect(screen.getByRole('link').getAttribute('href')).toBe('/terminos?idioma=es');
+		expect(container.querySelector('.content')?.getAttribute('lang')).toBe('en');
+	});
+
+	it('en español no hay aviso ni enlace', () => {
+		const { container } = render(LegalDocument, { props });
+
+		expect(screen.queryByRole('link')).toBeNull();
+		expect(container.querySelector('.content')?.getAttribute('lang')).toBe('es');
+	});
 });

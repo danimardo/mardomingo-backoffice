@@ -1487,5 +1487,18 @@
 	"admin_translations_field_post_verify": "Texto tras la verificación",
 	"admin_translations_field_maintenance": "Mensaje de mantenimiento",
 	"admin_translations_field_group": "Grupo",
-	"admin_translations_field_message": "Mensaje"
+	"admin_translations_field_message": "Mensaje",
+	"legal_binding_notice": "El texto en español es el que vincula.",
+	"legal_binding_link": "Leer en español",
+	"admin_legal_col_english": "Inglés",
+	"admin_legal_english_published": "Publicado",
+	"admin_legal_english_missing": "Sin publicar",
+	"admin_legal_english_title": "Publicar la versión inglesa",
+	"admin_legal_english_intro": "Se publica para una versión que ya existe. No pide volver a aceptar ni avisa por correo. El español sigue siendo el que vincula.",
+	"admin_legal_english_document": "Documento que se traduce",
+	"admin_legal_english_version": "Versión que se traduce",
+	"admin_legal_english_content": "Texto en inglés (Markdown)",
+	"admin_legal_english_reason": "Motivo",
+	"admin_legal_english_confirm": "Confirmo la publicación del inglés",
+	"admin_legal_english_submit": "Publicar inglés"
 }

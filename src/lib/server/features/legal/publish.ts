@@ -9,8 +9,15 @@ import { recordEntry, type AuditDeps } from '$lib/server/features/audit';
 import type { Logger } from '$lib/server/logging/logger';
 import { AppError } from '$lib/server/shared/errors';
 import type { IdGenerator } from '$lib/server/shared/ids';
+import { requireReason } from '$lib/server/shared/reason';
 import { toEpochMs } from '$lib/shared/time';
-import { insertDocument, type LegalDocumentName } from './repository';
+import {
+	documentIdOf,
+	insertDocument,
+	insertTranslation,
+	readTranslation,
+	type LegalDocumentName
+} from './repository';
 import { LEGAL_DOCUMENTS } from './schema';
 
 export interface PublishDeps {
@@ -85,4 +92,67 @@ export function publishVersion(
 		});
 		return { id, auditId };
 	});
+}
+
+export interface PublishTranslationInput {
+	readonly adminId: string;
+	readonly document: LegalDocumentName;
+	readonly version: string;
+	readonly content: string;
+	readonly reason: string;
+}
+
+/**
+ * Publica el inglés de una versión ya publicada (ID-FR-022). No crea versión, no pide volver a aceptar ni avisa por correo
+ * (ID-FR-023); queda auditado con su motivo. Publicar otra vez corrige: el texto anterior se conserva.
+ */
+export function publishTranslation(
+	deps: PublishDeps,
+	input: PublishTranslationInput
+): { id: string; auditId: string } {
+	const reason = requireReason(input.reason);
+	const content = input.content.trim();
+	if (content === '' || content.length > MAX_CONTENT)
+		throw new AppError('VALIDATION_ERROR', { field: 'content' });
+
+	return immediateTransaction(deps.db, (tx) => {
+		const documentId = documentIdOf(tx, input.document, input.version);
+		if (documentId === undefined) throw new AppError('VALIDATION_ERROR', { field: 'version' });
+		const id = deps.ids('ltrn');
+		const contentHash = createHash('sha256').update(content, 'utf8').digest('hex');
+		insertTranslation(tx, {
+			id,
+			legalDocumentId: documentId,
+			locale: 'en',
+			content,
+			contentHash,
+			createdBy: input.adminId,
+			createdAt: toEpochMs(deps.clock.now())
+		});
+		const auditId = recordEntry(
+			tx,
+			{
+				adminId: input.adminId,
+				action: 'legal.translation.publish',
+				entity: 'legal_document',
+				entityId: `${input.document}:${input.version}:en`,
+				before: null,
+				after: { contentHash },
+				reason
+			},
+			deps.audit
+		);
+		deps.logger.emit('legal.translation.published', {});
+		return { id, auditId };
+	});
+}
+
+/** ¿Tiene inglés publicado la versión? Para la tabla de la administración. */
+export function hasTranslation(
+	deps: Pick<PublishDeps, 'db'>,
+	document: LegalDocumentName,
+	version: string
+): boolean {
+	const documentId = documentIdOf(deps.db, document, version);
+	return documentId !== undefined && readTranslation(deps.db, documentId) !== undefined;
 }

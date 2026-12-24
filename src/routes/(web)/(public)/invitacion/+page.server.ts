@@ -85,7 +85,8 @@ export const actions: Actions = {
 					aup: parsed.data.versionAup
 				},
 				ageDeclared: parsed.data.ageDeclaration,
-				remoteIp: clientIpOf(getClientAddress)
+				remoteIp: clientIpOf(getClientAddress),
+				shownIn: locals.locale
 			});
 			if (outcome.status === 'invalid') return fail(400, { errors: {} });
 			next = outcome.signedIn ? resolve('/panel') : resolve('/login');

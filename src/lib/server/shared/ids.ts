@@ -7,6 +7,7 @@ export const ID_PREFIXES = Object.freeze({
 	aop: 'aop_',
 	tpl: 'tpl_',
 	ldoc: 'ldoc_',
+	ltrn: 'ltrn_',
 	tac: 'tac_',
 	fx: 'fx_',
 	bkt: 'bkt_',
