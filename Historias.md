@@ -989,6 +989,39 @@ Requisitos de la funcionalidad `specs/007-idiomas-web/` (2026-12-24). El detalle
 
 ---
 
+### 5.23 Ayudas, primeros pasos y foto de perfil (spec 011)
+
+Requisitos de la funcionalidad `specs/011-ayudas-guia-foto/` (2026-12-24). El detalle está en la spec. Se implementa después de la 007.
+
+**BE-FR-127 — Ayuda por campo** (AY-FR-001 a 005, 007 a 011).
+
+- CA1: todo campo de la web tiene un «?» que abre su ayuda al pulsar y se cierra fuera o con Escape, también en móvil, con teclado y sin JavaScript.
+- CA2: la ayuda dice para qué sirve y, cuando proceda, ejemplo y formato, consecuencias y valor recomendado (solo con un defecto o criterio claro).
+- CA3: hay línea visible solo con unidad no evidente, formato estricto o efecto irreversible.
+- CA4: una comprobación automática falla si un campo no tiene ayuda; no cambian validaciones ni nombres de campos.
+- CA5: administración solo en español; los textos de usuario final, en los idiomas activos y sin márgenes, costes ni proveedores.
+
+**BE-FR-128 — Ayuda por tarjeta del panel** (AY-FR-006).
+
+- CA1: cada tarjeta del panel de usuario tiene un «?» abajo a la derecha que explica qué muestra y qué permite.
+
+**BE-FR-129 — Primeros pasos** (PP-FR-001 a 006).
+
+- CA1: el resumen del panel muestra cuatro pasos (descargar la app, iniciar sesión en ella, primera operación y comprar créditos) marcados con datos existentes; la descarga se deduce del inicio de sesión en una app.
+- CA2: la tarjeta desaparece al completarse y se puede cerrar de forma definitiva, también sin JavaScript.
+
+**BE-FR-130 — Foto de perfil** (FP-FR-001 a 006, 009).
+
+- CA1: la cuenta verificada sube, sustituye y quita su foto; se guarda un cuadrado de 256 px regenerado y sin metadatos.
+- CA2: con JavaScript se elige el encuadre circular; sin él se recorta el centro. Sin foto, iniciales.
+- CA3: solo la ven su dueño y el administrador.
+
+**BE-FR-131 — La foto en los derechos de la persona** (FP-FR-007, 008, 010; completa BE-FR-07 y 08).
+
+- CA1: se borra con la cuenta, va en la exportación y la política de privacidad la declara.
+
+---
+
 ## 6. Modelo de datos
 
 Tablas principales (las de Better Auth — `user`, `session`, `account`, `verification` — se extienden con los campos indicados). Tipos orientativos; el detalle lo fija la fase de plan.

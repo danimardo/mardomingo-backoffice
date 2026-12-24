@@ -1,0 +1,60 @@
+# Investigación y decisiones técnicas (spec 011)
+
+## R1. Cómo se abre y se cierra la ayuda sin JavaScript
+
+**Decisión**: atributo nativo `popover="auto"` con `<button type="button" popovertarget="…">`.
+**Motivo**: según MDN (consultado por Context7 el 2026-12-24), un popover `auto` se abre desde su botón sin JavaScript, se cierra al
+pulsar fuera o con Escape y al abrirse cierra los demás `auto`. Cumple AY-FR-002 sin código propio y sin tocar la CSP.
+**Alternativas**: `<details>` (no se cierra fuera ni con Escape sin JavaScript); diálogo propio (código y pruebas de teclado);
+`title`/tooltip (no sirve en móvil). **Sin verificar**: versiones mínimas de navegador; T001 lo comprueba antes de construir.
+**Posición**: panel centrado (hoja inferior bajo 43,75 rem) con estilos de clase; sin posicionamiento por anclaje ni `style` en línea.
+
+## R2. Dónde vive el contenido
+
+**Decisión**: claves de Paraglide `help_<id>_{purpose,example,effects,recommended}` (usuario) y `admin_help_…` (administración), agrupadas
+en módulos puros por pantalla en `src/lib/help/<area>.ts`, con funciones que devuelven `HelpContent`. El componente recibe el dato.
+**Motivo**: entra en la comprobación de idiomas de la 007 (`admin_` queda fuera), sin mensajes resueltos a nivel de módulo y sin que
+las páginas de usuario carguen los textos de administración.
+**Alternativas**: tabla en BD editable (no pedida); búsqueda dinámica por nombre de clave (impide eliminar código no usado).
+Los parámetros de configuración reutilizan `admin_economy_explain_*`, y su «recomendado» sale de `DEFAULT_SETTINGS` (no se copia).
+
+## R3. Prueba que impide campos sin ayuda
+
+**Decisión**: test de arquitectura que analiza con `parse` de `svelte/compiler` (ya dependencia) todos los `.svelte` de `routes/` y
+`components/`: cada componente de campo lleva `help`; cada `input`/`select`/`textarea` nativo (no oculto ni botón) tiene un `FieldHelp`
+para su `id`; cada tarjeta del panel lleva `help`; no sobran entradas en `src/lib/help/`; y cada clave de `SETTING_SCHEMAS` tiene ayuda.
+Mientras duran los lotes 1 a 3 hay una lista de ficheros pendientes que solo puede menguar; el lote 3 la deja vacía y la borra.
+**Alternativa**: `help` obligatorio en el tipo (rompe todos los usos de golpe y no ve los controles nativos).
+
+## R4. Almacenamiento de la foto
+
+**Decisión**: BLOB en una tabla propia `profile_photos` de `accounts` (ADR 0017).
+**Motivo**: Litestream ya lo respalda (30 días), se borra en la misma transacción que la cuenta, sin ficheros huérfanos ni volumen o
+copia nuevos. Una imagen WebP de 256 px pesa del orden de decenas de KB (estimación, sin medir).
+**Alternativas**: ficheros en `/data` (hay que respaldarlos aparte y coordinar el borrado); almacenamiento de objetos (proveedor y
+encargado de tratamiento nuevos).
+
+## R5. Saneado de la imagen
+
+**Decisión**: dependencia nueva de producción **`sharp` 0.35.6** (Apache-2.0, `engines` `>=20.9.0`, consultado en npm el 2026-12-24),
+detrás de `$lib/server/adapters/image/`. Según su documentación (Context7, `/lovell/sharp`): por defecto elimina todos los metadatos y
+convierte a sRGB; `autoOrient` aplica la orientación EXIF; `limitInputPixels` y `failOn: 'warning'` acotan entradas hostiles; hay
+binarios precompilados para Linux x64 (glibc) y Windows x64.
+**Proceso**: comprobar la firma de bytes (JPEG, PNG, WebP) **antes** de llamar a la biblioteca (nunca SVG ni GIF) → metadatos con
+límite de 40 Mpx → orientar → recortar cuadrado → 256 × 256 → WebP. Solo el primer fotograma.
+**Alternativas**: `ffmpeg`, ya en la imagen (decodificar imágenes hostiles en un proceso y orientación EXIF no garantizada en 7.1,
+sin verificar); recortar en el navegador y confiar (sin JavaScript no hay recorte y el servidor no puede fiarse).
+
+## R6. Encuadre circular
+
+**Decisión**: mejora progresiva propia con `<canvas>`: `createImageBitmap(fichero)` (orienta según EXIF por defecto, MDN) dibujado en el
+lienzo, arrastre, deslizador de acercamiento y flechas; se envían tres enteros (ppm) junto al **original**, y el servidor recorta.
+**Motivo**: sin dependencia de cliente, sin `blob:` en la CSP y una sola ruta de saneado. Sin JavaScript: recorte central.
+
+## R7. Primeros pasos
+
+**Decisión**: estado calculado al cargar `/panel` componiendo las API públicas (`accounts`: inicio de sesión en app; `credits`: hay algún
+movimiento `usage`; `payments`: hay compra completada y si la compra está disponible). Solo se persiste el cierre.
+**Motivo**: los tres datos son permanentes hasta borrar la cuenta (`user_app_activity`, ledger y pagos); `ai_operations` se anonimiza a
+los 24 meses y haría reaparecer la tarjeta, por eso no se usa.
+**Descarga**: no hay dato por persona (el enlace va directo a GitHub; `release_downloads` son recuentos). Se deduce del inicio de sesión.
