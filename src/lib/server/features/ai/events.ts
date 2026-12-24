@@ -18,6 +18,7 @@ export interface AiLogFields {
 			| 'validation'
 			| 'payload_too_large'
 			| 'operation_too_expensive'
+			| 'charge_limit_exceeded'
 			| 'request_in_progress'
 			| 'duplicate_request'
 			| 'audio_too_long'
@@ -62,6 +63,7 @@ export interface AiLogFields {
 		reason: 'schema_invalid' | 'empty';
 	};
 	'ai.cost.estimated': { operationId: string; provider: string; model: string };
+	'ai.charge.capped': { operationId: string; operation: string };
 	'ai.idempotency.replayed': { operationId: string; reason: 'undelivered_retry' };
 	'ai.models.refreshed': { provider: 'openrouter'; count: number };
 	'ai.model.retired': { operation: string; model: string };
@@ -96,6 +98,7 @@ export const AI_LOG_EVENTS = Object.freeze({
 	'ai.provider.fallback': { level: 'warn', msg: 'Modelo de respaldo utilizado' },
 	'ai.provider.invalid_response': { level: 'warn', msg: 'Respuesta inválida del proveedor' },
 	'ai.cost.estimated': { level: 'warn', msg: 'Coste real estimado por precios del modelo' },
+	'ai.charge.capped': { level: 'info', msg: 'Cargo recortado al máximo de la petición' },
 	'ai.idempotency.replayed': { level: 'info', msg: 'Repetición de operación no entregada' },
 	'ai.models.refreshed': { level: 'info', msg: 'Caché de modelos actualizada' },
 	'ai.model.retired': { level: 'warn', msg: 'Modelo asignado retirado o incompatible' },

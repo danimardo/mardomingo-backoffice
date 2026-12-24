@@ -43,6 +43,14 @@ const LEGAL_LAST_SPEC = /legal-critico7\.spec\.ts/;
 const ADMIN_FINAL_SPEC = /admin-cierre\.spec\.ts/;
 
 /**
+ * Firefox y WebKit pintan sin GPU las dos manchas desenfocadas y en movimiento de `AppBackground`: unos 300-400 ms por
+ * fotograma (18 ms en Chromium), así que cada clic tardaba segundos y las pruebas largas agotaban su plazo. Se emula
+ * «reducir movimiento», que el producto respeta dejándolas quietas (unos 20 ms). El contraste sobre el fondo en
+ * movimiento se mide en Chromium (`contraste-compuesto.spec.ts`); las matrices de UX piden cada modo con `emulateMedia`.
+ */
+const STILL_BACKGROUND = { contextOptions: { reducedMotion: 'reduce' as const } };
+
+/**
  * Matriz completa de UX (T357): solo en la nocturna. Va en el `testIgnore` de cada proyecto, porque el de un proyecto
  * sustituye al global: un `testIgnore` solo en la raíz no la excluiría.
  */
@@ -89,7 +97,7 @@ export default defineConfig({
 			name: 'firefox',
 			// Los estados de sesión (`e2e/.auth/`) los crea el proyecto `setup` antes de cualquier navegador (T112).
 			dependencies: ['setup'],
-			use: { ...devices['Desktop Firefox'] },
+			use: { ...devices['Desktop Firefox'], ...STILL_BACKGROUND },
 			// Un solo administrador por base (índice one_admin): este spec corre solo en chromium (ver ADMIN_SPEC).
 			testIgnore: [/.*.setup.ts/, ADMIN_SPEC, LEGAL_LAST_SPEC, ADMIN_FINAL_SPEC, ...NIGHTLY_ONLY]
 		},
@@ -97,14 +105,14 @@ export default defineConfig({
 			name: 'webkit',
 			// Los estados de sesión (`e2e/.auth/`) los crea el proyecto `setup` antes de cualquier navegador (T112).
 			dependencies: ['setup'],
-			use: { ...devices['Desktop Safari'] },
+			use: { ...devices['Desktop Safari'], ...STILL_BACKGROUND },
 			testIgnore: [/.*.setup.ts/, ADMIN_SPEC, LEGAL_LAST_SPEC, ADMIN_FINAL_SPEC, ...NIGHTLY_ONLY]
 		},
 		{
 			name: 'mobile-webkit',
 			// Los estados de sesión (`e2e/.auth/`) los crea el proyecto `setup` antes de cualquier navegador (T112).
 			dependencies: ['setup'],
-			use: { ...devices['iPhone 13'] },
+			use: { ...devices['iPhone 13'], ...STILL_BACKGROUND },
 			testIgnore: [/.*.setup.ts/, ADMIN_SPEC, LEGAL_LAST_SPEC, ADMIN_FINAL_SPEC, ...NIGHTLY_ONLY]
 		},
 		{
@@ -155,7 +163,8 @@ export default defineConfig({
 						LOG_LEVEL: 'debug',
 						// Captcha de pruebas: el simulador que arranca el global setup en este mismo puerto.
 						MOCK_TURNSTILE_URL: TURNSTILE_MOCK_URL,
-						// Un solo servidor para los tres navegadores: el límite de altas por IP (3/24 h) no admite el total de las pruebas.
+						// Un solo servidor para todas las pruebas de un navegador (`test:e2e:cross-browser` arranca uno por navegador): el
+						// límite de altas por IP (3/24 h) no admite ese total.
 						E2E_REGISTRATIONS_PER_IP_24H: '100',
 						E2E_LOGINS_PER_IP_15MIN: '500',
 						// Todos los intentos de registro de la suite llegan desde 127.0.0.1 (C-36: 10 por hora en producción).

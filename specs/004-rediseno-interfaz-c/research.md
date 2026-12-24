@@ -185,8 +185,8 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - Pestañas del panel: nueva «Tu perfil» (el título de la pantalla, como el resto de pestañas).
 - Millares: `useGrouping: 'always'` en `lib/format/credits.ts` y en `formatEuros`; también en la tabla de las gráficas y en el precio de los paquetes de Economía (ahora «5,00 €»). Campos, API y CSV no cambian.
 - Sin cambiar: el rol (`user`, `tester`, `admin`), el identificador de app y la clave de operación se muestran como se guardan; los valores de parámetros en Economía y Protecciones siguen sin separador (son el valor del campo); los contadores (no son créditos ni importes) tampoco.
-- Observado y no cambiado: la caducidad de una bolsa gratuita ajustada con «30/06» se muestra «01/07» (la medianoche que cierra el día), igual en el panel del usuario y en su ficha.
-- El panel y la ficha de usuario siguen con fechas distintas: las tablas del panel muestran `AAAA-MM-DD`.
+- Observado y no cambiado: la caducidad de una bolsa gratuita ajustada con «30/06» se muestra «01/07» (la medianoche que cierra el día), igual en el panel del usuario y en su ficha. **Resuelto después** por decisión del propietario (tanda 9).
+- El panel y la ficha de usuario siguen con fechas distintas: las tablas del panel muestran `AAAA-MM-DD`. **Resuelto después** (tanda 9).
 
 ## Notas de la tanda 8 (US5, pantallas sueltas, T062–T069, 2026-12-22)
 
@@ -198,3 +198,65 @@ Conclusión: la base está verde. Los dos fallos son de contención y no se atri
 - Textos nuevos: `admin_operation_app` («Aplicación») y `admin_operation_back` («Volver a la aplicación»).
 - T068: la pantalla no tiene tabla (son grupos de casillas), así que no hay tabla-tarjeta que aplicar; los grupos van a dos columnas.
 - E2E añadidos o ampliados y **sin ejecutar**: `a11y`, `sesion`, `verificacion`, `oauth`, `ux-matrix-pago`, `admin-contenido` y `admin-cierre`. Sin comprobar tampoco: capturas, 320/390 px, zoom 200 % y preferencias del sistema en estas pantallas.
+
+## Notas de la tanda 9 (cierre: T015, T021, T039, T053, T061, T069–T076, 2026-12-22)
+
+### Revisión visual y de teclado
+
+- Método: capturas de Chromium de unas 47 rutas (públicas, panel y administración) a 320, 390, 768 y 1440 px en claro y oscuro, zoom 200 % (emulado con una ventana de 720×450), `forced-colors`, `prefers-contrast: more` y `prefers-reduced-transparency`, miradas en hojas de contactos; `prefers-reduced-motion` por medida (ninguna animación en marcha). Son emulaciones de Playwright, no un navegador con las preferencias del sistema.
+- Corregido: desbordamiento de `/admin/legal` a 320 px; `forced-colors` en pestañas, cabecera, selector de tema, maqueta de portada y botones; barra de la maqueta de portada; la sección de administración no se marcaba en sus subpáginas; filas-tarjeta, filtros y selectores en móvil; fondo de `Chip` neutro; reparto de «Borrar cuenta»; fechas partidas en consumo; casillas nativas sin color de marca en los documentos pendientes del panel (RD-FR-05).
+- `GUIA-MIGRACION.md` §7, punto por punto: puertas (ver abajo), comprobado; sin colores literales, comprobado (`lint:tokens`); 390, 768 y 1440 px en claro y oscuro, comprobado; zoom 200 %, comprobado (emulado); sin JavaScript, comprobado por E2E (`no-js`, `purchase`, `admin-contenido`); teclado (orden, foco visible, `<details>`, casillas con espacio), comprobado; contraste AA, comprobado en automático, y `prefers-contrast` y `forced-colors` emulados; `prefers-reduced-transparency`, comprobado (emulado); saldo de 8 cifras (98.765.432) a 320, 390, 720 y 1440 px, en una línea; casillas con color de marca, comprobado; tablas en móvil con etiqueta, comprobado; estados vacío, error y éxito, comprobados por los E2E y las capturas donde los datos de prueba los producen; lo «pendiente» conserva el contenido actual; el informe al propietario es T077.
+- `ADMIN_NAV_STYLE = 'tabs'` probado en navegador (resumen, Economía, ficha de usuario y ficha de app a todos los anchos) y restaurado.
+- El aviso de `tokens:check` (`text-danger` sobre `--gradient-card-hero` en oscuro, 3,99:1) no se pinta: ningún componente usa `--gradient-card-hero`. No se cambian tokens.
+
+### Decisiones del propietario y cambios
+
+- Caducidad: una caducidad en la medianoche de Madrid que cierra un día muestra ese día (30/06, no 01/07); un instante que no sea medianoche conserva su día. No cambia cuándo caduca.
+- Fechas del panel del usuario en `dd/mm/aaaa` (hora de Madrid). CSV, API, valores de campos y filtros no cambian.
+- T063: se mantiene un solo campo de contraseña. El selector de tema de Preferencias queda como está.
+
+### Arnés de accesibilidad
+
+- La auditoría de administración de `a11y.spec.ts` usaba la sesión guardada de `admin`, a la que otras specs quitan el rol (índice `one_admin`): en Firefox y WebKit auditaba la página de acceso denegado. Ahora entra en cada prueba y exige respuesta 200.
+
+### Observado y no cambiado
+
+- En oscuro, el texto gris que queda sobre el círculo verde de `AppBackground` tiene poco contraste (`AppBackground` no lo cambia esta funcionalidad).
+- Las subpáginas del panel (por ejemplo `/panel/perfil/borrar`) no marcan pestaña activa.
+- Los campos de contraseña quedan estrechos a 320 px.
+- En las capturas de página completa el fondo decorativo se corta a la altura de la ventana; no verificado al desplazar en un navegador real.
+
+### Sin verificar
+
+- Lector de pantalla real, prueba con personas, preferencias del sistema y zoom en un navegador real, tabla de precios con datos en navegador y ficha de app desactivada o sin descarga.
+
+### Verificaciones finales
+
+Código verificado: `9654f25` (después solo cambia documentación). Windows, en serie, con otras sesiones usando la máquina.
+
+| Verificación                                                  | Resultado                                                                                                                                    | Tiempo |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `pnpm validate`                                               | Pasa: `check` sin avisos, `lint` sin avisos, 2463 tests (2 omitidos), cobertura 92,09 / 85,81 / 90,76 / 93,34, `build` y 510 E2E de Chromium | 27 min |
+| `pnpm test:http`                                              | 520 de 520                                                                                                                                   | 67 s   |
+| Proyectos `legal-critico7` y `admin-cierre` (con `--no-deps`) | 7 de 7                                                                                                                                       | 59 s   |
+| Regresión visual en el contenedor                             | 9 de 9 (`5e3fe5b` y `c5e3260`)                                                                                                               | 2 min  |
+| `pnpm test:e2e:cross-browser`                                 | **Falla**: 1640 pasan, 5 fallan, 105 omitidas, 35 sin ejecutar                                                                               | 54 min |
+| Firefox solo                                                  | 396 pasan, 1 falla (`oauth.spec.ts:321`; aislado pasa)                                                                                       | 15 min |
+| WebKit solo                                                   | 369 pasan, 2 fallan, 17 sin ejecutar                                                                                                         | 31 min |
+| WebKit móvil solo                                             | 378 pasan, 1 falla, 9 sin ejecutar                                                                                                           | 35 min |
+
+Fallos de motor (T072):
+
+- **Del arnés, no de la interfaz:** el servidor de E2E es uno para los cuatro navegadores y la recuperación de contraseña admite 5 peticiones por IP y hora (`password_reset_per_ip_hour`). En la matriz completa, WebKit y WebKit móvil superan el límite (`sesion.spec.ts:69`, `accounts.spec.ts:72`). No se ha tocado el umbral.
+- **Intermitentes**, distintos en cada pasada: `appearance.spec.ts:300` (Firefox, posición de desplazamiento), `oauth.spec.ts:321` (Firefox), `public.spec.ts:178` («Importing a module script failed», WebKit), `privacy.spec.ts:116` (WebKit móvil), `sesion.spec.ts:254` (tiempo agotado; a 1366 px tarda unos 27 s de 30 en WebKit) y `sesion.spec.ts:233` sin JavaScript (WebKit cancela la carga de una hoja de estilos al navegar).
+- Todas las pruebas que fallaron o quedaron sin ejecutar en WebKit y Firefox han pasado después al menos una vez aisladas.
+- Propuesta, sin aplicar: ejecutar cada navegador con su propio servidor y esperar a `load` antes de enviar formularios en `sesion.spec.ts`.
+
+### Matriz de navegadores corregida (T072)
+
+- `test:e2e:cross-browser` ejecuta cada navegador por separado (`scripts/e2e-cross-browser.mjs`), con su servidor y su base. Ningún límite, plazo ni aserción cambia; sin reintentos ni omisiones nuevas.
+- Causa principal de los intermitentes en Firefox y WebKit: sin GPU, las manchas animadas de `AppBackground` cuestan 300-400 ms por fotograma (18 ms en Chromium; unos 20 ms quietas). Esos tres proyectos emulan ahora `prefers-reduced-motion`; el producto no cambia. **Sin verificar** en un dispositivo real sin aceleración.
+- Carreras de las pruebas: navegar o escribir antes de terminar la carga (`public`, `sesion`, `privacy`, `appearance`) y alta simultánea de la cuenta administradora por dos workers.
+- Observado y no corregido: dos altas simultáneas con el mismo email responden 500.
+- Sobre `34bcef4`: `validate` pasa (2463 tests, 510 E2E; 20 min), `legal-critico7` y `admin-cierre` 7 de 7 (con `setup`, `--no-deps --workers=1`; 36 s) y la matriz pasa (1683, 105 omitidas; 53 min): Chromium 510, Firefox 397, WebKit 388 y WebKit móvil 388.
+- En la primera pasada fallaron, además: dos pruebas de Chromium por `ERR_NO_BUFFER_SPACE` de Windows (una en `validate` y otra en la matriz) y dos de WebKit móvil por un inicio de sesión sin respuesta en 5 s, **sin causa confirmada**. No se han repetido.

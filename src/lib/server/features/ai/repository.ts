@@ -11,24 +11,26 @@ export type OperationRecord = typeof aiOperations.$inferSelect;
 export type OperationInsert = typeof aiOperations.$inferInsert;
 export type OperationPatch = Partial<Omit<OperationInsert, 'id' | 'userId' | 'createdAt'>>;
 
-/** Última operación de la misma clave del usuario dentro de la ventana (BE-FR-81 CA1). */
-export function lastOperationByKey(
+/**
+ * Operaciones de una clave del usuario, de la más reciente a la más antigua (BE-FR-81 CA1, BE-FR-105). Sin recorte por fecha:
+ * la ejecución de pago que abrió una cadena de repeticiones puede ser anterior a la ventana.
+ */
+export function operationsByKey(
 	db: Db,
-	input: { readonly userId: string; readonly key: string; readonly since: EpochMs }
-): OperationRecord | undefined {
+	input: { readonly userId: string; readonly key: string }
+): Pick<OperationRecord, 'id' | 'status' | 'createdAt' | 'holdMicro' | 'chargedMicro'>[] {
 	return db
-		.select()
+		.select({
+			id: aiOperations.id,
+			status: aiOperations.status,
+			createdAt: aiOperations.createdAt,
+			holdMicro: aiOperations.holdMicro,
+			chargedMicro: aiOperations.chargedMicro
+		})
 		.from(aiOperations)
-		.where(
-			and(
-				eq(aiOperations.userId, input.userId),
-				eq(aiOperations.idempotencyKey, input.key),
-				gte(aiOperations.createdAt, input.since)
-			)
-		)
-		.orderBy(desc(aiOperations.createdAt))
-		.limit(1)
-		.get();
+		.where(and(eq(aiOperations.userId, input.userId), eq(aiOperations.idempotencyKey, input.key)))
+		.orderBy(desc(aiOperations.createdAt), sql`rowid desc`)
+		.all();
 }
 
 /**

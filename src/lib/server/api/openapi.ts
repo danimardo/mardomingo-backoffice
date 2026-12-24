@@ -34,6 +34,10 @@ export const AppStatusSchema = z
 			description: 'Versión del esquema; sube cuando se añaden campos (los existentes no cambian)'
 		}),
 		app: z.object({ id: z.string(), name: z.string() }),
+		supportsMaxChargeMicro: z.boolean().optional().meta({
+			description:
+				'El servidor admite maxChargeMicro en /ai/*. Si falta, no envíes el campo ni prometas un máximo'
+		}),
 		minAppVersion: z.string().nullable(),
 		recommendedAppVersion: z.string().nullable(),
 		maintenance: z.object({ active: z.boolean(), message: z.string() }),
@@ -126,7 +130,11 @@ export const AppStatusSchema = z
 				id: z.string(),
 				level: z.enum(['info', 'warning', 'critical']),
 				message: z.string(),
-				link: z.url().nullable()
+				link: z.url().nullable(),
+				endsAt: z.iso
+					.datetime()
+					.nullable()
+					.meta({ description: 'Fin del anuncio; null: sin fecha de fin' })
 			})
 		)
 	})
@@ -231,6 +239,11 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 											type: 'string',
 											format: 'binary',
 											description: 'Audio, acotado por max_audio_mb de la app'
+										},
+										maxChargeMicro: {
+											type: 'integer',
+											minimum: 1,
+											description: 'Máximo de cargo de la petición, en micro-créditos'
 										}
 									}
 								}
@@ -240,15 +253,20 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 					responses: {
 						'200': {
 							description:
-								'Texto, proveedor usado (primary o backup), segundos, saldo; nunca el modelo'
+								'Texto, proveedor usado (primary o backup), segundos, saldo; nunca el modelo. En una repetición gratuita, chargedMicro 0 y originalChargedMicro'
 						},
 						'400': {
 							description: 'Operación, fichero o Idempotency-Key no válidos, o audio ilegible'
 						},
 						'401': { description: 'Sin sesión válida para la app' },
 						'402': { description: 'Saldo insuficiente' },
+						'409': {
+							description:
+								'Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)'
+						},
 						'413': {
-							description: 'Audio demasiado largo (AUDIO_TOO_LONG) o fichero demasiado grande'
+							description:
+								'Audio demasiado largo (AUDIO_TOO_LONG), fichero demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
 						},
 						'502': {
 							description:
@@ -262,9 +280,20 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 					summary: 'Imagen generada por el modelo, como data URL (no se guarda)',
 					requestBody: { content: { 'application/json': { schema: ImageRequestBody } } },
 					responses: {
-						'200': { description: 'Imagen como data URL, saldo y créditos cobrados' },
+						'200': {
+							description:
+								'Imagen como data URL, saldo y créditos cobrados (originalChargedMicro en una repetición gratuita)'
+						},
 						'400': { description: 'Validación de la operación o de los campos' },
 						'402': { description: 'Saldo insuficiente' },
+						'409': {
+							description:
+								'Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)'
+						},
+						'413': {
+							description:
+								'Contenido demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
+						},
 						'502': { description: 'El modelo no devolvió imagen o falló' }
 					}
 				}
@@ -277,7 +306,7 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 					responses: {
 						'200': {
 							description:
-								'Audio PCM s16le mono a 24 kHz en base64, duración, caracteres, saldo y créditos cobrados; nunca modelo ni proveedor'
+								'Audio PCM s16le mono a 24 kHz en base64, duración, caracteres, saldo y créditos cobrados (originalChargedMicro en una repetición gratuita); nunca modelo ni proveedor'
 						},
 						'400': {
 							description:
@@ -286,10 +315,13 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 						'401': { description: 'Sin sesión válida para la app' },
 						'402': { description: 'Saldo insuficiente' },
 						'403': { description: 'Documentos legales pendientes' },
-						'409': { description: 'Petición en curso o ya entregada con esa clave' },
+						'409': {
+							description:
+								'Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)'
+						},
 						'413': {
 							description:
-								'Contenido por encima de las capacidades de la operación (details.maxChars, maxTurns o maxSpeakers) u operación demasiado cara'
+								'Contenido por encima de las capacidades de la operación (details.maxChars, maxTurns o maxSpeakers), operación demasiado cara o CHARGE_LIMIT_EXCEEDED'
 						},
 						'422': { description: 'VOICE_UNAVAILABLE: voz inexistente o retirada' },
 						'429': { description: 'Límite de frecuencia' },
@@ -309,7 +341,7 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 					responses: {
 						'200': {
 							description:
-								'Texto o JSON, saldo resumido y créditos cobrados; nunca modelo ni proveedor'
+								'Texto o JSON, saldo resumido y créditos cobrados (originalChargedMicro en una repetición gratuita); nunca modelo ni proveedor'
 						},
 						'400': {
 							description: 'Validación de la operación, la forma o la cabecera Idempotency-Key'
@@ -317,8 +349,14 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 						'401': { description: 'Sin sesión válida para la app' },
 						'402': { description: 'Saldo insuficiente' },
 						'403': { description: 'Documentos legales pendientes' },
-						'409': { description: 'Petición en curso o ya entregada con esa clave' },
-						'413': { description: 'Operación demasiado cara o contenido demasiado grande' },
+						'409': {
+							description:
+								'Petición en curso o ya entregada con esa clave (details.chargedMicro: lo cobrado)'
+						},
+						'413': {
+							description:
+								'Operación demasiado cara, contenido demasiado grande o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
+						},
 						'429': { description: 'Límite de frecuencia' },
 						'502': { description: 'Error del proveedor o moderación' },
 						'503': { description: 'Mantenimiento o app desactivada' },

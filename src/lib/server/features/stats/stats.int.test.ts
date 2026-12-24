@@ -44,6 +44,8 @@ function deps(
 		paymentFacts: (p) => f.payments.paymentFactsBetween(p),
 		operationFacts: (p) => costs(p).map(asOperation),
 		forfeits: () => [],
+		gifts: () => [],
+		invitationSignups: () => 0,
 		signups: () => [],
 		firstLogins: () => [],
 		activeUsers: () => 0,
@@ -65,6 +67,7 @@ function asOperation(cost: OperationCostFact): OperationStatsFact {
 		chargedMicro: 0,
 		absorbedMicro: 0,
 		absorbedReason: null,
+		limitAbsorbedMicro: 0,
 		usedFallback: false,
 		truncated: false,
 		fxRateId: cost.fxRateId

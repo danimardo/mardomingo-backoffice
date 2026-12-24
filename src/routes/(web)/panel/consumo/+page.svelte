@@ -3,6 +3,7 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import { consumptionStatusLabel } from '$lib/format/labels';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -22,24 +23,39 @@
 	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
 	const rows = $derived(
 		data.rows.map((row) => [
-			row.date,
+			formatDate(row.date),
 			row.appName,
 			row.operation,
 			consumptionStatusLabel(row.status),
 			creditsText(row.credits)
 		])
 	);
-	const columns = [
-		{ key: 'date', label: m.consumption_col_date(), align: 'start' as const },
+	const columns = $derived([
+		{
+			key: 'date',
+			label: m.consumption_col_date(),
+			align: 'start' as const,
+			...data.headers?.fecha
+		},
 		{ key: 'app', label: m.consumption_col_app(), align: 'start' as const },
 		{ key: 'operation', label: m.consumption_col_operation(), align: 'start' as const },
-		{ key: 'status', label: m.consumption_col_status(), align: 'start' as const },
-		{ key: 'credits', label: m.consumption_col_credits(), align: 'end' as const }
-	];
+		{
+			key: 'status',
+			label: m.consumption_col_status(),
+			align: 'start' as const,
+			...data.headers?.estado
+		},
+		{
+			key: 'credits',
+			label: m.consumption_col_credits(),
+			align: 'end' as const,
+			...data.headers?.creditos
+		}
+	]);
 	const hrefFor = (page: number): string =>
 		data.filters === null
 			? ''
-			: `${resolve('/panel/consumo')}${queryOfFilters(data.filters, page)}`;
+			: `${resolve('/panel/consumo')}${queryOfFilters(data.filters, page, data.column)}`;
 </script>
 
 <svelte:head>
@@ -89,11 +105,18 @@
 		name="orden"
 		label={m.movements_order_label()}
 		options={[
-			{ value: 'desc', label: m.movements_order_desc() },
-			{ value: 'asc', label: m.movements_order_asc() }
+			// Con otra columna de orden, «más reciente» no tendría sentido.
+			{
+				value: 'desc',
+				label: data.column === null ? m.movements_order_desc() : m.table_order_desc()
+			},
+			{ value: 'asc', label: data.column === null ? m.movements_order_asc() : m.table_order_asc() }
 		]}
 		value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
 	/>
+	{#if data.column !== null}
+		<input type="hidden" name="columna" value={data.column} />
+	{/if}
 </FilterBar>
 
 {#if rows.length > 0}

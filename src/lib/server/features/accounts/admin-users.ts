@@ -1,7 +1,7 @@
 // Administración de usuarios (BE-FR-50, BE-FR-04 CA4, BE-FR-18; W34–W35; T305–T306). Cada acción va en una transacción con su
 // entrada de auditoría: si la acción no se escribe, tampoco la entrada, y al revés. El motivo es obligatorio en el bloqueo.
 // La auditoría solo guarda ids y el estado anterior y nuevo, nunca datos personales.
-import { and, count, desc, eq, isNull, like, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, like, or, sql } from 'drizzle-orm';
 import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
 import { immediateTransaction, type Tx } from '$lib/server/db/tx';
@@ -29,6 +29,16 @@ export interface UserRow {
 	readonly role: string;
 	readonly banned: boolean;
 	readonly deleted: boolean;
+	/** Instante del alta. */
+	readonly createdAt: number;
+}
+
+/** Columnas por las que se ordena la lista de cuentas (BE-FR-116). */
+export type UsersSort = 'date' | 'email' | 'role' | 'state';
+
+export interface UsersOrder {
+	readonly column: UsersSort;
+	readonly order: 'asc' | 'desc';
 }
 
 export interface UserSearchPage {
@@ -49,8 +59,13 @@ function likeLiteral(text: string): string {
 export function searchUsers(
 	deps: Pick<AdminUsersDeps, 'db'>,
 	query: string,
-	page: number
+	page: number,
+	sort: UsersOrder = { column: 'date', order: 'desc' }
 ): UserSearchPage {
+	const direction = sort.order === 'asc' ? asc : desc;
+	// Estado: activa (0), bloqueada (1) y borrada (2 o más).
+	const state = sql`(${user.deletedAt} IS NOT NULL) * 2 + coalesce(${user.banned}, 0)`;
+	const column = { date: user.createdAt, email: user.email, role: user.role, state }[sort.column];
 	const text = query.trim().toLowerCase();
 	const where =
 		text === ''
@@ -62,11 +77,12 @@ export function searchUsers(
 			email: user.email,
 			role: user.role,
 			banned: user.banned,
-			deletedAt: user.deletedAt
+			deletedAt: user.deletedAt,
+			createdAt: user.createdAt
 		})
 		.from(user)
 		.where(where)
-		.orderBy(desc(user.createdAt), desc(user.id))
+		.orderBy(direction(column), direction(user.createdAt), direction(user.id))
 		.limit(ADMIN_USERS_PAGE_SIZE + 1)
 		.offset((page - 1) * ADMIN_USERS_PAGE_SIZE)
 		.all();
@@ -76,7 +92,8 @@ export function searchUsers(
 			email: row.deletedAt === null ? row.email : 'cuenta borrada',
 			role: row.role,
 			banned: row.banned,
-			deleted: row.deletedAt !== null
+			deleted: row.deletedAt !== null,
+			createdAt: Number(row.createdAt)
 		})),
 		pagination: {
 			page,

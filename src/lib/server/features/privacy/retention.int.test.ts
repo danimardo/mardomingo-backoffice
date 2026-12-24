@@ -9,7 +9,14 @@ import { markRealPurchase } from '../../../../../tests/builders/purchases';
 import { DAY_MS, madridMidnight } from '$lib/shared/dates';
 import { toMicro } from '$lib/shared/money';
 import { toCivilDate, toEpochMs } from '$lib/shared/time';
-import { authRateLimits, loginAttempts, session, user, verification } from '../accounts/schema';
+import {
+	authRateLimits,
+	invitations,
+	loginAttempts,
+	session,
+	user,
+	verification
+} from '../accounts/schema';
 import { aiOperations } from '../ai/schema';
 import { creditHolds, creditMovements } from '../credits/schema';
 import { termsAcceptances } from '../legal/schema';
@@ -399,5 +406,30 @@ describe('SC-016: tareas diarias de privacidad sobre una base con cuentas en cad
 				.all()
 				.filter((row) => row.createdAt < MONTHS_24_AGO && row.userId !== null)
 		).toEqual([]);
+	});
+});
+
+describe('invitaciones (spec 009, IN-FR-026)', () => {
+	it('la retención vacía las anuladas o caducadas hace 30 días', async () => {
+		const { accounts } = f;
+		const admin = { adminId: f.userId };
+		const created = await accounts.invitations.create({
+			...admin,
+			email: 'retenida@ejemplo.es',
+			credits: 0,
+			expiryDays: null,
+			message: 'Hola',
+			noDailyCap: false,
+			reason: 'alta',
+			formKey: 'formulario-retencion'
+		});
+		if (created.status !== 'created') throw new Error(created.status);
+		base().clock.set(NOW + 37 * DAY_MS);
+
+		f.privacy.applyRetention();
+
+		expect(db().select().from(invitations).all()).toEqual([
+			expect.objectContaining({ status: 'expired', email: null, message: null, tokenHash: null })
+		]);
 	});
 });

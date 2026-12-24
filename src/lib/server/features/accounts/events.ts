@@ -82,6 +82,15 @@ export interface AccountsLogFields {
 	'accounts.oauth.token_issued': { appId: string };
 	'accounts.oauth.token_rejected': { reason: OAuthTokenRejectReason; appId: string };
 	'accounts.oauth.code_replayed': { appId: string; count: number };
+	// Invitaciones (spec 009). Nunca llevan el correo, el mensaje ni el enlace.
+	'accounts.invitation.created': Record<string, never>;
+	'accounts.invitation.send': { status: 'sent' | 'failed' };
+	'accounts.invitation.revoked': Record<string, never>;
+	'accounts.invitation.erased': Record<string, never>;
+	'accounts.invitation.accepted': { status: 'new' | 'existing' };
+	'accounts.invitation.rejected': { reason: 'invalid_link' | 'legal_version_changed' };
+	'accounts.invitation.signin_failed': { err: unknown };
+	'accounts.invitation.purged': { count: number };
 }
 
 export type OAuthAuthorizeRejectReason =
@@ -157,5 +166,16 @@ export const ACCOUNTS_LOG_EVENTS = Object.freeze({
 	'accounts.oauth.denied': { level: 'info', msg: 'Autorización por navegador cancelada' },
 	'accounts.oauth.token_issued': { level: 'info', msg: 'Sesión de app emitida por navegador' },
 	'accounts.oauth.token_rejected': { level: 'warn', msg: 'Canje de código rechazado' },
-	'accounts.oauth.code_replayed': { level: 'warn', msg: 'Código de autorización reutilizado' }
+	'accounts.oauth.code_replayed': { level: 'warn', msg: 'Código de autorización reutilizado' },
+	'accounts.invitation.created': { level: 'info', msg: 'Invitación creada' },
+	'accounts.invitation.send': { level: 'info', msg: 'Resultado del envío de una invitación' },
+	'accounts.invitation.revoked': { level: 'info', msg: 'Invitación anulada' },
+	'accounts.invitation.erased': { level: 'info', msg: 'Datos de una invitación borrados' },
+	'accounts.invitation.accepted': { level: 'info', msg: 'Invitación aceptada' },
+	'accounts.invitation.rejected': { level: 'info', msg: 'Aceptación de invitación rechazada' },
+	'accounts.invitation.signin_failed': {
+		level: 'error',
+		msg: 'Invitación aceptada sin poder iniciar la sesión'
+	},
+	'accounts.invitation.purged': { level: 'info', msg: 'Invitaciones vencidas purgadas' }
 } as const satisfies Record<keyof AccountsLogFields, LogEventMeta>);

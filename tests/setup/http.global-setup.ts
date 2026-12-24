@@ -29,8 +29,10 @@ import { SEEDED_APP_ID } from './integration.global-setup';
 declare module 'vitest' {
 	export interface ProvidedContext {
 		httpBaseUrl: string;
-		/** Token Bearer de la cuenta de chat sembrada (T178). */
+		/** Token Bearer de la cuenta de chat sembrada (T178), compartida por varios ficheros: su saldo no es exacto. */
 		httpChatToken: string;
+		/** Token Bearer de la cuenta de `api-ai-chat`, que sigue su saldo cobro a cobro y no la comparte con nadie. */
+		httpChatBalanceToken: string;
 		/** Token Bearer de una cuenta dedicada a los límites y al freno, que no comparte estado con la de chat (T208). */
 		httpRateToken: string;
 		/** Token Bearer de una tercera cuenta propia, para el límite de la app (V14). */
@@ -172,6 +174,14 @@ export default async function setup(project: TestProject): Promise<() => Promise
 		seed: 94
 	});
 	project.provide('httpSpeechToken', speechToken);
+	const chatBalanceToken = randomBytes(32).toString('hex');
+	seedChatAccount(join(DIR, 'app.db'), chatBalanceToken, {
+		id: 'usr_http_chat_balance',
+		email: 'chat-saldo@ejemplo.es',
+		sessionId: 'ses_http_chat_balance',
+		seed: 95
+	});
+	project.provide('httpChatBalanceToken', chatBalanceToken);
 	project.provide('openrouterMockUrl', openrouter.url);
 	project.provide('mistralMockUrl', mistral.url);
 	project.provide('httpDatabasePath', join(DIR, 'app.db'));

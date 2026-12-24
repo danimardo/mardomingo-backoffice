@@ -73,6 +73,9 @@ test('[UX-09] movimientos y consumo ordenan por fecha desde el formulario y cons
 
 		await page.locator(select).selectOption('asc');
 		await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+		// El puntero se queda donde estaba el botón y, al volver arriba la página, puede caer sobre un enlace del menú: su
+		// precarga por hover quedaría cortada por el `goto` siguiente. Se aparta antes.
+		await page.mouse.move(0, 0);
 		await page.waitForURL(/[?&]orden=asc/);
 		await page.waitForLoadState('networkidle');
 

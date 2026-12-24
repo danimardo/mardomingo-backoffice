@@ -2,6 +2,8 @@
 // con su periodo, unidad y vigencia; un periodo que no es válido pide uno; un periodo sin datos lo indica en lugar de mostrar ceros; y sin
 // sesión la página manda al login.
 import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { addDays, civilDateOf } from '../../src/lib/shared/dates';
+import { toEpochMs } from '../../src/lib/shared/time';
 import { loginAsAdmin, type AdminSession } from './admin-session';
 import { send } from './client';
 
@@ -35,6 +37,16 @@ describe('estadísticas con sesión de administrador (W45, T320)', () => {
 		expect(result.text).toContain('Costes por día');
 		expect(result.text).toContain('2026-10-01 – 2026-10-31');
 		expect(result.text).toContain('Cifras del periodo seleccionado');
+	});
+
+	it('sin periodo abre con los últimos 30 días de Madrid y el informe a la vista', async () => {
+		const today = civilDateOf(toEpochMs(Date.now()));
+		const result = await get(PAGE);
+
+		expect(result.status).toBe(200);
+		expect(result.text).toContain(`${addDays(today, -29)} – ${today}`);
+		expect(result.text).toContain('Ingresos por día');
+		expect(result.text).not.toContain('Indica un periodo válido');
 	});
 
 	it('un periodo que no es válido pide uno válido', async () => {

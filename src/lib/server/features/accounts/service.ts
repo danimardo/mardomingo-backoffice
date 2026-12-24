@@ -112,6 +112,8 @@ function betterAuthCode(error: unknown): string {
 
 const isUserExists = (error: unknown): boolean =>
 	/ALREADY_EXISTS|already exists/i.test(betterAuthCode(error));
+const isCreateFailed = (error: unknown): boolean =>
+	/FAILED_TO_CREATE_USER|Failed to create user/i.test(betterAuthCode(error));
 const isNotVerified = (error: unknown): boolean =>
 	/EMAIL_NOT_VERIFIED|Email not verified/i.test(betterAuthCode(error));
 const isBanned = (error: unknown): boolean => /BANNED/i.test(betterAuthCode(error));
@@ -233,6 +235,14 @@ export async function register(
 	}
 }
 
+/** Better Auth guarda el email en minúsculas. */
+function emailIsTaken(deps: AccountsBase, email: string): boolean {
+	return (
+		deps.db.select({ id: user.id }).from(user).where(eq(user.email, email.toLowerCase())).get() !==
+		undefined
+	);
+}
+
 /**
  * Versiones legales → alta en Better Auth → metadatos y aceptaciones. `slot.held` pasa a `false` cuando la transacción que
  * escribe `signup_ip` ya ha soltado el hueco reservado.
@@ -259,7 +269,9 @@ async function createAccount(
 		});
 	} catch (error) {
 		// Anti-enumeración (BE-FR-01 CA5): si el email ya existe, la respuesta es la misma y no sale ningún email.
-		if (isUserExists(error)) {
+		// Dos altas a la vez con el mismo email pasan ambas la comprobación previa de Better Auth: la segunda choca con la
+		// restricción única al insertar. Solo cuenta como «ya existe» si el email está de verdad en la base.
+		if (isUserExists(error) || (isCreateFailed(error) && emailIsTaken(deps, input.email))) {
 			deps.logger.emit('accounts.signup.rejected', { reason: 'email_exists' });
 			await matchVerificationTiming(deps);
 			return { sentTo: input.email };

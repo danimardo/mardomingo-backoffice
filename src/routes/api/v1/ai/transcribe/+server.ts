@@ -33,7 +33,8 @@ export const POST = apiRoute(async (event) => {
 
 	const parsed = transcriptionFormOf(maxAudioMb * 1024 * 1024).safeParse({
 		operation: form.get('operation'),
-		file: form.get('file')
+		file: form.get('file'),
+		...(form.has('maxChargeMicro') ? { maxChargeMicro: form.get('maxChargeMicro') } : {})
 	});
 	if (!parsed.success) {
 		if (parsed.error.issues.some((issue) => issue.code === 'too_big')) {
@@ -57,6 +58,7 @@ export const POST = apiRoute(async (event) => {
 		},
 		{
 			operation: parsed.data.operation,
+			maxChargeMicro: parsed.data.maxChargeMicro,
 			audio: {
 				bytes: new Uint8Array(await file.arrayBuffer()),
 				name: file.name,

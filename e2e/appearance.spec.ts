@@ -302,6 +302,8 @@ test.describe('tema: caducidad, perfil y páginas públicas (T359)', () => {
 		}) => {
 			await emulate(page, { colorScheme: 'light' });
 			await page.goto('/panel/perfil');
+			// Escribir y desplazar antes de hidratar lo puede deshacer la hidratación (restaura valores y posición).
+			await page.waitForLoadState('networkidle');
 			const city = page.getByLabel('Ciudad');
 			await city.fill('texto que no se pierde');
 			await page.evaluate(() => {

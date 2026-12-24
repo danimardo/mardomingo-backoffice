@@ -83,7 +83,7 @@ Los scripts son los de la constitución («Scripts estándar») y `Historias.md`
 Qué ejecutar en cada nivel (edición, lote, historia o PR): `Historias.md` 15.24. El test de
 arquitectura se ejecuta siempre al cerrar un lote: `test:related` no lo selecciona.
 
-Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.8.1.
+Gestor de paquetes: **pnpm** (no uses npm ni yarn). Node 24.21.0 y pnpm 12.10.0.
 
 ### Operaciones y smoke tras despliegue
 

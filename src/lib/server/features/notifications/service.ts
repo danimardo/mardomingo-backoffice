@@ -14,6 +14,7 @@ import { emailChangeRequestedNoticeEmail } from './emails/email-change-requested
 import { emailChangedNoticeEmail } from './emails/email-changed-notice';
 import { passwordResetEmail } from './emails/password-reset';
 import { verificationEmail } from './emails/verification';
+import { invitationEmail } from './emails/invitation';
 import type { EmailReason } from './events';
 
 export interface NotificationsDeps {
@@ -32,6 +33,13 @@ export interface AccountEmail {
 	readonly inactivity?: { readonly years: number; readonly noticeDays: number };
 	/** Días que faltan para la caducidad del saldo gratuito (T330). */
 	readonly expiry?: { readonly days: number };
+	/** Datos de la invitación (spec 009); el enlace va en `link`. */
+	readonly invitation?: {
+		readonly credits: number;
+		readonly expiryDays: number | null;
+		readonly message: string | null;
+		readonly privacyUrl: string;
+	};
 	/** Nombre visible de la app, cuando el email se refiere a una (BE-FR-64 CA3). */
 	readonly appName?: string;
 	/** Clave de idempotencia: el mismo envío lógico lleva siempre la misma clave. */
@@ -74,6 +82,9 @@ function contentOf(deps: NotificationsDeps, email: AccountEmail) {
 		});
 	}
 	if (email.reason === 'password_changed') return passwordChangedEmail({ supportEmail });
+	if (email.reason === 'invitation' && email.invitation !== undefined) {
+		return invitationEmail({ link: email.link ?? '', ...email.invitation, supportEmail });
+	}
 	// Un motivo sin plantilla no debe salir con el texto de otro aviso: se falla en vez de enviar un email equivocado.
 	throw new Error(`sin plantilla para el motivo ${email.reason}`);
 }

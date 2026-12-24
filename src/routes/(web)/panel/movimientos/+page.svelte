@@ -4,6 +4,7 @@
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
 	import { movementTypeLabel } from '$lib/format/labels';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -23,22 +24,27 @@
 	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
 	const rows = $derived(
 		data.rows.map((row) => [
-			row.date,
+			formatDate(row.date),
 			movementTypeLabel(row.type),
 			creditsText(row.credits),
 			row.appName
 		])
 	);
-	const columns = [
-		{ key: 'date', label: m.movements_col_date(), align: 'start' as const },
-		{ key: 'type', label: m.movements_col_type(), align: 'start' as const },
-		{ key: 'credits', label: m.movements_col_credits(), align: 'end' as const },
+	const columns = $derived([
+		{ key: 'date', label: m.movements_col_date(), align: 'start' as const, ...data.headers?.fecha },
+		{ key: 'type', label: m.movements_col_type(), align: 'start' as const, ...data.headers?.tipo },
+		{
+			key: 'credits',
+			label: m.movements_col_credits(),
+			align: 'end' as const,
+			...data.headers?.creditos
+		},
 		{ key: 'app', label: m.movements_col_app(), align: 'start' as const }
-	];
+	]);
 	const hrefFor = (page: number): string =>
 		data.filters === null
 			? ''
-			: `${resolve('/panel/movimientos')}${queryOfFilters(data.filters, page)}`;
+			: `${resolve('/panel/movimientos')}${queryOfFilters(data.filters, page, data.column)}`;
 </script>
 
 <svelte:head>
@@ -89,11 +95,18 @@
 		name="orden"
 		label={m.movements_order_label()}
 		options={[
-			{ value: 'desc', label: m.movements_order_desc() },
-			{ value: 'asc', label: m.movements_order_asc() }
+			// Con otra columna de orden, «más reciente» no tendría sentido.
+			{
+				value: 'desc',
+				label: data.column === null ? m.movements_order_desc() : m.table_order_desc()
+			},
+			{ value: 'asc', label: data.column === null ? m.movements_order_asc() : m.table_order_asc() }
 		]}
 		value={data.filters?.orden === 'asc' ? 'asc' : 'desc'}
 	/>
+	{#if data.column !== null}
+		<input type="hidden" name="columna" value={data.column} />
+	{/if}
 </FilterBar>
 
 {#if data.exportHref !== null}

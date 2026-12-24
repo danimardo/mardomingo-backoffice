@@ -1,5 +1,6 @@
 // Accesibilidad de las páginas públicas, del panel y de administración en ambos temas (T-A11Y-001, T273, T323, T355; R09;
 // 16.11). Las rutas salen de `src/routes`. Las rutas con parámetros dinámicos se cubren aparte con valores sembrados.
+import { ensureAdminAccount, loginAsAdmin } from './admin-account';
 import { expect, test } from './fixtures';
 import { checkAccessibility } from './fixtures/axe';
 import { staticPublicRoutes } from './fixtures/routes';
@@ -33,7 +34,9 @@ const adminRoutes = [
 	'/admin/facturacion',
 	'/admin/legal',
 	'/admin/protecciones',
-	'/admin/usuarios'
+	'/admin/usuarios',
+	'/admin/usuarios/invitaciones',
+	'/admin/usuarios/invitar'
 ];
 
 test('la lista de rutas cubre todas las páginas de src/routes', () => {
@@ -76,9 +79,14 @@ test.describe('panel con sesión de usuario (T273)', () => {
 	}
 });
 
-// Páginas de administración con sesión de `admin` (T323): ambos temas, sin violaciones.
+// Páginas de administración con sesión de `admin` (T323): ambos temas, sin violaciones. Entra con la cuenta administradora
+// compartida: el índice `one_admin` solo admite una, así que otros specs degradan a la de `e2e/.auth/admin.json` y en los
+// demás navegadores se auditaba la página de acceso denegado.
 test.describe('administración con sesión de administrador (T323)', () => {
-	test.use({ storageState: 'e2e/.auth/admin.json' });
+	test.beforeEach(async ({ page, baseURL }) => {
+		await ensureAdminAccount(baseURL);
+		await loginAsAdmin(page);
+	});
 
 	for (const scheme of ['light', 'dark'] as const) {
 		for (const route of adminRoutes) {
@@ -86,7 +94,9 @@ test.describe('administración con sesión de administrador (T323)', () => {
 				page
 			}, testInfo) => {
 				await page.emulateMedia({ colorScheme: scheme });
-				await page.goto(route);
+				const response = await page.goto(route);
+				// Sin esto, un 403 pasaría la auditoría en los navegadores que no lo anotan en la consola.
+				expect(response?.status()).toBe(200);
 
 				await checkAccessibility(page, testInfo);
 			});

@@ -60,3 +60,22 @@ describe('ChartContainer', () => {
 		expect(container.querySelector('figure')?.getAttribute('aria-busy')).toBe('true');
 	});
 });
+
+describe('ChartContainer con la tabla plegada (BE-FR-114)', () => {
+	it('la tabla equivalente sigue en el HTML dentro de un details, con su encabezado propio', () => {
+		const { container } = render(ChartContainer, {
+			props: {
+				title: 'Coste',
+				period: 'hoy',
+				unit: 'euros',
+				validity: 'hoy',
+				points,
+				labelHeading: 'Grupo',
+				collapsible: true
+			}
+		});
+
+		expect(container.querySelector('details table')).not.toBeNull();
+		expect(screen.getByRole('columnheader', { name: 'Grupo', hidden: true })).toBeTruthy();
+	});
+});

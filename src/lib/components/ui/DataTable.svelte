@@ -4,7 +4,8 @@
 	// orden son enlaces GET enfocables y el contenedor con desplazamiento también. Temas: colores de tokens en claro y oscuro.
 	// Efectos reducidos: sin transiciones ni cristal propios.
 	// Tabla de datos del panel (DS-06; T255). Encabezados `th scope="col"` con `aria-sort`; el orden es un enlace GET (sin
-	// JavaScript). En pantallas estrechas la tabla se desplaza dentro de su contenedor, que es enfocable y tiene nombre.
+	// JavaScript). Las columnas se separan con un divisor (BE-FR-115). En pantallas estrechas cada fila es una tarjeta y, si la
+	// tabla se puede ordenar, los encabezados con enlace quedan a la vista como fila de botones de orden (BE-FR-116).
 	import type { Snippet } from 'svelte';
 
 	interface Column {
@@ -30,6 +31,8 @@
 		/** Contenido propio de una celda (enlace, chip); recibe el texto de la celda y su columna y fila. */
 		cell?: Snippet<[string, string, number]>;
 	} = $props();
+
+	const sortable = $derived(columns.some((column) => column.sortHref !== undefined));
 </script>
 
 <!-- Los roles explícitos de table, row, columnheader y cell conservan la semántica cuando el CSS cambia `display` a bloque en móvil (filas-tarjeta). -->
@@ -39,7 +42,7 @@
 	<!-- svelte-ignore a11y_no_redundant_roles -->
 	<table role="table">
 		<caption class:hidden={hideCaption}>{caption}</caption>
-		<thead>
+		<thead class:sortable>
 			<!-- svelte-ignore a11y_no_redundant_roles -->
 			<tr role="row">
 				{#each columns as column (column.key)}
@@ -52,7 +55,11 @@
 						{#if column.sortHref}
 							{@const href = column.sortHref}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- el llamador pasa la ruta ya resuelta, como Button -->
-							<a {href}>{column.label}</a>
+							<a class="sort" {href}
+								>{column.label}{#if column.sort === 'ascending'}<span aria-hidden="true">
+										▲</span
+									>{:else if column.sort === 'descending'}<span aria-hidden="true"> ▼</span>{/if}</a
+							>
 						{:else}
 							{column.label}
 						{/if}
@@ -115,6 +122,15 @@
 		text-align: start;
 		border-top: 1px solid var(--border-subtle);
 	}
+	th + th,
+	td + td {
+		border-inline-start: 1px solid var(--border-subtle);
+	}
+	.sort {
+		display: inline-block;
+		min-height: 24px;
+		white-space: nowrap;
+	}
 	.num {
 		text-align: end;
 	}
@@ -143,7 +159,46 @@
 			clip-path: inset(50%);
 		}
 
-		tr {
+		thead.sortable {
+			position: static;
+			inline-size: auto;
+			block-size: auto;
+			overflow: visible;
+			clip-path: none;
+			display: block;
+		}
+
+		thead.sortable tr {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+			border: none;
+			background: none;
+		}
+
+		thead.sortable th {
+			padding: 0;
+			border: none;
+		}
+
+		thead.sortable th:not(:has(a)) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		thead.sortable a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+			padding: 0 var(--space-3);
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-pill);
+		}
+
+		tbody tr {
 			margin-block-end: var(--space-3);
 			border: 1px solid var(--border-subtle);
 			border-radius: var(--radius-lg);
@@ -157,6 +212,7 @@
 			justify-content: flex-end;
 			gap: var(--space-1) var(--space-3);
 			border-top: 1px solid var(--border-subtle);
+			border-inline-start: none;
 			text-align: end;
 			/* Un email o un identificador largo se parte en vez de desbordar la tarjeta (UX-13). */
 			overflow-wrap: anywhere;

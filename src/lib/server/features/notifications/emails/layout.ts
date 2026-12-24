@@ -32,6 +32,12 @@ export interface LayoutInput {
 	readonly subject: string;
 	readonly lead: string;
 	readonly action?: EmailAction;
+	/** Párrafos que siguen al primero, antes de la acción. */
+	readonly paragraphs?: readonly string[];
+	/** Texto escrito por una persona: se presenta citado, separado de lo que dice la plataforma. */
+	readonly quote?: { readonly label: string; readonly text: string };
+	/** Párrafos tras la acción. */
+	readonly closing?: readonly string[];
 	/** Nombre visible de la app cuando el email se refiere a una (BE-FR-64 CA3); `null` en la web. */
 	readonly appName: string | null;
 	readonly supportEmail: string;
@@ -59,7 +65,27 @@ export function renderLayout(input: LayoutInput): EmailContent {
 		m.notifications_footer_support({ email: input.supportEmail }),
 		m.notifications_footer_automatic()
 	];
-	const text = [input.lead, ...appLine, ...actionText, '', ...footer].join('\n');
+	const paragraphs = input.paragraphs ?? [];
+	const closing = input.closing ?? [];
+	const quoteText =
+		input.quote === undefined
+			? []
+			: [
+					'',
+					`${input.quote.label}:`,
+					...input.quote.text.split(/\r\n|\r|\n/).map((line) => `> ${line}`),
+					''
+				];
+	const text = [
+		input.lead,
+		...paragraphs,
+		...appLine,
+		...quoteText,
+		...actionText,
+		...closing,
+		'',
+		...footer
+	].join('\n');
 
 	const actionHtml =
 		input.action === undefined
@@ -67,6 +93,13 @@ export function renderLayout(input: LayoutInput): EmailContent {
 			: `<p><a href="${escapeHtml(input.action.url)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:${ACTION_BG};color:${ACTION_TEXT};text-decoration:none;">${escapeHtml(input.action.label)}</a></p>` +
 				`<p>${escapeHtml(input.action.fallback)}<br><a href="${escapeHtml(input.action.url)}">${escapeHtml(input.action.url)}</a></p>`;
 	const appHtml = appLine.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+	const htmlParagraphs = (lines: readonly string[]) =>
+		lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+	const quoteHtml =
+		input.quote === undefined
+			? ''
+			: `<p>${escapeHtml(input.quote.label)}:</p>` +
+				`<blockquote style="margin:0;padding:0 0 0 12px;border-left:3px solid ${ACTION_BG};white-space:pre-wrap;">${escapeHtml(input.quote.text)}</blockquote>`;
 	const html =
 		'<!doctype html><html lang="es"><head><meta charset="utf-8">' +
 		'<meta name="color-scheme" content="light dark">' +
@@ -75,7 +108,7 @@ export function renderLayout(input: LayoutInput): EmailContent {
 		`<style>@media (prefers-color-scheme: dark){body{background:${DARK_BG} !important;color:${DARK_TEXT} !important;}}</style></head>` +
 		'<body style="margin:0;padding:24px;font-family:system-ui,sans-serif;line-height:1.5;">' +
 		`<h1 style="font-size:1.25rem;">${escapeHtml(input.subject)}</h1>` +
-		`<p>${escapeHtml(input.lead)}</p>${appHtml}${actionHtml}` +
+		`<p>${escapeHtml(input.lead)}</p>${htmlParagraphs(paragraphs)}${appHtml}${quoteHtml}${actionHtml}${htmlParagraphs(closing)}` +
 		`<hr><p style="font-size:0.875rem;">${footer.map(escapeHtml).join('<br>')}</p>` +
 		'</body></html>';
 

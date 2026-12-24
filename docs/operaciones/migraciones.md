@@ -287,3 +287,31 @@ la solicitud y del código) y **recrea `auth_rate_limits`** para ampliar su `CHE
 - **Claves nuevas de `settings`**: `oauth_authorize_per_ip_minute` (20) y `oauth_token_failures_per_15min` (10); 53 en total. Ver
   «Claves nuevas de `settings` y vuelta a una imagen anterior (C-60)». Los ajustes por app `browser_login_enabled` y
   `browser_login_redirect_path` viven en `apps.settings_overrides` (JSON existente, sin migración).
+
+## 0023 · Límite de cargo por petición: `ai_operations.limit_absorbed_micro` (spec 008)
+
+Añade una columna (entero, 0 por defecto, con `CHECK >= 0`) con lo que supera el máximo de cargo de una petición y asume el
+propietario. **Solo aditiva**: un `ADD COLUMN`, sin recrear la tabla y sin cambiar ninguna fila.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo; no lee ni escribe la columna (queda en 0 en lo que ella cree).
+  Las filas con recorte conservan su valor, pero el panel de esa imagen no lo muestra. Las filas rechazadas con
+  `CHARGE_LIMIT_EXCEEDED` son texto en `error_code` y no estorban. La imagen anterior no aplica el límite ni publica el indicador:
+  las apps que lo respetan dejan de enviarlo (en transcripción, una que lo envíe igualmente se cobra sin límite).
+- Si otra rama integrada antes ha usado el número 0023, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0024 · Invitaciones con saldo de regalo: `invitations`, `gift_buckets`, `daily_cap_exemptions` (spec 009)
+
+Crea tres tablas y sus índices. **Solo aditiva**: no altera ni recrea ninguna tabla existente y no cambia ninguna fila.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`. No hace falta ningún ajuste
+  nuevo: el límite de intentos del enlace usa `signup_attempts_per_ip_hour` con un contador propio.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo y no lee las tablas. Las cuentas creadas por invitación son
+  cuentas normales y siguen entrando. Dos efectos visibles en la imagen anterior:
+  - El saldo de regalo «sin caducidad» se guarda con caducidad en el año 9999: la imagen anterior muestra esa fecha y llama a su
+    movimiento «ajuste». El saldo se consume igual.
+  - La exención «sin tope diario» se ignora: esas cuentas vuelven a tener el tope de las cuentas sin compras.
+  - La imagen anterior no purga las invitaciones: el correo de las anuladas o caducadas queda hasta volver a la imagen nueva.
+- Si otra rama integrada antes ha usado el número 0024, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).

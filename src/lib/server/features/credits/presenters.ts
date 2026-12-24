@@ -1,6 +1,6 @@
 // Modelos que salen de `credits` hacia la API y las páginas (contracts/api-v1.md 3.1; W19; T124). Solo los campos
 // documentados: nunca bolsas, IDs internos ni la deuda sin nombrarla.
-import { civilDateOf } from '$lib/shared/dates';
+import { lastValidDayOf } from '$lib/shared/dates';
 import type { EpochMs } from '$lib/shared/time';
 import type { BalanceView } from './service';
 
@@ -44,6 +44,6 @@ export function welcomeDto(input: {
 	return {
 		status: 'granted',
 		grantedMicro: input.amountMicro,
-		expiresOn: input.expiresAt === null ? null : String(civilDateOf(input.expiresAt))
+		expiresOn: input.expiresAt === null ? null : String(lastValidDayOf(input.expiresAt))
 	};
 }

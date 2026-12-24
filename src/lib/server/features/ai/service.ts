@@ -53,6 +53,7 @@ import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { ChatRequestBody, ChatResponseBody } from './contract';
 import { decideIdempotency, type IdempotencyDecision } from './domain/idempotency';
 import { planAttempts, type PlannedAttempt } from './domain/fallback';
+import { applyRequestLimit, exceedsRequestLimit } from './domain/request-limit';
 import { contentRejectionOf } from './domain/content-rejection';
 import { effectiveOutputCap } from './domain/output-cap';
 import { reserveRejection } from './balance-details';
@@ -75,7 +76,7 @@ import {
 	countFlaggedSince,
 	insertOperation,
 	interruptInProgress,
-	lastOperationByKey,
+	operationsByKey,
 	pricesOf,
 	replaceModelCache,
 	updateOperation,
@@ -339,6 +340,7 @@ export function rowOf(
 		chargedMicro: toMicro(0),
 		absorbedMicro: toMicro(0),
 		absorbedReason: null,
+		limitAbsorbedMicro: toMicro(0),
 		truncated: false,
 		flagged: false,
 		appVersion: ctx.appVersion,
@@ -349,15 +351,54 @@ export function rowOf(
 }
 
 /**
+ * Rechazo por el máximo de la petición (BE-FR-106), después del tope de la operación y antes de reservar: deja la fila
+ * `rejected` como los demás rechazos por coste. Una repetición gratuita no se rechaza, porque no cobra nada.
+ */
+export function guardRequestLimit(
+	deps: AiDeps,
+	ctx: ChatContext,
+	op: ChatOperation,
+	input: {
+		readonly operation: string;
+		readonly estimateMicro: number;
+		readonly maxChargeMicro: number | undefined;
+		readonly replay: boolean;
+		readonly now: EpochMs;
+	}
+): void {
+	const { estimateMicro, maxChargeMicro } = input;
+	if (input.replay || !exceedsRequestLimit(estimateMicro, maxChargeMicro)) return;
+	immediateTransaction(deps.db, (tx) => {
+		insertOperation(
+			tx,
+			rowOf(
+				ctx,
+				op,
+				deps.ids('op'),
+				ctx.idempotencyKey,
+				input.now,
+				'rejected',
+				'CHARGE_LIMIT_EXCEEDED'
+			)
+		);
+	});
+	reject(deps, input.operation, 'charge_limit_exceeded', 'CHARGE_LIMIT_EXCEEDED', {
+		estimatedMicro: estimateMicro,
+		maxChargeMicro
+	});
+}
+
+/**
  * Pasos 9 y 10 de §8: documentos legales pendientes (TERMS_ACCEPTANCE_REQUIRED) e idempotencia (BE-FR-81). Lanza si la
- * petición no puede seguir; si sigue, devuelve si es la repetición de una operación no entregada (sin cobro).
+ * petición no puede seguir; si sigue, devuelve si es la repetición de una operación no entregada (sin cobro) y, en ese caso,
+ * cuánto se cobró por ella.
  */
 export function admissionOf(
 	deps: AiDeps,
 	ctx: ChatContext,
 	operation: string,
 	now: EpochMs
-): { readonly replay: boolean } {
+): { readonly replay: boolean; readonly originalChargedMicro: number | null } {
 	const key = ctx.idempotencyKey;
 
 	// Documentos legales pendientes (TERMS_ACCEPTANCE_REQUIRED).
@@ -371,20 +412,16 @@ export function admissionOf(
 
 	// Idempotencia
 	const windowMs = numberSetting(deps, 'idempotency_window_minutes') * 60_000;
-	const last =
-		key === null
-			? undefined
-			: lastOperationByKey(deps.db, {
-					userId: ctx.userId,
-					key,
-					since: toEpochMs(now - windowMs)
-				});
+	const rows = key === null ? [] : operationsByKey(deps.db, { userId: ctx.userId, key });
 	const decision: IdempotencyDecision = decideIdempotency({
 		key,
-		last:
-			last === undefined
-				? undefined
-				: { status: last.status, createdAt: last.createdAt, operationId: last.id },
+		history: rows.map((row) => ({
+			status: row.status,
+			createdAt: row.createdAt,
+			operationId: row.id,
+			paid: row.holdMicro !== null,
+			chargedMicro: row.chargedMicro
+		})),
 		now,
 		windowMs
 	});
@@ -393,18 +430,19 @@ export function admissionOf(
 	}
 	if (decision.action === 'duplicate') {
 		reject(deps, operation, 'duplicate_request', 'DUPLICATE_REQUEST', {
-			operationId: decision.operationId
+			operationId: decision.operationId,
+			chargedMicro: decision.chargedMicro
 		});
 	}
-	const replayOfUndelivered = decision.replayOfUndelivered;
-	if (replayOfUndelivered && last !== undefined) {
+	if (!decision.replayOfUndelivered) return { replay: false, originalChargedMicro: null };
+	const last = rows[0];
+	if (last !== undefined) {
 		deps.logger.emit('ai.idempotency.replayed', {
 			operationId: last.id,
 			reason: 'undelivered_retry'
 		});
 	}
-
-	return { replay: replayOfUndelivered };
+	return { replay: true, originalChargedMicro: decision.originalChargedMicro };
 }
 
 /**
@@ -428,7 +466,7 @@ export async function runChat(
 	const key = ctx.idempotencyKey;
 
 	// Pasos 9 y 10: documentos legales e idempotencia (compartido con la transcripción y la imagen).
-	const { replay } = admissionOf(deps, ctx, body.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, body.operation, now);
 
 	// Paso 11: la operación existe, está activa y es de chat. Sin fila si no es válida.
 	const op = chatOperationOf(deps.apps, ctx.appId, body.operation);
@@ -543,8 +581,18 @@ export async function runChat(
 				rowOf(ctx, op, deps.ids('op'), key, now, 'rejected', 'OPERATION_TOO_EXPENSIVE')
 			);
 		});
-		reject(deps, body.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+		reject(deps, body.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+			estimatedMicro: estimateMicro,
+			maxMicro: eop.maxCostMicro
+		});
 	}
+	guardRequestLimit(deps, ctx, op, {
+		operation: body.operation,
+		estimateMicro,
+		maxChargeMicro: body.maxChargeMicro,
+		replay,
+		now
+	});
 
 	// Transacción 1: fila `in_progress` y reserva del coste máximo (BE-FR-71). Una repetición tras `undelivered` no
 	// reserva: su coste queda absorbido (BE-FR-81 CA1). Sin saldo, la fila queda `rejected` y no hay reserva.
@@ -613,6 +661,8 @@ export async function runChat(
 		operation: body.operation,
 		holdId: reserved.holdId,
 		replay,
+		originalChargedMicro,
+		maxChargeMicro: body.maxChargeMicro,
 		now,
 		result,
 		holdMicro: holdAmount,
@@ -712,6 +762,8 @@ interface SettleOk {
 	readonly operation: string;
 	readonly holdId: string | null;
 	readonly replay: boolean;
+	readonly originalChargedMicro: number | null;
+	readonly maxChargeMicro: number | undefined;
 	readonly now: EpochMs;
 	readonly result: Extract<ProviderResult, { kind: 'ok' }>;
 	readonly holdMicro: number;
@@ -724,6 +776,8 @@ export interface BillingInput {
 	readonly operation: string;
 	readonly holdId: string | null;
 	readonly replay: boolean;
+	/** Máximo de cargo de la petición (BE-FR-106); `undefined`: sin límite. */
+	readonly maxChargeMicro: number | undefined;
 	readonly now: EpochMs;
 	/** Reserva de la operación, que se usa si no hay coste conocido ni precio del modelo. */
 	readonly holdMicro: number;
@@ -802,21 +856,27 @@ export async function billAndClose(
 	// Transacción 2: cobro y liberación de la reserva, y cierre de la fila. Una repetición tras `undelivered` absorbe.
 	const settled = immediateTransaction(deps.db, (tx: Tx) => {
 		let lowBalance: 'notified' | 'rearmed' | null = null;
+		let limitAbsorbed = 0;
 		let charged = 0;
 		let absorbed = 0;
-		let absorbedReason: 'undelivered_replay' | null = null;
+		let absorbedReason: 'undelivered_replay' | 'debt_cap' | null = null;
 		if (input.replay) {
 			absorbed = chargeMicro;
 			absorbedReason = 'undelivered_replay';
 		} else if (input.holdId !== null) {
+			// Primero el máximo de la petición y después `max_debt`, sobre el importe ya recortado.
+			const limited = applyRequestLimit(chargeMicro, input.maxChargeMicro);
+			limitAbsorbed = limited.limitAbsorbedMicro;
 			const charge = deps.credits.chargeAndRelease({
 				holdId: input.holdId,
-				realCostMicro: chargeMicro
+				realCostMicro: limited.chargeMicro
 			});
 			if (!charge.ok) throw new AppError('INTERNAL_ERROR', { reason: 'hold_not_open' });
 			lowBalance = charge.lowBalance;
 			charged = charge.chargedMicro;
 			absorbed = charge.absorbedMicro;
+			// Lo que no cabe en el saldo ni en `max_debt` se registra con su causa (BE-FR-17); la tabla la exige.
+			if (absorbed > 0) absorbedReason = 'debt_cap';
 		}
 		const patch: OperationPatch = {
 			status,
@@ -833,14 +893,21 @@ export async function billAndClose(
 			chargedMicro: toMicro(charged),
 			absorbedMicro: toMicro(absorbed),
 			absorbedReason,
+			limitAbsorbedMicro: toMicro(limitAbsorbed),
 			truncated: input.truncated,
 			providerGenerationId: input.generationId,
 			completedAt: input.now,
 			errorCode: null
 		};
 		updateOperation(tx, input.operationId, patch);
-		return { charged, lowBalance };
+		return { charged, limitAbsorbed, lowBalance };
 	});
+	if (settled.limitAbsorbed > 0) {
+		deps.logger.emit('ai.charge.capped', {
+			operationId: input.operationId,
+			operation: input.operation
+		});
+	}
 	if (settled.lowBalance === 'notified') await notifyLowBalance(deps, ctx.userId, input.now);
 	return { delivered, charged: settled.charged, lowBalance: settled.lowBalance };
 }
@@ -883,6 +950,7 @@ async function settleOk(
 			operation: input.operation,
 			holdId: input.holdId,
 			replay: input.replay,
+			maxChargeMicro: input.maxChargeMicro,
 			now: input.now,
 			holdMicro: input.holdMicro,
 			provider: 'openrouter',
@@ -958,6 +1026,7 @@ async function settleOk(
 		truncated: outcome.truncated,
 		operationId: input.operationId,
 		chargedMicro: billing.charged,
+		...originalChargeOf(input.originalChargedMicro),
 		balance: {
 			totalMicro: view.totalMicro,
 			reservedMicro: view.reservedMicro,
@@ -966,6 +1035,11 @@ async function settleOk(
 		},
 		usage: { inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens }
 	};
+}
+
+/** `originalChargedMicro` solo en la repetición gratuita (BE-FR-105): las demás respuestas no lo incluyen. */
+export function originalChargeOf(micro: number | null): { originalChargedMicro?: number } {
+	return micro === null ? {} : { originalChargedMicro: micro };
 }
 
 /** Arranque: las operaciones que quedaron en curso pasan a `interrupted`, sin cobro (FR-028, BE-FR-71). */

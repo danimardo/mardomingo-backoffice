@@ -5,13 +5,15 @@
 	// Paginación de las listas (DS-06; T255). Enlaces GET que conservan los filtros (`hrefFor` los compone); la página actual
 	// lleva `aria-current="page"` y se anuncia como texto, no solo por color.
 	import * as m from '$lib/paraglide/messages.js';
+	import { pageWindow } from '$lib/shared/sorting';
 
 	let {
 		current,
 		total,
 		hrefFor
 	}: { current: number; total: number; hrefFor: (page: number) => string } = $props();
-	const pages = $derived(Array.from({ length: Math.max(total, 1) }, (_, index) => index + 1));
+	// Con muchas páginas solo se enlazan la primera, la última y las vecinas (BE-FR-116).
+	const pages = $derived(pageWindow(current, Math.max(total, 1)));
 </script>
 
 {#if total > 1}
@@ -24,14 +26,18 @@
 					<a href={previous}>{m.pagination_previous()}</a>
 				</li>
 			{/if}
-			{#each pages as page (page)}
-				{@const href = hrefFor(page)}
-				<li>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- la ruta la compone el llamador con resolve(), como Button -->
-					<a {href} aria-current={page === current ? 'page' : undefined}>
-						{m.pagination_page({ page: String(page) })}
-					</a>
-				</li>
+			{#each pages as page, index (index)}
+				{#if page === null}
+					<li class="gap" aria-hidden="true">…</li>
+				{:else}
+					{@const href = hrefFor(page)}
+					<li>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- la ruta la compone el llamador con resolve(), como Button -->
+						<a {href} aria-current={page === current ? 'page' : undefined}>
+							{m.pagination_page({ page: String(page) })}
+						</a>
+					</li>
+				{/if}
 			{/each}
 			{#if current < total}
 				{@const next = hrefFor(current + 1)}
@@ -51,6 +57,10 @@
 		gap: 0.5rem;
 		list-style: none;
 		padding: 0;
+	}
+	.gap {
+		align-self: center;
+		color: var(--text-muted);
 	}
 	.pages a {
 		display: inline-block;

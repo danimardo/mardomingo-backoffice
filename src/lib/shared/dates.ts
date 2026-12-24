@@ -95,6 +95,11 @@ export function civilDateOf(instant: EpochMs): CivilDate {
 	return toCivilDate(`${pad(wall.year, 4)}-${pad(wall.month, 2)}-${pad(wall.day, 2)}`);
 }
 
+/** Último día de Madrid en que sigue válido algo que caduca en `expiresAt` (en la medianoche, el día que se cierra). */
+export function lastValidDayOf(expiresAt: EpochMs): CivilDate {
+	return civilDateOf(toEpochMs(expiresAt - 1));
+}
+
 // Un CivilDate ya está validado (`toCivilDate`): sus campos están en posiciones fijas YYYY-MM-DD.
 const yearOf = (day: CivilDate): number => Number(day.slice(0, 4));
 const monthOf = (day: CivilDate): number => Number(day.slice(5, 7));

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// `/panel` (W18): saldo y desglose, bolsas con su caducidad, bienvenida, aviso de saldo bajo, documentos pendientes y soporte.
 	import { resolve } from '$app/paths';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -36,7 +37,7 @@
 		data.buckets.map((bucket) => [
 			bucket.kind === 'free' ? m.panel_bucket_free() : m.panel_bucket_paid(),
 			formatCredits(bucket.remainingMicro),
-			bucket.expiresOn ?? m.panel_bucket_no_expiry(),
+			bucket.expiresOn === null ? m.panel_bucket_no_expiry() : formatDate(bucket.expiresOn),
 			bucket.simulated ? m.panel_bucket_simulated() : ''
 		])
 	);

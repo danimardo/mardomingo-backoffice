@@ -12,6 +12,7 @@ const OWNER: Readonly<Record<string, string>> = Object.freeze({
 	releaseOpenHolds: 'credits',
 	anonymizeUser: 'accounts',
 	revokeAllSessions: 'accounts',
+	eraseInvitationsOf: 'accounts',
 	deleteBillingProfile: 'invoicing',
 	deleteAllForUser: 'sync'
 });
@@ -47,7 +48,7 @@ describe('quién borra datos de una cuenta', () => {
 		expect(offenders).toEqual([]);
 	});
 
-	it('privacy usa de verdad las seis funciones de borrado (el test no es vacío)', () => {
+	it('privacy usa de verdad las siete funciones de borrado (el test no es vacío)', () => {
 		const used = new Set<string>();
 		for (const file of sourceFiles()) {
 			if (featureOf(file.path) !== 'privacy') continue;

@@ -56,6 +56,55 @@ import {
 export type { ApproveResult, AuthorizationView, DenyResult, RedeemInput, StartResult };
 import { changePassword } from './password-change';
 import {
+	acceptInvitation,
+	checkInvitation,
+	createInvitation,
+	eraseInvitation,
+	eraseInvitationsOf,
+	exportInvitations,
+	invitationDetail,
+	invitationOfToken,
+	listInvitations,
+	purgeInvitations,
+	resendInvitation,
+	revokeInvitation,
+	type AcceptInvitationInput,
+	type AcceptInvitationOutcome,
+	type CreateInvitationInput,
+	type CreateInvitationOutcome,
+	type InvitationCheck,
+	type InvitationDeps,
+	type InvitationExport,
+	type InvitationList,
+	type InvitationOffer,
+	type InvitationView,
+	type ResendOutcome,
+	type ResolveOutcome
+} from './invitations';
+import type { InvitationOrder, SortDirection } from './invitations-repository';
+export type {
+	AcceptInvitationOutcome,
+	CreateInvitationOutcome,
+	InvitationCheck,
+	InvitationExport,
+	InvitationList,
+	InvitationOffer,
+	InvitationOrder,
+	InvitationView,
+	ResendOutcome,
+	ResolveOutcome,
+	SortDirection
+};
+export {
+	EXPIRY_DAYS_DEFAULT,
+	EXPIRY_DAYS_MAX,
+	INVITATION_CREDITS_MAX,
+	MESSAGE_MAX_LENGTH,
+	messageIssueOf,
+	invitationReasonIssueOf,
+	type InvitationState
+} from './domain/invitation';
+import {
 	anonymizeUser,
 	clearSessionCookie,
 	checkCurrentPassword,
@@ -127,7 +176,40 @@ export interface AccountsConfig {
 /** Qué tipo de token se consulta: el de verificación (JWT) o el de recuperación (opaco en Better Auth). */
 export type TokenKind = 'verification' | 'reset';
 
+/** Invitaciones con saldo de regalo (spec 009). Las de administración las llaman rutas ya protegidas. */
+export interface Invitations {
+	check(email: string): InvitationCheck;
+	create(input: CreateInvitationInput): Promise<CreateInvitationOutcome>;
+	resend(input: { readonly adminId: string; readonly id: string }): Promise<ResendOutcome>;
+	revoke(input: {
+		readonly adminId: string;
+		readonly id: string;
+		readonly reason: string;
+	}): ResolveOutcome;
+	erase(input: {
+		readonly adminId: string;
+		readonly id: string;
+		readonly reason: string;
+	}): ResolveOutcome;
+	list(input: {
+		readonly page: number;
+		readonly order: InvitationOrder;
+		readonly direction: SortDirection;
+	}): InvitationList;
+	detail(id: string): InvitationView | null;
+	/** Lo que ofrece un enlace, o `null`; los intentos no válidos cuentan para el límite por IP. */
+	byToken(token: string, remoteIp: string | null): InvitationOffer | null;
+	accept(input: AcceptInvitationInput): Promise<AcceptInvitationOutcome>;
+}
+
 export interface Accounts {
+	readonly invitations: Invitations;
+	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
+	purgeInvitations(): number;
+	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
+	exportInvitations(userId: string): InvitationExport[];
+	/** Borrado de la cuenta: anula los motivos de su invitación. Solo `privacy`. */
+	eraseInvitationsOf(userId: string): void;
 	/**
 	 * Comprueba la contraseña actual para confirmar acciones destructivas (BE-FR-07), con el contador de sesión de la cuenta
 	 * (BE-FR-45, BE-FR-67; C-24), aparte del login: `locked` con los minutos que faltan si se ha superado.
@@ -293,8 +375,29 @@ export function createAccounts(config: AccountsConfig): Accounts {
 	});
 
 	const deps: AccountsDeps = { ...base, auth };
+	const invitationDeps: InvitationDeps = {
+		...deps,
+		credits: config.credits,
+		publicWebUrl: config.publicWebUrl
+	};
 	return {
 		auth,
+		invitations: {
+			check: (email) => checkInvitation(invitationDeps, email),
+			create: (input) => createInvitation(invitationDeps, input),
+			resend: (input) => resendInvitation(invitationDeps, input),
+			revoke: (input) => revokeInvitation(invitationDeps, input),
+			erase: (input) => eraseInvitation(invitationDeps, input),
+			list: (input) => listInvitations(invitationDeps, input),
+			detail: (id) => invitationDetail(invitationDeps, id),
+			byToken: (token, remoteIp) => invitationOfToken(invitationDeps, token, remoteIp),
+			accept: (input) => acceptInvitation(invitationDeps, input)
+		},
+		purgeInvitations: () => purgeInvitations(invitationDeps),
+		exportInvitations: (userId) => exportInvitations(invitationDeps, userId),
+		eraseInvitationsOf: (userId) => {
+			eraseInvitationsOf(invitationDeps, userId);
+		},
 		drainEmails: () => emails.drain(),
 		changePassword: (headers, input) => changePassword(deps, headers, input),
 		checkCurrentPassword: (userId, password) => checkCurrentPassword(deps, userId, password),
@@ -392,6 +495,7 @@ export {
 export {
 	activeUsersBetween,
 	firstLoginsBetween,
+	invitationSignupsBetween,
 	signupsBetween,
 	type FirstLoginFact,
 	type SignupFact

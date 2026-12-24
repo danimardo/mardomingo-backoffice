@@ -6,6 +6,7 @@ const MOVEMENT_TYPES: Readonly<Record<string, () => string>> = Object.freeze({
 	purchase: m.movement_type_purchase,
 	usage: m.movement_type_usage,
 	adjustment: m.movement_type_adjustment,
+	gift: m.movement_type_gift,
 	expiry: m.movement_type_expiry,
 	refund: m.movement_type_refund,
 	chargeback: m.movement_type_chargeback,

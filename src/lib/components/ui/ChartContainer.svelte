@@ -24,6 +24,8 @@
 		validity,
 		points,
 		busy = false,
+		labelHeading = m.chart_day(),
+		collapsible = false,
 		children
 	}: {
 		title: string;
@@ -32,6 +34,10 @@
 		validity: string;
 		points: readonly Point[];
 		busy?: boolean;
+		/** Encabezado de la primera columna de la tabla equivalente; por defecto, «Día». */
+		labelHeading?: string;
+		/** La tabla equivalente queda plegada en un `<details>` nativo (sin JavaScript) para no alargar la página. */
+		collapsible?: boolean;
 		children?: Snippet;
 	} = $props();
 </script>
@@ -44,25 +50,28 @@
 	<div class="plot">
 		{#if children}{@render children()}{/if}
 	</div>
-	<table>
-		<caption>{title}</caption>
-		<thead>
-			<tr>
-				<th scope="col">{m.chart_day()}</th>
-				<th scope="col" class="num">{unit}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each points as point, index (index)}
+	<svelte:element this={collapsible ? 'details' : 'div'}>
+		{#if collapsible}<summary>{m.chart_table_toggle({ title })}</summary>{/if}
+		<table>
+			<caption>{title}</caption>
+			<thead>
 				<tr>
-					<td>{point.label}</td>
-					<td class="num"
-						>{point.value === null ? m.chart_no_data() : numbers.format(point.value)}</td
-					>
+					<th scope="col">{labelHeading}</th>
+					<th scope="col" class="num">{unit}</th>
 				</tr>
-			{/each}
-		</tbody>
-	</table>
+			</thead>
+			<tbody>
+				{#each points as point, index (index)}
+					<tr>
+						<td>{point.label}</td>
+						<td class="num"
+							>{point.value === null ? m.chart_no_data() : numbers.format(point.value)}</td
+						>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</svelte:element>
 </figure>
 
 <style>
@@ -73,6 +82,7 @@
 	}
 	.plot {
 		min-height: 12rem;
+		min-width: 0;
 		color: var(--color-chart-axis-label);
 	}
 	table {
@@ -85,6 +95,21 @@
 		padding: 0.4rem 0.6rem;
 		text-align: start;
 		border-top: 1px solid var(--border-subtle);
+	}
+	th + th,
+	td + td {
+		border-inline-start: 1px solid var(--border-subtle);
+	}
+	summary {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		color: var(--color-text-secondary);
+	}
+	summary:focus-visible {
+		outline: 2px solid var(--color-focus-ring);
+		outline-offset: 2px;
 	}
 	.num {
 		text-align: end;

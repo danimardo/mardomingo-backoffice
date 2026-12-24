@@ -66,6 +66,16 @@ Cambiar una variable exige reiniciar el contenedor, nunca reconstruir la imagen.
 4. **Cortafuegos del servidor**: el puerto 7311 solo debe aceptar la IP de NPM (`ufw allow from <IP de NPM> to any port 7311
 proto tcp`, y `ufw deny 7311` para el resto). Sin esto cualquier equipo de la LAN podría saltarse NPM y falsificar
    `X-Forwarded-For`. Si NPM y Coolify están en el mismo equipo, basta con limitar a su red de Docker.
+5. **Búferes del proxy (obligatorio)**: en el Proxy Host, pestaña «Advanced», añade:
+
+   ```nginx
+   proxy_buffer_size 16k;
+   proxy_buffers 8 16k;
+   proxy_busy_buffers_size 32k;
+   ```
+
+   Sin ellas, la vista previa de importación (`/admin/apps/importar`) daba **502** en el proxy aunque la aplicación
+   respondía 200 (confirmado por el propietario el 2026-12-23). Si se recrea el Proxy Host, hay que volver a ponerlas.
 
 ## 4. Copia de seguridad con Litestream (activar desde el primer despliegue)
 

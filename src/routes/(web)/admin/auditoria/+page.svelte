@@ -21,13 +21,28 @@
 			row.id
 		])
 	);
-	const columns = [
-		{ key: 'date', label: m.admin_audit_col_date(), align: 'start' as const },
-		{ key: 'action', label: m.admin_audit_col_action(), align: 'start' as const },
-		{ key: 'entity', label: m.admin_audit_col_entity(), align: 'start' as const },
+	const columns = $derived([
+		{
+			key: 'date',
+			label: m.admin_audit_col_date(),
+			align: 'start' as const,
+			...data.headers.fecha
+		},
+		{
+			key: 'action',
+			label: m.admin_audit_col_action(),
+			align: 'start' as const,
+			...data.headers.accion
+		},
+		{
+			key: 'entity',
+			label: m.admin_audit_col_entity(),
+			align: 'start' as const,
+			...data.headers.entidad
+		},
 		{ key: 'reason', label: m.admin_audit_col_reason(), align: 'start' as const },
 		{ key: 'detail', label: m.admin_audit_col_detail(), align: 'start' as const }
-	];
+	]);
 </script>
 
 <svelte:head>
@@ -77,6 +92,10 @@
 		autocomplete="off"
 		width="medium"
 	/>
+	{#if data.sort.column !== 'fecha' || data.sort.order !== 'desc'}
+		<input type="hidden" name="columna" value={data.sort.column} />
+		<input type="hidden" name="orden" value={data.sort.order} />
+	{/if}
 </FilterBar>
 
 {#if data.rows.length === 0}

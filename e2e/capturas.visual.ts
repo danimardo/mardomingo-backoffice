@@ -59,7 +59,8 @@ test.describe('panel y administración con sesión', () => {
 
 		test('captura estadísticas sin cambios visuales en oscuro', async ({ page }) => {
 			await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-			await page.goto('/admin/estadisticas');
+			// Periodo fijo: sin él la página toma los últimos 30 días y la captura cambiaría cada día.
+			await page.goto('/admin/estadisticas?desde=2026-10-01&hasta=2026-10-30');
 			await expect(page).toHaveScreenshot('admin-estadisticas-oscuro.png', {
 				fullPage: true,
 				animations: 'disabled'

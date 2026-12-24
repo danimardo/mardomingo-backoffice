@@ -61,3 +61,24 @@ describe('DataTable en móvil: filas-tarjeta (RD-FR-07) [UX-22]', () => {
 		expect(source).not.toMatch(/thead\s*\{[^}]*display:\s*none/);
 	});
 });
+
+describe('DataTable ordenable (BE-FR-116)', () => {
+	it('el encabezado de orden es un enlace GET y anuncia el sentido', () => {
+		render(DataTable, {
+			props: {
+				caption: 'Lista',
+				columns: [
+					{ key: 'a', label: 'Fecha', sortHref: '?orden=asc', sort: 'descending' },
+					{ key: 'b', label: 'Importe', sortHref: '?columna=b', sort: 'ascending' }
+				],
+				rows: [['1', '2']]
+			}
+		});
+
+		expect(screen.getByRole('link', { name: 'Fecha' }).getAttribute('href')).toBe('?orden=asc');
+		expect(screen.getByRole('columnheader', { name: 'Fecha' }).getAttribute('aria-sort')).toBe(
+			'descending'
+		);
+		expect(screen.getByRole('link', { name: 'Importe' })).toBeTruthy();
+	});
+});

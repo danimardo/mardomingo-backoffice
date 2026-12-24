@@ -67,6 +67,10 @@ export function verificationTokenFor(address: string): string {
 	return tokenInLatestMail(address, '/verificar?token=');
 }
 
+export function invitationTokenFor(address: string): string {
+	return tokenInLatestMail(address, '/invitacion?token=');
+}
+
 export function resetTokenFor(address: string): string {
 	return tokenInLatestMail(address, '/recuperar/nueva?token=');
 }

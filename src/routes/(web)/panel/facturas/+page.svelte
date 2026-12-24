@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
 	import { invoiceKindLabel } from '$lib/format/labels';
+	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
@@ -20,18 +21,28 @@
 
 	const rows = $derived(
 		data.invoices.map((invoice) => [
-			invoice.date,
+			formatDate(invoice.date),
 			invoiceKindLabel(invoice.kind),
 			invoice.number,
 			formatEuros(invoice.amountEurCents)
 		])
 	);
-	const columns = [
-		{ key: 'date', label: m.invoices_col_date(), align: 'start' as const },
-		{ key: 'kind', label: m.invoices_col_kind(), align: 'start' as const },
-		{ key: 'number', label: m.invoices_col_number(), align: 'start' as const },
-		{ key: 'amount', label: m.invoices_col_amount(), align: 'end' as const }
-	];
+	const columns = $derived([
+		{ key: 'date', label: m.invoices_col_date(), align: 'start' as const, ...data.headers.fecha },
+		{ key: 'kind', label: m.invoices_col_kind(), align: 'start' as const, ...data.headers.tipo },
+		{
+			key: 'number',
+			label: m.invoices_col_number(),
+			align: 'start' as const,
+			...data.headers.numero
+		},
+		{
+			key: 'amount',
+			label: m.invoices_col_amount(),
+			align: 'end' as const,
+			...data.headers.importe
+		}
+	]);
 </script>
 
 <svelte:head>
@@ -72,11 +83,20 @@
 		name="orden"
 		label={m.invoices_order()}
 		options={[
-			{ value: 'desc', label: m.invoices_order_desc() },
-			{ value: 'asc', label: m.invoices_order_asc() }
+			{
+				value: 'desc',
+				label: data.column === 'fecha' ? m.invoices_order_desc() : m.table_order_desc()
+			},
+			{
+				value: 'asc',
+				label: data.column === 'fecha' ? m.invoices_order_asc() : m.table_order_asc()
+			}
 		]}
 		value={data.filters.orden === 'asc' ? 'asc' : 'desc'}
 	/>
+	{#if data.column !== 'fecha'}
+		<input type="hidden" name="columna" value={data.column} />
+	{/if}
 </FilterBar>
 
 {#if rows.length > 0}

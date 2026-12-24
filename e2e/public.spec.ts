@@ -179,6 +179,8 @@ test.describe('responsive a 320, 390 y 1366 px (mobile-first)', () => {
 			await page.setViewportSize({ width, height: 800 });
 			for (const path of ['/', '/precios', '/apps/secretario', '/terminos', '/cookies']) {
 				await page.goto(path);
+				// Navegar antes de que terminen de cargar los módulos los corta, y WebKit lo informa como error de la página.
+				await page.waitForLoadState('networkidle');
 				const overflow = await page.evaluate(
 					() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 				);
