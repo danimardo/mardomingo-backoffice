@@ -197,6 +197,29 @@ describe('[BE-FR-117] paso de idioma', () => {
 		expect(locals).toMatchObject({ locale: 'es', formatTag: 'es-ES' });
 	});
 
+	it('[BE-FR-119] el idioma de la cuenta manda sobre el navegador', async () => {
+		const readSession = composition.accounts.readSession;
+		const db = composition.db;
+		Reflect.set(composition.accounts, 'readSession', () =>
+			Promise.resolve({
+				user: { id: 'usr_1', email: 'a@ejemplo.es', emailVerified: true, locale: 'es' },
+				session: { id: 'ses_1' }
+			})
+		);
+		// La anotación de actividad no encuentra la cuenta y no escribe.
+		Reflect.set(composition, 'db', {
+			select: () => ({ from: () => ({ where: () => ({ get: () => undefined }) }) })
+		});
+		try {
+			const event = eventOf('/panel', { 'accept-language': 'en-US' });
+			await run(event);
+			expect(event.locals).toMatchObject({ locale: 'es' });
+		} finally {
+			composition.accounts.readSession = readSession;
+			composition.db = db;
+		}
+	});
+
 	it('la web toma el navegador y su región para los formatos', async () => {
 		const locals = await localsFor('/panel', { 'accept-language': 'en-US' });
 		expect(locals).toMatchObject({ locale: 'en', formatTag: 'en-US' });

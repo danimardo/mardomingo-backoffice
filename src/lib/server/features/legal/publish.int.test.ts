@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { creditsFixture, type CreditsFixture } from '../../../../../tests/builders/credits';
 import { adminAudit } from '../audit/schema';
 import { user } from '../accounts/schema';
-import { verifiedUserEmails } from '../accounts';
+import { verifiedRecipients } from '../accounts';
 import { legalDocuments } from './schema';
 import { currentVersions } from './service';
 import { publishVersion } from './publish';
@@ -109,6 +109,8 @@ describe('publicación de versiones legales (T314)', () => {
 			.where(eq(user.id, 'usr_sin_verificar'))
 			.run();
 
-		expect(verifiedUserEmails({ db: f.db })).toEqual(['usr_verificado@ejemplo.es']);
+		expect(verifiedRecipients({ db: f.db })).toEqual([
+			{ to: 'usr_verificado@ejemplo.es', locale: null }
+		]);
 	});
 });

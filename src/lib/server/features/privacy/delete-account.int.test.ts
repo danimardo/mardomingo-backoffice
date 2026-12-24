@@ -120,6 +120,8 @@ describe('borrado de cuenta (BE-FR-07)', () => {
 			.filter((bucket) => bucket.remainingMicro > 0);
 		const created = db().select().from(user).where(eq(user.id, saver)).get()?.createdAt;
 
+		db().update(user).set({ locale: 'en', currency: 'USD' }).where(eq(user.id, saver)).run();
+
 		const outcome = await deleteAsUser(saver);
 
 		expect(outcome).toEqual({
@@ -156,6 +158,8 @@ describe('borrado de cuenta (BE-FR-07)', () => {
 			image: null,
 			role: 'user',
 			emailNormalized: null,
+			locale: null,
+			currency: null,
 			lastActivityAt: null,
 			inactivityWarnedAt: null,
 			banReason: null

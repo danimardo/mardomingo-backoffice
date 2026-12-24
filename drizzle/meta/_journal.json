@@ -176,6 +176,13 @@
       "when": 1798034999683,
       "tag": "0024_invitaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1798124565633,
+      "tag": "0025_idioma_cuenta",
+      "breakpoints": true
     }
   ]
 }

@@ -16,17 +16,23 @@ import { passwordResetEmail } from './emails/password-reset';
 import { verificationEmail } from './emails/verification';
 import { invitationEmail } from './emails/invitation';
 import type { EmailReason } from './events';
+import { enabledLocales } from '$lib/server/shared/locales';
+import { resolveLocale, type Locale } from '$lib/shared/locale';
 
 export interface NotificationsDeps {
 	readonly sender: EmailSender;
 	readonly logger: Logger;
 	/** Email de soporte: va en el pie y como Reply-To (BE-FR-58). Se lee al enviar, no al componer. */
 	readonly supportEmail: () => string;
+	/** Idiomas activos; por defecto, los compilados. */
+	readonly enabledLocales?: () => readonly Locale[];
 }
 
 export interface AccountEmail {
 	readonly reason: EmailReason;
 	readonly to: string;
+	/** Idioma guardado del destinatario (cuenta o invitación); `null`, sin determinar: sale en español. */
+	readonly locale: string | null;
 	/** Enlace de verificación o de recuperación; no aplica al aviso de cambio de contraseña. */
 	readonly link?: string;
 	/** Años de inactividad y días de plazo del aviso de borrado (BE-FR-86). */
@@ -50,40 +56,48 @@ const PROVIDER = 'resend';
 
 function contentOf(deps: NotificationsDeps, email: AccountEmail) {
 	const supportEmail = deps.supportEmail();
+	const locale = resolveLocale({
+		enabled: (deps.enabledLocales ?? enabledLocales)(),
+		surface: 'email',
+		account: email.locale
+	});
 	if (email.reason === 'verification') {
 		return verificationEmail({
+			locale,
 			link: email.link ?? '',
 			appName: email.appName ?? null,
 			supportEmail
 		});
 	}
 	if (email.reason === 'password_reset') {
-		return passwordResetEmail({ link: email.link ?? '', supportEmail });
+		return passwordResetEmail({ locale, link: email.link ?? '', supportEmail });
 	}
-	if (email.reason === 'low_balance') return lowBalanceEmail({ supportEmail });
-	if (email.reason === 'invoice_available') return invoiceAvailableEmail({ supportEmail });
+	if (email.reason === 'low_balance') return lowBalanceEmail({ locale, supportEmail });
+	if (email.reason === 'invoice_available') return invoiceAvailableEmail({ locale, supportEmail });
 	if (email.reason === 'free_expiry_warning') {
-		return freeExpiryWarningEmail({ days: email.expiry?.days ?? 0, supportEmail });
+		return freeExpiryWarningEmail({ locale, days: email.expiry?.days ?? 0, supportEmail });
 	}
 	if (email.reason === 'email_change_verify') {
-		return emailChangeVerifyEmail({ link: email.link ?? '', supportEmail });
+		return emailChangeVerifyEmail({ locale, link: email.link ?? '', supportEmail });
 	}
 	if (email.reason === 'email_change_requested_notice') {
-		return emailChangeRequestedNoticeEmail({ supportEmail });
+		return emailChangeRequestedNoticeEmail({ locale, supportEmail });
 	}
-	if (email.reason === 'email_changed_notice') return emailChangedNoticeEmail({ supportEmail });
-	if (email.reason === 'legal_update') return legalUpdateEmail({ supportEmail });
+	if (email.reason === 'email_changed_notice')
+		return emailChangedNoticeEmail({ locale, supportEmail });
+	if (email.reason === 'legal_update') return legalUpdateEmail({ locale, supportEmail });
 	if (email.reason === 'inactivity_notice') {
 		return inactivityNoticeEmail({
+			locale,
 			link: email.link ?? '',
 			years: email.inactivity?.years ?? 0,
 			noticeDays: email.inactivity?.noticeDays ?? 0,
 			supportEmail
 		});
 	}
-	if (email.reason === 'password_changed') return passwordChangedEmail({ supportEmail });
+	if (email.reason === 'password_changed') return passwordChangedEmail({ locale, supportEmail });
 	if (email.reason === 'invitation' && email.invitation !== undefined) {
-		return invitationEmail({ link: email.link ?? '', ...email.invitation, supportEmail });
+		return invitationEmail({ locale, link: email.link ?? '', ...email.invitation, supportEmail });
 	}
 	// Un motivo sin plantilla no debe salir con el texto de otro aviso: se falla en vez de enviar un email equivocado.
 	throw new Error(`sin plantilla para el motivo ${email.reason}`);

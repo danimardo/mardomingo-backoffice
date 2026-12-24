@@ -6,6 +6,17 @@ export const LOCALES = Object.freeze(['es', 'en', 'fr', 'de', 'it', 'pt', 'hi'] 
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Nombre de cada idioma en su propia lengua: no se traduce (ID-FR-004). */
+export const LOCALE_NAMES: Readonly<Record<Locale, string>> = Object.freeze({
+	es: 'Español',
+	en: 'English',
+	fr: 'Français',
+	de: 'Deutsch',
+	it: 'Italiano',
+	pt: 'Português',
+	hi: 'हिन्दी'
+});
+
 /** Idiomas con dirección propia (`/en/precios`): el español va sin prefijo. */
 export type PrefixLocale = Exclude<Locale, 'es'>;
 

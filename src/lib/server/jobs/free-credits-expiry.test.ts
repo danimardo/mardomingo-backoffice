@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { runFreeCreditsExpiry, type ExpiryWarning } from './free-credits-expiry';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const emailOf = (userId: string): string | null =>
-	userId === 'usr_sin_correo' ? null : `${userId}@ejemplo.es`;
+const recipientOf = (userId: string) =>
+	userId === 'usr_sin_correo' ? null : { to: `${userId}@ejemplo.es`, locale: null };
 
 describe('tarea free-credits-expiry (T330; BE-FR-16)', () => {
 	it('avisa de cada bolsa que caduca pronto, una vez por usuario, y después caduca', async () => {
@@ -25,7 +25,7 @@ describe('tarea free-credits-expiry (T330; BE-FR-16)', () => {
 
 		const expired = await runFreeCreditsExpiry({
 			credits,
-			emailOf,
+			recipientOf,
 			sendWarning: (warning) => {
 				sent.push(warning);
 				return Promise.resolve(true);
@@ -48,7 +48,7 @@ describe('tarea free-credits-expiry (T330; BE-FR-16)', () => {
 
 		const expired = await runFreeCreditsExpiry({
 			credits: { warnExpiringBuckets: () => ['usr_sin_correo'], expireBuckets: () => 1 },
-			emailOf,
+			recipientOf,
 			sendWarning: (warning) => {
 				sent.push(warning);
 				return Promise.resolve(true);
@@ -63,7 +63,7 @@ describe('tarea free-credits-expiry (T330; BE-FR-16)', () => {
 	it('un fallo de envío no detiene la caducidad', async () => {
 		const expired = await runFreeCreditsExpiry({
 			credits: { warnExpiringBuckets: () => ['usr_a'], expireBuckets: () => 3 },
-			emailOf,
+			recipientOf,
 			sendWarning: () => Promise.resolve(false),
 			warningDays: 7
 		});

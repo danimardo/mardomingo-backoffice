@@ -18,6 +18,7 @@ import {
 	userByEmail,
 	type InvitationsFixture
 } from '../../../../../tests/builders/invitations';
+import { createAccounts } from './index';
 import { creditBuckets, dailyCapExemptions, giftBuckets, welcomeGrants } from '../credits/schema';
 import { termsAcceptances } from '../legal/schema';
 import { account, invitations, session, user } from './schema';
@@ -52,6 +53,25 @@ function idOfInvited(): string {
 	if (row === undefined) throw new Error('no hay cuenta');
 	return row.id;
 }
+
+describe('idioma de la cuenta creada al aceptar [BE-FR-121]', () => {
+	it.each([
+		{ enabled: ['es', 'en'] as const, chosen: 'en', stored: 'en' },
+		{ enabled: ['es'] as const, chosen: 'es', stored: null }
+	])('con $enabled activos nace con $stored', async ({ enabled, chosen, stored }) => {
+		const enabledLocales = () => enabled;
+		fixture.accounts = createAccounts({
+			...fixture.config,
+			enabledLocales,
+			notifications: { ...fixture.config.notifications, enabledLocales }
+		});
+		const token = await invite({ locale: chosen });
+
+		expect(await accept(token)).toMatchObject({ status: 'accepted' });
+
+		expect(userByEmail(fixture)?.locale).toBe(stored);
+	});
+});
 
 async function signIn(password: string): Promise<boolean> {
 	try {

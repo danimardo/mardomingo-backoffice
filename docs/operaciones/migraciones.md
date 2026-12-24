@@ -315,3 +315,16 @@ Crea tres tablas y sus índices. **Solo aditiva**: no altera ni recrea ninguna t
   - La exención «sin tope diario» se ignora: esas cuentas vuelven a tener el tope de las cuentas sin compras.
   - La imagen anterior no purga las invitaciones: el correo de las anuladas o caducadas queda hasta volver a la imagen nueva.
 - Si otra rama integrada antes ha usado el número 0024, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0025 · Idioma y moneda de la cuenta: `user.locale`, `user.currency` (spec 007)
+
+Añade dos columnas de texto nulas a `user`. **Solo aditiva**: dos `ADD COLUMN`, sin recrear la tabla y sin cambiar ninguna fila.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`. No hace falta ningún ajuste.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo; no lee ni escribe las columnas. Las cuentas borradas con esa
+  imagen conservan su `locale` y `currency`; al volver a la nueva, se limpian con
+  `UPDATE user SET locale = NULL, currency = NULL WHERE deleted_at IS NOT NULL`.
+- Mientras solo haya un idioma activo, `locale` se queda a `NULL` en todas las cuentas (no hay nada que elegir) y los correos
+  salen en español, como hasta ahora.
+- Si otra rama integrada antes ha usado el número 0025, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).

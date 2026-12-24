@@ -10,7 +10,7 @@ import {
 	type PrivacyFixture
 } from '../../../../../tests/builders/privacy';
 import { toEpochMs } from '$lib/shared/time';
-import { account } from '../accounts/schema';
+import { account, user } from '../accounts/schema';
 import { creditMovements } from '../credits/schema';
 import { invoices } from '../invoicing/schema';
 import { SEEDED_APP_ID } from '../../../../../tests/setup/integration.global-setup';
@@ -44,6 +44,19 @@ afterEach(() => {
 });
 
 describe('exportación de datos (BE-FR-08)', () => {
+	it('[ID-FR-016] el perfil lleva el idioma y la moneda de la cuenta', () => {
+		f.panel.fixture.base.db
+			.update(user)
+			.set({ locale: 'en', currency: 'USD' })
+			.where(eq(user.id, f.userId))
+			.run();
+
+		expect(f.privacy.exportUserData(f.userId).profile).toMatchObject({
+			locale: 'en',
+			currency: 'USD'
+		});
+	});
+
 	it('contiene perfil, datos fiscales, documentos de cada app, movimientos, operaciones, pagos, facturas y aceptaciones', () => {
 		const data = f.privacy.exportUserData(f.userId);
 

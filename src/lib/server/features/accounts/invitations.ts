@@ -27,6 +27,8 @@ import {
 } from './domain/invitation';
 import { normalizeEmail } from './domain/email';
 import { hashNormalizedEmail } from './email-hash';
+import { rememberLocale } from './locale';
+import { localizedPathOf, resolveLocale } from '$lib/shared/locale';
 import * as repo from './invitations-repository';
 import { isDisposableDomain } from './repository';
 import { headersFor, ipRateLimited, numberSetting, type AccountsDeps } from './service';
@@ -102,15 +104,21 @@ async function deliver(
 ): Promise<boolean> {
 	const row = repo.invitationById(deps.db, input.id);
 	if (row?.email == null) return false;
+	const locale = resolveLocale({
+		enabled: deps.enabledLocales(),
+		surface: 'email',
+		account: row.locale
+	});
 	const sent = await sendAccountEmail(deps.notifications, {
 		reason: 'invitation',
 		to: row.email,
+		locale: row.locale,
 		link: `${deps.publicWebUrl}/invitacion?token=${encodeURIComponent(input.token)}`,
 		invitation: {
 			credits: Number(row.amountMicro) / MICRO_PER_CREDIT,
 			expiryDays: row.expiryDays,
 			message: row.message,
-			privacyUrl: `${deps.publicWebUrl}/privacidad`
+			privacyUrl: `${deps.publicWebUrl}${localizedPathOf('/privacidad', locale)}`
 		},
 		idempotencyKey: `invitation-${input.id}-${String(input.sendCount)}`
 	});
@@ -161,6 +169,8 @@ export interface CreateInvitationInput {
 	readonly message: string | null;
 	readonly noDailyCap: boolean;
 	readonly reason: string;
+	/** Idioma del correo y de la cuenta que se cree; español si no se indica. */
+	readonly locale?: string;
 	/** Clave del formulario de confirmación: repetirlo no crea ni envía otra (R-09). */
 	readonly formKey: string;
 }
@@ -181,6 +191,8 @@ export async function createInvitation(
 	const message = input.message === null ? '' : input.message.trim();
 	if (messageIssueOf(message) !== null) return invalid('message');
 	const email = input.email.trim().toLowerCase();
+	const locale = input.locale ?? 'es';
+	if (!deps.enabledLocales().some((active) => active === locale)) return invalid('locale');
 	const token = newToken();
 
 	const outcome = immediateTransaction(deps.db, (tx): CreateInvitationOutcome => {
@@ -201,6 +213,7 @@ export async function createInvitation(
 			id,
 			email,
 			message: message === '' ? null : message,
+			locale,
 			tokenHash: hashToken(token),
 			amountMicro: toMicro(amountMicro),
 			expiryDays: input.expiryDays,
@@ -528,6 +541,7 @@ export async function acceptInvitation(
 				now
 			});
 		}
+		rememberLocale(deps, userId, row.locale, 'invitation', tx);
 		recordAcceptances(tx, deps.legal, {
 			userId,
 			appId: null,

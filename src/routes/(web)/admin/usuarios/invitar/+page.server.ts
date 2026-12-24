@@ -10,6 +10,7 @@ import { eurCentsOfCredits } from '$lib/server/features/credits';
 import { isConfirmed } from '$lib/server/forms/confirmation';
 import { invitationFormValues, parseInvitationForm } from '$lib/server/web/invitation-form';
 import { failureOf } from '$lib/server/web/actions';
+import { enabledLocales } from '$lib/server/web/locale';
 import { AppError } from '$lib/server/shared/errors';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -28,7 +29,13 @@ function adminOrThrow(locals: App.Locals) {
 export const load: PageServerLoad = ({ locals, setHeaders }) => {
 	adminOrThrow(locals);
 	setHeaders({ 'cache-control': 'private, no-store' });
-	return { formKey: crypto.randomUUID(), defaultDays: EXPIRY_DAYS_DEFAULT };
+	const enabled = enabledLocales();
+	return {
+		formKey: crypto.randomUUID(),
+		defaultDays: EXPIRY_DAYS_DEFAULT,
+		// Con un solo idioma no hay nada que elegir: el selector no se pinta.
+		locales: enabled.length > 1 ? enabled : []
+	};
 };
 
 export const actions: Actions = {

@@ -82,6 +82,8 @@ export interface AccountsLogFields {
 	'accounts.oauth.token_issued': { appId: string };
 	'accounts.oauth.token_rejected': { reason: OAuthTokenRejectReason; appId: string };
 	'accounts.oauth.code_replayed': { appId: string; count: number };
+	// Idioma guardado en la cuenta (spec 007). No lleva el idioma ni la cuenta, solo cómo se fijó.
+	'accounts.locale.set': { reason: 'signup' | 'login' | 'invitation' | 'profile' };
 	// Invitaciones (spec 009). Nunca llevan el correo, el mensaje ni el enlace.
 	'accounts.invitation.created': Record<string, never>;
 	'accounts.invitation.send': { status: 'sent' | 'failed' };
@@ -167,6 +169,7 @@ export const ACCOUNTS_LOG_EVENTS = Object.freeze({
 	'accounts.oauth.token_issued': { level: 'info', msg: 'Sesión de app emitida por navegador' },
 	'accounts.oauth.token_rejected': { level: 'warn', msg: 'Canje de código rechazado' },
 	'accounts.oauth.code_replayed': { level: 'warn', msg: 'Código de autorización reutilizado' },
+	'accounts.locale.set': { level: 'info', msg: 'Idioma de la cuenta fijado' },
 	'accounts.invitation.created': { level: 'info', msg: 'Invitación creada' },
 	'accounts.invitation.send': { level: 'info', msg: 'Resultado del envío de una invitación' },
 	'accounts.invitation.revoked': { level: 'info', msg: 'Invitación anulada' },

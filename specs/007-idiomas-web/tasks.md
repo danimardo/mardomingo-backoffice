@@ -51,17 +51,17 @@ Prueba independiente: las rutas sin prefijo responden como hoy; con un segundo i
 
 ## Fase 4: Lote 4, idioma de la cuenta, correos e invitaciones (US2, depende del lote 1)
 
-- [ ] T025 [P] [US2] Pruebas de integración: registro guarda el idioma; inicio de sesión web, API y por navegador lo fija solo si es `null`; la elección del perfil no se sobrescribe; cuenta anterior recibe en español (BE-FR-119) en `src/lib/server/features/accounts/locale.int.test.ts`
-- [ ] T026 [P] [US2] Pruebas de cada plantilla con `locale` (asunto, texto, HTML con `lang`, fechas y plurales) en `src/lib/server/features/notifications/emails/emails.test.ts`
-- [ ] T027 [US2] Añadir `user.locale` (texto, nulo) y `user.currency` (texto, nulo) en `src/lib/server/features/accounts/schema.ts`, generar la migración y anotarla en `docs/operaciones/migraciones.md`
-- [ ] T028 [US2] `accounts`: fijar y cambiar el idioma (registro, inicios de sesión, perfil), exponerlo en `sessionUserOf` y junto al email en `user-email.ts` y `verifiedUserEmails`; evento sin datos personales en `events.ts`
-- [ ] T029 [US2] Hacer obligatorio `locale` en `AccountEmail` (`src/lib/server/features/notifications/service.ts`) y propagarlo a todas las plantillas de `emails/` (incluido `layout.ts`); `admin-alert.ts` queda en `es`
-- [ ] T030 [US2] Pasar el idioma en todos los llamantes: `accounts/{index,service,email-change,password-change,invitations}.ts`, `ai/service.ts`, `privacy/service.ts`, `jobs/index.ts`, `web/legal-publish.ts`
-- [ ] T031 [P] [US2] Prueba de invitación en un idioma activo inyectado: correo, reenvío y cuenta creada (BE-FR-121) en `src/lib/server/features/accounts/invitations-manage.int.test.ts` y `invitations-accept.int.test.ts`
-- [ ] T032 [US2] Selector de idioma (solo activos, `es` propuesto; oculto si solo hay uno) en `src/routes/(web)/admin/usuarios/invitar/`, `src/lib/server/web/invitation-form.ts` y `src/lib/schemas/accounts/invitation.ts`; `invitations.locale` pasa a `user.locale` al aceptar
-- [ ] T033 [US2] Campo de idioma en `src/routes/(web)/panel/perfil/` (oculto si solo hay uno), con cookie `mm_locale`
-- [ ] T034 [US2] Incluir `locale` y `currency` en la exportación y ponerlos a `null` al borrar la cuenta (`accounts/erasure.ts`, `privacy/service.ts`), con sus pruebas (ID-FR-016)
-- [ ] T035 [US2] Checkpoint del lote 4
+- [x] T025 [P] [US2] Pruebas de integración: registro guarda el idioma; inicio de sesión web, API y por navegador lo fija solo si es `null`; la elección del perfil no se sobrescribe; cuenta anterior recibe en español (BE-FR-119) en `src/lib/server/features/accounts/locale.int.test.ts`
+- [x] T026 [P] [US2] Pruebas de cada plantilla con `locale` (asunto, texto, HTML con `lang`, fechas y plurales) en `src/lib/server/features/notifications/emails/emails.test.ts`
+- [x] T027 [US2] Añadir `user.locale` (texto, nulo) y `user.currency` (texto, nulo) en `src/lib/server/features/accounts/schema.ts`, generar la migración y anotarla en `docs/operaciones/migraciones.md`
+- [x] T028 [US2] `accounts`: fijar y cambiar el idioma (registro, inicios de sesión, perfil), exponerlo en `sessionUserOf` y junto al email en `user-email.ts` y `verifiedUserEmails`; evento sin datos personales en `events.ts`
+- [x] T029 [US2] Hacer obligatorio `locale` en `AccountEmail` (`src/lib/server/features/notifications/service.ts`) y propagarlo a todas las plantillas de `emails/` (incluido `layout.ts`); `admin-alert.ts` queda en `es`
+- [x] T030 [US2] Pasar el idioma en todos los llamantes: `accounts/{index,service,email-change,password-change,invitations}.ts`, `ai/service.ts`, `privacy/service.ts`, `jobs/index.ts`, `web/legal-publish.ts`
+- [x] T031 [P] [US2] Prueba de invitación en un idioma activo inyectado: correo, reenvío y cuenta creada (BE-FR-121) en `src/lib/server/features/accounts/invitations-manage.int.test.ts` y `invitations-accept.int.test.ts`
+- [x] T032 [US2] Selector de idioma (solo activos, `es` propuesto; oculto si solo hay uno) en `src/routes/(web)/admin/usuarios/invitar/`, `src/lib/server/web/invitation-form.ts` y `src/lib/schemas/accounts/invitation.ts`; `invitations.locale` pasa a `user.locale` al aceptar
+- [x] T033 [US2] Campo de idioma en `src/routes/(web)/panel/perfil/` (oculto si solo hay uno), con cookie `mm_locale`
+- [x] T034 [US2] Incluir `locale` y `currency` en la exportación y ponerlos a `null` al borrar la cuenta (`accounts/erasure.ts`, `privacy/service.ts`), con sus pruebas (ID-FR-016)
+- [x] T035 [US2] Checkpoint del lote 4
 
 ## Fase 5: Lote 5, contenido administrable por idioma (US5, depende del lote 1)
 

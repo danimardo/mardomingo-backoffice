@@ -11,7 +11,12 @@ const LINK = 'https://cuenta.mardomingo.com/verificar?token=abc123';
 
 describe('email de verificación', () => {
 	it('[UX-17] el texto plano lleva el enlace visible y el soporte en el pie', () => {
-		const mail = verificationEmail({ link: LINK, appName: null, supportEmail: SUPPORT });
+		const mail = verificationEmail({
+			locale: 'es',
+			link: LINK,
+			appName: null,
+			supportEmail: SUPPORT
+		});
 
 		expect(mail.subject).toBe('Confirma tu email');
 		expect(mail.text).toContain(LINK);
@@ -20,7 +25,12 @@ describe('email de verificación', () => {
 	});
 
 	it('[UX-17] el HTML declara el esquema de color claro y oscuro, muestra el enlace como texto y no usa imágenes', () => {
-		const mail = verificationEmail({ link: LINK, appName: null, supportEmail: SUPPORT });
+		const mail = verificationEmail({
+			locale: 'es',
+			link: LINK,
+			appName: null,
+			supportEmail: SUPPORT
+		});
 
 		expect(mail.html).toContain('<meta name="color-scheme" content="light dark">');
 		expect(mail.html).toContain('<meta name="supported-color-schemes" content="light dark">');
@@ -30,13 +40,19 @@ describe('email de verificación', () => {
 	});
 
 	it('[BE-FR-64/CA3] si el email se refiere a una app, lo dice por su nombre visible', () => {
-		const mail = verificationEmail({ link: LINK, appName: 'Secretario AI', supportEmail: SUPPORT });
+		const mail = verificationEmail({
+			locale: 'es',
+			link: LINK,
+			appName: 'Secretario AI',
+			supportEmail: SUPPORT
+		});
 
 		expect(mail.text).toContain('Secretario AI');
 	});
 
 	it('un nombre de app con HTML se escapa: no entra código en el email', () => {
 		const mail = verificationEmail({
+			locale: 'es',
 			link: LINK,
 			appName: '<script>x()</script>',
 			supportEmail: SUPPORT
@@ -49,7 +65,7 @@ describe('email de verificación', () => {
 
 describe('email de recuperación', () => {
 	it('lleva el enlace y no dice de qué app es', () => {
-		const mail = passwordResetEmail({ link: LINK, supportEmail: SUPPORT });
+		const mail = passwordResetEmail({ locale: 'es', link: LINK, supportEmail: SUPPORT });
 
 		expect(mail.subject).toBe('Restablece tu contraseña');
 		expect(mail.text).toContain(LINK);
@@ -59,7 +75,7 @@ describe('email de recuperación', () => {
 
 describe('aviso de cambio de contraseña', () => {
 	it('no lleva enlace y ofrece el soporte por si no fue el usuario', () => {
-		const mail = passwordChangedEmail({ supportEmail: SUPPORT });
+		const mail = passwordChangedEmail({ locale: 'es', supportEmail: SUPPORT });
 
 		expect(mail.text).not.toContain('http');
 		expect(mail.text).toContain(SUPPORT);

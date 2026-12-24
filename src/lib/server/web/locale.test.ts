@@ -1,6 +1,7 @@
 // Paso de idioma en las páginas públicas (contracts/locale.md; BE-FR-118; ID-FR-011), con idiomas activos inyectados.
 import { isRedirect } from '@sveltejs/kit';
 import { describe, expect, it, vi } from 'vitest';
+import { createInMemoryCookies } from '../../../../tests/builders/request-event';
 
 vi.mock('$app/server', () => ({ getRequestEvent: () => ({ locals: {} }) }));
 vi.mock('$lib/paraglide/runtime.js', async (importOriginal) => ({
@@ -8,7 +9,7 @@ vi.mock('$lib/paraglide/runtime.js', async (importOriginal) => ({
 	locales: ['es', 'en', 'fr']
 }));
 
-const { localeStep } = await import('./locale');
+const { localeHintOf, localeStep } = await import('./locale');
 
 interface Options {
 	readonly headers?: Record<string, string>;
@@ -99,5 +100,29 @@ describe('[BE-FR-118] redirección de una dirección sin prefijo', () => {
 		await expect(attempt).rejects.toSatisfy(
 			(cause) => isRedirect(cause) && cause.location === '/fr/precios'
 		);
+	});
+});
+
+describe('[BE-FR-119] lo que pide el navegador al iniciar sesión', () => {
+	const hintOf = (path: string, cookie: string | undefined, header: string | null): unknown => {
+		const url = new URL(path, 'https://example.test');
+		return localeHintOf({
+			url,
+			request: new Request(url, {
+				headers: header === null ? {} : { 'accept-language': header }
+			}),
+			cookies: createInMemoryCookies(cookie === undefined ? {} : { mm_locale: cookie })
+		});
+	};
+
+	it('la elección guardada manda y, si no, la cabecera', () => {
+		expect(hintOf('/login', 'fr', 'en')).toBe('fr');
+		expect(hintOf('/login', undefined, 'en-US')).toBe('en');
+		expect(hintOf('/login', undefined, null)).toBeUndefined();
+	});
+
+	it('la API no lee cookies', () => {
+		expect(hintOf('/api/v1/auth/login', 'fr', 'en')).toBe('en');
+		expect(hintOf('/api/v1/auth/login', 'fr', null)).toBeUndefined();
 	});
 });

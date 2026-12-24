@@ -226,13 +226,15 @@ export function setSignupMetadata(
 		readonly emailNormalized: string;
 		readonly signupAppId: string | null;
 		readonly signupIp: string | null;
+		readonly locale: string | null;
 	}
 ): void {
 	tx.update(user)
 		.set({
 			emailNormalized: metadata.emailNormalized,
 			signupAppId: metadata.signupAppId,
-			signupIp: metadata.signupIp
+			signupIp: metadata.signupIp,
+			locale: metadata.locale
 		})
 		.where(eq(user.id, userId))
 		.run();

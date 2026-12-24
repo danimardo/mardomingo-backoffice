@@ -18,6 +18,15 @@ function parse(overrides: Record<string, string> = {}) {
 }
 
 describe('parseInvitationForm [BE-FR-108/CA1]', () => {
+	it('[BE-FR-121] el idioma es español si no se elige y se rechaza uno que no existe', () => {
+		expect(parse()).toMatchObject({ data: { locale: 'es' } });
+		expect(parse({ idioma: 'en' })).toMatchObject({ data: { locale: 'en' } });
+		expect(parse({ idioma: 'xx' })).toMatchObject({
+			ok: false,
+			errors: { idioma: 'validation_invalid' }
+		});
+	});
+
 	it('normaliza el correo y deja el mensaje vacío como ausente', () => {
 		expect(parse()).toEqual({
 			ok: true,
@@ -27,7 +36,8 @@ describe('parseInvitationForm [BE-FR-108/CA1]', () => {
 				expiryDays: 90,
 				message: null,
 				noDailyCap: false,
-				reason: 'alta de prueba'
+				reason: 'alta de prueba',
+				locale: 'es'
 			}
 		});
 	});

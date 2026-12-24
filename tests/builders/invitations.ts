@@ -14,6 +14,8 @@ export const ADMIN_ID = 'usr_admin';
 export const CREDIT = 1_000_000;
 
 export interface InvitationsFixture extends AccountsFixture {
+	/** Se puede sustituir por unas cuentas con otra configuración (idiomas activos). */
+	accounts: Accounts;
 	readonly clock: MutableClock;
 	readonly credits: Credits;
 }

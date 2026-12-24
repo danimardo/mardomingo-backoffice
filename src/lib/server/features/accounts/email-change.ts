@@ -9,6 +9,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import { verifyPassword } from 'better-auth/crypto';
 import { immediateTransaction } from '$lib/server/db/tx';
 import { sendAccountEmail } from '$lib/server/features/notifications';
+import { localeOfUser } from './locale';
 import { AppError } from '$lib/server/shared/errors';
 import { normalizeEmail } from './domain/email';
 import { lockReachedBy, reservePasswordAttempt, sessionAttemptKeyOf } from './password-attempts';
@@ -142,10 +143,12 @@ export async function requestEmailChange(
 
 	// Aviso de seguridad a la dirección ACTUAL (C-15): sin la dirección nueva ni enlace, para que el titular lo vea a tiempo.
 	// Sin esperar el envío (C-17): solo sale cuando la dirección está libre, y esperarlo revelaría por el tiempo que no lo está.
+	const locale = localeOfUser(deps.db, input.userId);
 	deps.emails.dispatch(() =>
 		sendAccountEmail(deps.notifications, {
 			reason: 'email_change_requested_notice',
 			to: currentEmail ?? '',
+			locale,
 			idempotencyKey: `email-change-notice-${sha256Hex(token)}`
 		})
 	);
@@ -153,6 +156,7 @@ export async function requestEmailChange(
 		sendAccountEmail(deps.notifications, {
 			reason: 'email_change_verify',
 			to: payload.newEmail,
+			locale,
 			link: `${input.publicWebUrl}/email/confirmar?token=${encodeURIComponent(token)}`,
 			idempotencyKey: `email-change-${sha256Hex(token)}`
 		})
@@ -238,6 +242,7 @@ export function confirmEmailChange(
 			outcome: 'applied' as const,
 			previousEmail: owner.email,
 			sessionsClosed: closed.changes,
+			locale: localeOfUser(tx, payload.userId),
 			sessionKept: kept !== undefined
 		};
 	});
@@ -250,6 +255,7 @@ export function confirmEmailChange(
 		sendAccountEmail(deps.notifications, {
 			reason: 'email_changed_notice',
 			to: result.previousEmail,
+			locale: result.locale,
 			idempotencyKey: `email-changed-${sha256Hex(token)}`
 		})
 	);

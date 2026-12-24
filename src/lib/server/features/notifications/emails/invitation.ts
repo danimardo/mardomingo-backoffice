@@ -5,8 +5,11 @@ import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 import { formatTagOf } from '$lib/shared/locale';
 import { MICRO_PER_CREDIT } from '$lib/shared/money';
 import { renderLayout, type EmailContent } from './layout';
+import { messageLocaleOf } from '$lib/server/shared/locales';
+import type { Locale } from '$lib/shared/locale';
 
 export interface InvitationEmailInput {
+	readonly locale: Locale;
 	readonly link: string;
 	/** Créditos enteros de regalo; con 0 el correo no habla de saldo. */
 	readonly credits: number;
@@ -18,32 +21,39 @@ export interface InvitationEmailInput {
 }
 
 function giftParagraphs(input: InvitationEmailInput): string[] {
+	const options = { locale: messageLocaleOf(input.locale) };
 	if (input.credits === 0) return [];
 	const micro = input.credits * MICRO_PER_CREDIT;
-	// Los correos salen en español hasta que la cuenta guarde su idioma (lote 4).
-	const credits = formatCredits(micro, formatTagOf('es'));
+	const credits = formatCredits(micro, formatTagOf(input.locale));
 	return [
-		m.notifications_invitation_gift({ count: creditsPluralCount(micro), credits }),
+		m.notifications_invitation_gift({ count: creditsPluralCount(micro), credits }, options),
 		input.expiryDays === null
-			? m.notifications_invitation_no_expiry()
-			: m.notifications_invitation_expiry({ days: String(input.expiryDays) })
+			? m.notifications_invitation_no_expiry({}, options)
+			: m.notifications_invitation_expiry({ days: String(input.expiryDays) }, options)
 	];
 }
 
 export function invitationEmail(input: InvitationEmailInput): EmailContent {
+	const options = { locale: messageLocaleOf(input.locale) };
 	return renderLayout({
-		subject: m.notifications_invitation_subject(),
-		lead: m.notifications_invitation_body(),
-		paragraphs: [...giftParagraphs(input), m.notifications_invitation_validity()],
+		locale: input.locale,
+		subject: m.notifications_invitation_subject({}, options),
+		lead: m.notifications_invitation_body({}, options),
+		paragraphs: [...giftParagraphs(input), m.notifications_invitation_validity({}, options)],
 		...(input.message === null
 			? {}
-			: { quote: { label: m.notifications_invitation_message_label(), text: input.message } }),
+			: {
+					quote: {
+						label: m.notifications_invitation_message_label({}, options),
+						text: input.message
+					}
+				}),
 		action: {
-			label: m.notifications_invitation_action(),
+			label: m.notifications_invitation_action({}, options),
 			url: input.link,
-			fallback: m.notifications_invitation_fallback()
+			fallback: m.notifications_invitation_fallback({}, options)
 		},
-		closing: [m.notifications_invitation_privacy({ url: input.privacyUrl })],
+		closing: [m.notifications_invitation_privacy({ url: input.privacyUrl }, options)],
 		appName: null,
 		supportEmail: input.supportEmail
 	});

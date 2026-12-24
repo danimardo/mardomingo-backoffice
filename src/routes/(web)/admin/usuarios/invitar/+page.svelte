@@ -1,6 +1,6 @@
 <script lang="ts">
 	// `/admin/usuarios/invitar` (spec 009): datos, revisión con avisos y envío. Sin JavaScript funciona igual.
-	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
+	import { ADMIN_FORMAT_TAG, isLocale, LOCALE_NAMES } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -10,6 +10,7 @@
 	import DetailList from '$lib/components/ui/DetailList.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import OptionGroup from '$lib/components/ui/OptionGroup.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { invitationFieldError } from '$lib/components/admin/invitation-labels';
@@ -98,6 +99,9 @@
 					label: m.admin_invitations_no_daily_cap(),
 					value: preview.noDailyCap ? m.admin_invitations_yes() : m.admin_invitations_no()
 				},
+				...(data.locales.length > 0 && isLocale(preview.locale)
+					? [{ label: m.admin_invitations_language(), value: LOCALE_NAMES[preview.locale] }]
+					: []),
 				{ label: m.admin_invitations_message(), value: preview.message ?? '—' },
 				{ label: m.admin_invitations_reason(), value: preview.reason }
 			]}
@@ -166,6 +170,18 @@
 					error={invitationFieldError(errors.dias)}
 				/>
 			</div>
+			{#if data.locales.length > 0}
+				<div data-span="6">
+					<Select
+						id="idioma"
+						name="idioma"
+						label={m.admin_invitations_language()}
+						value={values.idioma ?? 'es'}
+						options={data.locales.map((locale) => ({ value: locale, label: LOCALE_NAMES[locale] }))}
+						error={invitationFieldError(errors.idioma)}
+					/>
+				</div>
+			{/if}
 			<div data-span="12">
 				<Textarea
 					id="mensaje"

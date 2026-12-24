@@ -9,6 +9,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
 import { legalHrefOf } from '$lib/server/web/legal-page';
+import { localeHintOf } from '$lib/server/web/locale';
 import { clientIpOf } from '$lib/server/web/actions';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -60,7 +61,8 @@ function sessionUserOrLogin(locals: Locals, id: string) {
 }
 
 export const actions: Actions = {
-	permitir: async ({ params, locals, request, getClientAddress }) => {
+	permitir: async (event) => {
+		const { params, locals, request, getClientAddress } = event;
 		const user = sessionUserOrLogin(locals, params.id);
 		const accounts = getComposition().accounts;
 		const view = accounts.authorizationOf(params.id);
@@ -69,7 +71,8 @@ export const actions: Actions = {
 			requestId: params.id,
 			userId: user.id,
 			acceptedTerms: form.get('acceptTerms') !== null,
-			remoteIp: clientIpOf(getClientAddress)
+			remoteIp: clientIpOf(getClientAddress),
+			localeHint: localeHintOf(event)
 		});
 		switch (result.kind) {
 			case 'approved':

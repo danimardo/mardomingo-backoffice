@@ -9,6 +9,7 @@ import {
 	invitationsFixture,
 	type InvitationsFixture
 } from '../../../../../tests/builders/invitations';
+import { createAccounts } from './index';
 import { adminAudit } from '../audit/schema';
 import { giftsBetween } from '../credits';
 import { invitationSignupsBetween } from './stats-facts';
@@ -79,6 +80,40 @@ describe('reenviar [BE-FR-108/CA3]', () => {
 
 		expect(await resend(id)).toEqual({ status: 'resent', sent: true });
 		expect(row()?.sendStatus).toBe('sent');
+	});
+});
+
+describe('idioma de la invitación [BE-FR-121]', () => {
+	const inEnglish = () => {
+		const enabledLocales = () => ['es', 'en'] as const;
+		fixture.accounts = createAccounts({
+			...fixture.config,
+			enabledLocales,
+			notifications: { ...fixture.config.notifications, enabledLocales }
+		});
+	};
+
+	it('el correo y el reenvío salen en él, con la privacidad de ese idioma', async () => {
+		inEnglish();
+		const id = await invite({ locale: 'en' });
+		fixture.clock.advance(60_000);
+		await resend(id);
+
+		expect(fixture.mail.sent).toHaveLength(2);
+		for (const mail of fixture.mail.sent) {
+			expect(mail.html).toContain('<html lang="en">');
+			expect(mail.text).toContain('/en/privacidad');
+		}
+	});
+
+	it('sin elegirlo es español, y un idioma no activo se rechaza', async () => {
+		await invite();
+		expect(row()?.locale).toBe('es');
+		expect(fixture.mail.sent[0]?.text).not.toContain('/en/privacidad');
+
+		await expect(invite({ email: 'otra@ejemplo.es', locale: 'en' })).rejects.toMatchObject({
+			code: 'VALIDATION_ERROR'
+		});
 	});
 });
 
