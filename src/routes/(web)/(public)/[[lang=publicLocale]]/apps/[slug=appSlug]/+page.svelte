@@ -54,6 +54,8 @@
 	<PageHeader
 		title={data.app.name}
 		description={data.app.description}
+		titleLang={data.app.nameLang}
+		descriptionLang={data.app.descriptionLang}
 		actions={download !== null || access !== null ? headerActions : undefined}
 	/>
 

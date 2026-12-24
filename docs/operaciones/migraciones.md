@@ -328,3 +328,26 @@ Añade dos columnas de texto nulas a `user`. **Solo aditiva**: dos `ADD COLUMN`,
 - Mientras solo haya un idioma activo, `locale` se queda a `NULL` en todas las cuentas (no hay nada que elegir) y los correos
   salen en español, como hasta ahora.
 - Si otra rama integrada antes ha usado el número 0025, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0026 · Contenido por idioma: `translations` en `apps`, `app_operations`, `announcements` y `packs` (spec 007)
+
+Añade a cada tabla la columna de texto `translations` (JSON, `'{}'` por defecto) con su restricción `json_valid`. **Solo aditiva**:
+cuatro `ADD COLUMN`, sin recrear ninguna tabla y sin cambiar ninguna fila. drizzle-kit propone recrear las tablas para añadir la
+restricción; la migración está editada a mano para añadirla en el propio `ADD COLUMN`.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`. No hace falta ningún ajuste.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo; no lee la columna y las filas que cree quedan con `'{}'`. Lo que se
+  hubiera traducido se conserva para cuando vuelva la imagen nueva.
+- Si otra rama integrada antes ha usado el número 0026, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0027 · Legales en inglés: `legal_translations` y `terms_acceptances.locale` (spec 007)
+
+Crea la tabla `legal_translations` (solo inserción, con sus dos triggers) y añade a `terms_acceptances` la columna `locale`, nula.
+**Solo aditiva**: no recrea ninguna tabla ni cambia ninguna fila. La migración no publica ni siembra ningún texto en inglés.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo; ignora la tabla y la columna, y las aceptaciones que registre
+  quedan sin idioma.
+- Los triggers impiden corregir o borrar una traducción publicada: para corregirla se publica otra, y vale la última.

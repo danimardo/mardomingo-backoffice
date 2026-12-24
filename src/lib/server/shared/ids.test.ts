@@ -51,6 +51,7 @@ describe('generador de ids', () => {
 			'aop',
 			'tpl',
 			'ldoc',
+			'ltrn',
 			'tac',
 			'fx',
 			'bkt',

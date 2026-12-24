@@ -72,11 +72,13 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	});
 	const appNames = appNamesOf(
 		composition.apps,
-		page.rows.map((row) => row.appId)
+		page.rows.map((row) => row.appId),
+		locals.locale
 	);
 	const operationNames = operationNamesOf(
 		composition.apps,
-		page.rows.map((row) => row.operation)
+		page.rows.map((row) => row.operation),
+		locals.locale
 	);
 
 	// La columna por defecto no ensucia los enlaces.
@@ -88,7 +90,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	});
 	return {
 		echo,
-		appOptions: usedAppOptionsOf(composition, access.user.id, locals.formatTag),
+		appOptions: usedAppOptionsOf(composition, access.user.id, locals.formatTag, locals.locale),
 		filters,
 		column,
 		headers: {

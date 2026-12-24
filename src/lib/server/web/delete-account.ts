@@ -15,6 +15,7 @@ import {
 	DeleteAccountSchema
 } from '$lib/schemas/privacy/delete-account';
 import { parseForm, type FormFailure } from '$lib/server/forms';
+import type { Locale } from '$lib/shared/locale';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from './actions';
 import { balanceEurCentsOf } from './balance-eur';
@@ -30,14 +31,15 @@ export interface DeleteAccountView {
 export function deleteAccountView(
 	composition: Composition,
 	userId: string,
-	formatTag: string
+	formatTag: string,
+	locale: Locale = 'es'
 ): DeleteAccountView {
 	const balance = composition.credits.getBalance(userId);
 	const lossMicro = balance.freeMicro + balance.paidMicro;
 	const appIds = [
 		...new Set([...appsUsedBy(composition.db, userId), ...syncedAppIds(composition.db, userId)])
 	];
-	const names = appNamesOf(composition.apps, appIds);
+	const names = appNamesOf(composition.apps, appIds, locale);
 	return {
 		loss: {
 			totalMicro: lossMicro,

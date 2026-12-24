@@ -29,10 +29,17 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const welcome = composition.credits.welcomeOf(access.user.id);
 	// BE-FR-64 CA2: el paso siguiente es el texto propio de la app de origen, si la tiene.
 	const signupAppId = signupAppIdOf(composition.db, access.user.id);
-	const origin = signupAppId === null ? undefined : postVerifyTextOf(composition.apps, signupAppId);
+	const origin =
+		signupAppId === null
+			? undefined
+			: postVerifyTextOf(composition.apps, signupAppId, locals.locale);
 	return {
 		email: access.user.email,
-		nextSteps: { appName: origin?.name ?? null, customText: origin?.postVerifyText ?? null },
+		nextSteps: {
+			appName: origin?.name ?? null,
+			customText: origin?.postVerifyText ?? null,
+			customTextLang: origin?.postVerifyTextLang
+		},
 		welcome: welcomeDto({
 			amountMicro: welcome?.amountMicro ?? null,
 			expiresAt: welcome?.expiresAt ?? null

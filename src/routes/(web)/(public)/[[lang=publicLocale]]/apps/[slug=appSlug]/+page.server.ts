@@ -5,9 +5,9 @@ import { getComposition } from '$lib/server/composition.cache';
 import { appPageOf, landingRowBySlug, supportEmail } from '$lib/server/features/apps';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ params }) => {
+export const load: PageServerLoad = ({ locals, params }) => {
 	const { apps, db } = getComposition();
-	const row = landingRowBySlug(db, params.slug);
+	const row = landingRowBySlug(db, apps.logger, params.slug);
 	if (row === undefined) error(404);
-	return appPageOf(row, supportEmail(apps));
+	return appPageOf(row, supportEmail(apps), locals.locale);
 };

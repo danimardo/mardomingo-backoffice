@@ -20,4 +20,5 @@ export { LEGAL_LOG_EVENTS, type LegalLogFields } from './events';
 
 // Publicación de versiones legales (T314). Las llama solo la composición y la ruta de administración (W48).
 export { publishVersion, type PublishDeps, type PublishInput } from './publish';
+export { publishTranslation, hasTranslation, type PublishTranslationInput } from './publish';
 export { LEGAL_DOCUMENTS } from './schema';

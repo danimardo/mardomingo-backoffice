@@ -77,6 +77,10 @@ import {
 	type OperationInsert,
 	type OperationRow
 } from './repository';
+import { readTranslations } from './translations';
+import { AppTranslations, OperationTranslations } from '$lib/schemas/common/translations';
+import type { Locale } from '$lib/shared/locale';
+import { translatedField } from '$lib/shared/translations';
 import type { OperationKind } from './defaults';
 
 export interface AppsDeps {
@@ -162,6 +166,8 @@ export interface AppAccess {
 	readonly minAppVersion: string | null;
 	readonly recommendedAppVersion: string | null;
 	readonly maintenance: { readonly active: boolean; readonly message: string };
+	/** Traducciones del mensaje de la app: las usa el texto del error `MAINTENANCE` (spec 007, ID-FR-021). */
+	readonly translations: AppTranslations;
 	readonly globalMaintenance: { readonly active: boolean; readonly message: string };
 }
 
@@ -176,6 +182,7 @@ export function appAccessOf(deps: AppsDeps, appId: string): AppAccess | undefine
 		minAppVersion: app.minAppVersion,
 		recommendedAppVersion: app.recommendedAppVersion,
 		maintenance: { active: app.maintenanceActive, message: app.maintenanceMessage },
+		translations: readTranslations(AppTranslations, app.translations, 'apps', deps.logger),
 		globalMaintenance: global.data
 	};
 }
@@ -968,17 +975,36 @@ export function getSetting(deps: AppsDeps, key: SettingKey): SettingValue | unde
 	return loadSettings(deps).get(key);
 }
 
-/** App activa por su slug (`X-App-Id`, `?app=`). Una app desactivada se trata como desconocida (BE-FR-62). */
 /** Nombre y texto propio de pasos siguientes de una app, o `undefined` si la app no existe (BE-FR-64 CA2). */
 export function postVerifyTextOf(
 	deps: AppsDeps,
-	appId: string
-): { readonly name: string; readonly postVerifyText: string | null } | undefined {
+	appId: string,
+	locale: Locale = 'es'
+):
+	| {
+			readonly name: string;
+			readonly postVerifyText: string | null;
+			readonly nameLang?: Locale;
+			readonly postVerifyTextLang?: Locale;
+	  }
+	| undefined {
 	const app = readAppById(deps.db, deps.logger, appId);
 	if (app === undefined) return undefined;
-	return { name: app.name, postVerifyText: app.postVerifyText };
+	const translations = readTranslations(AppTranslations, app.translations, 'apps', deps.logger);
+	const name = translatedField(app.name, translations, 'name', locale);
+	const postVerify =
+		app.postVerifyText === null
+			? undefined
+			: translatedField(app.postVerifyText, translations, 'postVerifyText', locale);
+	return {
+		name: name.text,
+		postVerifyText: postVerify?.text ?? null,
+		...(name.lang === undefined ? {} : { nameLang: name.lang }),
+		...(postVerify?.lang === undefined ? {} : { postVerifyTextLang: postVerify.lang })
+	};
 }
 
+/** App activa por su slug (`X-App-Id`, `?app=`). Una app desactivada se trata como desconocida (BE-FR-62). */
 export function findActiveAppBySlug(
 	deps: AppsDeps,
 	slug: string
@@ -1248,16 +1274,31 @@ export function syncSchemaOf(deps: AppsDeps, appId: string): SyncSchema {
 /** Nombre visible de cada app de la lista (para el panel: movimientos y consumo). Las ids desconocidas no aparecen. */
 /** Nombres legibles de las operaciones del catálogo (W24, T263): nunca el id interno ni el modelo. */
 export function operationNamesOf(
-	deps: Pick<AppsDeps, 'db'>,
-	ids: readonly string[]
+	deps: Pick<AppsDeps, 'db' | 'logger'>,
+	ids: readonly string[],
+	locale: Locale = 'es'
 ): Map<string, string> {
 	if (ids.length === 0) return new Map();
 	const rows = deps.db
-		.select({ id: appOperations.id, name: appOperations.name })
+		.select({
+			id: appOperations.id,
+			name: appOperations.name,
+			translations: appOperations.translations
+		})
 		.from(appOperations)
 		.where(inArray(appOperations.id, [...ids]))
 		.all();
-	return new Map(rows.map((row) => [row.id, row.name]));
+	return new Map(
+		rows.map((row) => {
+			const translations = readTranslations(
+				OperationTranslations,
+				row.translations,
+				'app_operations',
+				deps.logger
+			);
+			return [row.id, translatedField(row.name, translations, 'name', locale).text];
+		})
+	);
 }
 
 /** Clave de cada operación (`improve`, `enhance`…) por su id; para agrupar y filtrar las estadísticas (T320). */
@@ -1275,16 +1316,22 @@ export function operationKeysOf(
 }
 
 export function appNamesOf(
-	deps: Pick<AppsDeps, 'db'>,
-	ids: readonly string[]
+	deps: Pick<AppsDeps, 'db' | 'logger'>,
+	ids: readonly string[],
+	locale: Locale = 'es'
 ): Map<string, string> {
 	if (ids.length === 0) return new Map();
 	const rows = deps.db
-		.select({ id: apps.id, name: apps.name })
+		.select({ id: apps.id, name: apps.name, translations: apps.translations })
 		.from(apps)
 		.where(inArray(apps.id, [...ids]))
 		.all();
-	return new Map(rows.map((row) => [row.id, row.name]));
+	return new Map(
+		rows.map((row) => {
+			const translations = readTranslations(AppTranslations, row.translations, 'apps', deps.logger);
+			return [row.id, translatedField(row.name, translations, 'name', locale).text];
+		})
+	);
 }
 
 /** App activa para el panel (W32, BE-FR-49.11): nombre, descripción y enlaces de descarga y de acceso cuando existen. */
@@ -1294,21 +1341,34 @@ export interface PanelApp {
 	readonly description: string;
 	readonly downloadUrl: string | null;
 	readonly accessUrl: string | null;
+	/** Solo cuando el texto es de reserva y está en otro idioma que la página (ID-FR-005). */
+	readonly nameLang?: Locale | undefined;
+	readonly descriptionLang?: Locale | undefined;
 }
 
 /** Apps activas, por nombre. El enlace de descarga sale de `links.download_url`; el de acceso, de un `landing` externo. */
-export function activeAppsForPanel(deps: Pick<AppsDeps, 'db'>): PanelApp[] {
+export function activeAppsForPanel(
+	deps: Pick<AppsDeps, 'db' | 'logger'>,
+	locale: Locale = 'es'
+): PanelApp[] {
 	return deps.db
 		.select()
 		.from(apps)
 		.where(eq(apps.status, 'active'))
 		.orderBy(asc(apps.name))
 		.all()
-		.map((row) => ({
-			id: row.id,
-			name: row.name,
-			description: row.description,
-			downloadUrl: row.links.download_url ?? null,
-			accessUrl: row.links.landing.type === 'external' ? row.links.landing.url : null
-		}));
+		.map((row) => {
+			const translations = readTranslations(AppTranslations, row.translations, 'apps', deps.logger);
+			const name = translatedField(row.name, translations, 'name', locale);
+			const description = translatedField(row.description, translations, 'description', locale);
+			return {
+				id: row.id,
+				name: name.text,
+				description: description.text,
+				downloadUrl: row.links.download_url ?? null,
+				accessUrl: row.links.landing.type === 'external' ? row.links.landing.url : null,
+				...(name.lang === undefined ? {} : { nameLang: name.lang }),
+				...(description.lang === undefined ? {} : { descriptionLang: description.lang })
+			};
+		});
 }

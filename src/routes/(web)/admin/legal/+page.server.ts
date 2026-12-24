@@ -6,8 +6,14 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
 import { accessFor } from '$lib/server/features/accounts';
-import { currentVersions, LEGAL_DOCUMENTS } from '$lib/server/features/legal';
+import {
+	currentVersions,
+	hasTranslation,
+	LEGAL_DOCUMENTS,
+	publishTranslation
+} from '$lib/server/features/legal';
 import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/confirmation';
+import { reasonRejection } from '$lib/server/forms/reason';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from '$lib/server/web/actions';
 import { publishAndNotify } from '$lib/server/web/legal-publish';
@@ -37,15 +43,52 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const current = currentVersions(composition.legalPublish, now, [...LEGAL_DOCUMENTS]);
 	return {
 		saved: savedEntryOf(url),
-		documents: [...LEGAL_DOCUMENTS].map((document) => ({
-			document,
-			version: current.get(document)?.version ?? null,
-			requiresReacceptance: current.get(document)?.requiresReacceptance ?? false
-		}))
+		documents: [...LEGAL_DOCUMENTS].map((document) => {
+			const version = current.get(document)?.version ?? null;
+			return {
+				document,
+				version,
+				requiresReacceptance: current.get(document)?.requiresReacceptance ?? false,
+				english: version !== null && hasTranslation(composition.legalPublish, document, version)
+			};
+		})
 	};
 };
 
 export const actions: Actions = {
+	publicarIngles: async ({ locals, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		const scope = 'ingles';
+		const values = {
+			documento: textOf(form, 'documento'),
+			version: textOf(form, 'version'),
+			contenido: textOf(form, 'contenido'),
+			motivo: textOf(form, 'motivo')
+		};
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR', scope, values });
+		const document = LEGAL_DOCUMENTS.find((item) => item === values.documento);
+		if (document === undefined)
+			return fail(400, { errors: { documento: 'validation_invalid' }, scope, values });
+		const rejected = reasonRejection(values.motivo, { scope, values });
+		if (rejected !== null) return rejected;
+		let entryId: string;
+		try {
+			({ auditId: entryId } = publishTranslation(getComposition().legalPublish, {
+				adminId: admin.id,
+				document,
+				version: values.version,
+				content: values.contenido,
+				reason: values.motivo
+			}));
+		} catch (cause) {
+			if (!(cause instanceof AppError)) throw cause;
+			const failure = failureOf(cause, values);
+			return fail(failure.status, { ...failure.data, scope });
+		}
+		const back = resolve('/admin/legal');
+		redirect(303, savedRedirect(back, entryId));
+	},
 	publicar: async ({ locals, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();

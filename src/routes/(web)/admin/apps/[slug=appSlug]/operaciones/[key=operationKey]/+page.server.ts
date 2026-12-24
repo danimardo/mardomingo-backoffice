@@ -14,13 +14,17 @@ import {
 	findActiveAppBySlug,
 	updateOperationSettings,
 	operationsInGroup,
-	operationForAdmin
+	operationForAdmin,
+	operationTranslationsOf,
+	updateOperationTranslations
 } from '$lib/server/features/apps';
 import { checkOperationActivatable } from '$lib/server/features/ai';
 import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/confirmation';
 import { reasonRejection } from '$lib/server/forms/reason';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from '$lib/server/web/actions';
+import { submitTranslations } from '$lib/server/web/translations-form';
+import { OPERATION_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 import type { Actions, PageServerLoad } from './$types';
 
 function adminOrThrow(locals: App.Locals) {
@@ -78,6 +82,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	);
 	return {
 		saved: savedEntryOf(url),
+		translations: operationTranslationsOf(composition.apps, operation.id),
 		app: { name: app.name, slug: params.slug },
 		operation: {
 			key: operation.key,
@@ -97,6 +102,28 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 };
 
 export const actions: Actions = {
+	guardarTraducciones: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const composition = getComposition();
+		const app = findActiveAppBySlug(composition.apps, params.slug);
+		if (app === undefined) error(404);
+		const operation = operationForAdmin({ db: composition.db }, app.id, params.key);
+		if (operation === null) error(404);
+		const result = submitTranslations(await request.formData(), {
+			scope: 'traducciones',
+			fields: Object.keys(OPERATION_TRANSLATION_LIMITS),
+			save: (translations, reason) =>
+				updateOperationTranslations(composition.apps, {
+					actorId: admin.id,
+					id: operation.id,
+					translations,
+					reason
+				})
+		});
+		if (result.kind === 'failure') return result.failure;
+		const back = resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`);
+		redirect(303, savedRedirect(back, result.entryId));
+	},
 	activar: async ({ locals, params, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();

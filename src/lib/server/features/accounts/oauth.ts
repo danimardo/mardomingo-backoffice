@@ -171,11 +171,12 @@ function pendingRequest(deps: AccountsDeps, requestId: string): OAuthAuthorizati
  */
 export function authorizationOf(
 	deps: AccountsDeps,
-	requestId: string
+	requestId: string,
+	locale: Locale = 'es'
 ): AuthorizationView | undefined {
 	const row = pendingRequest(deps, requestId);
 	if (row === undefined) return undefined;
-	const app = browserLoginByIdOf(deps.apps, row.appId);
+	const app = browserLoginByIdOf(deps.apps, row.appId, locale);
 	if (app === undefined) return undefined;
 	return { appName: app.name, appSlug: app.slug, deviceName: row.deviceName, intent: row.intent };
 }
@@ -211,6 +212,8 @@ export function approveAuthorizationRequest(
 		readonly remoteIp: string | null;
 		/** Lo que pide el navegador: solo se usa si la cuenta aún no tiene idioma. */
 		readonly localeHint?: Locale | undefined;
+		/** Idioma de la confirmación, para registrar el de los documentos aceptados (ID-FR-023). */
+		readonly shownIn?: Locale | undefined;
 	}
 ): ApproveResult {
 	const row = pendingRequest(deps, input.requestId);
@@ -253,6 +256,7 @@ export function approveAuthorizationRequest(
 			appId: row.appId,
 			ip: input.remoteIp,
 			now,
+			shownIn: input.shownIn,
 			accepted: pending
 		});
 	}

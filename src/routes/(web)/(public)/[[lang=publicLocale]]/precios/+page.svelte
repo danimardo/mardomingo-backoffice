@@ -121,6 +121,7 @@
 					<li>
 						<PackCard
 							name={pack.name}
+							nameLang={pack.nameLang}
 							ribbon={pack.id === featured ? ribbon : ''}
 							bonus={pack.bonusPct > 0
 								? m.payments_pack_bonus_pill({ percent: String(pack.bonusPct) })
@@ -170,7 +171,7 @@
 			<Card><EmptyState variant="empty" title={m.prices_empty()} /></Card>
 		{:else}
 			{#each data.groups as group, index (group.appName)}
-				<Card title={group.appName} id={`app-${String(index)}`}>
+				<Card title={group.appName} titleLang={group.appNameLang} id={`app-${String(index)}`}>
 					{#if group.operations.every((operation) => operation.typicalMicro === null)}
 						<p>{m.prices_app_empty({ name: group.appName })}</p>
 					{:else}

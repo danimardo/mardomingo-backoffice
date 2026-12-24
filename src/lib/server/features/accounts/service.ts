@@ -317,6 +317,7 @@ async function createAccount(
 			appId: null,
 			ip: input.remoteIp,
 			now,
+			shownIn: input.locale,
 			accepted: [
 				{ document: 'terms', version: input.versions.terms },
 				{ document: 'privacy', version: input.versions.privacy },

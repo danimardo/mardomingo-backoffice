@@ -33,11 +33,11 @@ function namesOf(open: OpenedDatabase, type: 'table' | 'trigger'): string[] {
 }
 
 describe('migraciones sobre una BD vacía', () => {
-	it('crean las 41 tablas de las funcionalidades, los 8 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
+	it('crean las 42 tablas de las funcionalidades, los 10 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
 		opened = openDatabase(join(dir, 'app.db'));
 		migrate(opened.db, { migrationsFolder: 'drizzle' });
 
-		expect(namesOf(opened, 'table')).toHaveLength(41);
+		expect(namesOf(opened, 'table')).toHaveLength(42);
 		expect(namesOf(opened, 'trigger')).toEqual([
 			'admin_audit_no_delete',
 			'admin_audit_no_update',
@@ -45,6 +45,8 @@ describe('migraciones sobre una BD vacía', () => {
 			'credit_movements_no_update',
 			'invoices_no_delete',
 			'invoices_no_update',
+			'legal_translations_no_delete',
+			'legal_translations_no_update',
 			'prompt_templates_no_delete',
 			'prompt_templates_no_update',
 			'sync_documents_deleted_user_no_insert',
@@ -623,11 +625,34 @@ describe('spec 007: la migración 0025 añade el idioma y la moneda de la cuenta
 		);
 		const tablesBefore = namesOf(open, 'table');
 
-		applyMigrations(open.sqlite, open.db, 'drizzle');
+		applyMigrations(open.sqlite, open.db, migrationsUpTo('0025_idioma_cuenta'));
 
 		expect(namesOf(open, 'table')).toEqual(tablesBefore);
 		expect(open.sqlite.prepare('SELECT email, locale, currency FROM user').all()).toEqual([
 			{ email: 'a@b.es', locale: null, currency: null }
+		]);
+		expect(open.sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+	});
+});
+
+describe('spec 007: la migración 0027 añade las traducciones legales', () => {
+	it('solo añade una tabla y una columna nula, y conserva las aceptaciones', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0026_contenido_traducible') });
+		open.sqlite.exec(
+			"INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000)"
+		);
+		open.sqlite.exec(
+			"INSERT INTO terms_acceptances (id, user_id, document, version) VALUES ('t1', 'u1', 'terms', '2026-10-01')"
+		);
+		const tablesBefore = namesOf(open, 'table');
+
+		applyMigrations(open.sqlite, open.db, migrationsUpTo('0027_legal_en_ingles'));
+
+		expect(namesOf(open, 'table')).toEqual([...tablesBefore, 'legal_translations'].sort());
+		expect(open.sqlite.prepare('SELECT id, locale FROM terms_acceptances').all()).toEqual([
+			{ id: 't1', locale: null }
 		]);
 		expect(open.sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 	});

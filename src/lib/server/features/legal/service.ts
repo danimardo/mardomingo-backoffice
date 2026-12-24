@@ -7,10 +7,13 @@ import type { Db } from '$lib/server/db/client';
 import type { Logger } from '$lib/server/logging/logger';
 import type { IdGenerator } from '$lib/server/shared/ids';
 import type { EpochMs } from '$lib/shared/time';
+import type { Locale } from '$lib/shared/locale';
 import { legalDocumentView, type LegalDocumentView } from './presenters';
 import {
 	readCurrentDocument,
 	readCurrentVersion,
+	readTranslation,
+	documentIdOf,
 	insertAcceptance,
 	type AcceptableDocument,
 	type CurrentVersion,
@@ -42,14 +45,37 @@ export function currentVersions(
 	return result;
 }
 
-/** Versión vigente de un documento con su texto para mostrarla (W04–W07), o `undefined` si aún no hay ninguna. */
+/**
+ * Versión vigente de un documento con su texto para mostrarla (W04–W07), o `undefined` si aún no hay ninguna. Fuera del español
+ * se enseña el inglés publicado de esa versión y, si no lo hay, el español (ID-FR-022).
+ */
 export function currentDocument(
 	deps: Pick<LegalDeps, 'db'>,
 	now: EpochMs,
-	document: LegalDocumentName
+	document: LegalDocumentName,
+	locale: Locale = 'es'
 ): LegalDocumentView | undefined {
 	const published = readCurrentDocument(deps.db, document, now);
-	return published === undefined ? undefined : legalDocumentView(published);
+	if (published === undefined) return undefined;
+	const english = locale === 'es' ? undefined : readTranslation(deps.db, published.id);
+	return english === undefined
+		? legalDocumentView(published, 'es')
+		: legalDocumentView({ ...published, content: english }, 'en');
+}
+
+/**
+ * Idioma del documento que vio quien acepta (ID-FR-023). `null` si no se sabe (la API) o no hay documento (la edad).
+ */
+function shownLocaleOf(
+	db: Db | Tx,
+	document: AcceptableDocument,
+	version: string,
+	shownIn: Locale | undefined
+): 'es' | 'en' | null {
+	if (shownIn === undefined || document === 'age_declaration') return null;
+	if (shownIn === 'es') return 'es';
+	const id = documentIdOf(db, document, version);
+	return id !== undefined && readTranslation(db, id) !== undefined ? 'en' : 'es';
 }
 
 /**
@@ -65,6 +91,8 @@ export function recordAcceptances(
 		readonly ip: string | null;
 		readonly now: EpochMs;
 		readonly accepted: readonly AcceptanceInput[];
+		/** Idioma de la pantalla en la que se aceptó; sin él (la API) no se registra idioma. */
+		readonly shownIn?: Locale | undefined;
 	}
 ): number {
 	for (const item of input.accepted) {
@@ -87,7 +115,8 @@ export function recordAcceptances(
 			version: item.version,
 			acceptedAt: input.now,
 			ip: input.ip,
-			appId: input.appId
+			appId: input.appId,
+			locale: shownLocaleOf(tx, item.document, item.version, input.shownIn)
 		});
 	}
 	deps.logger.emit('legal.acceptance.recorded', { count: input.accepted.length });
@@ -106,6 +135,7 @@ export function recordWithdrawalWaiver(
 		readonly ip: string | null;
 		readonly now: EpochMs;
 		readonly version: string;
+		readonly shownIn?: Locale | undefined;
 	}
 ): string {
 	return immediateTransaction(deps.db, (tx) => {
@@ -125,7 +155,8 @@ export function recordWithdrawalWaiver(
 			version: input.version,
 			acceptedAt: input.now,
 			ip: input.ip,
-			appId: input.appId
+			appId: input.appId,
+			locale: shownLocaleOf(tx, 'withdrawal_waiver', input.version, input.shownIn)
 		});
 		return id;
 	});

@@ -28,7 +28,7 @@ import {
 import { normalizeEmail } from './domain/email';
 import { hashNormalizedEmail } from './email-hash';
 import { rememberLocale } from './locale';
-import { localizedPathOf, resolveLocale } from '$lib/shared/locale';
+import { localizedPathOf, resolveLocale, type Locale } from '$lib/shared/locale';
 import * as repo from './invitations-repository';
 import { isDisposableDomain } from './repository';
 import { headersFor, ipRateLimited, numberSetting, type AccountsDeps } from './service';
@@ -486,6 +486,8 @@ export interface AcceptInvitationInput {
 	readonly versions: { readonly terms: string; readonly privacy: string; readonly aup: string };
 	readonly ageDeclared: boolean;
 	readonly remoteIp: string | null;
+	/** Idioma de la pantalla de aceptación (ID-FR-023). */
+	readonly shownIn?: Locale | undefined;
 }
 
 export type AcceptInvitationOutcome =
@@ -547,6 +549,7 @@ export async function acceptInvitation(
 			appId: null,
 			ip: input.remoteIp,
 			now,
+			shownIn: input.shownIn,
 			accepted: [
 				{ document: 'terms', version: input.versions.terms },
 				{ document: 'privacy', version: input.versions.privacy },

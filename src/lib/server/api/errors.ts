@@ -1,6 +1,9 @@
 // Formateador de errores de la API: `{ error: { code, message, details } }` (contracts/api-v1.md 1.4).
 // Solo sale un código del catálogo, el texto de Paraglide y `details` documentados. Nunca la entrada recibida.
-import type { Locale as MessageLocale } from '$lib/paraglide/runtime.js';
+import { getLocale, type Locale as MessageLocale } from '$lib/paraglide/runtime.js';
+import { AppTranslations } from '$lib/schemas/common/translations';
+import { isLocale, type Locale } from '$lib/shared/locale';
+import { translatedField } from '$lib/shared/translations';
 import { AppError, ERROR_CODES, type ErrorCode } from '$lib/server/shared/errors';
 import { ERROR_MESSAGES } from './error-messages';
 import { jsonResponse } from './headers';
@@ -34,6 +37,10 @@ export const DEFAULT_RETRY_AFTER_SECONDS: Readonly<Partial<Record<ErrorCode, num
 		SERVICE_LIMITED: 300,
 		APP_DISABLED: 300
 	});
+
+function toLocale(value: string): Locale {
+	return isLocale(value) ? value : 'es';
+}
 
 export function apiErrorBody(code: ErrorCode, options: ApiErrorOptions = {}): ApiErrorBody {
 	return {
@@ -74,7 +81,14 @@ export function apiErrorResponse(code: ErrorCode, options: ApiErrorOptions = {})
 export function appErrorResponse(error: AppError): Response {
 	// `MAINTENANCE` lleva el texto que escribió el administrador (BE-FR-47); no se repite en los detalles.
 	if (error.code === 'MAINTENANCE' && typeof error.details.message === 'string') {
-		return apiErrorResponse(error.code, { message: error.details.message });
+		const translations = AppTranslations.safeParse(error.details.translations ?? {});
+		const message = translatedField(
+			error.details.message,
+			translations.success ? translations.data : {},
+			'maintenanceMessage',
+			toLocale(getLocale())
+		);
+		return apiErrorResponse(error.code, { message: message.text });
 	}
 	if (error.code === 'RATE_LIMITED' && typeof error.details.retryAfterSeconds === 'number') {
 		return apiErrorResponse(error.code, {

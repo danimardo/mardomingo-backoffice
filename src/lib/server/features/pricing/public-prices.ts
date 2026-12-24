@@ -3,6 +3,7 @@
 // coste real: solo créditos y el origen del valor.
 import { activeOperationsForPrices, getSetting } from '$lib/server/features/apps';
 import { MICRO_PER_CREDIT } from '$lib/shared/money';
+import type { Locale } from '$lib/shared/locale';
 import { pricePageOf, type PricePage } from './presenters';
 import { effectivePriceReferences } from './repository';
 import { chargeFor, type PricingDeps } from './service';
@@ -15,8 +16,8 @@ function numberSetting(deps: PricingDeps, key: Parameters<typeof getSetting>[1])
 }
 
 /** Página de precios orientativos con los costes típicos de las operaciones activas, en créditos. */
-export function publicPricePage(deps: PricingDeps): PricePage {
-	const operations = activeOperationsForPrices(deps.db);
+export function publicPricePage(deps: PricingDeps, locale: Locale = 'es'): PricePage {
+	const operations = activeOperationsForPrices(deps.db, deps.logger, locale);
 	const references = effectivePriceReferences(deps.db);
 
 	const priced = operations.map((operation) => {
@@ -24,6 +25,8 @@ export function publicPricePage(deps: PricingDeps): PricePage {
 		return {
 			appName: operation.appName,
 			name: operation.name,
+			...(operation.appNameLang === undefined ? {} : { appNameLang: operation.appNameLang }),
+			...(operation.nameLang === undefined ? {} : { nameLang: operation.nameLang }),
 			typicalMicro:
 				reference === undefined
 					? null

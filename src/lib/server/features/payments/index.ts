@@ -20,3 +20,6 @@ export { listPacksForAdmin, type AdminPackRow } from './admin-packs';
 
 // Pagos de una cuenta para su ficha de administración (W35; T306). Solo lectura.
 export { paymentsForAdmin, type AdminPaymentRow } from './admin-payments';
+
+// Nombre de los paquetes por idioma (spec 007, lote 5).
+export { packTranslationsOf, updatePackTranslations } from './translations';

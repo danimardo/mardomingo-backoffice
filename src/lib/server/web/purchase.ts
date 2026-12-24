@@ -7,6 +7,7 @@ import { recordWithdrawalWaiver } from '$lib/server/features/legal';
 import { parseForm, type FormFailure } from '$lib/server/forms';
 import { PurchaseForm, billingOf } from '$lib/schemas/payments/purchase';
 import { AppError } from '$lib/server/shared/errors';
+import type { Locale } from '$lib/shared/locale';
 import { toEpochMs } from '$lib/shared/time';
 import { failureOf } from './actions';
 
@@ -24,7 +25,8 @@ export function submitPurchase(
 	composition: Composition,
 	user: SessionUser,
 	form: FormData,
-	panelPath: string
+	panelPath: string,
+	shownIn: Locale = 'es'
 ): PurchaseSubmit {
 	const parsed = parseForm(PurchaseForm, form, { booleans: BOOLEANS });
 	if (!parsed.ok) return { kind: 'failure', failure: parsed.failure };
@@ -36,7 +38,8 @@ export function submitPurchase(
 			appId: null,
 			ip: null,
 			now: toEpochMs(composition.clock.now()),
-			version: data.waiverVersion
+			version: data.waiverVersion,
+			shownIn
 		});
 		if (data.wantsFullInvoice) {
 			const saved = composition.invoicing.saveBillingProfile({

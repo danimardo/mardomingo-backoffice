@@ -5,6 +5,8 @@
 		readonly label: string;
 		readonly value: string;
 		readonly mono?: boolean;
+		/** Idioma del valor cuando no es el de la página (ID-FR-005). */
+		readonly valueLang?: string | undefined;
 	}
 
 	let { items }: { items: readonly Item[] } = $props();
@@ -14,7 +16,7 @@
 	{#each items as item, index (index)}
 		<div class="row">
 			<dt>{item.label}</dt>
-			<dd class:mono={item.mono === true}>{item.value}</dd>
+			<dd class:mono={item.mono === true} lang={item.valueLang}>{item.value}</dd>
 		</div>
 	{/each}
 </dl>

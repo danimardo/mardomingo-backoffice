@@ -1,10 +1,11 @@
 // Acceso a `legal_documents` y `terms_acceptances`. Solo toca tablas de `legal`.
-import { and, desc, eq, lte } from 'drizzle-orm';
+import { and, desc, eq, lte, sql } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Tx } from '$lib/server/db/tx';
 import type { EpochMs } from '$lib/shared/time';
 import {
 	legalDocuments,
+	legalTranslations,
 	termsAcceptances,
 	LEGAL_DOCUMENTS,
 	type ACCEPTABLE_DOCUMENTS
@@ -81,6 +82,7 @@ export function isOwnWithdrawalWaiver(db: Db | Tx, userId: string, acceptanceId:
 }
 
 export interface PublishedDocument {
+	readonly id: string;
 	readonly document: LegalDocumentName;
 	readonly version: string;
 	readonly content: string;
@@ -95,6 +97,7 @@ export function readCurrentDocument(
 ): PublishedDocument | undefined {
 	return db
 		.select({
+			id: legalDocuments.id,
 			document: legalDocuments.document,
 			version: legalDocuments.version,
 			content: legalDocuments.content,
@@ -105,4 +108,37 @@ export function readCurrentDocument(
 		.orderBy(desc(legalDocuments.publishedAt))
 		.limit(1)
 		.get();
+}
+
+/** Texto en inglés vigente de una versión: la última traducción publicada, o `undefined`. */
+export function readTranslation(db: Db | Tx, legalDocumentId: string): string | undefined {
+	return db
+		.select({ content: legalTranslations.content })
+		.from(legalTranslations)
+		.where(
+			and(
+				eq(legalTranslations.legalDocumentId, legalDocumentId),
+				eq(legalTranslations.locale, 'en')
+			)
+		)
+		.orderBy(desc(legalTranslations.createdAt), desc(sql`rowid`))
+		.limit(1)
+		.get()?.content;
+}
+
+/** Id de una versión publicada de un documento, o `undefined`. */
+export function documentIdOf(
+	db: Db | Tx,
+	document: LegalDocumentName,
+	version: string
+): string | undefined {
+	return db
+		.select({ id: legalDocuments.id })
+		.from(legalDocuments)
+		.where(and(eq(legalDocuments.document, document), eq(legalDocuments.version, version)))
+		.get()?.id;
+}
+
+export function insertTranslation(tx: Tx, row: typeof legalTranslations.$inferInsert): void {
+	tx.insert(legalTranslations).values(row).run();
 }

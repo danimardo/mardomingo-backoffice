@@ -3,6 +3,7 @@
 import { immediateTransaction } from '$lib/server/db/tx';
 import { recordAcceptances, type AcceptanceInput, type LegalDeps } from './service';
 import type { EpochMs } from '$lib/shared/time';
+import type { Locale } from '$lib/shared/locale';
 
 export function acceptDocuments(
 	deps: LegalDeps,
@@ -12,6 +13,7 @@ export function acceptDocuments(
 		readonly ip: string | null;
 		readonly now: EpochMs;
 		readonly accepted: readonly AcceptanceInput[];
+		readonly shownIn?: Locale | undefined;
 	}
 ): number {
 	const count = immediateTransaction(deps.db, (tx) => recordAcceptances(tx, deps, input));

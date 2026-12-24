@@ -13,10 +13,24 @@
 	import { formStateOf } from '$lib/components/accounts/form-state';
 	import { resolve } from '$app/paths';
 	import { REASON_MAX_LENGTH, reasonFieldOf } from '$lib/schemas/common/reason';
+	import TranslationsForm from '$lib/components/admin/TranslationsForm.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { OPERATION_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	const translationFields = [
+		{
+			key: 'name',
+			label: m.admin_translations_field_name(),
+			maxlength: OPERATION_TRANSLATION_LIMITS.name
+		},
+		{
+			key: 'groupLabel',
+			label: m.admin_translations_field_group(),
+			maxlength: OPERATION_TRANSLATION_LIMITS.groupLabel
+		}
+	];
 	// Tras un fallo de la plantilla se vuelve a pintar lo escrito (también sin JavaScript) y el error se enlaza al campo.
 	const state = $derived(formStateOf(form));
 	const templateWritten = $derived(String(state.values.plantilla ?? ''));
@@ -214,6 +228,16 @@
 				</div>
 			</FormGrid>
 		</form>
+	</Card>
+
+	<Card id="traducciones" title={m.admin_translations_title()}>
+		<TranslationsForm
+			action="?/guardarTraducciones"
+			scope="traducciones"
+			fields={translationFields}
+			values={data.translations}
+			{form}
+		/>
 	</Card>
 
 	{#if data.operation.groupLabel !== null}

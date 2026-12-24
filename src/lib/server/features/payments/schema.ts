@@ -8,11 +8,14 @@ import {
 	enumCheck,
 	epochMs,
 	eurCents,
+	json,
+	jsonCheck,
 	micro,
 	nowMs,
 	ppm
 } from '$lib/server/db/columns';
 import { toEurCents, toPpm } from '$lib/shared/money';
+import type { PackTranslations } from '$lib/schemas/common/translations';
 import { user } from '../accounts/schema';
 import { termsAcceptances } from '../legal/schema';
 
@@ -35,6 +38,9 @@ export const packs = sqliteTable(
 		bonusPpm: ppm('bonus_ppm').notNull().default(toPpm(0)),
 		active: bool('active').notNull().default(true),
 		sortOrder: integer('sort_order').notNull().default(0),
+		translations: json<PackTranslations>('translations')
+			.notNull()
+			.default(sql`'{}'`),
 		createdAt: epochMs('created_at').notNull().default(nowMs),
 		updatedAt: epochMs('updated_at').notNull().default(nowMs)
 	},
@@ -42,7 +48,8 @@ export const packs = sqliteTable(
 		index('packs_active_order_idx').on(table.active, table.sortOrder),
 		check('packs_price_positive', sql`${sql.identifier('price_eur_cents')} > 0`),
 		check('packs_bonus_non_negative', sql`${sql.identifier('bonus_ppm')} >= 0`),
-		check('packs_active_bool', boolCheck(table.active.name))
+		check('packs_active_bool', boolCheck(table.active.name)),
+		check('packs_translations_json', jsonCheck(table.translations.name))
 	]
 );
 

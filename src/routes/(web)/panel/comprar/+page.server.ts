@@ -31,7 +31,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	}
 
 	const composition = getComposition();
-	const packs = composition.payments.packsForSale();
+	const packs = composition.payments.packsForSale(locals.locale);
 	const selectedId = url.searchParams.get('paquete');
 	const selected = packs.find((pack) => pack.id === selectedId) ?? null;
 	const waiver = currentVersions(composition.legal, toEpochMs(composition.clock.now()), [
@@ -75,7 +75,8 @@ export const actions: Actions = {
 			getComposition(),
 			access.user,
 			await request.formData(),
-			resolve('/panel/comprar')
+			resolve('/panel/comprar'),
+			locals.locale
 		);
 		if (result.kind === 'failure') return result.failure;
 		redirect(303, result.location);

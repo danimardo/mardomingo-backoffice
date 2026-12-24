@@ -11,13 +11,19 @@ export interface LegalDocumentView {
 	/** Día de publicación en Europe/Madrid (`YYYY-MM-DD`). */
 	readonly publishedOn: CivilDate;
 	readonly contentHtml: string;
+	/** Idioma del texto que se enseña: el español que vincula o el inglés publicado. */
+	readonly contentLang: 'es' | 'en';
 }
 
-export function legalDocumentView(document: PublishedDocument): LegalDocumentView {
+export function legalDocumentView(
+	document: PublishedDocument,
+	contentLang: 'es' | 'en' = 'es'
+): LegalDocumentView {
 	return {
 		kind: document.document,
 		version: document.version,
 		publishedOn: civilDateOf(document.publishedAt),
-		contentHtml: renderMarkdown(document.content)
+		contentHtml: renderMarkdown(document.content),
+		contentLang
 	};
 }

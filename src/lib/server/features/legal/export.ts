@@ -9,6 +9,8 @@ export interface AcceptanceExport {
 	readonly acceptedAt: string;
 	readonly ip: string | null;
 	readonly appId: string | null;
+	/** Idioma del documento que se mostró; `null` si no se registró. */
+	readonly locale: string | null;
 }
 
 export function exportAcceptances(deps: Pick<LegalDeps, 'db'>, userId: string): AcceptanceExport[] {
@@ -17,6 +19,7 @@ export function exportAcceptances(deps: Pick<LegalDeps, 'db'>, userId: string): 
 		version: row.version,
 		acceptedAt: new Date(row.acceptedAt).toISOString(),
 		ip: row.ip,
-		appId: row.appId
+		appId: row.appId,
+		locale: row.locale
 	}));
 }

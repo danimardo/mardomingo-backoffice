@@ -41,14 +41,14 @@ afterEach(() => {
 
 /** Fila de la app sembrada; falla con un mensaje claro si el montaje no la trae. */
 function seededRow(): LandingAppRow {
-	const row = landingRowBySlug(fixture.db, 'secretario');
+	const row = landingRowBySlug(fixture.db, fixture.logger, 'secretario');
 	if (row === undefined) throw new Error('la app secretario debía estar sembrada');
 	return row;
 }
 
 describe('landings (W01 y W02)', () => {
 	it('la app sembrada aparece en la landing con las claves exactas y la descarga permanente', () => {
-		const list = landingListOf(landingRows(fixture.db), 'es-ES');
+		const list = landingListOf(landingRows(fixture.db, fixture.logger), 'es-ES');
 		expect(list).toHaveLength(1);
 		expect(Object.keys(list[0] ?? {}).sort()).toStrictEqual([
 			'description',
@@ -87,7 +87,7 @@ describe('landings (W01 y W02)', () => {
 	it('ninguna app activa: lista vacía; la app desactivada se muestra sin descarga ni alta', () => {
 		fixture.db.update(apps).set({ status: 'disabled' }).where(eq(apps.slug, 'secretario')).run();
 
-		expect(landingListOf(landingRows(fixture.db), 'es-ES')).toStrictEqual([]);
+		expect(landingListOf(landingRows(fixture.db, fixture.logger), 'es-ES')).toStrictEqual([]);
 		const page = appPageOf(seededRow(), 'soporte@mardomingo.com');
 		expect(page.disabled).toBe(true);
 		expect(page.registerHref).toBeNull();
@@ -106,7 +106,9 @@ describe('landings (W01 y W02)', () => {
 			.where(eq(apps.slug, 'secretario'))
 			.run();
 
-		expect(landingListOf(landingRows(fixture.db), 'es-ES')[0]?.landing).toStrictEqual({
+		expect(
+			landingListOf(landingRows(fixture.db, fixture.logger), 'es-ES')[0]?.landing
+		).toStrictEqual({
 			kind: 'external',
 			url: 'https://secretario.example/'
 		});
@@ -116,7 +118,7 @@ describe('landings (W01 y W02)', () => {
 	});
 
 	it('una app inexistente no tiene fila', () => {
-		expect(landingRowBySlug(fixture.db, 'no-existe')).toBeUndefined();
+		expect(landingRowBySlug(fixture.db, fixture.logger, 'no-existe')).toBeUndefined();
 	});
 });
 
@@ -209,6 +211,7 @@ describe('documentos legales (W04–W07)', () => {
 			);
 			expect(Object.keys(document).sort()).toStrictEqual([
 				'contentHtml',
+				'contentLang',
 				'kind',
 				'publishedOn',
 				'version'

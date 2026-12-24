@@ -12,6 +12,8 @@ import {
 	deactivateAnnouncement,
 	listAnnouncements,
 	appOptionsForAnnouncements,
+	announcementTranslationsOf,
+	updateAnnouncementTranslations,
 	type AnnouncementInput
 } from '$lib/server/features/apps';
 import { AppError } from '$lib/server/shared/errors';
@@ -19,6 +21,8 @@ import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/conf
 import { reasonRejection } from '$lib/server/forms/reason';
 import { failureOf } from '$lib/server/web/actions';
 import { parseUtcMinute } from '$lib/server/web/datetime-field';
+import { submitTranslations } from '$lib/server/web/translations-form';
+import { ANNOUNCEMENT_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 import { toEpochMs } from '$lib/shared/time';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -41,6 +45,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	adminOrThrow(locals);
 	setHeaders({ 'cache-control': 'private, no-store' });
 	const composition = getComposition();
+	const translations = announcementTranslationsOf(composition.apps);
 	return {
 		saved: savedEntryOf(url),
 		apps: appOptionsForAnnouncements(composition.adminAnnouncements),
@@ -51,7 +56,8 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 			message: row.message,
 			startsAt: new Date(row.startsAt).toISOString(),
 			endsAt: row.endsAt === null ? null : new Date(row.endsAt).toISOString(),
-			active: row.active
+			active: row.active,
+			translations: translations.get(row.id) ?? {}
 		}))
 	};
 };
@@ -104,6 +110,25 @@ function announcementOf(
 }
 
 export const actions: Actions = {
+	guardarTraducciones: async ({ locals, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		const id = textOf(form, 'anuncioId');
+		const result = submitTranslations(form, {
+			scope: `traducciones:${id}`,
+			fields: Object.keys(ANNOUNCEMENT_TRANSLATION_LIMITS),
+			save: (translations, reason) =>
+				updateAnnouncementTranslations(getComposition().adminAnnouncements, {
+					actorId: admin.id,
+					id,
+					translations,
+					reason
+				})
+		});
+		if (result.kind === 'failure') return result.failure;
+		const back = resolve('/admin/anuncios');
+		redirect(303, savedRedirect(back, result.entryId));
+	},
 	previsualizar: async ({ locals, request }) => {
 		adminOrThrow(locals);
 		const form = await request.formData();

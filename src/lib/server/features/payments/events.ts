@@ -26,6 +26,7 @@ export interface PaymentsLogFields {
 	'payments.refund.corrective_pending':
 		{ reason: 'error'; err: unknown } | { reason: 'rejected' | 'skipped' };
 	'payments.chargeback.applied': Record<string, never>;
+	'payments.translations.corrupt': Record<string, never>;
 }
 
 export const PAYMENTS_LOG_EVENTS = Object.freeze({
@@ -56,5 +57,9 @@ export const PAYMENTS_LOG_EVENTS = Object.freeze({
 		level: 'warn',
 		msg: 'Reembolso aplicado sin rectificativa emitida: se reintenta solo al reenviar la misma petición'
 	},
-	'payments.chargeback.applied': { level: 'warn', msg: 'Contracargo aplicado: cuenta bloqueada' }
+	'payments.chargeback.applied': { level: 'warn', msg: 'Contracargo aplicado: cuenta bloqueada' },
+	'payments.translations.corrupt': {
+		level: 'error',
+		msg: 'Traducciones de un paquete no válidas al leer'
+	}
 } as const satisfies Record<keyof PaymentsLogFields, LogEventMeta>);

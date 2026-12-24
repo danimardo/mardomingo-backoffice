@@ -28,10 +28,12 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const composition = getComposition();
 	const used = appsUsedBy(composition.db, access.user.id);
 	return {
-		apps: activeAppsForPanel(composition.apps).map((app) => ({
+		apps: activeAppsForPanel(composition.apps, locals.locale).map((app) => ({
 			id: app.id,
 			name: app.name,
 			description: app.description,
+			nameLang: app.nameLang,
+			descriptionLang: app.descriptionLang,
 			downloadUrl: app.downloadUrl,
 			accessUrl: app.accessUrl,
 			used: used.has(app.id)

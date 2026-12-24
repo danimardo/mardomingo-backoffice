@@ -7,7 +7,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals }) => {
 	const { apps, db } = getComposition();
 	return {
-		apps: landingListOf(landingRows(db), locals.formatTag),
+		apps: landingListOf(landingRows(db, apps.logger), locals.formatTag, locals.locale),
 		supportEmail: supportEmail(apps)
 	};
 };

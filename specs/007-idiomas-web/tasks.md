@@ -68,21 +68,21 @@ Prueba independiente: las rutas sin prefijo responden como hoy; con un segundo i
 `translations`: `{ "<idioma≠es>": { campo: texto } }`, `z.strictObject` por tabla, sin textos vacíos, mismo límite de
 longitud que el español; columna corrupta: se registra y se usa el español.
 
-- [ ] T036 [P] [US5] Pruebas de guardar, auditar y resolver la reserva en `src/lib/server/features/apps/translations.int.test.ts` y `src/lib/server/features/payments/translations.int.test.ts`
-- [ ] T037 [US5] Añadir `translations text NOT NULL DEFAULT '{}'` (con `jsonCheck`) a `apps`, `app_operations`, `announcements` (`features/apps/schema.ts`) y `packs` (`features/payments/schema.ts`); migración y nota en `docs/operaciones/migraciones.md`
-- [ ] T038 [US5] Esquemas, escritura con auditoría y lectura resuelta por idioma en `features/apps/{repository,admin-apps,announcements-admin,operation-settings,presenters,landings,panel-apps,panel-announcements}.ts` y `features/payments/{repository,admin-packs}.ts`
-- [ ] T039 [US5] Campos «Otros idiomas» (uno por idioma del conjunto de siete, plegados, con `lang`) en `admin/apps/[slug]/`, `.../operaciones/[key]/`, `admin/anuncios/` y los paquetes de `admin/economia/`, con sus schemas y form actions
-- [ ] T040 [US5] Pasar el idioma en los `load` públicos y del panel y en el mensaje de mantenimiento; marcar `lang` cuando se use la reserva (ID-FR-005). La API fuera de errores sigue en español y el fichero de apps (spec 005) no cambia: prueba que lo fije en `features/apps/export-app.int.test.ts`
-- [ ] T041 [US5] Checkpoint del lote 5
+- [x] T036 [P] [US5] Pruebas de guardar, auditar y resolver la reserva en `src/lib/server/features/apps/translations.int.test.ts` y `src/lib/server/features/payments/translations.int.test.ts`
+- [x] T037 [US5] Añadir `translations text NOT NULL DEFAULT '{}'` (con `jsonCheck`) a `apps`, `app_operations`, `announcements` (`features/apps/schema.ts`) y `packs` (`features/payments/schema.ts`); migración y nota en `docs/operaciones/migraciones.md`
+- [x] T038 [US5] Esquemas, escritura con auditoría y lectura resuelta por idioma en `features/apps/{repository,admin-apps,announcements-admin,operation-settings,presenters,landings,panel-apps,panel-announcements}.ts` y `features/payments/{repository,admin-packs}.ts`
+- [x] T039 [US5] Campos «Otros idiomas» (uno por idioma del conjunto de siete, plegados, con `lang`) en `admin/apps/[slug]/`, `.../operaciones/[key]/`, `admin/anuncios/` y los paquetes de `admin/economia/`, con sus schemas y form actions
+- [x] T040 [US5] Pasar el idioma en los `load` públicos y del panel y en el mensaje de mantenimiento; marcar `lang` cuando se use la reserva (ID-FR-005). La API fuera de errores sigue en español y el fichero de apps (spec 005) no cambia: prueba que lo fije en `features/apps/export-app.int.test.ts`
+- [x] T041 [US5] Checkpoint del lote 5
 
 ## Fase 6: Lote 6, legales en inglés (US5, depende del lote 1)
 
-- [ ] T042 [P] [US5] Pruebas: publicar el inglés no pide reaceptar; se muestra el inglés con aviso y enlace; sin inglés, español con aviso; la aceptación guarda `locale` (BE-FR-124) en `src/lib/server/features/legal/translations.int.test.ts`
-- [ ] T043 [US5] Tabla `legal_translations` (solo inserción, triggers) y `terms_acceptances.locale` nulo en `features/legal/schema.ts`; migración y nota
-- [ ] T044 [US5] Publicar y leer traducciones en `features/legal/{publish,repository,service}.ts`; registrar `locale` en `accept-documents.ts`, registro, invitación, panel y compra; incluirlo en `export.ts`
-- [ ] T045 [US5] Publicación del inglés (por versión, con motivo y auditoría) en `src/routes/(web)/admin/legal/` y aviso de prevalencia en `src/lib/components/legal/LegalDocument.svelte` y `src/lib/server/web/legal-page.ts`
-- [ ] T046 [P] [US5] Redactar como **borrador** el inglés de los documentos vigentes y el cambio de la política de cookies (`mm_locale`) en `docs/legal/`; los publica el propietario
-- [ ] T047 [US5] Checkpoint del lote 6
+- [x] T042 [P] [US5] Pruebas: publicar el inglés no pide reaceptar; se muestra el inglés con aviso y enlace; sin inglés, español con aviso; la aceptación guarda `locale` (BE-FR-124) en `src/lib/server/features/legal/translations.int.test.ts`
+- [x] T043 [US5] Tabla `legal_translations` (solo inserción, triggers) y `terms_acceptances.locale` nulo en `features/legal/schema.ts`; migración y nota
+- [x] T044 [US5] Publicar y leer traducciones en `features/legal/{publish,repository,service}.ts`; registrar `locale` en `accept-documents.ts`, registro, invitación, panel y compra; incluirlo en `export.ts`
+- [x] T045 [US5] Publicación del inglés (por versión, con motivo y auditoría) en `src/routes/(web)/admin/legal/` y aviso de prevalencia en `src/lib/components/legal/LegalDocument.svelte` y `src/lib/server/web/legal-page.ts`
+- [x] T046 [P] [US5] Redactar como **borrador** el inglés de los documentos vigentes y el cambio de la política de cookies (`mm_locale`) en `docs/legal/`; los publica el propietario
+- [x] T047 [US5] Checkpoint del lote 6
 
 ## Fase 7: Lote 7, inglés activo (US1, US2, US3; depende de los lotes 2 a 6)
 

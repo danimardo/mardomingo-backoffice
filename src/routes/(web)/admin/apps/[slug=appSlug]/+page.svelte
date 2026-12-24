@@ -13,11 +13,35 @@
 	import Chip from '$lib/components/ui/Chip.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
+	import TranslationsForm from '$lib/components/admin/TranslationsForm.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { APP_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
+	const translationFields = [
+		{
+			key: 'name',
+			label: m.admin_translations_field_name(),
+			maxlength: APP_TRANSLATION_LIMITS.name
+		},
+		{
+			key: 'description',
+			label: m.admin_translations_field_description(),
+			maxlength: APP_TRANSLATION_LIMITS.description
+		},
+		{
+			key: 'postVerifyText',
+			label: m.admin_translations_field_post_verify(),
+			maxlength: APP_TRANSLATION_LIMITS.postVerifyText
+		},
+		{
+			key: 'maintenanceMessage',
+			label: m.admin_translations_field_maintenance(),
+			maxlength: APP_TRANSLATION_LIMITS.maintenanceMessage
+		}
+	];
 </script>
 
 <svelte:head>
@@ -160,6 +184,16 @@
 			</div>
 		</FormGrid>
 	</form>
+</Card>
+
+<Card id="traducciones" title={m.admin_translations_title()}>
+	<TranslationsForm
+		action="?/guardarTraducciones"
+		scope="traducciones"
+		fields={translationFields}
+		values={data.translations}
+		{form}
+	/>
 </Card>
 
 <Card id="versiones" title={m.admin_apps_versions_heading()}>

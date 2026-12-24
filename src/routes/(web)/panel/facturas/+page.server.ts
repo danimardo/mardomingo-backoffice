@@ -46,7 +46,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const paymentIds = composition.payments.paymentIdsOf(access.user.id);
 	const invoices = composition.invoicing.invoicesFor(paymentIds);
 	const purchases = paymentIds.flatMap((id) => {
-		const view = composition.payments.purchaseOf(access.user.id, id);
+		const view = composition.payments.purchaseOf(access.user.id, id, locals.locale);
 		if (view === undefined || view.status !== 'completed' || view.completedAt === null) return [];
 		return [
 			{
