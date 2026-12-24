@@ -10,9 +10,12 @@
 	import Card from '$lib/components/ui/Card.svelte';
 	import StepList from '$lib/components/ui/StepList.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { publicLangOf } from '$lib/shared/locale';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const lang = publicLangOf(getLocale());
 
 	// La acción principal va en la cabecera: la descarga, o el acceso si la app no tiene instalador.
 	const download = $derived(
@@ -93,7 +96,7 @@
 
 	<p class="foot">
 		{m.landing_support({ email: data.supportEmail })}
-		<a href={resolve('/')}>{m.app_page_back()}</a>
+		<a href={resolve('/(web)/(public)/[[lang=publicLocale]]', { lang })}>{m.app_page_back()}</a>
 	</p>
 </div>
 

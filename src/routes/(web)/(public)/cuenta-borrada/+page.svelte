@@ -6,6 +6,9 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { publicLangOf } from '$lib/shared/locale';
+	const lang = publicLangOf(getLocale());
 </script>
 
 <svelte:head>
@@ -15,7 +18,11 @@
 <AuthCard title={m.privacy_deleted_title()}>
 	<div class="body">
 		<Notice tone="success"><p>{m.privacy_deleted_body()}</p></Notice>
-		<Button href={resolve('/')} variant="primary" block>{m.privacy_deleted_home()}</Button>
+		<Button
+			href={resolve('/(web)/(public)/[[lang=publicLocale]]', { lang })}
+			variant="primary"
+			block>{m.privacy_deleted_home()}</Button
+		>
 	</div>
 </AuthCard>
 

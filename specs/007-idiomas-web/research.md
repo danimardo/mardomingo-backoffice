@@ -10,7 +10,12 @@ publicada; la versión fijada es Paraglide 2.27.0: lo que dependa de ella se com
 - **Alternativa**: estrategia `url` de Paraglide (`urlPatterns`, `routeStrategies`, `reroute` en `src/hooks.ts`,
   `localizeHref`). Documentada y válida, descartada por lo expuesto en ADR 0016. `paraglideMiddleware` solo redirige con la
   estrategia `url` y, por defecto, con `Sec-Fetch-Dest: document`.
-- **Por comprobar**: tipado de `resolve('/[[lang=publicLocale]]/precios', { lang })` en la versión instalada.
+- **Comprobado** (lote 3, SvelteKit 2.70.3): los parámetros solo tipan con el id de ruta completo,
+  `resolve('/(web)/(public)/[[lang=publicLocale]]/precios', { lang })`; sin los grupos se toma por una dirección y no
+  admite parámetros. En ejecución los grupos se descartan y, sin `lang`, sale la dirección actual.
+- El tipo `Pathname` sigue admitiendo `resolve('/precios')`, así que el compilador **no** señala un enlace sin idioma (ADR
+  0016, «Consecuencias», lo daba por hecho). Lo cubre `tests/architecture/public-links.test.ts`.
+- Con un solo idioma activo las páginas no publican `canonical` ni `alternate`, y el mapa del sitio no cambia.
 
 ## D-02. Cómo recibe Paraglide el idioma
 

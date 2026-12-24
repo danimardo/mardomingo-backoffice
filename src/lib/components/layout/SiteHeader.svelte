@@ -8,19 +8,26 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
+	import type { RouteParams } from '$app/types';
 	import AccountMenu from './AccountMenu.svelte';
 
+	/** Parámetro de idioma de los enlaces a páginas públicas; en español no lleva. */
+	type PublicLang = RouteParams<'/(web)/(public)/[[lang=publicLocale]]'>['lang'];
+
 	interface Props {
+		lang?: PublicLang;
 		signedIn?: boolean;
 		isAdmin?: boolean;
 	}
 
-	let { signedIn = false, isAdmin = false }: Props = $props();
-	const pricesHref = resolve('/precios');
+	let { lang, signedIn = false, isAdmin = false }: Props = $props();
+	const pricesHref = $derived(resolve('/(web)/(public)/[[lang=publicLocale]]/precios', { lang }));
 </script>
 
 <header class="chrome" data-surface="glass">
-	<a class="brand" href={resolve('/')}>{m.common_app_name()}</a>
+	<a class="brand" href={resolve('/(web)/(public)/[[lang=publicLocale]]', { lang })}
+		>{m.common_app_name()}</a
+	>
 	<nav aria-label={m.layout_nav_label()}>
 		<a href={pricesHref} aria-current={page.url.pathname === pricesHref ? 'page' : undefined}
 			>{m.layout_nav_prices()}</a

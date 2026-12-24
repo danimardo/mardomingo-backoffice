@@ -10,6 +10,11 @@ function isGroup(segment: string): boolean {
 	return segment.startsWith('(') && segment.endsWith(')');
 }
 
+/** Parámetros opcionales (`[[lang=publicLocale]]`): la URL sin ellos es la que se prueba. */
+function isOptional(segment: string): boolean {
+	return segment.startsWith('[[');
+}
+
 function pagesUnder(dir: string, found: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
 		const full = join(dir, entry);
@@ -28,7 +33,7 @@ export function staticPublicRoutes(): string[] {
 		const segments = relative(ROUTES_DIR, file)
 			.split(sep)
 			.slice(0, -1)
-			.filter((s) => !isGroup(s));
+			.filter((s) => !isGroup(s) && !isOptional(s));
 		return `/${segments.join('/')}`.replace(/\/$/, '') || '/';
 	});
 	return routes.filter((route) => !route.includes('[')).sort();

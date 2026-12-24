@@ -3,9 +3,15 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import {
 	LOCALES,
+	alternateLinksOf,
 	formatTagOf,
 	isLocale,
+	isPrefixLocale,
+	localizedPathOf,
 	localizedText,
+	preferredLocaleOf,
+	publicLangOf,
+	unprefixedPathOf,
 	resolveLocale,
 	type Locale,
 	type ResolveLocaleInput
@@ -145,5 +151,59 @@ describe('isLocale', () => {
 		expect(LOCALES.every(isLocale)).toBe(true);
 		expect(isLocale('ja')).toBe(false);
 		expect(isLocale(null)).toBe(false);
+	});
+});
+
+describe('[BE-FR-118] direcciones por idioma', () => {
+	it('solo tienen prefijo los idiomas activos distintos del español', () => {
+		expect(isPrefixLocale('en', ['es', 'en'])).toBe(true);
+		for (const value of ['es', 'ja', 'fr', '', undefined]) {
+			expect(isPrefixLocale(value, ['es', 'en'])).toBe(false);
+		}
+	});
+
+	it('el parámetro de los enlaces falta en español y con un valor desconocido', () => {
+		expect(publicLangOf('de')).toBe('de');
+		expect(publicLangOf('es')).toBeUndefined();
+		expect(publicLangOf('ja')).toBeUndefined();
+	});
+
+	it.each([
+		['/', 'es', '/'],
+		['/', 'en', '/en'],
+		['/precios', 'es', '/precios'],
+		['/apps/secretario', 'fr', '/fr/apps/secretario']
+	] as const)('%s en %s -> %s, y se puede deshacer', (path, locale, localized) => {
+		expect(localizedPathOf(path, locale)).toBe(localized);
+		expect(unprefixedPathOf(localized, publicLangOf(locale))).toBe(path);
+	});
+
+	it('sin el prefijo indicado la ruta no se toca', () => {
+		expect(unprefixedPathOf('/entradas', 'en')).toBe('/entradas');
+	});
+
+	it('la preferencia declarada es la elección, la cuenta o el navegador; sin ninguna, no hay', () => {
+		const enabled: readonly Locale[] = ['es', 'en', 'fr'];
+		expect(preferredLocaleOf({ enabled })).toBeUndefined();
+		expect(preferredLocaleOf({ enabled, acceptLanguage: '*' })).toBeUndefined();
+		expect(preferredLocaleOf({ enabled, acceptLanguage: 'ja' })).toBe('en');
+		expect(preferredLocaleOf({ enabled, account: 'fr', acceptLanguage: 'ja' })).toBe('fr');
+		expect(preferredLocaleOf({ enabled, cookie: 'es', account: 'fr' })).toBe('es');
+	});
+
+	it('las referencias incluyen cada idioma activo y x-default solo con inglés', () => {
+		expect(alternateLinksOf('https://x.test/', '/precios', ['es', 'en'])).toStrictEqual([
+			{ hreflang: 'es', href: 'https://x.test/precios' },
+			{ hreflang: 'en', href: 'https://x.test/en/precios' },
+			{ hreflang: 'x-default', href: 'https://x.test/en/precios' }
+		]);
+		expect(alternateLinksOf('https://x.test', '/', ['es', 'fr'])).toStrictEqual([
+			{ hreflang: 'es', href: 'https://x.test/' },
+			{ hreflang: 'fr', href: 'https://x.test/fr' }
+		]);
+	});
+
+	it('con un solo idioma no hay referencias', () => {
+		expect(alternateLinksOf('https://x.test', '/precios', ['es'])).toStrictEqual([]);
 	});
 });

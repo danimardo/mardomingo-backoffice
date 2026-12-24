@@ -40,14 +40,14 @@ Objetivo (US1): nada visible queda fuera de Paraglide ni con formato fijo. Sin c
 
 Prueba independiente: las rutas sin prefijo responden como hoy; con un segundo idioma activado en la prueba, existen sus variantes.
 
-- [ ] T017 [US3] Comprobar que `resolve('/[[lang=publicLocale]]/precios', { lang })` tipa y enruta en la versión instalada (ruta de ensayo, luego se borra); si falla, parar y revisar `docs/adr/0016-idiomas-rutas-y-resolucion-propia.md`
-- [ ] T018 [P] [US3] Pruebas unitarias del matcher, de la redirección (sin preferencia no redirige; `fr` a `/fr/precios`; prefijo manda; `Vary`) y de `hreflang`/`sitemap` con idiomas inyectados en `src/params/publicLocale.test.ts` y `src/lib/server/web/seo.test.ts`
-- [ ] T019 [US3] Crear `src/params/publicLocale.ts` (idiomas activos salvo `es`)
-- [ ] T020 [US3] Mover `+page`, `precios`, `apps/[slug=appSlug]`, `terminos`, `privacidad`, `cookies` y `uso-aceptable` a `src/routes/(web)/(public)/[[lang=publicLocale]]/` y actualizar todos los `resolve()` que apunten a ellas
-- [ ] T021 [US3] Redirección 303 con `Vary: Accept-Language, Cookie` y `Cache-Control: private` en `src/lib/server/web/locale.ts`
-- [ ] T022 [US3] `alternate`, `x-default` (solo si `en` está activo) y `canonical` en un componente `src/lib/components/layout/AlternateLinks.svelte`; `sitemapXmlOf` con idiomas activos en `src/lib/server/web/seo.ts` y `src/routes/sitemap.xml/+server.ts`
-- [ ] T023 [US3] Prueba HTTP: rutas sin prefijo iguales (CSP, cookies, robots), `/en/precios` 404 con solo `es`, `/ja/precios` 404, rutas de acceso intactas (ID-FR-013) en `tests/http/idiomas-rutas.test.ts`
-- [ ] T024 [US3] Checkpoint del lote 3
+- [x] T017 [US3] Comprobar que `resolve('/[[lang=publicLocale]]/precios', { lang })` tipa y enruta en la versión instalada (ruta de ensayo, luego se borra); si falla, parar y revisar `docs/adr/0016-idiomas-rutas-y-resolucion-propia.md`
+- [x] T018 [P] [US3] Pruebas unitarias del matcher, de la redirección (sin preferencia no redirige; `fr` a `/fr/precios`; prefijo manda; `Vary`) y de `hreflang`/`sitemap` con idiomas inyectados en `src/params/publicLocale.test.ts` y `src/lib/server/web/seo.test.ts`
+- [x] T019 [US3] Crear `src/params/publicLocale.ts` (idiomas activos salvo `es`)
+- [x] T020 [US3] Mover `+page`, `precios`, `apps/[slug=appSlug]`, `terminos`, `privacidad`, `cookies` y `uso-aceptable` a `src/routes/(web)/(public)/[[lang=publicLocale]]/` y actualizar todos los `resolve()` que apunten a ellas
+- [x] T021 [US3] Redirección 303 con `Vary: Accept-Language, Cookie` y `Cache-Control: private` en `src/lib/server/web/locale.ts`
+- [x] T022 [US3] `alternate`, `x-default` (solo si `en` está activo) y `canonical` en un componente `src/lib/components/layout/AlternateLinks.svelte`; `sitemapXmlOf` con idiomas activos en `src/lib/server/web/seo.ts` y `src/routes/sitemap.xml/+server.ts`
+- [x] T023 [US3] Prueba HTTP: rutas sin prefijo iguales (CSP, cookies, robots), `/en/precios` 404 con solo `es`, `/ja/precios` 404, rutas de acceso intactas (ID-FR-013) en `tests/http/idiomas-rutas.test.ts`
+- [x] T024 [US3] Checkpoint del lote 3
 
 ## Fase 4: Lote 4, idioma de la cuenta, correos e invitaciones (US2, depende del lote 1)
 
