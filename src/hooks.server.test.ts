@@ -233,10 +233,10 @@ describe('[BE-FR-117] paso de idioma', () => {
 	});
 
 	it('un error anterior al paso de idioma sale con su idioma declarado', async () => {
-		// Sin mensajes compilados en inglés, el texto y `lang` siguen siendo españoles (el idioma base).
+		// Un rechazo de `originCheck`, anterior al paso de idioma, sale en el idioma que pide el navegador.
 		const headers = { 'accept-language': 'en', 'content-type': 'text/plain' };
 		const response = await run(eventOf('/panel', headers, 'POST'));
 		expect(response.status).toBe(403);
-		expect(await response.text()).toContain('<html lang="es">');
+		expect(await response.text()).toContain('<html lang="en">');
 	});
 });

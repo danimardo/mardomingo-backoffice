@@ -96,9 +96,10 @@ Cada lote se integra en `main` por separado, con `verify:batch` en verde, y no r
 | 9    | Hindi y fuente devanagari                                                         | —                                                | Siete idiomas                                                        |
 | 10   | Equivalencia de moneda (independiente de 5 a 9; requiere 1, 2 y 4)                | `currency_rates`                                 | Cifra orientativa                                                    |
 
-**Requisitos previos del propietario**: antes de activar el lote 7, publicar la nueva versión de la política de cookies y, si
-quiere que se vea en inglés, los textos legales ingleses (Claude entrega borradores); introducir en administración el inglés
-del contenido ya publicado (o autorizar a Claude a hacerlo). El lote 10 amplía la política de cookies con la moneda.
+**Activación (propietario, 2026-12-24)**: el inglés queda activo al desplegar el lote 7, sin condicionarlo a la publicación de
+la política de cookies ni de los textos legales, y sin interruptor. El propietario publica la política de cookies y, si
+quiere, los legales en inglés justo después del despliegue, y revisa las traducciones del contenido ya publicado. El lote 10
+amplía la política de cookies con la moneda.
 
 ## Riesgos
 

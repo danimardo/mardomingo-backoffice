@@ -108,3 +108,23 @@ fechas: no cambia.
 Se quedan en español a propósito: administración (incluidos sus `toLocaleString`), los correos al administrador, los CSV, los
 textos de la API fuera de los errores (voces), el contenido sembrado que se edita en administración (lote 5) y los correos a
 usuarios hasta el lote 4. `server/web/price-examples.ts` no tiene textos: solo calcula cifras.
+
+## D-12. El inglés queda activo al desplegar (lote 7)
+
+- **Decisión del propietario (2026-12-24)**: los idiomas compilados (`project.inlang/settings.json`) se ofrecen desde el
+  despliegue. No dependen de que se hayan publicado la política de cookies ni los textos legales, y no hay interruptor en
+  administración. Sustituye a la condición previa del plan y de T057.
+- **Consecuencia**: integrar en `main` y desplegar activa el inglés. Justo después, el propietario publica la política de
+  cookies (que debe nombrar `mm_locale`) y, cuando quiera, los legales en inglés; mientras, se ven en español con un aviso.
+- Los anuncios y los nombres de operaciones y voces que consumen las apps de escritorio siguen en español.
+
+## T054. JavaScript del cliente al activar el inglés (medido el 2026-12-24)
+
+Suma de `build/client/_app/immutable/**/*.js` (163 ficheros), mismo código con `locales` `["es"]` y `["es", "en"]`:
+
+| Idiomas | Sin comprimir | gzip      |
+| ------- | ------------- | --------- |
+| es      | 654.838 B     | 238.083 B |
+| es, en  | 696.536 B     | 254.505 B |
+
++41,7 KB (+16,4 KB en gzip, +6,9 %). Son todos los ficheros del cliente, no lo que descarga una página.

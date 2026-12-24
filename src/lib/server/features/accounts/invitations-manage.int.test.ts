@@ -111,7 +111,7 @@ describe('idioma de la invitación [BE-FR-121]', () => {
 		expect(row()?.locale).toBe('es');
 		expect(fixture.mail.sent[0]?.text).not.toContain('/en/privacidad');
 
-		await expect(invite({ email: 'otra@ejemplo.es', locale: 'en' })).rejects.toMatchObject({
+		await expect(invite({ email: 'otra@ejemplo.es', locale: 'fr' })).rejects.toMatchObject({
 			code: 'VALIDATION_ERROR'
 		});
 	});

@@ -53,7 +53,31 @@
 		display: flex;
 		align-items: center;
 		min-height: 44px;
+		gap: var(--space-3);
 		cursor: pointer;
 		font-family: var(--font-ui);
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Indicador de desplegable: `display: flex` quita el marcador nativo. */
+	summary::before {
+		content: '';
+		inline-size: 0.45em;
+		block-size: 0.45em;
+		border-block-start: 2px solid currentcolor;
+		border-inline-end: 2px solid currentcolor;
+		transform: rotate(45deg);
+	}
+
+	details[open] > summary::before {
+		transform: rotate(135deg);
+	}
+
+	details[open] {
+		padding-block-end: var(--space-4);
 	}
 </style>

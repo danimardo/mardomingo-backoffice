@@ -144,8 +144,20 @@ export const healthSchema = z.object({ status: z.enum(['ok', 'unavailable']) }).
 	id: 'Health'
 });
 
+/** Cabecera opcional de toda la API: solo cambia el idioma de `error.message` (BE-FR-120). */
+function acceptLanguageParameter() {
+	return {
+		name: 'Accept-Language',
+		in: 'header',
+		required: false,
+		description:
+			'Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.',
+		schema: { type: 'string' }
+	} as const;
+}
+
 export function buildOpenApiDocument(publicApiUrl: string) {
-	return createDocument({
+	const document = createDocument({
 		openapi: '3.1.0',
 		info: {
 			title: 'Cuenta Mardomingo — API v1',
@@ -460,4 +472,12 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 			schemas: { ApiError: apiErrorSchema }
 		}
 	});
+	// En cada operación, no en la ruta: las claves de cada ruta siguen siendo solo sus métodos.
+	for (const item of Object.values(document.paths ?? {})) {
+		for (const operation of [item.get, item.put, item.post]) {
+			if (operation === undefined) continue;
+			operation.parameters = [...(operation.parameters ?? []), acceptLanguageParameter()];
+		}
+	}
+	return document;
 }

@@ -64,6 +64,12 @@
 		background: var(--surface-solid-card);
 	}
 
+	/* El grupo mide 44 px (relleno y borde incluidos), como el selector de idioma del pie. Se fija en los botones: un
+	   `fieldset` no reparte bien un alto mínimo entre sus hijos. */
+	.segmented button {
+		min-height: calc(44px - 2 * var(--space-1) - 2px);
+	}
+
 	/* Tarjetas seleccionables: tres en fila y apiladas en móvil. */
 	.cards {
 		display: grid;
