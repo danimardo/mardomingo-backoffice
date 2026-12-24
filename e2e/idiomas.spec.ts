@@ -1,6 +1,6 @@
-// Idiomas de la web con español e inglés (spec 007, T056; historias 1 a 3): el idioma del navegador, las direcciones con
+// Idiomas de la web (spec 007, T056 y T062; historias 1 a 3): el idioma del navegador, las direcciones con
 // prefijo, el selector con y sin JavaScript, un alta y una compra sin ver español (SC-002) y todas las pantallas no
-// administrativas a 320 px en inglés, sin desbordes ni violaciones de accesibilidad.
+// administrativas a 320 px en cada idioma, sin desbordes ni violaciones de accesibilidad.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
@@ -14,14 +14,23 @@ test.use({ guardAllow: [/__data\.json.*ERR_ABORTED/] });
 const SPANISH =
 	/(Iniciar sesión|Crear cuenta|Tu cuenta|Tu saldo|Comprar créditos|Movimientos|Contraseña|Términos de uso|Preguntas frecuentes|Cerrar)/;
 
-const PUBLIC_PATHS = [
-	'/en',
-	'/en/precios',
-	'/en/apps/secretario',
-	'/en/terminos',
-	'/en/privacidad',
-	'/en/cookies',
-	'/en/uso-aceptable',
+/** Idiomas con prefijo que se recorren a 320 px (SC-004), además del español, que cubren las demás specs. */
+const LANGUAGES = [
+	{ lang: 'en', browser: 'en-US' },
+	{ lang: 'fr', browser: 'fr-FR' },
+	{ lang: 'de', browser: 'de-DE' },
+	{ lang: 'it', browser: 'it-IT' },
+	{ lang: 'pt', browser: 'pt-PT' }
+] as const;
+
+const publicPathsOf = (lang: string): string[] => [
+	`/${lang}`,
+	`/${lang}/precios`,
+	`/${lang}/apps/secretario`,
+	`/${lang}/terminos`,
+	`/${lang}/privacidad`,
+	`/${lang}/cookies`,
+	`/${lang}/uso-aceptable`,
 	'/login',
 	'/registro',
 	'/recuperar',
@@ -44,13 +53,14 @@ const PANEL_PATHS = [
 
 async function expectNarrowAndAccessible(
 	page: Page,
+	lang: string,
 	path: string,
 	testInfo: Parameters<typeof checkAccessibility>[1]
 ): Promise<void> {
 	await page.goto(path);
-	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await expect(page.locator('html')).toHaveAttribute('lang', lang);
 	const width = await page.evaluate(() => document.documentElement.scrollWidth);
-	expect.soft(width, `${path} se desborda a 320 px`).toBeLessThanOrEqual(320);
+	expect.soft(width, `${path} se desborda a 320 px en ${lang}`).toBeLessThanOrEqual(320);
 	await checkAccessibility(page, testInfo);
 }
 
@@ -162,20 +172,28 @@ test.describe('alta y compra en inglés', () => {
 	});
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-	test.describe(`inglés a 320 px, tema ${colorScheme}`, () => {
+// El inglés recorre los dos temas; en los demás cambia el texto, no el color: basta uno.
+const RUNS = LANGUAGES.flatMap((language) =>
+	(language.lang === 'en' ? (['light', 'dark'] as const) : (['light'] as const)).map(
+		(colorScheme) => ({ ...language, colorScheme })
+	)
+);
+
+for (const { lang, browser, colorScheme } of RUNS) {
+	test.describe(`${lang} a 320 px, tema ${colorScheme}`, () => {
 		test.use({
-			locale: 'en-US',
+			locale: browser,
 			colorScheme,
 			viewport: { width: 320, height: 800 },
-			extraHTTPHeaders: { 'accept-language': 'en-US,en;q=0.9' }
+			extraHTTPHeaders: { 'accept-language': browser }
 		});
 
 		test('@a11y las páginas públicas y de acceso caben y son accesibles', async ({
 			page
 		}, testInfo) => {
 			test.slow();
-			for (const path of PUBLIC_PATHS) await expectNarrowAndAccessible(page, path, testInfo);
+			for (const path of publicPathsOf(lang))
+				await expectNarrowAndAccessible(page, lang, path, testInfo);
 			const menu = page.getByRole('contentinfo').locator('details');
 			await menu.locator('summary').click();
 			await expect(menu.getByRole('button', { name: 'English' })).toBeVisible();
@@ -186,7 +204,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		});
 	});
 
-	test.describe(`panel en inglés a 320 px, tema ${colorScheme}`, () => {
+	test.describe(`panel en ${lang} a 320 px, tema ${colorScheme}`, () => {
 		test.use({
 			storageState: 'e2e/.auth/user.json',
 			colorScheme,
@@ -201,9 +219,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 			test.slow();
 			// Con la elección guardada en el navegador: no se toca el idioma de la cuenta, que comparten otras pruebas.
 			await context.addCookies([
-				{ name: 'mm_locale', value: 'en', url: baseURL ?? 'http://localhost:7390' }
+				{ name: 'mm_locale', value: lang, url: baseURL ?? 'http://localhost:7390' }
 			]);
-			for (const path of PANEL_PATHS) await expectNarrowAndAccessible(page, path, testInfo);
+			for (const path of PANEL_PATHS) await expectNarrowAndAccessible(page, lang, path, testInfo);
 		});
 	});
 }

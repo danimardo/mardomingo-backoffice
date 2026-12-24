@@ -50,7 +50,7 @@ describe('selector de idioma', () => {
 	});
 
 	it('un idioma sin activar no se guarda', async () => {
-		const result = await choose('fr', '/precios');
+		const result = await choose('ja', '/precios');
 
 		expect(result.status).toBe(400);
 		expect(result.headers['set-cookie']).toBeUndefined();

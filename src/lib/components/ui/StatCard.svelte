@@ -52,4 +52,12 @@
 		white-space: nowrap;
 		color: var(--color-text-primary);
 	}
+
+	/* Un valor en palabras («sin uso registrado») puede no caber en otros idiomas; las cifras van con espacios de no
+	   separación y no se parten (spec 007, SC-004). */
+	@media (max-width: 40rem) {
+		.value {
+			white-space: normal;
+		}
+	}
 </style>

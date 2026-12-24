@@ -128,3 +128,22 @@ Suma de `build/client/_app/immutable/**/*.js` (163 ficheros), mismo código con 
 | es, en  | 696.536 B     | 254.505 B |
 
 +41,7 KB (+16,4 KB en gzip, +6,9 %). Son todos los ficheros del cliente, no lo que descarga una página.
+
+## T063. Francés, alemán, italiano y portugués (lote 8, 2026-12-25)
+
+JavaScript del cliente (suma de `build/client/_app/immutable/**/*.js`), con la misma medida que T054:
+
+| Idiomas                | Sin comprimir | gzip      |
+| ---------------------- | ------------- | --------- |
+| es, en                 | 696.536 B     | 254.505 B |
+| es, en, fr, de, it, pt | 898.045 B     | 318.960 B |
+
++201,5 KB (+64,5 KB en gzip, +25 %) sobre español e inglés, unos 50 KB (16 KB en gzip) por idioma. Son todos los ficheros del
+cliente, no lo que descarga una página.
+
+Desajustes corregidos en componentes centrales al revisar capturas a 320 y 1280 px: las pestañas de la portada no se partían
+(`FeatureTabs`), los nombres de la maqueta del panel pisaban las barras (`PanelMockup`), y las etiquetas de campo, los chips y
+los valores de `StatCard` se salían con palabras largas (`TextField`, `Chip`, `StatCard`, solo en pantallas estrechas los dos
+últimos).
+
+La calidad de las traducciones **no está verificada por hablantes nativos**.

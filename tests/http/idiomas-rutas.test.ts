@@ -1,4 +1,4 @@
-// Direcciones públicas por idioma contra el build (spec 007, BE-FR-117 y 118; ID-FR-010 a 013): con español e inglés, las
+// Direcciones públicas por idioma contra el build (spec 007, BE-FR-117 y 118; ID-FR-010 a 013): con los idiomas activos, las
 // rutas sin prefijo sirven el español y llevan a su versión a quien prefiere otro idioma; las de acceso no cambian.
 import { describe, expect, inject, it } from 'vitest';
 import { send } from './client';
@@ -23,9 +23,11 @@ function get(path: string, language = 'es') {
 	});
 }
 
+const PREFIXES = ['en', 'fr', 'de', 'it', 'pt'] as const;
+
 const prefixed = (prefix: string, path: string) => `/${prefix}${path === '/' ? '' : path}`;
 
-describe.each(PUBLIC_PAGES)('[BE-FR-118] %s en dos idiomas', (path) => {
+describe.each(PUBLIC_PAGES)('[BE-FR-118] %s en cada idioma', (path) => {
 	it.each(['es', 'ca, es;q=0.9, en;q=0.8', ''])(
 		'con el navegador en «%s» responde 200 en español y declara sus versiones',
 		async (language) => {
@@ -41,12 +43,27 @@ describe.each(PUBLIC_PAGES)('[BE-FR-118] %s en dos idiomas', (path) => {
 		}
 	);
 
-	it.each(['en-US', 'ja', 'fr'])('con el navegador en %s lleva a la inglesa', async (language) => {
+	it.each(['en-US', 'ja', 'ru'])('con el navegador en %s lleva a la inglesa', async (language) => {
 		const result = await get(path, language);
 
 		expect(result.status).toBe(303);
 		expect(result.headers['location']).toBe(prefixed('en', path));
 		expect(result.headers['vary']).toBe('Accept-Language, Cookie');
+	});
+
+	it.each(PREFIXES)('con el navegador en %s lleva a la suya', async (language) => {
+		const result = await get(path, language);
+
+		expect(result.status).toBe(303);
+		expect(result.headers['location']).toBe(prefixed(language, path));
+	});
+
+	it.each(PREFIXES)('la versión %s se sirve en su idioma y declara todas', async (prefix) => {
+		const result = await get(prefixed(prefix, path), 'es');
+
+		expect(result.status).toBe(200);
+		expect(result.text).toContain(`<html lang="${prefix}"`);
+		for (const other of ['es', ...PREFIXES]) expect(result.text).toContain(`hreflang="${other}"`);
 	});
 
 	it('la inglesa se sirve en inglés a cualquiera, sin cookies', async () => {
@@ -57,7 +74,7 @@ describe.each(PUBLIC_PAGES)('[BE-FR-118] %s en dos idiomas', (path) => {
 		expect(result.headers['set-cookie']).toBeUndefined();
 	});
 
-	it.each(['fr', 'ja', 'es'])('no existe con el prefijo %s', async (prefix) => {
+	it.each(['ja', 'ru', 'es'])('no existe con el prefijo %s', async (prefix) => {
 		const result = await get(prefixed(prefix, path), prefix);
 
 		expect(result.status).toBe(404);

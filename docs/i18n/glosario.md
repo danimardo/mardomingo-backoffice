@@ -1,7 +1,7 @@
 # Glosario de traducción (spec 007, ID-FR-009)
 
-Lo usan todas las traducciones de `messages/*.json` y el contenido escrito en administración. Las columnas `fr`, `de`, `it`,
-`pt` e `hi` son la propuesta de partida para los lotes 8 y 9: al traducir esos idiomas se confirman o se corrigen aquí.
+Lo usan todas las traducciones de `messages/*.json` y el contenido escrito en administración. Las columnas `fr`, `de`, `it` y
+`pt` se confirmaron al traducir (lote 8); `hi` es la propuesta de partida del lote 9.
 
 | Término (es)       | en                            | fr                    | de                  | it                 | pt                   | hi                |
 | ------------------ | ----------------------------- | --------------------- | ------------------- | ------------------ | -------------------- | ----------------- |
