@@ -8,6 +8,7 @@
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import Chip from '$lib/components/ui/Chip.svelte';
 	import DetailList from '$lib/components/ui/DetailList.svelte';
+	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import {
 		invitationFieldError,
@@ -136,15 +137,19 @@
 	<Card title={m.admin_invitations_revoke()}>
 		<p>{m.admin_invitations_revoke_hint()}</p>
 		<form method="POST" action="?/anular">
-			<TextField
-				id="motivo-anular"
-				name="motivo"
-				label={m.admin_invitations_action_reason()}
-				error={reasonError('anular')}
-				maxlength={REASON_MAX_LENGTH}
-				required
-			/>
-			<Button type="submit" variant="secondary">{m.admin_invitations_revoke()}</Button>
+			<FormGrid>
+				<TextField
+					id="motivo-anular"
+					name="motivo"
+					label={m.admin_invitations_action_reason()}
+					error={reasonError('anular')}
+					maxlength={REASON_MAX_LENGTH}
+					required
+				/>
+				<div data-actions>
+					<Button type="submit" variant="secondary">{m.admin_invitations_revoke()}</Button>
+				</div>
+			</FormGrid>
 		</form>
 	</Card>
 {/if}
@@ -153,18 +158,22 @@
 	<Card title={m.admin_invitations_erase()}>
 		<p>{m.admin_invitations_erase_hint()}</p>
 		<form method="POST" action="?/borrarDatos">
-			<TextField
-				id="motivo-borrar"
-				name="motivo"
-				label={m.admin_invitations_action_reason()}
-				error={reasonError('borrarDatos')}
-				maxlength={REASON_MAX_LENGTH}
-				required
-			/>
-			<Checkbox id="confirmado" name="confirmado" value="true"
-				>{m.admin_invitations_erase_confirm()}</Checkbox
-			>
-			<Button type="submit" variant="secondary">{m.admin_invitations_erase()}</Button>
+			<FormGrid>
+				<TextField
+					id="motivo-borrar"
+					name="motivo"
+					label={m.admin_invitations_action_reason()}
+					error={reasonError('borrarDatos')}
+					maxlength={REASON_MAX_LENGTH}
+					required
+				/>
+				<Checkbox id="confirmado" name="confirmado" value="true"
+					>{m.admin_invitations_erase_confirm()}</Checkbox
+				>
+				<div data-actions>
+					<Button type="submit" variant="secondary">{m.admin_invitations_erase()}</Button>
+				</div>
+			</FormGrid>
 		</form>
 	</Card>
 {/if}

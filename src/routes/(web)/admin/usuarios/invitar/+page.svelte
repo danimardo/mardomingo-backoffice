@@ -133,7 +133,7 @@
 					required
 				/>
 			</div>
-			<div data-span="6">
+			<div data-span="12">
 				<OptionGroup
 					name="caducidad"
 					legend={m.admin_invitations_expiry()}

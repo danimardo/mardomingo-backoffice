@@ -40,7 +40,7 @@
 		column('saldo', m.admin_invitations_credits()),
 		column('estado', m.admin_invitations_state()),
 		column('fecha', m.admin_invitations_created()),
-		{ key: 'open', label: m.admin_users_col_open() }
+		{ key: 'open', label: m.admin_invitations_col_detail() }
 	]);
 	const emailOf = (email: string | null): string => email ?? m.admin_invitations_email_erased();
 	const rows = $derived(
@@ -49,7 +49,7 @@
 			formatCredits(row.amountMicro),
 			invitationStateLabel(row.state),
 			formatDateTime(new Date(row.createdAt).toISOString()),
-			m.admin_users_open()
+			m.admin_invitations_view()
 		])
 	);
 </script>
