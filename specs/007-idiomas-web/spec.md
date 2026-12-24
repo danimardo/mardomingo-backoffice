@@ -20,6 +20,14 @@
 
 Orden acordado: se implementa **después de publicar el rediseño 004** y **antes** de las ayudas «?» por campo.
 
+**Precisión posterior (propietario, 2026-12-24)**: la decisión 10 no alcanza a los textos legales. Claude redacta la versión inglesa de los documentos legales (y el cambio de la política de cookies) **como borrador**; la publica el propietario. El resto de traducciones las redacta y publica Claude.
+
+## Actualización tras las specs 008, 009 y 010 (2026-12-24)
+
+- **Invitaciones (009)**: el correo de invitación y la página `/invitacion` entran en esta funcionalidad (ID-FR-028). El dato del idioma de la invitación ya existe (español por defecto).
+- **Precios (010)**: los paquetes destacados, los ejemplos de «para qué da» cada paquete, las preguntas frecuentes de `/precios` y de la portada y los controles de orden y paginación de los listados del panel son texto no administrativo (ID-FR-001 y ID-FR-007). Las estadísticas con rangos y gráficas son administración: solo español; las gráficas del panel de usuario se formatean según el idioma.
+- **Límite de cargo (008)**: solo añade un error de la API (`CHARGE_LIMIT_EXCEEDED`), cubierto por ID-FR-027.
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Ver la web en mi idioma (Priority: P1)
@@ -79,7 +87,7 @@ Junto a cada precio en euros se muestra una cifra aproximada en la moneda de la 
 
 **Acceptance Scenarios**:
 
-1. **Given** un navegador en inglés de Estados Unidos, **When** ve un paquete de 10 €, **Then** ve «10,00 €» en formato inglés como precio principal y una cifra aproximada en dólares con la fecha del tipo.
+1. **Given** un navegador en inglés de Estados Unidos, **When** ve un paquete de 10 €, **Then** ve el precio en euros con formato inglés («€10.00») como precio principal y una cifra aproximada en dólares con la fecha del tipo.
 2. **Given** una región sin tipo publicado por el BCE, o sin región conocida, **When** ve los precios, **Then** solo ve euros.
 3. **Given** tipos con más de 7 días, **When** ve los precios, **Then** solo ve euros.
 4. **Given** el paso previo al pago, **When** se muestra, **Then** queda claro que se cargarán euros y que la conversión final la hace su banco.
@@ -116,7 +124,7 @@ El administrador escribe en español nombres, descripciones, anuncios y avisos, 
 
 **Idioma**
 
-- **ID-FR-001**: Las pantallas no administrativas DEBEN ofrecerse en `es`, `en`, `fr`, `de`, `it`, `pt` e `hi`, incluidas las de error, los mensajes de validación, los estados vacíos y los textos solo para lectores de pantalla.
+- **ID-FR-001**: Las pantallas no administrativas (incluidas la autorización de apps y la aceptación de invitaciones) DEBEN ofrecerse en `es`, `en`, `fr`, `de`, `it`, `pt` e `hi`, incluidas las de error, los mensajes de validación, los estados vacíos y los textos solo para lectores de pantalla.
 - **ID-FR-002**: La administración DEBE mostrarse siempre en español.
 - **ID-FR-003**: El idioma DEBE resolverse así: dirección con prefijo (páginas públicas); si no, elección guardada; si no, idioma de la cuenta con sesión iniciada; si no, primer idioma admitido de las preferencias del navegador; si no, inglés.
 - **ID-FR-004**: Un selector con el nombre de cada idioma en su propia lengua DEBE estar disponible en todas las pantallas no administrativas y funcionar sin JavaScript. La elección se recuerda en el navegador y, con sesión, en la cuenta.
@@ -139,6 +147,8 @@ El administrador escribe en español nombres, descripciones, anuncios y avisos, 
 - **ID-FR-027**: Los mensajes de error de la API DEBEN devolverse en el idioma que pida la app cliente o, si no lo pide y hay sesión, en el de la cuenta; si el idioma no está admitido, en inglés, y si no hay ninguna indicación, en español como hasta ahora. Los códigos de error no cambian.
 - **ID-FR-015**: Todos los correos a usuarios DEBEN enviarse en el idioma de la cuenta (versión en texto y en HTML). Los correos dirigidos al administrador siguen en español.
 - **ID-FR-016**: La exportación y el borrado de datos DEBEN incluir el idioma y la moneda elegida.
+- **ID-FR-028**: Al invitar, el administrador DEBE poder elegir el idioma entre los admitidos (español propuesto). El correo de invitación y sus reenvíos salen en ese idioma y la cuenta creada al aceptar nace con él; la página de aceptación sigue las reglas de idioma de las pantallas no administrativas. El mensaje personal no se traduce (IN-FR-011 de la spec 009).
+- **ID-FR-029**: Los idiomas DEBEN poder activarse de forma progresiva: un idioma sin activar no se ofrece, no tiene direcciones propias y no se asigna a nadie. Solo se activa cuando tiene todos sus textos (ID-FR-008).
 
 **Equivalencia de moneda**
 
@@ -150,7 +160,7 @@ El administrador escribe en español nombres, descripciones, anuncios y avisos, 
 **Contenido y legales**
 
 - **ID-FR-021**: Todo contenido escrito en administración que vea una persona usuaria (nombres y descripciones de apps y operaciones, paquetes, anuncios y avisos) DEBE admitir un valor por idioma, obligatorio solo en español, con reserva inglés y después español.
-- **ID-FR-022**: Los documentos legales DEBEN existir en español e inglés bajo la misma versión; el resto de idiomas muestra el inglés con el aviso de que prevalece el español y un enlace a él.
+- **ID-FR-022**: Los documentos legales DEBEN existir en español e inglés bajo la misma versión; el resto de idiomas muestra el inglés con el aviso de que prevalece el español y un enlace a él. El inglés lo publica el propietario; mientras una versión no tenga inglés publicado, se muestra el español con ese aviso.
 - **ID-FR-023**: La aceptación DEBE registrar qué idioma del documento se mostró. Añadir o corregir una traducción no obliga a volver a aceptar.
 - **ID-FR-024**: La política de cookies DEBE recoger las preferencias de idioma y moneda.
 
@@ -190,17 +200,18 @@ Decididos al redactar; el propietario puede cambiarlos.
 - **Ningún idioma de derecha a izquierda** en esta versión.
 - **Contenido ya existente**: queda solo en español hasta que se rellenen otros idiomas; la implementación incluye rellenar el inglés de lo que ya esté publicado.
 - **Documentos legales**: el inglés parte de la versión española vigente.
+- **Contenido de la API**: fuera de los errores, lo que la API devuelve a las apps (anuncios, nombres de operaciones y voces) sigue en español; las traducciones de contenido se ven en la web.
+- **Fichero de apps (spec 005)**: el formato de importación y exportación no cambia y no incluye traducciones.
+- **CSV y facturas**: los CSV descargables (cabeceras incluidas) y las facturas se mantienen como hoy.
 - **Enlaces de Secretario**: la autorización en el navegador usa el idioma del navegador, como el resto del acceso.
 - **Calidad de traducción**: sin revisión de hablantes nativos (decisión 10); el informe de cierre la dará como no verificada.
 
-## Enmiendas necesarias antes de planificar
+## Enmiendas aplicadas antes de planificar (2026-12-24)
 
-No se ha modificado ningún documento de referencia.
-
-- `Historias.md`: 1.3 (quitar «Idiomas distintos del español»), 3 («Solo `es` en la v4»), 4.3 (todo el texto en español), BE-FR-58 (plantillas en español), 16.5 (interfaz solo en español, formatos `es-ES`) y los nuevos `BE-FR` que recojan estos `ID-FR` (el último usado es BE-FR-104).
-- Constitución (`/speckit-constitution`): la norma «todo el texto visible está en español».
-- `ARCHITECTURE.md`: textos por idioma, direcciones con prefijo y a qué funcionalidad pertenecen los tipos de cambio.
-- Revisar la copia del contrato que usa Secretario (`Historias.md` 7).
+- `Historias.md`: sección 5.22 con los BE-FR-117 a 126 y ajustes de 1.3, 4.1, 4.3, BE-FR-58, 16.5 y 16.7.
+- Constitución 3.5.0 (`/speckit-constitution`): texto visible multiidioma, formatos por idioma, orden de `handle` y versiones de Paraglide.
+- `ARCHITECTURE.md` y ADR 0016: textos por idioma, direcciones con prefijo, contenido traducible y dueño de los tipos de cambio orientativos (`pricing`).
+- La copia del contrato que usa Secretario (`Historias.md` 7) no cambia de forma: solo el idioma de `message`.
 
 ## Dudas resueltas
 
