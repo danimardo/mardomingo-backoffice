@@ -33,11 +33,11 @@ function namesOf(open: OpenedDatabase, type: 'table' | 'trigger'): string[] {
 }
 
 describe('migraciones sobre una BD vacía', () => {
-	it('crean las 38 tablas de las funcionalidades, los 8 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
+	it('crean las 41 tablas de las funcionalidades, los 8 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
 		opened = openDatabase(join(dir, 'app.db'));
 		migrate(opened.db, { migrationsFolder: 'drizzle' });
 
-		expect(namesOf(opened, 'table')).toHaveLength(38);
+		expect(namesOf(opened, 'table')).toHaveLength(41);
 		expect(namesOf(opened, 'trigger')).toEqual([
 			'admin_audit_no_delete',
 			'admin_audit_no_update',
@@ -531,5 +531,84 @@ describe('T008 (spec 003): la migración 0022 añade las autorizaciones y amplí
 		expect(() => {
 			insert('o4', 'h4', 'pending', 'otra');
 		}).toThrow(/intent_enum/);
+	});
+});
+
+describe('spec 008: la migración 0023 añade lo absorbido por el límite de la petición', () => {
+	it('solo añade: las operaciones existentes quedan en 0 y no se admite un valor negativo', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0022_login_navegador') });
+		insertApp(open, 'lexvox', { categories: {} });
+		open.sqlite.exec(`
+			INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000);
+			INSERT INTO app_operations (id, app_id, key, name, kind, model, max_cost_micro, timeout_ms, capabilities, active, created_at, updated_at)
+			VALUES ('aop1', 'app_lexvox', 'translate_eco', 'Traducir', 'chat', 'm/modelo', 1000, 180000,
+			        '{"image_input":false,"structured_output":false,"tools":false}', 1, 1000, 1000);
+			INSERT INTO ai_operations (id, user_id, app_id, app_operation_id, status, charged_micro, created_at, completed_at)
+			VALUES ('op1', 'u1', 'app_lexvox', 'aop1', 'ok', 250, 2000, 2100);
+		`);
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(
+			open.sqlite.prepare('SELECT charged_micro, limit_absorbed_micro FROM ai_operations').all()
+		).toEqual([{ charged_micro: 250, limit_absorbed_micro: 0 }]);
+		expect(() => {
+			open.sqlite.exec('UPDATE ai_operations SET limit_absorbed_micro = -1');
+		}).toThrow(/limit_absorbed_non_negative/);
+	});
+});
+
+describe('spec 009: la migración 0024 añade las invitaciones sin tocar lo que ya había', () => {
+	it('solo crea tres tablas: conserva cuentas y saldo, y exige una sola pendiente y un solo abono por invitación', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0023_limite_por_peticion') });
+		open.sqlite.exec(`
+			INSERT INTO user (id, email, name, created_at, updated_at) VALUES ('u1', 'a@b.es', 'A', 1000, 1000);
+			INSERT INTO credit_buckets (id, user_id, kind, source, initial_micro, remaining_micro, expires_at, created_at)
+			VALUES ('b1', 'u1', 'free', 'adjustment', 500, 500, 9000, 1000);
+		`);
+		const tablesBefore = namesOf(open, 'table');
+		const schemaBefore = open.sqlite
+			.prepare("select name, sql from sqlite_master where type = 'table' order by name")
+			.all();
+
+		applyMigrations(open.sqlite, open.db, 'drizzle');
+
+		expect(namesOf(open, 'table').filter((name) => !tablesBefore.includes(name))).toEqual([
+			'daily_cap_exemptions',
+			'gift_buckets',
+			'invitations'
+		]);
+		const schemaAfter = open.sqlite
+			.prepare("select name, sql from sqlite_master where type = 'table' order by name")
+			.all();
+		expect(schemaAfter).toEqual(expect.arrayContaining(schemaBefore));
+		expect(open.sqlite.prepare('SELECT remaining_micro FROM credit_buckets').all()).toEqual([
+			{ remaining_micro: 500 }
+		]);
+		expect(open.sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+
+		const insert = (id: string, status: string) =>
+			open.sqlite
+				.prepare(
+					`INSERT INTO invitations (id, email, amount_micro, reason, admin_id, status, send_status, form_key,
+					 created_at, last_sent_at, link_expires_at) VALUES (?, 'x@b.es', 0, 'alta', 'u1', ?, 'sent', ?, 1, 1, 2)`
+				)
+				.run(id, status, id);
+		insert('i1', 'pending');
+		insert('i2', 'revoked');
+		expect(() => insert('i3', 'pending')).toThrow(/UNIQUE/);
+		expect(() => insert('i4', 'otra')).toThrow(/status_enum/);
+		open.sqlite.exec("INSERT INTO gift_buckets (bucket_id, invitation_id) VALUES ('b1', 'i1')");
+		open.sqlite.exec(`
+			INSERT INTO credit_buckets (id, user_id, kind, source, initial_micro, remaining_micro, expires_at, created_at)
+			VALUES ('b2', 'u1', 'free', 'adjustment', 500, 500, 9000, 1000);
+		`);
+		expect(() => {
+			open.sqlite.exec("INSERT INTO gift_buckets (bucket_id, invitation_id) VALUES ('b2', 'i1')");
+		}).toThrow(/UNIQUE/);
 	});
 });

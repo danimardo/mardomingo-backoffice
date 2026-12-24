@@ -26,6 +26,8 @@ export type PublicOperationStatus = Omit<OperationStatusDto, 'speech'> & {
 export type PublicAppStatus = Omit<AppStatusDto, 'operations'> & {
 	readonly operations: Readonly<Record<string, PublicOperationStatus>>;
 	readonly pricing: PublishedPricing;
+	/** El servidor admite `maxChargeMicro` en `/ai/*` (BE-FR-107). Un servidor anterior no publica el campo. */
+	readonly supportsMaxChargeMicro: true;
 };
 
 export function publicAppStatusOf(
@@ -91,6 +93,7 @@ export function publicAppStatusOf(
 
 	return {
 		...status,
+		supportsMaxChargeMicro: true,
 		operations,
 		pricing: publishedPricingOf(
 			deps.pricing,

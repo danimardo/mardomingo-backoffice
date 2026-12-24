@@ -232,3 +232,21 @@ export const adjustmentKeys = sqliteTable('adjustment_keys', {
 	key: text('key').primaryKey(),
 	createdAt: epochMs('created_at').notNull().default(nowMs)
 });
+
+// Bolsas concedidas como regalo de una invitación (spec 009; R-05). El índice único sobre `invitation_id` impide abonar dos veces
+// la misma invitación. Sin clave foránea hacia `invitations`: `accounts` va después en el orden.
+export const giftBuckets = sqliteTable('gift_buckets', {
+	bucketId: text('bucket_id')
+		.primaryKey()
+		.references(() => creditBuckets.id, { onDelete: 'restrict' }),
+	invitationId: text('invitation_id').notNull().unique(),
+	createdAt: epochMs('created_at').notNull().default(nowMs)
+});
+
+// Cuentas invitadas «sin tope diario» (IN-FR-031; R-06): quedan fuera del tope de las cuentas sin compras, no del freno global.
+export const dailyCapExemptions = sqliteTable('daily_cap_exemptions', {
+	userId: text('user_id')
+		.primaryKey()
+		.references(() => user.id, { onDelete: 'restrict' }),
+	createdAt: epochMs('created_at').notNull().default(nowMs)
+});

@@ -21,6 +21,8 @@ export interface OperationStatsFact {
 	readonly chargedMicro: number;
 	readonly absorbedMicro: number;
 	readonly absorbedReason: string | null;
+	/** Lo que superó el máximo de la petición (BE-FR-106): puede coincidir con otra causa en la misma operación. */
+	readonly limitAbsorbedMicro: number;
 	readonly usedFallback: boolean;
 	readonly truncated: boolean;
 	readonly fxRateId: string | null;
@@ -41,6 +43,7 @@ export function operationStatsBetween(
 			chargedMicro: aiOperations.chargedMicro,
 			absorbedMicro: aiOperations.absorbedMicro,
 			absorbedReason: aiOperations.absorbedReason,
+			limitAbsorbedMicro: aiOperations.limitAbsorbedMicro,
 			usedFallback: aiOperations.usedFallback,
 			truncated: aiOperations.truncated,
 			fxRateId: aiOperations.fxRateId
@@ -69,6 +72,7 @@ export function operationStatsBetween(
 		chargedMicro: row.chargedMicro,
 		absorbedMicro: row.absorbedMicro,
 		absorbedReason: row.absorbedReason,
+		limitAbsorbedMicro: row.limitAbsorbedMicro,
 		usedFallback: row.usedFallback,
 		truncated: row.truncated,
 		fxRateId: row.fxRateId

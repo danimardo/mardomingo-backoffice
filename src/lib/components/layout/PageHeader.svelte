@@ -35,6 +35,8 @@
 	.text {
 		flex: 1 1 18rem;
 		min-width: 0;
+		/* Un correo largo en la descripción parte de línea a 320 px. */
+		overflow-wrap: anywhere;
 	}
 
 	h1 {

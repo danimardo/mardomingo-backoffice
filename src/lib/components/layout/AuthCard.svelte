@@ -27,6 +27,8 @@
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-xl);
 		box-shadow: var(--shadow-card-default);
+		/* Un correo o un identificador largos parten de línea en lugar de desbordar a 320 px. */
+		overflow-wrap: anywhere;
 	}
 
 	.card :global(h1) {

@@ -15,6 +15,8 @@ import type { SpeechRequestBody } from './contract';
 import { aiOperations } from './schema';
 import { runSpeech, type SpeechDeps } from './speech';
 
+const anyNumber: unknown = expect.any(Number);
+
 const KEY = 'speech_balanced';
 const ONE_SPEAKER_KEY = 'speech_eco';
 
@@ -188,7 +190,11 @@ describe('voz (/ai/speech)', () => {
 			.where(eq(appOperations.key, KEY))
 			.run();
 		await expect(runSpeech(f.deps, speech, f.context(), body())).rejects.toMatchObject({
-			code: 'OPERATION_TOO_EXPENSIVE'
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
 		});
 		expect(gemini.calls).toHaveLength(0);
 	});

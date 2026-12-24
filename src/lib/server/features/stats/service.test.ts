@@ -18,6 +18,7 @@ function op(
 		chargedMicro: 0,
 		absorbedMicro: 0,
 		absorbedReason: null,
+		limitAbsorbedMicro: 0,
 		usedFallback: false,
 		truncated: false,
 		fxRateId: 'fx_1',
@@ -30,6 +31,8 @@ function deps(overrides: Partial<StatsDeps> = {}): StatsDeps {
 		paymentFacts: () => [],
 		operationFacts: () => [],
 		forfeits: () => [],
+		gifts: () => [],
+		invitationSignups: () => 0,
 		signups: () => [],
 		firstLogins: () => [],
 		activeUsers: () => 0,
@@ -80,7 +83,9 @@ describe('servicio de estadísticas (BE-FR-54)', () => {
 		const stats = statsForPeriod(
 			deps({
 				operationFacts: () => [
-					op({ absorbedMicro: 300_000, absorbedReason: 'debt_cap' }),
+					// Una misma operación puede tener las dos causas: cada parte cuenta en la suya.
+					op({ absorbedMicro: 300_000, absorbedReason: 'debt_cap', limitAbsorbedMicro: 50_000 }),
+					op({ limitAbsorbedMicro: 20_000 }),
 					op({ absorbedMicro: 200_000, absorbedReason: 'undelivered_replay' }),
 					op({ absorbedMicro: 100_000, absorbedReason: 'undelivered_replay' })
 				]
@@ -90,6 +95,7 @@ describe('servicio de estadísticas (BE-FR-54)', () => {
 
 		expect(stats.totals.absorbedDebtMicro).toBe(300_000);
 		expect(stats.totals.absorbedReplayMicro).toBe(300_000);
+		expect(stats.totals.absorbedLimitMicro).toBe(70_000);
 	});
 
 	it('cuenta respaldos y truncadas, y no las confunde con las demás', () => {
@@ -238,5 +244,21 @@ describe('embudo por semanas (W45, T320)', () => {
 				}
 			}
 		]);
+	});
+});
+
+describe('invitaciones (spec 009)', () => {
+	it('suma el saldo regalado y las altas por invitación sin tocar ingresos ni margen', () => {
+		const stats = statsForPeriod(
+			deps({ gifts: () => [{ micro: 400_000 }, { micro: 600_000 }], invitationSignups: () => 2 }),
+			PERIOD
+		);
+
+		expect(stats.totals).toMatchObject({
+			giftedMicro: 1_000_000,
+			invitationSignups: 2,
+			revenueEurCents: null,
+			marginEurCents: null
+		});
 	});
 });

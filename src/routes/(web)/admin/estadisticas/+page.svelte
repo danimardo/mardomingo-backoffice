@@ -222,8 +222,25 @@
 				<dd>{formatCredits(data.stats.absorbedReplayMicro)}</dd>
 			</div>
 			<div>
+				<dt>{m.admin_stats_absorbed_limit()}</dt>
+				<dd>{formatCredits(data.stats.absorbedLimitMicro)}</dd>
+			</div>
+			<div>
 				<dt>{m.admin_stats_forfeited()}</dt>
 				<dd>{formatCredits(data.stats.forfeitedMicro)}</dd>
+			</div>
+		</dl>
+	</Card>
+
+	<Card id="invitaciones" title={m.admin_invitations_title()}>
+		<dl>
+			<div>
+				<dt>{m.admin_stats_gifted()}</dt>
+				<dd>{formatCredits(data.stats.giftedMicro)}</dd>
+			</div>
+			<div>
+				<dt>{m.admin_stats_invitation_signups()}</dt>
+				<dd>{data.stats.invitationSignups}</dd>
 			</div>
 		</dl>
 	</Card>

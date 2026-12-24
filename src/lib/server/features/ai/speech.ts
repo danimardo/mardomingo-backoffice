@@ -26,7 +26,9 @@ import {
 	abandonUnexpected,
 	admissionOf,
 	billAndClose,
+	guardRequestLimit,
 	numberSetting,
+	originalChargeOf,
 	protectionsOf,
 	reject,
 	rowOf,
@@ -93,7 +95,7 @@ async function speechFlow(
 	admitFrequency: () => void
 ): Promise<SpeechResponseBody | null> {
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'speech' || op.speech === null) {
@@ -165,8 +167,18 @@ async function speechFlow(
 				rowOf(ctx, op, operationId, ctx.idempotencyKey, now, 'rejected', 'OPERATION_TOO_EXPENSIVE')
 			);
 		});
-		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+			estimatedMicro: estimateMicro,
+			maxMicro: op.maxCostMicro
+		});
 	}
+	guardRequestLimit(deps, ctx, op, {
+		operation: input.operation,
+		estimateMicro,
+		maxChargeMicro: input.maxChargeMicro,
+		replay,
+		now
+	});
 
 	// Transacción 1: fila en curso y reserva (BE-FR-71). Una repetición tras `undelivered` no reserva.
 	const holdAmount = Math.max(1, estimateMicro);
@@ -268,6 +280,7 @@ async function speechFlow(
 			operation: input.operation,
 			holdId,
 			replay,
+			maxChargeMicro: input.maxChargeMicro,
 			now,
 			holdMicro: holdAmount,
 			provider: config.provider,
@@ -303,6 +316,7 @@ async function speechFlow(
 			characters,
 			operationId,
 			chargedMicro: billing.charged,
+			...originalChargeOf(originalChargedMicro),
 			balance: {
 				totalMicro: view.totalMicro,
 				reservedMicro: view.reservedMicro,

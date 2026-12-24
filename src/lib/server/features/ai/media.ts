@@ -35,6 +35,8 @@ import {
 	admissionOf,
 	billAndClose,
 	callProvider,
+	guardRequestLimit,
+	originalChargeOf,
 	numberSetting,
 	reject,
 	rowOf,
@@ -83,6 +85,12 @@ interface Served {
 	readonly truncated: boolean;
 }
 
+export interface TranscriptionInput {
+	readonly operation: string;
+	readonly audio: AudioUpload;
+	readonly maxChargeMicro?: number | undefined;
+}
+
 /**
  * E08 · transcripción. Mide el audio, decide el coste máximo, reserva, intenta el principal (Voxtral, con reintentos a
  * 2, 4 y 8 s) y después el respaldo (OpenRouter con el audio en mp3), y cobra solo lo que factura cada proveedor. Devuelve
@@ -92,7 +100,7 @@ export async function runTranscription(
 	deps: AiDeps,
 	media: MediaDeps,
 	ctx: ChatContext,
-	input: { readonly operation: string; readonly audio: AudioUpload }
+	input: TranscriptionInput
 ): Promise<TranscriptionResponseBody | null> {
 	// Pasos 6 a 8 de §8: versión, mantenimiento y freno global.
 	const protections = protectionsOf(deps);
@@ -123,11 +131,11 @@ async function transcriptionFlow(
 	deps: AiDeps,
 	media: MediaDeps,
 	ctx: ChatContext,
-	input: { readonly operation: string; readonly audio: AudioUpload },
+	input: TranscriptionInput,
 	admitFrequency: () => void
 ): Promise<TranscriptionResponseBody | null> {
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'transcription' || op.transcription === null) {
@@ -209,8 +217,18 @@ async function transcriptionFlow(
 					)
 				);
 			});
-			reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+			reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+				estimatedMicro: estimateMicro,
+				maxMicro: op.maxCostMicro
+			});
 		}
+		guardRequestLimit(deps, ctx, op, {
+			operation: input.operation,
+			estimateMicro,
+			maxChargeMicro: input.maxChargeMicro,
+			replay,
+			now
+		});
 
 		// Transacción 1: fila en curso y reserva del coste máximo (BE-FR-71). Una repetición tras `undelivered` no reserva.
 		const holdAmount = Math.max(1, estimateMicro);
@@ -402,6 +420,7 @@ async function transcriptionFlow(
 			operation: input.operation,
 			holdId,
 			replay,
+			maxChargeMicro: input.maxChargeMicro,
 			now,
 			holdMicro: holdAmount,
 			provider: isPrimary ? 'mistral' : 'openrouter',
@@ -440,6 +459,7 @@ async function transcriptionFlow(
 			audioSeconds: Math.round(billedSeconds),
 			operationId,
 			chargedMicro: billing.charged,
+			...originalChargeOf(originalChargedMicro),
 			balance: {
 				totalMicro: view.totalMicro,
 				reservedMicro: view.reservedMicro,
@@ -463,6 +483,7 @@ export interface ImageInput {
 	readonly operation: string;
 	readonly prompt?: string | undefined;
 	readonly variables?: Readonly<Record<string, string>> | undefined;
+	readonly maxChargeMicro?: number | undefined;
 }
 
 /**
@@ -483,7 +504,7 @@ export async function runImage(
 		userId: ctx.userId
 	});
 	const now = toEpochMs(deps.clock.now());
-	const { replay } = admissionOf(deps, ctx, input.operation, now);
+	const { replay, originalChargedMicro } = admissionOf(deps, ctx, input.operation, now);
 
 	const op = chatOperationOf(deps.apps, ctx.appId, input.operation);
 	if (op === undefined || !op.active || op.kind !== 'image') {
@@ -547,8 +568,18 @@ export async function runImage(
 				rowOf(ctx, op, operationId, ctx.idempotencyKey, now, 'rejected', 'OPERATION_TOO_EXPENSIVE')
 			);
 		});
-		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE');
+		reject(deps, input.operation, 'operation_too_expensive', 'OPERATION_TOO_EXPENSIVE', {
+			estimatedMicro: estimateMicro,
+			maxMicro: op.maxCostMicro
+		});
 	}
+	guardRequestLimit(deps, ctx, op, {
+		operation: input.operation,
+		estimateMicro,
+		maxChargeMicro: input.maxChargeMicro,
+		replay,
+		now
+	});
 
 	const operationId = deps.ids('op');
 	const holdAmount = Math.max(1, estimateMicro);
@@ -587,6 +618,8 @@ export async function runImage(
 			holdAmount,
 			now,
 			replay,
+			originalChargedMicro,
+			maxChargeMicro: input.maxChargeMicro,
 			messages,
 			temperature: op.temperatureMilli / 1000
 		});
@@ -608,6 +641,8 @@ async function imageAfterReserve(
 		readonly holdAmount: number;
 		readonly now: EpochMs;
 		readonly replay: boolean;
+		readonly originalChargedMicro: number | null;
+		readonly maxChargeMicro: number | undefined;
 		readonly messages: readonly ChatMessage[];
 		readonly temperature: number;
 	}
@@ -649,6 +684,7 @@ async function imageAfterReserve(
 		operation: input.operation,
 		holdId,
 		replay,
+		maxChargeMicro: input.maxChargeMicro,
 		now,
 		holdMicro: input.holdAmount,
 		provider: 'openrouter',
@@ -680,6 +716,7 @@ async function imageAfterReserve(
 		imageDataUrl: outcome.imageDataUrl,
 		operationId,
 		chargedMicro: billing.charged,
+		...originalChargeOf(input.originalChargedMicro),
 		balance: {
 			totalMicro: view.totalMicro,
 			reservedMicro: view.reservedMicro,
