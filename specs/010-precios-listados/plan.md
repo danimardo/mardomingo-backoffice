@@ -12,7 +12,7 @@ Cambios de web sobre datos existentes: página de precios que compone `payments`
 - Privacidad y seguridad: sin datos nuevos; columnas y sentido se validan contra una lista; no se expone modelo, margen ni coste.
 - Mejora progresiva: orden, paginación, rangos y preguntas son enlaces, formularios GET o `<details>`.
 - Sistema de diseño: solo tokens; `RangeShortcuts` promovido de `navigation/SegmentedControl` (ACTIVOS.md); `BarChart` propio.
-- **Desviación que requiere aprobación**: la constitución (stack y principio IX) nombra LayerChart para las gráficas. Se usa un SVG propio porque la CSP (`style-src 'self'`) restringe los atributos `style` que LayerChart genera (no se ha probado en navegador) y porque así la gráfica se pinta sin JavaScript. Es reversible: solo cambia `ui/BarChart.svelte`. Si se acepta, conviene enmendar la constitución con `/speckit-constitution`; si no, sustituirlo.
+- **Gráficas propias (aprobado el 2026-12-24)**: se usa un SVG propio (`ui/BarChart.svelte`), pintado en el servidor, porque funciona sin JavaScript y con la CSP (`style-src 'self'`); que LayerChart chocara con la CSP no se llegó a probar. Constitución enmendada (3.4.0) y dependencia `layerchart` retirada.
 
 ## Architecture Check
 

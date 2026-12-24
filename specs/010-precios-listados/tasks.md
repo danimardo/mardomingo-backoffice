@@ -11,4 +11,4 @@
 - [x] T009 Pruebas HTTP (`tests/http/listados-precios.test.ts`) y E2E (`e2e/precios-listados.spec.ts`) escritas
 - [ ] T010 Ejecutar HTTP, E2E, matriz de navegadores y regresión visual en la CI
 - [ ] T011 Revisar el aspecto en navegador: claro, oscuro, 320 px, teclado y sin JavaScript
-- [ ] T012 Decidir sobre LayerChart (plan, «Desviación que requiere aprobación»)
+- [x] T012 Gráficas propias aprobadas: constitución 3.4.0 y `layerchart` retirada
