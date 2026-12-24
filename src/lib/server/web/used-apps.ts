@@ -3,6 +3,7 @@
 import type { Composition } from '$lib/server/composition';
 import { appsUsedBy } from '$lib/server/features/accounts';
 import { appNamesOf } from '$lib/server/features/apps';
+import type { Locale } from '$lib/shared/locale';
 
 export interface AppOption {
 	readonly value: string;
@@ -12,10 +13,11 @@ export interface AppOption {
 export function usedAppOptionsOf(
 	composition: Pick<Composition, 'db' | 'apps'>,
 	userId: string,
-	formatTag: string
+	formatTag: string,
+	locale: Locale = 'es'
 ): AppOption[] {
 	const ids = [...appsUsedBy(composition.db, userId)];
-	const names = appNamesOf(composition.apps, ids);
+	const names = appNamesOf(composition.apps, ids, locale);
 	return ids
 		.map((id) => ({ value: id, label: names.get(id) ?? id }))
 		.sort((left, right) => left.label.localeCompare(right.label, formatTag));

@@ -171,11 +171,12 @@ function pendingRequest(deps: AccountsDeps, requestId: string): OAuthAuthorizati
  */
 export function authorizationOf(
 	deps: AccountsDeps,
-	requestId: string
+	requestId: string,
+	locale: Locale = 'es'
 ): AuthorizationView | undefined {
 	const row = pendingRequest(deps, requestId);
 	if (row === undefined) return undefined;
-	const app = browserLoginByIdOf(deps.apps, row.appId);
+	const app = browserLoginByIdOf(deps.apps, row.appId, locale);
 	if (app === undefined) return undefined;
 	return { appName: app.name, appSlug: app.slug, deviceName: row.deviceName, intent: row.intent };
 }

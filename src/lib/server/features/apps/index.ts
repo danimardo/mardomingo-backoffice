@@ -141,3 +141,14 @@ export {
 	type ImportResult,
 	type PreviewInput
 } from './import-app';
+
+// Contenido por idioma (spec 007, lote 5). Las escrituras las usan solo las rutas de administración.
+export {
+	appTranslationsOf,
+	operationTranslationsOf,
+	announcementTranslationsOf,
+	updateAppTranslations,
+	updateOperationTranslations,
+	updateAnnouncementTranslations,
+	type UpdateTranslationsInput
+} from './translations';

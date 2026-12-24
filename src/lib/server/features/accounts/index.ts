@@ -290,7 +290,7 @@ export interface Accounts {
 		readonly remoteIp: string | null;
 	}): StartResult;
 	/** La solicitud pendiente por el identificador de la URL, o `undefined` si no existe, caducó o ya se usó. */
-	authorizationOf(requestId: string): AuthorizationView | undefined;
+	authorizationOf(requestId: string, locale?: Locale): AuthorizationView | undefined;
 	/** Documentos legales que la cuenta aún debe aceptar para autorizar. */
 	pendingDocumentsOf(userId: string): ReturnType<typeof pendingDocumentsOf>;
 	/** «Permitir»: genera el código de 60 s y devuelve la URL de retorno. */
@@ -441,7 +441,7 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		logout: (headers) => logout(deps, headers),
 		loginFromApp: (input) => loginFromApp(deps, input),
 		startAuthorization: (input) => startAuthorization(deps, input),
-		authorizationOf: (requestId) => authorizationOf(deps, requestId),
+		authorizationOf: (requestId, locale) => authorizationOf(deps, requestId, locale),
 		pendingDocumentsOf: (userId) => pendingDocumentsOf(deps, userId),
 		approveAuthorization: (input) => approveAuthorizationRequest(deps, input),
 		denyAuthorization: (requestId) => denyAuthorizationRequest(deps, requestId),

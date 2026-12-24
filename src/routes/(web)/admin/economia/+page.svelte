@@ -15,7 +15,9 @@
 	import { formatEuros } from '$lib/components/payments/format';
 	import SettingRow from '$lib/components/ui/SettingRow.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
+	import TranslationsForm from '$lib/components/admin/TranslationsForm.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { PACK_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -29,6 +31,13 @@
 				? form.scope.slice('guardarParametros:'.length)
 				: '')
 	);
+	const translationFields = [
+		{
+			key: 'name',
+			label: m.admin_translations_field_name(),
+			maxlength: PACK_TRANSLATION_LIMITS.name
+		}
+	];
 	const packColumns = [
 		{ key: 'name', label: m.admin_economy_pack_name() },
 		{ key: 'price', label: m.admin_economy_pack_price(), align: 'end' as const },
@@ -151,6 +160,19 @@
 <Card id="paquetes" title={m.admin_economy_packs()}>
 	<p>{m.admin_economy_packs_hint()}</p>
 	<DataTable caption={m.admin_economy_packs()} hideCaption columns={packColumns} rows={packRows} />
+	{#each data.packs as pack (pack.id)}
+		<details open={form?.scope === `traducciones:${pack.id}`}>
+			<summary>{m.admin_translations_title()}: {pack.name}</summary>
+			<TranslationsForm
+				action="?/guardarTraducciones"
+				scope={`traducciones:${pack.id}`}
+				fields={translationFields}
+				values={data.packTranslations[pack.id] ?? {}}
+				hidden={{ paqueteId: pack.id }}
+				{form}
+			/>
+		</details>
+	{/each}
 </Card>
 
 <div class="pair">
@@ -318,6 +340,13 @@
 
 	h3 {
 		font-size: var(--font-size-md);
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		cursor: pointer;
 	}
 
 	.hint {

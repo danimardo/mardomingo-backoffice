@@ -3,10 +3,14 @@
 // del proveedor ni el coste real.
 import { civilDateOf } from '$lib/shared/dates';
 import { toEpochMs, type CivilDate } from '$lib/shared/time';
+import type { Locale } from '$lib/shared/locale';
 
 export interface PriceOperation {
 	readonly appName: string;
 	readonly name: string;
+	/** Idioma real del texto cuando es de reserva y difiere del de la página (ID-FR-005). */
+	readonly appNameLang?: Locale | undefined;
+	readonly nameLang?: Locale | undefined;
 	/** Coste típico en micro-créditos, o `null` si aún no hay valor. */
 	readonly typicalMicro: number | null;
 	readonly source: 'auto' | 'manual' | null;
@@ -15,8 +19,10 @@ export interface PriceOperation {
 export interface PricePage {
 	readonly groups: readonly {
 		readonly appName: string;
+		readonly appNameLang?: Locale | undefined;
 		readonly operations: readonly {
 			readonly name: string;
+			readonly nameLang?: Locale | undefined;
 			readonly typicalMicro: number | null;
 			readonly source: 'auto' | 'manual' | null;
 		}[];
@@ -49,19 +55,24 @@ export function pricePageOf(input: {
 }): PricePage {
 	const byApp = new Map<
 		string,
-		{ name: string; typicalMicro: number | null; source: PriceOperation['source'] }[]
+		{ lang: Locale | undefined; operations: PricePage['groups'][number]['operations'][number][] }
 	>();
 	for (const operation of input.operations) {
-		const list = byApp.get(operation.appName) ?? [];
-		list.push({
+		const group = byApp.get(operation.appName) ?? { lang: operation.appNameLang, operations: [] };
+		group.operations.push({
 			name: operation.name,
+			...(operation.nameLang === undefined ? {} : { nameLang: operation.nameLang }),
 			typicalMicro: operation.typicalMicro,
 			source: operation.source
 		});
-		byApp.set(operation.appName, list);
+		byApp.set(operation.appName, group);
 	}
 	return {
-		groups: [...byApp].map(([appName, operations]) => ({ appName, operations })),
+		groups: [...byApp].map(([appName, group]) => ({
+			appName,
+			...(group.lang === undefined ? {} : { appNameLang: group.lang }),
+			operations: group.operations
+		})),
 		examples: {
 			dictationMinuteMicro: input.dictationMinuteMicro,
 			hoursPerPack5EurTenths: hoursPerPackTenths({

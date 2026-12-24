@@ -93,7 +93,9 @@ export function guardAccess(
 	});
 	if (!maintenance.ok) {
 		deps.logger.emit('protections.request.rejected', { reason: maintenance.reason });
-		throw new AppError('MAINTENANCE', { message: maintenance.message });
+		// El texto del mantenimiento propio de la app puede tener traducciones; el global, no.
+		const translations = access.globalMaintenance.active ? {} : access.translations;
+		throw new AppError('MAINTENANCE', { message: maintenance.message, translations });
 	}
 }
 

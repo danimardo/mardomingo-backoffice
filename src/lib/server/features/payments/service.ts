@@ -24,6 +24,9 @@ import { and, asc, gte, lte } from 'drizzle-orm';
 import { payments } from './schema';
 import { toEurCents, toMicro, toPpm } from '$lib/shared/money';
 import { packCreditsMicro } from './domain/pack-credits';
+import type { Locale } from '$lib/shared/locale';
+import { translatedField } from '$lib/shared/translations';
+import { readPackTranslations } from './translations';
 import {
 	planRefund,
 	type RefundInput,
@@ -526,24 +529,35 @@ export function refund(deps: PaymentsDeps, input: RefundRequest): RefundOutcome 
 export interface SalePack {
 	readonly id: string;
 	readonly name: string;
+	/** Solo cuando el nombre es de reserva y está en otro idioma que la página (ID-FR-005). */
+	readonly nameLang?: Locale | undefined;
 	readonly priceCents: number;
 	readonly bonusPct: number;
 	readonly creditsMicro: number;
 }
 
-export function packsForSale(deps: PaymentsDeps): SalePack[] {
+export function packsForSale(deps: PaymentsDeps, locale: Locale = 'es'): SalePack[] {
 	const creditsPerEur = numberSetting(deps, 'credits_per_eur_purchase');
-	return activePacks(deps.db).map((pack) => ({
-		id: pack.id,
-		name: pack.name,
-		priceCents: pack.priceEurCents,
-		bonusPct: pack.bonusPpm / 10_000,
-		creditsMicro: packCreditsMicro({
-			priceEurCents: pack.priceEurCents,
-			creditsPerEur,
-			bonusPpm: pack.bonusPpm
-		})
-	}));
+	return activePacks(deps.db).map((pack) => {
+		const name = translatedField(
+			pack.name,
+			readPackTranslations(pack.translations, deps.logger),
+			'name',
+			locale
+		);
+		return {
+			id: pack.id,
+			name: name.text,
+			...(name.lang === undefined ? {} : { nameLang: name.lang }),
+			priceCents: pack.priceEurCents,
+			bonusPct: pack.bonusPpm / 10_000,
+			creditsMicro: packCreditsMicro({
+				priceEurCents: pack.priceEurCents,
+				creditsPerEur,
+				bonusPpm: pack.bonusPpm
+			})
+		};
+	});
 }
 
 /** Disponibilidad de la compra para un rol: en producción simulada, solo testers y administradores (BE-FR-25 CA2, UX-06). */
@@ -561,6 +575,7 @@ export function purchaseAvailability(
 /** Detalle de una compra del propio usuario (W21). Una compra ajena no existe para él. */
 export interface PurchaseView {
 	readonly packName: string;
+	readonly packNameLang?: Locale | undefined;
 	readonly priceCents: number;
 	readonly vatCents: number;
 	readonly creditsMicro: number;
@@ -572,12 +587,24 @@ export interface PurchaseView {
 export function purchaseOf(
 	deps: PaymentsDeps,
 	userId: string,
-	paymentId: string
+	paymentId: string,
+	locale: Locale = 'es'
 ): PurchaseView | undefined {
 	const row = findById(deps.db, paymentId);
 	if (row === undefined || row.userId !== userId) return undefined;
+	const pack = findPack(deps.db, row.packId);
+	const packName =
+		pack === undefined
+			? undefined
+			: translatedField(
+					pack.name,
+					readPackTranslations(pack.translations, deps.logger),
+					'name',
+					locale
+				);
 	return {
-		packName: findPack(deps.db, row.packId)?.name ?? '',
+		packName: packName?.text ?? '',
+		...(packName?.lang === undefined ? {} : { packNameLang: packName.lang }),
 		priceCents: row.amountEurCents,
 		vatCents: row.vatEurCents,
 		creditsMicro: row.creditsMicro,
@@ -655,12 +682,12 @@ export interface PaymentsService {
 	purchase(input: PurchaseInput): PurchaseOutcome;
 	handleProviderEvents(body: unknown): void;
 	refund(input: RefundRequest): RefundOutcome;
-	packsForSale(): SalePack[];
+	packsForSale(locale?: Locale): SalePack[];
 	availability(role: string): {
 		readonly canPurchase: boolean;
 		readonly reason: 'coming_soon' | null;
 	};
-	purchaseOf(userId: string, paymentId: string): PurchaseView | undefined;
+	purchaseOf(userId: string, paymentId: string, locale?: Locale): PurchaseView | undefined;
 	paymentIdsOf(userId: string): string[];
 }
 
@@ -674,9 +701,9 @@ export function createPaymentsService(deps: PaymentsDeps): PaymentsService {
 		},
 		refund: (input) => refund(deps, input),
 		refundPreview: (input) => refundPreview(deps, input),
-		packsForSale: () => packsForSale(deps),
+		packsForSale: (locale) => packsForSale(deps, locale),
 		availability: (role) => purchaseAvailability(deps, role),
-		purchaseOf: (userId, paymentId) => purchaseOf(deps, userId, paymentId),
+		purchaseOf: (userId, paymentId, locale) => purchaseOf(deps, userId, paymentId, locale),
 		paymentIdsOf: (userId) => paymentIdsOf(deps, userId),
 		requestFullInvoice: (input) => requestFullInvoice(deps, input)
 	};

@@ -31,7 +31,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	}
 
 	const composition = getComposition();
-	const packs = composition.payments.packsForSale();
+	const packs = composition.payments.packsForSale(locals.locale);
 	const selectedId = url.searchParams.get('paquete');
 	const selected = packs.find((pack) => pack.id === selectedId) ?? null;
 	const waiver = currentVersions(composition.legal, toEpochMs(composition.clock.now()), [

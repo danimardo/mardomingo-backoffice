@@ -30,7 +30,7 @@ function noStore(setHeaders: (headers: Record<string, string>) => void): void {
 export const load: PageServerLoad = ({ params, locals, setHeaders }) => {
 	noStore(setHeaders);
 	const accounts = getComposition().accounts;
-	const view = accounts.authorizationOf(params.id);
+	const view = accounts.authorizationOf(params.id, locals.locale);
 	if (view === undefined) return { state: 'gone' as const };
 	if (locals.user === null) redirect(303, loginPath(params.id, view));
 	return {
@@ -65,7 +65,7 @@ export const actions: Actions = {
 		const { params, locals, request, getClientAddress } = event;
 		const user = sessionUserOrLogin(locals, params.id);
 		const accounts = getComposition().accounts;
-		const view = accounts.authorizationOf(params.id);
+		const view = accounts.authorizationOf(params.id, locals.locale);
 		const form = await request.formData();
 		const result = accounts.approveAuthorization({
 			requestId: params.id,
@@ -90,7 +90,7 @@ export const actions: Actions = {
 	cancelar: ({ params, locals }) => {
 		sessionUserOrLogin(locals, params.id);
 		const accounts = getComposition().accounts;
-		const view = accounts.authorizationOf(params.id);
+		const view = accounts.authorizationOf(params.id, locals.locale);
 		const result = accounts.denyAuthorization(params.id);
 		if (result.kind === 'gone') return fail(410, { formError: 'GONE' });
 		return { handoff: { href: result.redirectTo, appName: view?.appName ?? '', denied: true } };

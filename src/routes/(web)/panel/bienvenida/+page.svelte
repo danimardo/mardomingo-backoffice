@@ -46,7 +46,14 @@
 			<p>{m.accounts_welcome_credits_not_granted()}</p>
 		{/if}
 		<h2>{m.accounts_welcome_next_title()}</h2>
-		<StepList steps={[{ title: data.nextSteps.customText || m.accounts_welcome_next_generic() }]} />
+		<StepList
+			steps={[
+				{
+					title: data.nextSteps.customText || m.accounts_welcome_next_generic(),
+					lang: data.nextSteps.customTextLang
+				}
+			]}
+		/>
 		<p><Button href={resolve('/panel')} variant="primary">{m.panel_title()}</Button></p>
 	</Card>
 </div>

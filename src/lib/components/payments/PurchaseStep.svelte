@@ -15,6 +15,7 @@
 	interface Pack {
 		readonly id: string;
 		readonly name: string;
+		readonly nameLang?: string | undefined;
 		readonly priceCents: number;
 		readonly creditsMicro: number;
 		readonly bonusPct?: number;
@@ -49,7 +50,7 @@
 	<section class="summary" aria-labelledby="resumen-titulo" data-surface="solid">
 		<p class="eyebrow">{m.payments_selected_label()}</p>
 		<div class="head">
-			<h2 id="resumen-titulo">{pack.name}</h2>
+			<h2 id="resumen-titulo" lang={pack.nameLang}>{pack.name}</h2>
 			{#if bonusPct > 0}
 				<span class="bonus">{m.payments_pack_bonus_pill({ percent: String(bonusPct) })}</span>
 			{/if}

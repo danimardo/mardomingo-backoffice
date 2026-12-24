@@ -7,6 +7,8 @@
 
 	interface Props {
 		name: string;
+		/** Idioma del nombre cuando no es el de la página (ID-FR-005). */
+		nameLang?: string | undefined;
 		credits: string;
 		price: string;
 		/** Texto de la cinta («Más ventajoso»); sin valor, no hay cinta. */
@@ -26,6 +28,7 @@
 
 	let {
 		name,
+		nameLang,
 		credits,
 		price,
 		ribbon = '',
@@ -42,7 +45,7 @@
 
 <article class="pack" class:best={ribbon !== ''}>
 	{#if ribbon !== ''}<p class="ribbon">{ribbon}</p>{/if}
-	<svelte:element this={`h${String(level)}`} class="name">{name}</svelte:element>
+	<svelte:element this={`h${String(level)}`} class="name" lang={nameLang}>{name}</svelte:element>
 	<!-- El hueco de la bonificación se reserva siempre para que las cifras de todas las tarjetas queden a la misma altura. -->
 	<div class="bonus-slot">
 		{#if bonus !== ''}<p class="bonus">{bonus}</p>{/if}

@@ -12,7 +12,9 @@
 	import Card from '$lib/components/ui/Card.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import TranslationsForm from '$lib/components/admin/TranslationsForm.svelte';
 	import * as m from '$lib/paraglide/messages.js';
+	import { ANNOUNCEMENT_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -25,6 +27,13 @@
 		(scope === 'guardar') === editing && errors[field] === 'date_invalid'
 			? m.admin_announcements_date_invalid()
 			: '';
+	const translationFields = [
+		{
+			key: 'message',
+			label: m.admin_translations_field_message(),
+			maxlength: ANNOUNCEMENT_TRANSLATION_LIMITS.message
+		}
+	];
 	const appNames = $derived(new Map(data.apps.map((app) => [app.id, app.name])));
 </script>
 
@@ -278,6 +287,17 @@
 					{row.appId ? (appNames.get(row.appId) ?? row.appId) : m.admin_announcements_all_apps()} · {row.level}
 					· {row.message} · <code>{row.id}</code>
 					({row.active ? m.admin_announcements_active() : m.admin_announcements_inactive()})
+					<details open={form?.scope === `traducciones:${row.id}`}>
+						<summary>{m.admin_translations_title()}</summary>
+						<TranslationsForm
+							action="?/guardarTraducciones"
+							scope={`traducciones:${row.id}`}
+							fields={translationFields}
+							values={row.translations}
+							hidden={{ anuncioId: row.id }}
+							{form}
+						/>
+					</details>
 					{#if row.active}
 						<form method="POST" action="?/desactivar">
 							<input type="hidden" name="anuncioId" value={row.id} /><FormGrid>

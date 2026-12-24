@@ -73,14 +73,9 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 			[
 				...new Set([...appsUsedBy(composition.db, userId), ...syncedAppIds(composition.db, userId)])
 			],
-			toEpochMs(composition.clock.now())
-		).map((item) => ({
-			id: item.id,
-			level: item.level,
-			message: item.message,
-			link: item.link,
-			appName: item.appName
-		})),
+			toEpochMs(composition.clock.now()),
+			locals.locale
+		),
 		supportEmail: supportEmail(composition.apps)
 	};
 };

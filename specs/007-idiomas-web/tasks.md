@@ -68,12 +68,12 @@ Prueba independiente: las rutas sin prefijo responden como hoy; con un segundo i
 `translations`: `{ "<idioma≠es>": { campo: texto } }`, `z.strictObject` por tabla, sin textos vacíos, mismo límite de
 longitud que el español; columna corrupta: se registra y se usa el español.
 
-- [ ] T036 [P] [US5] Pruebas de guardar, auditar y resolver la reserva en `src/lib/server/features/apps/translations.int.test.ts` y `src/lib/server/features/payments/translations.int.test.ts`
-- [ ] T037 [US5] Añadir `translations text NOT NULL DEFAULT '{}'` (con `jsonCheck`) a `apps`, `app_operations`, `announcements` (`features/apps/schema.ts`) y `packs` (`features/payments/schema.ts`); migración y nota en `docs/operaciones/migraciones.md`
-- [ ] T038 [US5] Esquemas, escritura con auditoría y lectura resuelta por idioma en `features/apps/{repository,admin-apps,announcements-admin,operation-settings,presenters,landings,panel-apps,panel-announcements}.ts` y `features/payments/{repository,admin-packs}.ts`
-- [ ] T039 [US5] Campos «Otros idiomas» (uno por idioma del conjunto de siete, plegados, con `lang`) en `admin/apps/[slug]/`, `.../operaciones/[key]/`, `admin/anuncios/` y los paquetes de `admin/economia/`, con sus schemas y form actions
-- [ ] T040 [US5] Pasar el idioma en los `load` públicos y del panel y en el mensaje de mantenimiento; marcar `lang` cuando se use la reserva (ID-FR-005). La API fuera de errores sigue en español y el fichero de apps (spec 005) no cambia: prueba que lo fije en `features/apps/export-app.int.test.ts`
-- [ ] T041 [US5] Checkpoint del lote 5
+- [x] T036 [P] [US5] Pruebas de guardar, auditar y resolver la reserva en `src/lib/server/features/apps/translations.int.test.ts` y `src/lib/server/features/payments/translations.int.test.ts`
+- [x] T037 [US5] Añadir `translations text NOT NULL DEFAULT '{}'` (con `jsonCheck`) a `apps`, `app_operations`, `announcements` (`features/apps/schema.ts`) y `packs` (`features/payments/schema.ts`); migración y nota en `docs/operaciones/migraciones.md`
+- [x] T038 [US5] Esquemas, escritura con auditoría y lectura resuelta por idioma en `features/apps/{repository,admin-apps,announcements-admin,operation-settings,presenters,landings,panel-apps,panel-announcements}.ts` y `features/payments/{repository,admin-packs}.ts`
+- [x] T039 [US5] Campos «Otros idiomas» (uno por idioma del conjunto de siete, plegados, con `lang`) en `admin/apps/[slug]/`, `.../operaciones/[key]/`, `admin/anuncios/` y los paquetes de `admin/economia/`, con sus schemas y form actions
+- [x] T040 [US5] Pasar el idioma en los `load` públicos y del panel y en el mensaje de mantenimiento; marcar `lang` cuando se use la reserva (ID-FR-005). La API fuera de errores sigue en español y el fichero de apps (spec 005) no cambia: prueba que lo fije en `features/apps/export-app.int.test.ts`
+- [x] T041 [US5] Checkpoint del lote 5
 
 ## Fase 6: Lote 6, legales en inglés (US5, depende del lote 1)
 

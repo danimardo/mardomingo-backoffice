@@ -7,15 +7,18 @@
 		title: string;
 		description?: string;
 		actions?: Snippet | undefined;
+		/** Idioma del título y la descripción cuando no es el de la página (ID-FR-005). */
+		titleLang?: string | undefined;
+		descriptionLang?: string | undefined;
 	}
 
-	let { title, description = '', actions }: Props = $props();
+	let { title, description = '', actions, titleLang, descriptionLang }: Props = $props();
 </script>
 
 <header class="page-header">
 	<div class="text">
-		<h1>{title}</h1>
-		{#if description !== ''}<p>{description}</p>{/if}
+		<h1 lang={titleLang}>{title}</h1>
+		{#if description !== ''}<p lang={descriptionLang}>{description}</p>{/if}
 	</div>
 	{#if actions !== undefined}
 		<div class="actions">{@render actions()}</div>

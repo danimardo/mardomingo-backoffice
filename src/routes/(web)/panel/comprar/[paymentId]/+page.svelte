@@ -29,7 +29,11 @@
 <Card>
 	<DetailList
 		items={[
-			{ label: m.payments_result_pack(), value: data.purchase.packName },
+			{
+				label: m.payments_result_pack(),
+				value: data.purchase.packName,
+				valueLang: data.purchase.packNameLang
+			},
 			{
 				label: m.payments_result_price(),
 				value: m.payments_price_with_vat({

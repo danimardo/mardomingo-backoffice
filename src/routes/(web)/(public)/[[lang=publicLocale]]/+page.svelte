@@ -94,9 +94,9 @@
 					<Card>
 						<div class="app">
 							<div class="app-text">
-								<h3>{app.name}</h3>
+								<h3 lang={app.nameLang}>{app.name}</h3>
 								{#if app.description !== ''}
-									<p>{app.description}</p>
+									<p lang={app.descriptionLang}>{app.description}</p>
 								{/if}
 							</div>
 							{#if app.landing.kind === 'external' && app.landing.url !== null}

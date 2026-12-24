@@ -11,6 +11,8 @@ import { accessFor } from '$lib/server/features/accounts';
 import {
 	appDetailsForAdmin,
 	appForAdmin,
+	appTranslationsOf,
+	updateAppTranslations,
 	createOperation,
 	setAppMaintenance,
 	updateAppDetails,
@@ -22,6 +24,8 @@ import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/conf
 import { reasonRejection } from '$lib/server/forms/reason';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from '$lib/server/web/actions';
+import { submitTranslations } from '$lib/server/web/translations-form';
+import { APP_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 import type { Actions, PageServerLoad } from './$types';
 
 function adminOrThrow(locals: App.Locals) {
@@ -50,6 +54,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	return {
 		app,
 		saved: savedEntryOf(url),
+		translations: appTranslationsOf(composition.apps, app.id),
 		details: {
 			name: details.name,
 			description: details.description,
@@ -95,6 +100,25 @@ function kindOf(value: string): (typeof KINDS)[number] | null {
 }
 
 export const actions: Actions = {
+	guardarTraducciones: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const composition = getComposition();
+		const app = appForAdmin(composition.apps, params.slug);
+		if (app === null) error(404);
+		const result = submitTranslations(await request.formData(), {
+			scope: 'traducciones',
+			fields: Object.keys(APP_TRANSLATION_LIMITS),
+			save: (translations, reason) =>
+				updateAppTranslations(composition.apps, {
+					actorId: admin.id,
+					id: app.id,
+					translations,
+					reason
+				})
+		});
+		if (result.kind === 'failure') return result.failure;
+		redirect(303, savedRedirect(`/admin/apps/${encodeURIComponent(params.slug)}`, result.entryId));
+	},
 	guardarVersiones: async ({ locals, params, request }) => {
 		const admin = adminOrThrow(locals);
 		const form = await request.formData();

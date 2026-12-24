@@ -24,7 +24,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	}
 
 	const composition = getComposition();
-	const purchase = composition.payments.purchaseOf(access.user.id, params.paymentId);
+	const purchase = composition.payments.purchaseOf(access.user.id, params.paymentId, locals.locale);
 	if (purchase === undefined) error(404);
 	const balance = composition.credits.getBalance(access.user.id);
 

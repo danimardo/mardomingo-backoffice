@@ -14,6 +14,11 @@ import {
 	nowMs,
 	ppm
 } from '$lib/server/db/columns';
+import type {
+	AnnouncementTranslations,
+	AppTranslations,
+	OperationTranslations
+} from '$lib/schemas/common/translations';
 import { user } from '../accounts/schema';
 import type {
 	AllowedOrigins,
@@ -61,6 +66,9 @@ export const apps = sqliteTable(
 			.default(sql`'{}'`),
 		syncSchema: json<SyncSchema>('sync_schema').notNull(),
 		supportEmail: text('support_email'),
+		translations: json<AppTranslations>('translations')
+			.notNull()
+			.default(sql`'{}'`),
 		createdAt: epochMs('created_at').notNull().default(nowMs),
 		updatedAt: epochMs('updated_at').notNull().default(nowMs)
 	},
@@ -80,7 +88,8 @@ export const apps = sqliteTable(
 		check('apps_links_json', jsonCheck(table.links.name)),
 		check('apps_allowed_origins_json', jsonCheck(table.allowedOrigins.name)),
 		check('apps_settings_overrides_json', jsonCheck(table.settingsOverrides.name)),
-		check('apps_sync_schema_json', jsonCheck(table.syncSchema.name))
+		check('apps_sync_schema_json', jsonCheck(table.syncSchema.name)),
+		check('apps_translations_json', jsonCheck(table.translations.name))
 	]
 );
 
@@ -113,6 +122,9 @@ export const appOperations = sqliteTable(
 		transcriptionConfig: json<TranscriptionConfig>('transcription_config'),
 		speechConfig: json<SpeechConfig>('speech_config'),
 		groupLabel: text('group_label'),
+		translations: json<OperationTranslations>('translations')
+			.notNull()
+			.default(sql`'{}'`),
 		active: bool('active').notNull().default(false),
 		createdAt: epochMs('created_at').notNull().default(nowMs),
 		updatedAt: epochMs('updated_at').notNull().default(nowMs)
@@ -155,7 +167,8 @@ export const appOperations = sqliteTable(
 		),
 		check('app_operations_fallback_models_json', jsonCheck(table.fallbackModels.name)),
 		check('app_operations_capabilities_json', jsonCheck(table.capabilities.name)),
-		check('app_operations_limits_json', jsonCheck(table.limits.name))
+		check('app_operations_limits_json', jsonCheck(table.limits.name)),
+		check('app_operations_translations_json', jsonCheck(table.translations.name))
 	]
 );
 
@@ -214,6 +227,9 @@ export const announcements = sqliteTable(
 		endsAt: epochMs('ends_at'),
 		minVersion: text('min_version'),
 		maxVersion: text('max_version'),
+		translations: json<AnnouncementTranslations>('translations')
+			.notNull()
+			.default(sql`'{}'`),
 		active: bool('active').notNull().default(true),
 		createdAt: epochMs('created_at').notNull().default(nowMs),
 		updatedAt: epochMs('updated_at').notNull().default(nowMs)
@@ -226,6 +242,7 @@ export const announcements = sqliteTable(
 			sql`${sql.identifier('ends_at')} IS NULL OR ${sql.identifier('ends_at')} > ${sql.identifier('starts_at')}`
 		),
 		check('announcements_message_not_empty', sql`length(${sql.identifier('message')}) > 0`),
-		index('announcements_lookup_idx').on(table.active, table.appId, table.startsAt)
+		index('announcements_lookup_idx').on(table.active, table.appId, table.startsAt),
+		check('announcements_translations_json', jsonCheck(table.translations.name))
 	]
 );

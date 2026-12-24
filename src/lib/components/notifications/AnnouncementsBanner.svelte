@@ -7,6 +7,8 @@
 		readonly level: 'info' | 'warning' | 'critical';
 		readonly message: string;
 		readonly appName: string | null;
+		readonly messageLang?: string | undefined;
+		readonly appNameLang?: string | undefined;
 	}
 
 	let { items }: { items: readonly Item[] } = $props();
@@ -14,7 +16,7 @@
 
 {#each items as item (item.id)}
 	<Banner level={item.level}>
-		{#if item.appName !== null}{item.appName}:
-		{/if}{item.message}
+		{#if item.appName !== null}<span lang={item.appNameLang}>{item.appName}:</span>
+		{/if}<span lang={item.messageLang}>{item.message}</span>
 	</Banner>
 {/each}

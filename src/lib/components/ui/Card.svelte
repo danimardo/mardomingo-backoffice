@@ -5,18 +5,20 @@
 
 	interface Props {
 		title?: string;
+		/** Idioma del título cuando no es el de la página (ID-FR-005). */
+		titleLang?: string | undefined;
 		/** Id del encabezado: obligatorio si hay `title`; sirve además de ancla. */
 		id?: string;
 		tone?: 'default' | 'danger';
 		children: Snippet;
 	}
 
-	let { title = '', id, tone = 'default', children }: Props = $props();
+	let { title = '', titleLang, id, tone = 'default', children }: Props = $props();
 </script>
 
 {#if title !== ''}
 	<section class="card {tone}" aria-labelledby={id}>
-		<h2 {id}>{title}</h2>
+		<h2 {id} lang={titleLang}>{title}</h2>
 		{@render children()}
 	</section>
 {:else}

@@ -20,6 +20,7 @@
 	interface Pack {
 		readonly id: string;
 		readonly name: string;
+		readonly nameLang?: string | undefined;
 		readonly priceCents: number;
 		readonly bonusPct: number;
 		readonly creditsMicro: number;
@@ -44,6 +45,7 @@
 			<PackCard
 				level={2}
 				name={pack.name}
+				nameLang={pack.nameLang}
 				ribbon={pack.id === best ? m.payments_pack_best() : ''}
 				bonus={pack.bonusPct > 0
 					? m.payments_pack_bonus_pill({ percent: String(pack.bonusPct) })

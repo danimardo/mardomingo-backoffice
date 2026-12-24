@@ -8,7 +8,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => {
 	const composition = getComposition();
-	const prices = publicPricePage(composition.pricing);
+	const prices = publicPricePage(composition.pricing, locals.locale);
 	const signedIn = locals.user !== null;
 	return {
 		groups: prices.groups,
@@ -17,7 +17,7 @@ export const load: PageServerLoad = ({ locals }) => {
 		signedIn,
 		// Con el proveedor simulado en producción solo compran testers y administradores (BE-FR-25 CA2): la página no lo promete.
 		canPurchase: composition.payments.availability(locals.user?.role ?? 'user').canPurchase,
-		packs: composition.payments.packsForSale().map((pack) => ({
+		packs: composition.payments.packsForSale(locals.locale).map((pack) => ({
 			...pack,
 			examples: packExamples(pack.creditsMicro, prices)
 		}))

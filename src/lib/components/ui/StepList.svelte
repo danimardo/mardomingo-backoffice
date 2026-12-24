@@ -3,6 +3,8 @@
 	interface Step {
 		readonly title: string;
 		readonly body?: string;
+		/** Idioma del paso cuando no es el de la página (ID-FR-005). */
+		readonly lang?: string | undefined;
 	}
 
 	let {
@@ -17,7 +19,7 @@
 
 <ol class="steps" class:plain>
 	{#each steps as step, index (index)}
-		<li>
+		<li lang={step.lang}>
 			<strong>{step.title}</strong>
 			{#if step.body !== undefined && step.body !== ''}<span>{step.body}</span>{/if}
 		</li>

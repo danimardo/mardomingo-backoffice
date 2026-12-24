@@ -13,7 +13,11 @@ import {
 	previewSettingChange,
 	updateSetting
 } from '$lib/server/features/apps';
-import { listPacksForAdmin } from '$lib/server/features/payments';
+import {
+	listPacksForAdmin,
+	packTranslationsOf,
+	updatePackTranslations
+} from '$lib/server/features/payments';
 import {
 	clearManualFx,
 	getCurrentFxRate,
@@ -26,6 +30,8 @@ import { isConfirmed, savedEntryOf, savedRedirect } from '$lib/server/forms/conf
 import { reasonRejection } from '$lib/server/forms/reason';
 import { AppError } from '$lib/server/shared/errors';
 import { failureOf } from '$lib/server/web/actions';
+import { submitTranslations } from '$lib/server/web/translations-form';
+import { PACK_TRANSLATION_LIMITS } from '$lib/schemas/common/translations';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Parámetros económicos que W38 muestra y puede cambiar (BE-FR-61; §9). */
@@ -149,12 +155,32 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		})),
 		fx: { usdEurPpm: fx.usdEurPpm, source: fx.source, effectiveFrom: fx.effectiveFrom },
 		packs: listPacksForAdmin({ db: composition.db }),
+		packTranslations: Object.fromEntries(packTranslationsOf(composition.apps)),
 		// Aviso tras un cambio aplicado: enlaza con su entrada de auditoría (UX-13).
 		saved: savedEntryOf(url)
 	};
 };
 
 export const actions: Actions = {
+	guardarTraducciones: async ({ locals, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		const id = textOf(form, 'paqueteId');
+		const result = submitTranslations(form, {
+			scope: `traducciones:${id}`,
+			fields: Object.keys(PACK_TRANSLATION_LIMITS),
+			save: (translations, reason) =>
+				updatePackTranslations(getComposition().apps, {
+					actorId: admin.id,
+					id,
+					translations,
+					reason
+				})
+		});
+		if (result.kind === 'failure') return result.failure;
+		const next = savedRedirect(back, result.entryId);
+		redirect(303, next);
+	},
 	previsualizarParametros: async ({ locals, request }) => {
 		adminOrThrow(locals);
 		const form = await request.formData();

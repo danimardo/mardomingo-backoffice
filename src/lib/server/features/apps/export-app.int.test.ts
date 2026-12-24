@@ -107,3 +107,21 @@ describe('[BE-FR-103/CA2] ida y vuelta (US3)', () => {
 		expect(f.db.select({ n: count() }).from(appOperations).get()?.n).toBe(22);
 	});
 });
+
+describe('[spec 007] el fichero de apps no lleva traducciones', () => {
+	it('exporta lo mismo aunque la app y sus operaciones tengan traducciones', () => {
+		const before = exported('secretario').file;
+		f.db
+			.update(apps)
+			.set({ translations: { en: { name: 'Secretary AI' } } })
+			.run();
+		f.db
+			.update(appOperations)
+			.set({ translations: { en: { name: 'Improve' } } })
+			.run();
+
+		const after = exported('secretario').file;
+		expect(after).toEqual(before);
+		expect(JSON.stringify(after)).not.toContain('Secretary AI');
+	});
+});

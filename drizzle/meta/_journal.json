@@ -183,6 +183,13 @@
       "when": 1798124565633,
       "tag": "0025_idioma_cuenta",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1798129454344,
+      "tag": "0026_contenido_traducible",
+      "breakpoints": true
     }
   ]
 }

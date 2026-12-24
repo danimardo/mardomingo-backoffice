@@ -23,6 +23,8 @@
 		width?: 'short' | 'medium' | 'full';
 		/** Longitud máxima que el navegador deja escribir (p. ej. el motivo, C-55); sin valor, no hay límite. */
 		maxlength?: number;
+		/** Idioma del texto que se escribe, cuando no es el de la página (ID-FR-005). */
+		lang?: string | undefined;
 	}
 
 	let {
@@ -38,7 +40,8 @@
 		required = false,
 		disabled = false,
 		width = 'full',
-		maxlength
+		maxlength,
+		lang
 	}: Props = $props();
 
 	// La ayuda se queda junto al campo aunque haya un error (UXEF FORM-006): el campo se describe con las dos.
@@ -66,6 +69,7 @@
 		{required}
 		{disabled}
 		{maxlength}
+		{lang}
 		bind:value
 		aria-invalid={error !== '' ? 'true' : undefined}
 		aria-describedby={describedBy}

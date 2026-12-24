@@ -1475,5 +1475,17 @@
 	"accounts_invite_session_open": "Has iniciado sesión con otra cuenta. Ciérrala para aceptar la invitación.",
 	"accounts_invite_logout": "Cerrar sesión",
 	"admin_stats_gifted": "Saldo regalado",
-	"admin_stats_invitation_signups": "Altas por invitación"
+	"admin_stats_invitation_signups": "Altas por invitación",
+	"admin_translations_title": "Otros idiomas",
+	"admin_translations_hint": "Lo que dejes vacío se verá en inglés y, si tampoco está, en español. Guardar sustituye todas las traducciones.",
+	"admin_translations_reason": "Motivo",
+	"admin_translations_confirm": "Confirmo el cambio",
+	"admin_translations_save": "Guardar traducciones",
+	"admin_translations_error": "No se han podido guardar las traducciones. Revisa los datos y vuelve a intentarlo.",
+	"admin_translations_field_name": "Nombre",
+	"admin_translations_field_description": "Descripción",
+	"admin_translations_field_post_verify": "Texto tras la verificación",
+	"admin_translations_field_maintenance": "Mensaje de mantenimiento",
+	"admin_translations_field_group": "Grupo",
+	"admin_translations_field_message": "Mensaje"
 }

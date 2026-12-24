@@ -22,14 +22,14 @@
 	<ul class="apps">
 		{#each data.apps as app (app.id)}
 			<li class="app">
-				<h2>{app.name}</h2>
+				<h2 lang={app.nameLang}>{app.name}</h2>
 				<p>
 					<Chip tone={app.used ? 'ok' : 'muted'}
 						>{app.used ? m.apps_used() : m.apps_not_used()}</Chip
 					>
 				</p>
 				{#if app.description !== ''}
-					<p>{app.description}</p>
+					<p lang={app.descriptionLang}>{app.description}</p>
 				{/if}
 				{#if app.downloadUrl !== null}
 					<Button href={app.downloadUrl} variant="primary"
