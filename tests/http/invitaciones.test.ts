@@ -1,6 +1,6 @@
 // Invitaciones contra el build (spec 009; contracts/web-routes.md): solo un administrador invita, repetir el formulario no envía
 // otro correo, la página de aceptación no filtra el enlace como `Referer` ni se indexa, y aceptar abre sesión una sola vez.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import {
@@ -23,6 +23,8 @@ let token = '';
 
 /** Correos del _outbox_ del entorno de pruebas dirigidos a esa dirección. */
 function mailsTo(address: string): string[] {
+	// La carpeta la crea el primer correo: en una máquina limpia puede no existir todavía.
+	if (!existsSync('.outbox')) return [];
 	return readdirSync('.outbox')
 		.filter((name) => name.endsWith('.json'))
 		.sort()
