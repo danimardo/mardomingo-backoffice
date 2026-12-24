@@ -32,6 +32,13 @@
 		{ key: 'login', label: m.admin_stats_stage_first_login(), align: 'end' as const },
 		{ key: 'operation', label: m.admin_stats_stage_first_operation(), align: 'end' as const }
 	];
+	const stageLabels: Record<string, string> = {
+		descargas: m.admin_stats_stage_downloads(),
+		altas: m.admin_stats_stage_signups(),
+		verificadas: m.admin_stats_stage_verified(),
+		primer_login: m.admin_stats_stage_first_login(),
+		primera_operacion: m.admin_stats_stage_first_operation()
+	};
 	const countText = (value: number | null | undefined): string =>
 		String(value ?? m.admin_stats_no_data());
 	const weekRows = $derived(
@@ -249,7 +256,7 @@
 		<p>{m.admin_stats_downloads_pending()}</p>
 		<ul>
 			{#each data.stats.funnel as step (step.stage)}
-				<li>{step.stage}: {step.count ?? m.admin_stats_no_data()}</li>
+				<li>{stageLabels[step.stage] ?? step.stage}: {step.count ?? m.admin_stats_no_data()}</li>
 			{/each}
 		</ul>
 		<p>{m.admin_stats_active_users({ count: String(data.stats.activeUsers) })}</p>

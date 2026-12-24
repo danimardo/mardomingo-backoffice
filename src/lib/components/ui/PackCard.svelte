@@ -43,9 +43,14 @@
 <article class="pack" class:best={ribbon !== ''}>
 	{#if ribbon !== ''}<p class="ribbon">{ribbon}</p>{/if}
 	<svelte:element this={`h${String(level)}`} class="name">{name}</svelte:element>
-	{#if bonus !== ''}<p class="bonus">{bonus}</p>{/if}
-	<p class="credits">{credits}</p>
-	{#if unit !== ''}<p class="note">{unit}</p>{/if}
+	<!-- El hueco de la bonificación se reserva siempre para que las cifras de todas las tarjetas queden a la misma altura. -->
+	<div class="bonus-slot">
+		{#if bonus !== ''}<p class="bonus">{bonus}</p>{/if}
+	</div>
+	<p class="credits">
+		<span class="amount">{credits}</span>
+		{#if unit !== ''}<span class="note">{unit}</span>{/if}
+	</p>
 	<p class="price">
 		<span>{price}</span>
 		{#if vat !== ''}<span class="note">{vat}</span>{/if}
@@ -66,6 +71,7 @@
 
 <style>
 	.pack {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
@@ -83,9 +89,14 @@
 		box-shadow: var(--shadow-floating);
 	}
 
+	/* La cinta monta sobre el borde superior: no desplaza el contenido respecto a las otras tarjetas. */
 	.ribbon {
-		align-self: flex-start;
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: var(--space-5);
+		transform: translateY(-50%);
 		margin: 0;
+		white-space: nowrap;
 		padding: 2px var(--space-3);
 		border-radius: var(--radius-pill);
 		background: var(--interactive-primary);
@@ -106,8 +117,16 @@
 	}
 
 	.credits {
-		font-size: var(--font-size-xl);
-		font-weight: var(--font-weight-subtitle);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2);
+	}
+
+	.amount {
+		font-size: var(--font-size-3xl);
+		font-weight: var(--font-weight-title);
+		line-height: 1.15;
 	}
 
 	.price {
@@ -127,8 +146,13 @@
 		font-size: var(--font-size-sm);
 	}
 
+	.bonus-slot {
+		display: flex;
+		align-items: center;
+		min-height: 1.75rem;
+	}
+
 	.bonus {
-		align-self: flex-start;
 		margin: 0;
 		padding: 2px var(--space-3);
 		border-radius: var(--radius-pill);

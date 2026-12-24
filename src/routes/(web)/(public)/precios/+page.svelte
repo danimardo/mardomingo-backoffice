@@ -165,7 +165,7 @@
 		{/if}
 	</section>
 
-	<Faq title={m.prices_faq_title()} items={faq} />
+	<Faq title={m.prices_faq_title()} items={faq} compact />
 
 	<p class="closing">
 		<Button href={resolve('/registro')} variant="primary">{m.layout_nav_register()}</Button>
@@ -202,10 +202,9 @@
 
 	h2 {
 		margin: 0;
-		font-size: var(--font-size-3xl);
+		font-size: var(--font-size-xl);
 		font-weight: var(--font-weight-title);
-		letter-spacing: -0.025em;
-		line-height: 1.15;
+		line-height: 1.25;
 		text-align: center;
 	}
 
