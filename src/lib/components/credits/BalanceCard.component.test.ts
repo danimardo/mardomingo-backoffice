@@ -12,7 +12,8 @@ describe('BalanceCard', () => {
 			reservedMicro: 2 * MICRO,
 			availableMicro: 10 * MICRO,
 			debtMicro: 0,
-			eurCents: 120
+			eurCents: 120,
+			formatTag: 'es-ES'
 		});
 
 		expect(screen.getByRole('heading', { name: /saldo/i })).toBeInTheDocument();
@@ -27,7 +28,8 @@ describe('BalanceCard', () => {
 			reservedMicro: 0,
 			availableMicro: 0,
 			debtMicro: 3 * MICRO,
-			eurCents: null
+			eurCents: null,
+			formatTag: 'es-ES'
 		});
 
 		expect(screen.getByText('Deuda pendiente')).toBeInTheDocument();

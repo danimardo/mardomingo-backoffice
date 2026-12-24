@@ -22,7 +22,7 @@ function plural(one: string, other: string | null): unknown {
 			selectors: ['countPlural'],
 			match: {
 				'countPlural=one': one,
-				...(other === null ? {} : { 'countPlural=other': other })
+				...(other === null ? {} : { 'countPlural=*': other })
 			}
 		}
 	];
@@ -80,25 +80,27 @@ describe('[ID-FR-008] verify-messages', () => {
 		expect(result.output).toContain('en: «home_greeting» tiene otras variables');
 	});
 
-	it.each(['es', 'en'])('falla si un plural de %s no tiene «other»', (locale) => {
+	it.each(['es', 'en'])('falla si un plural de %s no tiene la forma general', (locale) => {
 		const broken = plural('{count}', null);
 		const result = run({
 			es: locale === 'es' ? { ...BASE, home_items: broken } : BASE,
 			en: locale === 'en' ? { ...ENGLISH, home_items: broken } : ENGLISH
 		});
 		expect(result.status).toBe(1);
-		expect(result.output).toContain(`${locale}: «home_items» no tiene la forma «other»`);
+		expect(result.output).toContain(`${locale}: «home_items» no tiene la forma general`);
 	});
 
-	it('admite «*» como forma general', () => {
+	it('«other» no basta como forma general', () => {
 		const items = [
 			{
 				declarations: ['input count', 'local countPlural = count: plural'],
 				selectors: ['countPlural'],
-				match: { 'countPlural=one': '{count}', 'countPlural=*': '{count}' }
+				match: { 'countPlural=one': '{count}', 'countPlural=other': '{count}' }
 			}
 		];
-		expect(run({ es: { ...BASE, home_items: items }, en: ENGLISH }).status).toBe(0);
+		const result = run({ es: { ...BASE, home_items: items }, en: ENGLISH });
+		expect(result.status).toBe(1);
+		expect(result.output).toContain('es: «home_items» no tiene la forma general');
 	});
 
 	it('falla si sobra una clave', () => {

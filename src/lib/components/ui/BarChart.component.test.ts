@@ -11,7 +11,7 @@ const points = [
 
 describe('BarChart', () => {
 	it('dibuja una barra por dato, ninguna donde no hay datos, y sin atributos style', () => {
-		const { container } = render(BarChart, { props: { points } });
+		const { container } = render(BarChart, { props: { points, formatTag: 'es-ES' } });
 
 		expect(container.querySelectorAll('rect.bar')).toHaveLength(2);
 		expect(container.querySelector('[style]')).toBeNull();
@@ -19,7 +19,7 @@ describe('BarChart', () => {
 
 	it('en horizontal escribe cada categoría y distingue «Sin datos»', () => {
 		const { container } = render(BarChart, {
-			props: { points, orientation: 'horizontal', tone: 'secondary' }
+			props: { formatTag: 'es-ES', points, orientation: 'horizontal', tone: 'secondary' }
 		});
 
 		expect(screen.getByText('2026-10-02')).toBeTruthy();
@@ -29,7 +29,7 @@ describe('BarChart', () => {
 
 	it('sin ningún dato lo dice en lugar de dibujar', () => {
 		const { container } = render(BarChart, {
-			props: { points: [{ label: 'a', value: null }] }
+			props: { formatTag: 'es-ES', points: [{ label: 'a', value: null }] }
 		});
 
 		expect(screen.getByText('Sin datos')).toBeTruthy();

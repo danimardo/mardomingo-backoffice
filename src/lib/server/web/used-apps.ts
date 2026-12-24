@@ -11,11 +11,12 @@ export interface AppOption {
 
 export function usedAppOptionsOf(
 	composition: Pick<Composition, 'db' | 'apps'>,
-	userId: string
+	userId: string,
+	formatTag: string
 ): AppOption[] {
 	const ids = [...appsUsedBy(composition.db, userId)];
 	const names = appNamesOf(composition.apps, ids);
 	return ids
 		.map((id) => ({ value: id, label: names.get(id) ?? id }))
-		.sort((left, right) => left.label.localeCompare(right.label));
+		.sort((left, right) => left.label.localeCompare(right.label, formatTag));
 }

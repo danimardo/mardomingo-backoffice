@@ -2,6 +2,7 @@
 	// W37 · reembolso de una compra (T308; BE-FR-27; D01, D02). La vista previa no cambia nada; reembolsar exige la casilla de
 	// confirmación. El administrador indica los créditos a retirar; el importe en euros solo se pide en compras reales.
 	// Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
@@ -58,10 +59,13 @@
 		<DetailList
 			items={[
 				{ label: m.payments_result_pack(), value: data.purchase.packName },
-				{ label: m.payments_result_price(), value: formatEuros(data.purchase.priceCents) },
+				{
+					label: m.payments_result_price(),
+					value: formatEuros(data.purchase.priceCents, ADMIN_FORMAT_TAG)
+				},
 				{
 					label: m.payments_result_credits(),
-					value: formatCredits(data.purchase.creditsMicro)
+					value: formatCredits(data.purchase.creditsMicro, ADMIN_FORMAT_TAG)
 				}
 			]}
 		/>
@@ -74,11 +78,11 @@
 	{#if form?.preview}
 		<Card id="vista-previa-reembolso" title={m.admin_refund_preview()}>
 			{#if !form.preview.simulated}
-				<p>{formatEuros(form.preview.refundEurCents)}</p>
+				<p>{formatEuros(form.preview.refundEurCents, ADMIN_FORMAT_TAG)}</p>
 			{/if}
 			<p>
 				{m.admin_refund_credits_withdrawn()}
-				{formatCredits(form.preview.creditsToRemoveMicro)}
+				{formatCredits(form.preview.creditsToRemoveMicro, ADMIN_FORMAT_TAG)}
 			</p>
 		</Card>
 	{/if}

@@ -9,6 +9,7 @@
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import BillingFields from './BillingFields.svelte';
+	import { creditsPluralCount } from '$lib/format/credits';
 	import { bonusCreditsMicro, formatCredits, formatEuros, formatCreditsPerEuro } from './format';
 
 	interface Pack {
@@ -25,7 +26,8 @@
 		waiverVersion,
 		billing,
 		errors = {},
-		formError = ''
+		formError = '',
+		formatTag
 	}: {
 		pack: Pack;
 		intentId: string;
@@ -33,6 +35,7 @@
 		billing: { values?: Record<string, string | undefined> };
 		errors?: Readonly<Record<string, string>>;
 		formError?: string;
+		formatTag: string;
 	} = $props();
 
 	let wantsFullInvoice = $state(false);
@@ -52,28 +55,38 @@
 			{/if}
 		</div>
 		<p class="credits">
-			<span class="amount">{formatCredits(pack.creditsMicro)}</span>
+			<span class="amount">{formatCredits(pack.creditsMicro, formatTag)}</span>
 			<span class="unit">{m.payments_pack_unit()}</span>
 		</p>
 
 		<dl class="rows">
 			<div>
 				<dt>{m.payments_summary_credits()}</dt>
-				<dd>{m.payments_pack_credits({ credits: formatCredits(pack.creditsMicro) })}</dd>
+				<dd>
+					{m.payments_pack_credits({
+						count: creditsPluralCount(pack.creditsMicro),
+						credits: formatCredits(pack.creditsMicro, formatTag)
+					})}
+				</dd>
 			</div>
 			{#if bonusMicro > 0}
 				<div class="gift">
 					<dt>{m.payments_summary_bonus()}</dt>
-					<dd>+{m.payments_pack_credits({ credits: formatCredits(bonusMicro) })}</dd>
+					<dd>
+						+{m.payments_pack_credits({
+							count: creditsPluralCount(bonusMicro),
+							credits: formatCredits(bonusMicro, formatTag)
+						})}
+					</dd>
 				</div>
 			{/if}
 			<div>
 				<dt>{m.payments_summary_rate()}</dt>
-				<dd>{formatCreditsPerEuro(pack.priceCents, pack.creditsMicro)}</dd>
+				<dd>{formatCreditsPerEuro(pack.priceCents, pack.creditsMicro, formatTag)}</dd>
 			</div>
 			<div class="total">
 				<dt>{m.payments_summary_total()}</dt>
-				<dd>{formatEuros(pack.priceCents)}</dd>
+				<dd>{formatEuros(pack.priceCents, formatTag)}</dd>
 			</div>
 		</dl>
 		<p class="vat">{m.payments_vat_included()}</p>
@@ -122,7 +135,7 @@
 
 		<div class="cta">
 			<Button type="submit" variant="primary" busy={submitting} disabled={submitting}>
-				{m.payments_submit({ price: formatEuros(pack.priceCents) })}
+				{m.payments_submit({ price: formatEuros(pack.priceCents, formatTag) })}
 			</Button>
 		</div>
 	</form>

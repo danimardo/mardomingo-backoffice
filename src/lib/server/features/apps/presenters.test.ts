@@ -30,7 +30,7 @@ describe('landingListOf (W01)', () => {
 			{ ...SECRETARIO, slug: 'apagada', name: 'Apagada', status: 'disabled' }
 		];
 
-		expect(landingListOf(rows)).toStrictEqual([
+		expect(landingListOf(rows, 'es-ES')).toStrictEqual([
 			{
 				slug: 'externa',
 				name: 'Externa',
@@ -47,15 +47,18 @@ describe('landingListOf (W01)', () => {
 	});
 
 	it('sin ninguna app activa, una lista vacía', () => {
-		expect(landingListOf([{ ...SECRETARIO, status: 'disabled' }])).toStrictEqual([]);
-		expect(landingListOf([])).toStrictEqual([]);
+		expect(landingListOf([{ ...SECRETARIO, status: 'disabled' }], 'es-ES')).toStrictEqual([]);
+		expect(landingListOf([], 'es-ES')).toStrictEqual([]);
 	});
 
 	it('ordena por nombre', () => {
-		const names = landingListOf([
-			{ ...SECRETARIO, slug: 'zeta', name: 'Zeta' },
-			{ ...SECRETARIO, slug: 'alfa', name: 'Alfa' }
-		]).map((app) => app.name);
+		const names = landingListOf(
+			[
+				{ ...SECRETARIO, slug: 'zeta', name: 'Zeta' },
+				{ ...SECRETARIO, slug: 'alfa', name: 'Alfa' }
+			],
+			'es-ES'
+		).map((app) => app.name);
 		expect(names).toStrictEqual(['Alfa', 'Zeta']);
 	});
 });

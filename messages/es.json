@@ -5,7 +5,12 @@
 	"forms_unsaved_confirm": "Hay cambios sin guardar. Si sales de esta página, se perderán. ¿Quieres salir?",
 	"layout_home_title": "Cuenta Mardomingo",
 	"errors_unexpected": "Algo no ha funcionado. Inténtalo de nuevo más tarde.",
-	"errors_reference_code": "Código de referencia",
+	"errors_reference_code": "Código de referencia:",
+	"confirmation_title": "Resumen antes de aplicar",
+	"confirmation_subject": "Usuario o elemento",
+	"confirmation_amount": "Importe",
+	"confirmation_change": "Antes → después",
+	"confirmation_scope": "Alcance",
 	"validation_required": "Este campo es obligatorio.",
 	"validation_reason_too_long": "El motivo no puede tener más de 500 caracteres.",
 	"theme_system": "Sistema",
@@ -33,7 +38,16 @@
 	"errors_charge_limit_exceeded": "El coste estimado supera el máximo que has fijado para esta petición.",
 	"errors_upgrade_required": "Necesitas actualizar la aplicación para continuar.",
 	"errors_rate_limited": "Has hecho demasiadas peticiones. Espera un momento.",
-	"errors_rate_limited_minutes": "Has hecho demasiadas peticiones. Vuelve a intentarlo en {minutes} minutos.",
+	"errors_rate_limited_minutes": [
+		{
+			"declarations": ["input minutes", "local countPlural = minutes: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Has hecho demasiadas peticiones. Vuelve a intentarlo en {minutes} minuto.",
+				"countPlural=*": "Has hecho demasiadas peticiones. Vuelve a intentarlo en {minutes} minutos."
+			}
+		}
+	],
 	"errors_login_temporarily_locked": "Demasiados intentos fallidos. Espera antes de volver a intentarlo.",
 	"errors_internal_error": "Algo no ha funcionado. Inténtalo de nuevo más tarde.",
 	"errors_content_rejected": "El servicio de IA no ha podido procesar este contenido. No se ha cobrado nada.",
@@ -127,7 +141,16 @@
 	"accounts_login_forgot": "He olvidado mi contraseña",
 	"accounts_login_invalid": "Email o contraseña incorrectos.",
 	"accounts_login_link": "¿Ya tienes cuenta? Inicia sesión",
-	"accounts_login_locked": "Demasiados intentos fallidos. Vuelve a intentarlo en {minutes} minutos.",
+	"accounts_login_locked": [
+		{
+			"declarations": ["input minutes", "local countPlural = minutes: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Demasiados intentos fallidos. Vuelve a intentarlo en {minutes} minuto.",
+				"countPlural=*": "Demasiados intentos fallidos. Vuelve a intentarlo en {minutes} minutos."
+			}
+		}
+	],
 	"accounts_login_not_verified": "Tu email aún no está verificado. Revisa tu bandeja de entrada.",
 	"accounts_login_notice_email_changed": "Tu email se ha cambiado. Inicia sesión con la nueva dirección.",
 	"accounts_login_notice_logged_out": "Has cerrado sesión.",
@@ -176,7 +199,21 @@
 	"accounts_verify_resend_link": "Pedir un enlace nuevo",
 	"accounts_verify_title": "Confirmar el email",
 	"accounts_verify_used": "Este enlace ya se ha usado. Si ya confirmaste tu email, inicia sesión.",
-	"accounts_welcome_credits_granted": "Te hemos concedido {amount} créditos gratuitos. Caducan el {date}.",
+	"accounts_welcome_credits_granted": [
+		{
+			"declarations": [
+				"input count",
+				"input amount",
+				"input date",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Te hemos concedido {amount} crédito gratuito. Caduca el {date}.",
+				"countPlural=*": "Te hemos concedido {amount} créditos gratuitos. Caducan el {date}."
+			}
+		}
+	],
 	"accounts_welcome_credits_not_granted": "Tu cuenta no incluye créditos de bienvenida. Puedes comprar créditos desde tu panel cuando los necesites.",
 	"accounts_welcome_intro": "Tu email {email} está confirmado. Tu cuenta ya está lista.",
 	"accounts_welcome_next_generic": "Inicia sesión con tu email en la app que quieras usar.",
@@ -193,16 +230,43 @@
 	"invoicing_city_required": "Indica la ciudad.",
 	"invoicing_country_invalid": "Indica el país con dos letras (por ejemplo, ES).",
 	"payments_title": "Comprar créditos",
-	"payments_pack_credits": "{credits} créditos",
+	"payments_pack_credits": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{credits} crédito",
+				"countPlural=*": "{credits} créditos"
+			}
+		}
+	],
 	"payments_pack_bonus": "Bonificación del {percent} %",
 	"payments_pack_buy": "Comprar por {price}",
-	"payments_balance": "Saldo: {credits} créditos",
+	"payments_balance": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Saldo: {credits} crédito",
+				"countPlural=*": "Saldo: {credits} créditos"
+			}
+		}
+	],
 	"payments_lead": "Elige un paquete. Los créditos sirven para todas tus apps de la Cuenta Mardomingo.",
 	"payments_pack_unit": "créditos",
 	"payments_pack_bonus_pill": "+{percent} % de regalo",
 	"payments_pack_best": "Más ventajoso",
 	"payments_pack_price_vat": "IVA incluido",
-	"payments_pack_rate": "{credits} créditos por euro",
+	"payments_pack_rate": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{credits} crédito por euro",
+				"countPlural=*": "{credits} créditos por euro"
+			}
+		}
+	],
 	"payments_perks_label": "Incluido en todos los paquetes",
 	"payments_perk_apps": "Un solo saldo para todas tus apps",
 	"payments_perk_vat": "Precio final, con el IVA incluido",
@@ -218,7 +282,7 @@
 	"payments_coming_soon_title": "Próximamente",
 	"payments_coming_soon_body": "La compra de créditos todavía no está disponible para tu cuenta. Cuando se active, aquí podrás elegir un paquete.",
 	"payments_vat_included": "Precio con IVA del 21 % incluido.",
-	"payments_vat_included_amount": "IVA incluido: {vat}",
+	"payments_price_with_vat": "{price} (IVA incluido: {vat})",
 	"payments_error_form": "No se ha podido completar la compra (código {code}). No se ha cobrado nada y los datos que escribiste se conservan.",
 	"payments_waiver_label": "Entiendo que, al comprar créditos que se consumen de inmediato, renuncio a mi derecho de desistimiento.",
 	"payments_full_invoice_label": "Quiero factura completa con mis datos fiscales.",
@@ -383,7 +447,16 @@
 	"notifications_low_balance_subject": "Tu saldo está bajo",
 	"notifications_low_balance_body": "Tu saldo de créditos ha bajado del umbral que elegiste. Puedes revisarlo en tu panel.",
 	"notifications_free_expiry_subject": "Tus créditos gratuitos caducan pronto",
-	"notifications_free_expiry_body": "Tienes créditos gratuitos que caducan dentro de {days} días. Puedes usarlos antes de esa fecha y revisar tu saldo en tu panel.",
+	"notifications_free_expiry_body": [
+		{
+			"declarations": ["input days", "local countPlural = days: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Tienes créditos gratuitos que caducan dentro de {days} día. Puedes usarlos antes de esa fecha y revisar tu saldo en tu panel.",
+				"countPlural=*": "Tienes créditos gratuitos que caducan dentro de {days} días. Puedes usarlos antes de esa fecha y revisar tu saldo en tu panel."
+			}
+		}
+	],
 	"notifications_invoice_available_subject": "Tu factura ya está disponible",
 	"notifications_invoice_available_body": "Tu factura ya está disponible en tu panel, en la sección de facturas.",
 	"movements_app_label": "App",
@@ -391,6 +464,7 @@
 	"movements_order_label": "Orden por fecha",
 	"movements_order_desc": "Más recientes primero",
 	"movements_order_asc": "Más antiguas primero",
+	"movements_export_invalid_filters": "filtros no válidos",
 	"panel_balance_eur": "Equivalente en euros",
 	"panel_balance_eur_unavailable": "No disponible sin paquetes a la venta",
 	"panel_pending_effect": "Hasta que los aceptes, las apps no atenderán nuevas peticiones que usen tus créditos ni tu documento.",
@@ -400,7 +474,16 @@
 	"panel_doc_terms": "Términos de uso",
 	"panel_doc_privacy": "Política de privacidad",
 	"panel_doc_aup": "Política de uso aceptable",
-	"panel_nav_pending": "Tienes {count} documento(s) pendiente(s) de aceptar.",
+	"panel_nav_pending": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Tienes {count} documento pendiente de aceptar.",
+				"countPlural=*": "Tienes {count} documentos pendientes de aceptar."
+			}
+		}
+	],
 	"notifications_email_change_subject": "Confirma tu nueva dirección de email",
 	"notifications_email_change_body": "Has pedido cambiar el email de tu cuenta de Mardomingo a esta dirección. Confírmalo antes de 24 horas; si no has sido tú, ignora este mensaje.",
 	"notifications_email_change_action": "Confirmar la nueva dirección",
@@ -451,7 +534,21 @@
 	"profile_email_change_password": "Contraseña actual para confirmar el cambio",
 	"privacy_delete_title": "Borrar mi cuenta",
 	"privacy_delete_all_apps": "Se borrará tu cuenta en todas las aplicaciones de Mardomingo, no solo en una. No se puede deshacer.",
-	"privacy_delete_loss": "Perderás {credits} créditos (unos {eur}) sin reembolso.",
+	"privacy_delete_loss": [
+		{
+			"declarations": [
+				"input count",
+				"input credits",
+				"input eur",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Perderás {credits} crédito (unos {eur}) sin reembolso.",
+				"countPlural=*": "Perderás {credits} créditos (unos {eur}) sin reembolso."
+			}
+		}
+	],
 	"privacy_delete_no_loss": "No tienes créditos que perder.",
 	"privacy_delete_apps_heading": "Aplicaciones afectadas",
 	"privacy_delete_apps_none": "Todavía no has usado ninguna aplicación.",
@@ -782,11 +879,30 @@
 	"admin_home_accounts": "Cuentas registradas: {count}",
 	"notifications_invitation_subject": "Te han invitado a Cuenta Mardomingo",
 	"notifications_invitation_body": "Has recibido una invitación para crear tu cuenta en Cuenta Mardomingo.",
-	"notifications_invitation_gift": "Al aceptarla recibirás {credits} créditos de regalo.",
-	"notifications_invitation_expiry": "Los créditos de regalo caducan {days} días después de aceptar.",
+	"notifications_invitation_gift": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Al aceptarla recibirás {credits} crédito de regalo.",
+				"countPlural=*": "Al aceptarla recibirás {credits} créditos de regalo."
+			}
+		}
+	],
+	"notifications_invitation_expiry": [
+		{
+			"declarations": ["input days", "local countPlural = days: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Los créditos de regalo caducan {days} día después de aceptar.",
+				"countPlural=*": "Los créditos de regalo caducan {days} días después de aceptar."
+			}
+		}
+	],
 	"notifications_invitation_no_expiry": "Los créditos de regalo no caducan.",
 	"notifications_invitation_validity": "El enlace sirve una sola vez y caduca en 7 días.",
-	"notifications_invitation_message_label": "Mensaje de quien te invita",
+	"notifications_invitation_message_label": "Mensaje de quien te invita:",
+	"notifications_action_line": "{label}: {url}",
 	"notifications_invitation_action": "Aceptar la invitación",
 	"notifications_invitation_fallback": "Si el botón no funciona, copia este enlace en el navegador:",
 	"notifications_invitation_privacy": "Cómo tratamos tus datos: {url}",
@@ -964,6 +1080,7 @@
 	"landing_eyebrow": "Pagas solo por lo que usas",
 	"landing_hero_note": "Sin suscripciones · Sin permanencia · Un saldo para todas las apps",
 	"landing_mockup_title": "Tu panel",
+	"landing_mockup_label": "Tu panel (Datos de ejemplo)",
 	"landing_mockup_example": "Datos de ejemplo",
 	"landing_mockup_balance": "Saldo de créditos",
 	"landing_mockup_balance_value": "1.250",
@@ -1034,9 +1151,42 @@
 	"prices_coming_soon": "La compra de créditos estará disponible próximamente.",
 	"prices_pack_recommended": "Recomendado",
 	"prices_pack_examples": "Con este paquete puedes, aproximadamente:",
-	"prices_pack_hours": "Dictar unas {hours} horas",
-	"prices_pack_minutes": "Dictar unos {minutes} minutos",
-	"prices_pack_uses": "Usar «{name}» unas {count} veces",
+	"prices_pack_hours": [
+		{
+			"declarations": ["input count", "input hours", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Dictar aproximadamente {hours} hora",
+				"countPlural=*": "Dictar unas {hours} horas"
+			}
+		}
+	],
+	"prices_pack_minutes": [
+		{
+			"declarations": ["input count", "input minutes", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Dictar aproximadamente {minutes} minuto",
+				"countPlural=*": "Dictar unos {minutes} minutos"
+			}
+		}
+	],
+	"prices_pack_uses": [
+		{
+			"declarations": [
+				"input count",
+				"input uses",
+				"input name",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Usar «{name}» aproximadamente {uses} vez",
+				"countPlural=*": "Usar «{name}» unas {uses} veces"
+			}
+		}
+	],
+	"prices_operation_of_app": "{name} ({app})",
 	"prices_pack_register": "Crear cuenta para el paquete {name}",
 	"prices_examples_note": "Cada ejemplo supone gastar todo el paquete en esa sola tarea. Son orientaciones calculadas con los costes típicos.",
 	"prices_operations_title": "Coste por operación",
@@ -1058,7 +1208,16 @@
 	"prices_faq_withdrawal_a": "Antes de pagar aceptas que el servicio empieza de inmediato y que pierdes el derecho de desistimiento sobre el contenido digital. Los términos explican las condiciones.",
 	"prices_intro": "Compra créditos cuando los necesites y úsalos en tus apps. Aquí ves para qué da cada paquete y lo que suele costar cada operación.",
 	"prices_warning": "Es una orientación: el cobro real depende de la longitud del texto o del audio y del modelo vigente en ese momento.",
-	"prices_example_minute": "1 minuto de dictado ≈ {credits} créditos.",
+	"prices_example_minute": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "1 minuto de dictado ≈ {credits} crédito.",
+				"countPlural=*": "1 minuto de dictado ≈ {credits} créditos."
+			}
+		}
+	],
 	"prices_empty": "Todavía no hay operaciones con precio. Vuelve pronto.",
 	"prices_app_empty": "Todavía no hay datos de precios para {name}.",
 	"prices_caption": "Coste típico por operación de {name}",
@@ -1070,7 +1229,23 @@
 	"prices_source_manual": "Estimado por nosotros",
 	"prices_computed": "Calculado el {date}.",
 	"notifications_inactivity_subject": "Tu cuenta Mardomingo se borrará si no vuelves a entrar",
-	"notifications_inactivity_body": "Tu cuenta lleva más de {years} años sin actividad. Si no entras en los próximos {days} días, la borraremos y perderás los créditos gratuitos que te queden. Con entrar una vez en tu cuenta se cancela el borrado.",
+	"notifications_inactivity_body": [
+		{
+			"declarations": [
+				"input years",
+				"input days",
+				"local yearsPlural = years: plural",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["yearsPlural", "daysPlural"],
+			"match": {
+				"yearsPlural=one, daysPlural=one": "Tu cuenta lleva más de {years} año sin actividad. Si no entras en los próximos {days} día, la borraremos y perderás los créditos gratuitos que te queden. Con entrar una vez en tu cuenta se cancela el borrado.",
+				"yearsPlural=one, daysPlural=*": "Tu cuenta lleva más de {years} año sin actividad. Si no entras en los próximos {days} días, la borraremos y perderás los créditos gratuitos que te queden. Con entrar una vez en tu cuenta se cancela el borrado.",
+				"yearsPlural=*, daysPlural=one": "Tu cuenta lleva más de {years} años sin actividad. Si no entras en los próximos {days} día, la borraremos y perderás los créditos gratuitos que te queden. Con entrar una vez en tu cuenta se cancela el borrado.",
+				"yearsPlural=*, daysPlural=*": "Tu cuenta lleva más de {years} años sin actividad. Si no entras en los próximos {days} días, la borraremos y perderás los créditos gratuitos que te queden. Con entrar una vez en tu cuenta se cancela el borrado."
+			}
+		}
+	],
 	"notifications_inactivity_action": "Entrar en mi cuenta",
 	"notifications_inactivity_fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
 	"notifications_alert_ledger_subject": "Discrepancia entre saldo y ledger",
@@ -1267,8 +1442,26 @@
 	"admin_invitations_error": "No se ha podido completar la acción. Revisa los datos e inténtalo de nuevo.",
 	"accounts_invite_title": "Acepta tu invitación",
 	"accounts_invite_intro": "Elige una contraseña para entrar en tu Cuenta Mardomingo.",
-	"accounts_invite_gift": "Recibirás {credits} créditos de regalo.",
-	"accounts_invite_gift_expiry": "Caducan {days} días después de aceptar.",
+	"accounts_invite_gift": [
+		{
+			"declarations": ["input count", "input credits", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Recibirás {credits} crédito de regalo.",
+				"countPlural=*": "Recibirás {credits} créditos de regalo."
+			}
+		}
+	],
+	"accounts_invite_gift_expiry": [
+		{
+			"declarations": ["input days", "local countPlural = days: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Caducan {days} día después de aceptar.",
+				"countPlural=*": "Caducan {days} días después de aceptar."
+			}
+		}
+	],
 	"accounts_invite_gift_no_expiry": "No caducan.",
 	"accounts_invite_existing": "Si ya tienes una cuenta con este correo, se cambiará su contraseña por la que escribas y se cerrarán sus otras sesiones.",
 	"accounts_invite_submit": "Aceptar invitación",

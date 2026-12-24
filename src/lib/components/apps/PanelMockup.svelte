@@ -10,11 +10,7 @@
 	];
 </script>
 
-<div
-	class="frame"
-	role="img"
-	aria-label={`${m.landing_mockup_title()} (${m.landing_mockup_example()})`}
->
+<div class="frame" role="img" aria-label={m.landing_mockup_label()}>
 	<div class="bar" aria-hidden="true">
 		<span class="dots"><i></i><i></i><i></i></span>
 		<span class="title">{m.landing_mockup_title()}</span>

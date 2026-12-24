@@ -51,7 +51,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		return [
 			{
 				id,
-				label: `${formatDate(civilDateOf(toEpochMs(view.completedAt)))} · ${view.packName}`
+				label: `${formatDate(civilDateOf(toEpochMs(view.completedAt)), locals.formatTag)} · ${view.packName}`
 			}
 		];
 	});

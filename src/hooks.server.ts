@@ -217,7 +217,7 @@ const requestContext: Handle = async ({ event, resolve }) => {
 function unexpectedErrorResponse(requestId: string, locale: MessageLocale): Response {
 	const title = m.errors_unexpected({}, { locale });
 	const reference = m.errors_reference_code({}, { locale });
-	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference}: <code>${requestId}</code></p></main></body></html>`;
+	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference} <code>${requestId}</code></p></main></body></html>`;
 	return new Response(html, {
 		status: 500,
 		headers: { 'content-type': 'text/html; charset=utf-8' }
@@ -271,7 +271,7 @@ const originCheck: Handle = ({ event, resolve }) => {
 function rejectedFormResponse(requestId: string, locale: MessageLocale): Response {
 	const title = m.errors_forbidden({}, { locale });
 	const reference = m.errors_reference_code({}, { locale });
-	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference}: <code>${requestId}</code></p></main></body></html>`;
+	const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${title}</title></head><body><main><h1>${title}</h1><p>${reference} <code>${requestId}</code></p></main></body></html>`;
 	return new Response(html, {
 		status: 403,
 		headers: { 'content-type': 'text/html; charset=utf-8' }

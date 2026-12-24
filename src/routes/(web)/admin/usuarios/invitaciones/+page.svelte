@@ -1,5 +1,6 @@
 <script lang="ts">
 	// `/admin/usuarios/invitaciones` (spec 009): estado de cada invitación. Orden y páginas por GET; sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -46,9 +47,9 @@
 	const rows = $derived(
 		data.rows.map((row) => [
 			emailOf(row.email),
-			formatCredits(row.amountMicro),
+			formatCredits(row.amountMicro, ADMIN_FORMAT_TAG),
 			invitationStateLabel(row.state),
-			formatDateTime(new Date(row.createdAt).toISOString()),
+			formatDateTime(new Date(row.createdAt).toISOString(), ADMIN_FORMAT_TAG),
 			m.admin_invitations_view()
 		])
 	);

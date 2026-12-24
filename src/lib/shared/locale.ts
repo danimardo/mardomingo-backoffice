@@ -36,6 +36,9 @@ const QUALITY = /^q=(0(\.\d{0,3})?|1(\.0{0,3})?)$/i;
 /** Región de una etiqueta: tras el idioma y la escritura opcional, dos letras o tres cifras. */
 const REGION = /^[a-z]{1,8}(?:-[a-z]{4})?-([a-z]{2}|\d{3})(?:-|$)/i;
 
+/** Etiqueta de formato de la administración, que se muestra siempre en español (ID-FR-002). */
+export const ADMIN_FORMAT_TAG = DEFAULT_FORMAT_TAGS.es;
+
 export function isLocale(value: unknown): value is Locale {
 	return LOCALES.some((locale) => locale === value);
 }

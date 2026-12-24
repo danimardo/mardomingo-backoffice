@@ -20,10 +20,11 @@
 	let { data }: { data: PageData } = $props();
 
 	// Los créditos llegan convertidos de micro-créditos; se formatean con la regla de BE-FR-22.
-	const creditsText = (credits: number): string => formatCredits(Math.round(credits * 1_000_000));
+	const creditsText = (credits: number): string =>
+		formatCredits(Math.round(credits * 1_000_000), data.formatTag);
 	const rows = $derived(
 		data.rows.map((row) => [
-			formatDate(row.date),
+			formatDate(row.date, data.formatTag),
 			row.appName,
 			row.operation,
 			consumptionStatusLabel(row.status),

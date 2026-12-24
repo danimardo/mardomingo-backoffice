@@ -26,6 +26,6 @@
 	<p>{m.oauth_rate_limited_text()}</p>
 {/if}
 {#if requestId !== ''}
-	<p>{m.errors_reference_code()}: <code>{requestId}</code></p>
+	<p>{m.errors_reference_code()} <code>{requestId}</code></p>
 {/if}
 <Button href={resolve('/')} variant="primary">{m.error_go_home()}</Button>

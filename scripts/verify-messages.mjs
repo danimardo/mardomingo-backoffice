@@ -2,7 +2,8 @@
 // `project.inlang/settings.json`) falla si:
 //   a) falta una clave del idioma base que no sea solo de administración, o sobra una que el base no tiene;
 //   b) las variables de un texto no son las del original;
-//   c) un plural no tiene la forma general (`other` o `*`), también en el idioma base.
+//   c) un plural no tiene la forma general, también en el idioma base. En el formato de inlang la forma general es `*`:
+//      `other` es una categoría más de `Intl.PluralRules` y no recoge, por ejemplo, el `many` del español o del francés.
 // Uso: node scripts/verify-messages.mjs [--root <directorio>]   (`--root` solo para las pruebas del propio script)
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -44,7 +45,7 @@ function analyse(message) {
 		}
 		const conditions = Object.keys(match).flatMap((key) => key.split(',').map((c) => c.trim()));
 		for (const selector of plurals) {
-			if (!conditions.includes(`${selector}=other`) && !conditions.includes(`${selector}=*`)) {
+			if (!conditions.includes(`${selector}=*`)) {
 				incomplete.push(selector);
 			}
 		}
@@ -77,7 +78,7 @@ for (const locale of locales) {
 		}
 		const found = analyse(message);
 		for (const selector of found.incomplete) {
-			errors.push(`${locale}: «${key}» no tiene la forma «other» en ${selector}`);
+			errors.push(`${locale}: «${key}» no tiene la forma general «*» en ${selector}`);
 		}
 		const expected = analyse(base[key]).variables;
 		if (found.variables !== expected) {

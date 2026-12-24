@@ -2,6 +2,7 @@
 	// W38 · `/admin/economia`: parámetros económicos globales, tipo de cambio manual y precio orientativo manual (T309; BE-FR-61,
 	// BE-FR-73, BE-FR-87). Cada cambio pide motivo y confirmación, y al guardar enlaza con su entrada de auditoría (UX-13). El tipo
 	// manual se previsualiza («antes → después») antes de confirmarlo (C-48). Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
@@ -37,7 +38,7 @@
 	const packRows = $derived(
 		data.packs.map((pack) => [
 			pack.name,
-			formatEuros(pack.priceEurCents),
+			formatEuros(pack.priceEurCents, ADMIN_FORMAT_TAG),
 			`${String(pack.bonusPpm / 10000)} %`,
 			pack.active ? m.admin_economy_yes() : m.admin_economy_no()
 		])

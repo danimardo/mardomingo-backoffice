@@ -14,7 +14,8 @@ const BASE = {
 	pack: PACK,
 	intentId: '11111111-1111-4111-8111-111111111111',
 	waiverVersion: '2026-10-11',
-	billing: {}
+	billing: {},
+	formatTag: 'es-ES'
 };
 
 describe('PurchaseStep', () => {

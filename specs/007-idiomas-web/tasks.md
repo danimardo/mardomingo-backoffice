@@ -29,12 +29,12 @@ Objetivo: la maquinaria de idioma con solo `es` activo; ningún cambio visible.
 
 Objetivo (US1): nada visible queda fuera de Paraglide ni con formato fijo. Sin cambio visible en español.
 
-- [ ] T011 [US1] Inventariar literales visibles fuera de administración en `src/routes/(web)/`, `src/lib/components/`, `src/lib/server/` y `src/lib/schemas/` (incluidos `aria-label`, `alt`, títulos y el «Antes → después» de `src/lib/components/ui/ConfirmationSummary.svelte`) y añadir el resultado como lista en `specs/007-idiomas-web/research.md`
-- [ ] T012 [US1] Mover esos literales a `messages/es.json` y sustituir los textos concatenados y los plurales a mano por variantes de mensaje (`plural`) en los ficheros inventariados, incluidos `src/lib/server/web/price-examples.ts` y `src/routes/(web)/(public)/precios/+page.svelte`
-- [ ] T013 [P] [US1] Pruebas de formato con las etiquetas `es-ES`, `en-GB`, `en-US`, `de-DE`, `hi-IN` (ID-FR-006) en `src/lib/format/credits.test.ts`, `src/lib/format/dates.test.ts` y `src/lib/components/payments/format.test.ts`
-- [ ] T014 [US1] Exigir la etiqueta de formato en `src/lib/format/{credits,dates,labels}.ts` y `src/lib/components/payments/format.ts`; actualizar los llamantes; administración pasa `es-ES`
-- [ ] T015 [US1] Sustituir `es-ES` fijo en `src/lib/components/ui/BarChart.svelte`, `ChartContainer.svelte`, `precios/+page.svelte`, `panel/bienvenida/+page.svelte` y los ordenamientos por nombre visibles (`localeCompare`) de `src/lib/server/features/apps/presenters.ts` y `src/lib/server/web/{delete-account,used-apps}.ts`
-- [ ] T016 [US1] Checkpoint del lote 2
+- [x] T011 [US1] Inventariar literales visibles fuera de administración en `src/routes/(web)/`, `src/lib/components/`, `src/lib/server/` y `src/lib/schemas/` (incluidos `aria-label`, `alt`, títulos y el «Antes → después» de `src/lib/components/ui/ConfirmationSummary.svelte`) y añadir el resultado como lista en `specs/007-idiomas-web/research.md`
+- [x] T012 [US1] Mover esos literales a `messages/es.json` y sustituir los textos concatenados y los plurales a mano por variantes de mensaje (`plural`) en los ficheros inventariados, incluidos `src/lib/server/web/price-examples.ts` y `src/routes/(web)/(public)/precios/+page.svelte`
+- [x] T013 [P] [US1] Pruebas de formato con las etiquetas `es-ES`, `en-GB`, `en-US`, `de-DE`, `hi-IN` (ID-FR-006) en `src/lib/format/credits.test.ts`, `src/lib/format/dates.test.ts` y `src/lib/components/payments/format.test.ts`
+- [x] T014 [US1] Exigir la etiqueta de formato en `src/lib/format/{credits,dates,labels}.ts` y `src/lib/components/payments/format.ts`; actualizar los llamantes; administración pasa `es-ES`
+- [x] T015 [US1] Sustituir `es-ES` fijo en `src/lib/components/ui/BarChart.svelte`, `ChartContainer.svelte`, `precios/+page.svelte`, `panel/bienvenida/+page.svelte` y los ordenamientos por nombre visibles (`localeCompare`) de `src/lib/server/features/apps/presenters.ts` y `src/lib/server/web/{delete-account,used-apps}.ts`
+- [x] T016 [US1] Checkpoint del lote 2
 
 ## Fase 3: Lote 3, direcciones públicas por idioma (US3, depende del lote 1)
 

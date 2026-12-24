@@ -12,18 +12,19 @@
 
 	interface Props {
 		points: readonly Point[];
+		/** Etiqueta BCP 47 con la que se escriben las cifras. */
+		formatTag: string;
 		/** `vertical` para series de tiempo; `horizontal` para categorías con nombres largos. */
 		orientation?: 'vertical' | 'horizontal';
 		tone?: 'primary' | 'secondary';
 	}
 
-	let { points, orientation = 'vertical', tone = 'primary' }: Props = $props();
+	let { points, formatTag, orientation = 'vertical', tone = 'primary' }: Props = $props();
 
 	const HEIGHT = 160;
-	const numbers = new Intl.NumberFormat('es-ES', {
-		useGrouping: 'always',
-		maximumFractionDigits: 2
-	});
+	const numbers = $derived(
+		new Intl.NumberFormat(formatTag, { useGrouping: 'always', maximumFractionDigits: 2 })
+	);
 
 	const max = $derived(Math.max(0, ...points.map((point) => point.value ?? 0)));
 	const hasData = $derived(points.some((point) => point.value !== null));

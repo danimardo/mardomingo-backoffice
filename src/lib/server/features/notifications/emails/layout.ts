@@ -59,7 +59,9 @@ export function escapeHtml(value: string): string {
 export function renderLayout(input: LayoutInput): EmailContent {
 	const appLine = input.appName === null ? [] : [m.notifications_app_line({ app: input.appName })];
 	const actionText =
-		input.action === undefined ? [] : [`${input.action.label}: ${input.action.url}`];
+		input.action === undefined
+			? []
+			: [m.notifications_action_line({ label: input.action.label, url: input.action.url })];
 	const footer = [
 		m.notifications_footer_brand(),
 		m.notifications_footer_support({ email: input.supportEmail }),
@@ -72,7 +74,7 @@ export function renderLayout(input: LayoutInput): EmailContent {
 			? []
 			: [
 					'',
-					`${input.quote.label}:`,
+					input.quote.label,
 					...input.quote.text.split(/\r\n|\r|\n/).map((line) => `> ${line}`),
 					''
 				];
@@ -98,7 +100,7 @@ export function renderLayout(input: LayoutInput): EmailContent {
 	const quoteHtml =
 		input.quote === undefined
 			? ''
-			: `<p>${escapeHtml(input.quote.label)}:</p>` +
+			: `<p>${escapeHtml(input.quote.label)}</p>` +
 				`<blockquote style="margin:0;padding:0 0 0 12px;border-left:3px solid ${ACTION_BG};white-space:pre-wrap;">${escapeHtml(input.quote.text)}</blockquote>`;
 	const html =
 		'<!doctype html><html lang="es"><head><meta charset="utf-8">' +

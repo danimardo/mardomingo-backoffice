@@ -34,7 +34,7 @@ publicada; la versión fijada es Paraglide 2.27.0: lo que dependa de ella se com
 - **Decisión**: `scripts/verify-messages.mjs` en `lint`, `verify:batch` y CI: claves presentes en cada idioma activo (salvo
   los prefijos solo de administración), mismas variables, plurales con `other`, sin claves sobrantes.
 - **Motivo**: la compilación no garantiza por sí sola ID-FR-008.
-- Plurales con variantes del formato de mensajes (`local x = count: plural`, `match`), que usa `Intl.PluralRules`.
+- La forma general de un plural es `*` (comprobado en el código compilado por la 2.27.0): `other` es una categoría de\n `Intl.PluralRules` y no recoge `many`.\n- Plurales con variantes del formato de mensajes (`local x = count: plural`, `match`), que usa `Intl.PluralRules`.
 
 ## D-05. Formatos
 
@@ -74,3 +74,32 @@ publicada; la versión fijada es Paraglide 2.27.0: lo que dependa de ella se com
 
 - **Decisión**: sin prefijo, solo redirige (303) una elección guardada, la cuenta o una preferencia declarada distinta de
   `es`; con `Vary: Accept-Language, Cookie` y `Cache-Control: private`. Sin `Accept-Language`, se sirve la pedida.
+
+## Inventario de textos y formatos fuera de administración (T011, lote 2)
+
+Revisados `src/routes/(web)/`, `src/lib/components/`, `src/lib/server/` y `src/lib/schemas/` (texto de las plantillas Svelte y
+atributos visibles con el analizador de Svelte; cadenas, concatenaciones y formatos con búsqueda de patrones).
+
+Literales y textos compuestos en el código, pasados a `messages/es.json`:
+
+- `components/ui/ConfirmationSummary.svelte`: cinco literales (hoy sin ningún uso en la aplicación).
+- `routes/(web)/panel/movimientos/exportar/+server.ts`: «filtros no válidos».
+- `routes/(web)/panel/comprar/[paymentId]/+page.svelte`: precio e IVA unidos en el código.
+- `routes/(web)/(public)/precios/+page.svelte`: nombre de operación y app unidos en el código.
+- `components/apps/PanelMockup.svelte`: `aria-label` unido en el código.
+- `server/features/notifications/emails/layout.ts`: «etiqueta: enlace» y los dos puntos de la cita.
+- `routes/+error.svelte` y `hooks.server.ts`: los dos puntos tras «Código de referencia».
+
+Plurales (variantes con `*` como forma general): espera por límite de peticiones y bloqueo de acceso, cifras en créditos
+(paquete, saldo, por euro, bienvenida, invitación, pérdida al borrar, minuto de dictado), días de caducidad y de inactividad,
+documentos pendientes y ejemplos de la página de precios. En español solo cambia lo que antes salía mal con 1 («1 créditos»,
+«documento(s)», «unas 1 horas»). Sin plural: la edad mínima y la longitud de la contraseña, que no pueden valer 1.
+
+Formatos con `es-ES` fijo, ahora con la etiqueta de la petición: `lib/format/{credits,dates}.ts`,
+`components/payments/format.ts`, `components/ui/{BarChart,ChartContainer}.svelte`, precios, bienvenida y el orden por nombre
+de `features/apps/presenters.ts` y `server/web/{delete-account,used-apps}.ts`. `lib/format/labels.ts` no formatea cifras ni
+fechas: no cambia.
+
+Se quedan en español a propósito: administración (incluidos sus `toLocaleString`), los correos al administrador, los CSV, los
+textos de la API fuera de los errores (voces), el contenido sembrado que se edita en administración (lote 5) y los correos a
+usuarios hasta el lote 4. `server/web/price-examples.ts` no tiene textos: solo calcula cifras.

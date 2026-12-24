@@ -11,7 +11,8 @@ const BASE = {
 	apps: ['Otra app', 'Secretario AI'],
 	errors: {},
 	formError: '',
-	profileHref: '/panel/perfil'
+	profileHref: '/panel/perfil',
+	formatTag: 'es-ES'
 };
 
 describe('DeleteAccountForm', () => {

@@ -13,7 +13,14 @@ const points = [
 describe('ChartContainer', () => {
 	it('muestra periodo, unidad y vigencia junto al título', () => {
 		render(ChartContainer, {
-			props: { title: 'Consumo', period: '30 días', unit: 'créditos', validity: 'hoy', points }
+			props: {
+				formatTag: 'es-ES',
+				title: 'Consumo',
+				period: '30 días',
+				unit: 'créditos',
+				validity: 'hoy',
+				points
+			}
 		});
 
 		expect(screen.getByRole('heading', { name: 'Consumo' })).toBeTruthy();
@@ -22,7 +29,14 @@ describe('ChartContainer', () => {
 
 	it('[UX-08] la tabla equivalente trae los mismos valores, y un día sin datos no es cero', () => {
 		render(ChartContainer, {
-			props: { title: 'Consumo', period: '30 días', unit: 'créditos', validity: 'hoy', points }
+			props: {
+				formatTag: 'es-ES',
+				title: 'Consumo',
+				period: '30 días',
+				unit: 'créditos',
+				validity: 'hoy',
+				points
+			}
 		});
 
 		expect(screen.getByRole('table', { name: 'Consumo' })).toBeTruthy();
@@ -34,6 +48,7 @@ describe('ChartContainer', () => {
 	it('separa los millares también en las cifras de cuatro', () => {
 		render(ChartContainer, {
 			props: {
+				formatTag: 'es-ES',
 				title: 'Ingresos',
 				period: '30 días',
 				unit: 'euros',
@@ -48,6 +63,7 @@ describe('ChartContainer', () => {
 	it('mientras carga, el contenedor se marca como ocupado', () => {
 		const { container } = render(ChartContainer, {
 			props: {
+				formatTag: 'es-ES',
 				title: 'Consumo',
 				period: '30 días',
 				unit: 'créditos',
@@ -65,6 +81,7 @@ describe('ChartContainer con la tabla plegada (BE-FR-114)', () => {
 	it('la tabla equivalente sigue en el HTML dentro de un details, con su encabezado propio', () => {
 		const { container } = render(ChartContainer, {
 			props: {
+				formatTag: 'es-ES',
 				title: 'Coste',
 				period: 'hoy',
 				unit: 'euros',

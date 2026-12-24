@@ -4,7 +4,12 @@
 	// dice y sigue siendo útil. No muestra modelos ni márgenes. Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
-	import { bestPackId, formatCreditsPerEuro, formatEuros } from '$lib/components/payments/format';
+	import {
+		bestPackId,
+		formatCreditsPerEuro,
+		formatEuros,
+		perEuroMicro
+	} from '$lib/components/payments/format';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
@@ -12,7 +17,7 @@
 	import Faq from '$lib/components/ui/Faq.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import PackCard from '$lib/components/ui/PackCard.svelte';
-	import { formatCredits } from '$lib/format/credits';
+	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -29,17 +34,24 @@
 		bonusBest === null ? m.prices_pack_recommended() : m.payments_pack_best()
 	);
 
-	const whole = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
-	const hours = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+	const whole = $derived(new Intl.NumberFormat(data.formatTag, { useGrouping: 'always' }));
+	const hours = $derived(new Intl.NumberFormat(data.formatTag, { maximumFractionDigits: 1 }));
 
 	function exampleText(example: Example): string {
 		if (example.kind === 'operation') {
-			const name = data.groups.length > 1 ? `${example.name} (${example.appName})` : example.name;
-			return m.prices_pack_uses({ count: whole.format(example.uses), name });
+			const name =
+				data.groups.length > 1
+					? m.prices_operation_of_app({ name: example.name, app: example.appName })
+					: example.name;
+			return m.prices_pack_uses({ count: example.uses, uses: whole.format(example.uses), name });
 		}
-		return example.minutes < 60
-			? m.prices_pack_minutes({ minutes: whole.format(example.minutes) })
-			: m.prices_pack_hours({ hours: hours.format(Math.floor(example.minutes / 6) / 10) });
+		if (example.minutes < 60) {
+			const count = example.minutes;
+			return m.prices_pack_minutes({ count, minutes: whole.format(count) });
+		}
+		// Horas con un decimal, hacia abajo.
+		const count = Math.floor(example.minutes / 6) / 10;
+		return m.prices_pack_hours({ count, hours: hours.format(count) });
 	}
 
 	const buyHref = (packId: string): string =>
@@ -56,7 +68,9 @@
 	function rowsOf(operations: PageData['groups'][number]['operations']): string[][] {
 		return operations.map((operation) => [
 			operation.name,
-			operation.typicalMicro === null ? m.prices_no_data() : formatCredits(operation.typicalMicro),
+			operation.typicalMicro === null
+				? m.prices_no_data()
+				: formatCredits(operation.typicalMicro, data.formatTag),
 			operation.source === 'manual'
 				? m.prices_source_manual()
 				: operation.source === 'auto'
@@ -108,12 +122,13 @@
 							bonus={pack.bonusPct > 0
 								? m.payments_pack_bonus_pill({ percent: String(pack.bonusPct) })
 								: ''}
-							credits={formatCredits(pack.creditsMicro)}
+							credits={formatCredits(pack.creditsMicro, data.formatTag)}
 							unit={m.payments_pack_unit()}
-							price={formatEuros(pack.priceCents)}
+							price={formatEuros(pack.priceCents, data.formatTag)}
 							vat={m.payments_pack_price_vat()}
 							rate={m.payments_pack_rate({
-								credits: formatCreditsPerEuro(pack.priceCents, pack.creditsMicro)
+								count: creditsPluralCount(perEuroMicro(pack.priceCents, pack.creditsMicro)),
+								credits: formatCreditsPerEuro(pack.priceCents, pack.creditsMicro, data.formatTag)
 							})}
 							examples={pack.examples.map(exampleText)}
 							examplesLabel={m.prices_pack_examples()}
@@ -124,7 +139,7 @@
 								block
 							>
 								{data.signedIn && data.canPurchase
-									? m.payments_pack_buy({ price: formatEuros(pack.priceCents) })
+									? m.payments_pack_buy({ price: formatEuros(pack.priceCents, data.formatTag) })
 									: m.prices_pack_register({ name: pack.name })}
 							</Button>
 						</PackCard>
@@ -141,7 +156,12 @@
 		<h2 id="operaciones-titulo">{m.prices_operations_title()}</h2>
 		<Notice tone="info"><p>{m.prices_warning()}</p></Notice>
 		{#if data.dictationMinuteMicro !== null}
-			<p>{m.prices_example_minute({ credits: formatCredits(data.dictationMinuteMicro) })}</p>
+			<p>
+				{m.prices_example_minute({
+					count: creditsPluralCount(data.dictationMinuteMicro),
+					credits: formatCredits(data.dictationMinuteMicro, data.formatTag)
+				})}
+			</p>
 		{/if}
 		{#if data.groups.length === 0}
 			<Card><EmptyState variant="empty" title={m.prices_empty()} /></Card>

@@ -2,6 +2,7 @@
 // filas que coinciden (no solo la página), en CSV de hoja de cálculo. Solo las de la cuenta que pide.
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
+import * as m from '$lib/paraglide/messages.js';
 import { getComposition } from '$lib/server/composition.cache';
 import { accessFor } from '$lib/server/features/accounts';
 import { appNamesOf } from '$lib/server/features/apps';
@@ -21,7 +22,7 @@ export const GET: RequestHandler = ({ locals, url }) => {
 		redirect(303, login);
 	}
 	const parsed = parsePanelFilters(Object.fromEntries(url.searchParams));
-	if (!parsed.ok) return new Response('filtros no válidos', { status: 400 });
+	if (!parsed.ok) return new Response(m.movements_export_invalid_filters(), { status: 400 });
 
 	const composition = getComposition();
 	const filters = parsed.value;

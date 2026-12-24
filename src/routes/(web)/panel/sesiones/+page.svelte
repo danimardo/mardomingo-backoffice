@@ -44,12 +44,15 @@
 						{#if item.current}<Chip tone="ok">{m.sessions_this_one()}</Chip>{/if}
 					</div>
 					<div class="data">
-						<StatCard label={m.sessions_col_created()} value={formatDate(item.createdOn)} />
+						<StatCard
+							label={m.sessions_col_created()}
+							value={formatDate(item.createdOn, data.formatTag)}
+						/>
 						<StatCard
 							label={m.sessions_col_used()}
 							value={item.lastUsedOn === null
 								? m.sessions_never_used()
-								: formatDate(item.lastUsedOn)}
+								: formatDate(item.lastUsedOn, data.formatTag)}
 						/>
 						<StatCard
 							label={m.sessions_col_ip()}

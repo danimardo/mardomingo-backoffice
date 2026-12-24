@@ -4,12 +4,12 @@ import { bestPackId, bonusCreditsMicro, formatCreditsPerEuro, formatEuros } from
 
 describe('formatCreditsPerEuro', () => {
 	it('divide los créditos (bonificación incluida) entre los euros del paquete', () => {
-		expect(formatCreditsPerEuro(1000, 10_500_000_000)).toBe('1.050');
-		expect(formatCreditsPerEuro(2500, 27_500_000_000)).toBe('1.100');
+		expect(formatCreditsPerEuro(1000, 10_500_000_000, 'es-ES')).toBe('1.050');
+		expect(formatCreditsPerEuro(2500, 27_500_000_000, 'es-ES')).toBe('1.100');
 	});
 
 	it('sin precio no hay cifra', () => {
-		expect(formatCreditsPerEuro(0, 1_000_000)).toBe('');
+		expect(formatCreditsPerEuro(0, 1_000_000, 'es-ES')).toBe('');
 	});
 });
 
@@ -43,6 +43,18 @@ describe('bestPackId', () => {
 
 describe('formatEuros', () => {
 	it('separa los millares también en los importes de cuatro cifras', () => {
-		expect(formatEuros(500_000)).toBe('5.000,00\u00a0€');
+		expect(formatEuros(500_000, 'es-ES')).toBe('5.000,00\u00a0€');
+	});
+});
+
+describe('[ID-FR-006] euros según el idioma', () => {
+	it.each([
+		['es-ES', '5.000,00 €'],
+		['en-GB', '€5,000.00'],
+		['en-US', '€5,000.00'],
+		['de-DE', '5.000,00 €'],
+		['hi-IN', '€5,000.00']
+	])('%s', (tag, expected) => {
+		expect(formatEuros(500_000, tag).replace(/\s/g, ' ')).toBe(expected);
 	});
 });

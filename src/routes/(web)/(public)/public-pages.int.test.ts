@@ -48,7 +48,7 @@ function seededRow(): LandingAppRow {
 
 describe('landings (W01 y W02)', () => {
 	it('la app sembrada aparece en la landing con las claves exactas y la descarga permanente', () => {
-		const list = landingListOf(landingRows(fixture.db));
+		const list = landingListOf(landingRows(fixture.db), 'es-ES');
 		expect(list).toHaveLength(1);
 		expect(Object.keys(list[0] ?? {}).sort()).toStrictEqual([
 			'description',
@@ -87,7 +87,7 @@ describe('landings (W01 y W02)', () => {
 	it('ninguna app activa: lista vacía; la app desactivada se muestra sin descarga ni alta', () => {
 		fixture.db.update(apps).set({ status: 'disabled' }).where(eq(apps.slug, 'secretario')).run();
 
-		expect(landingListOf(landingRows(fixture.db))).toStrictEqual([]);
+		expect(landingListOf(landingRows(fixture.db), 'es-ES')).toStrictEqual([]);
 		const page = appPageOf(seededRow(), 'soporte@mardomingo.com');
 		expect(page.disabled).toBe(true);
 		expect(page.registerHref).toBeNull();
@@ -106,7 +106,7 @@ describe('landings (W01 y W02)', () => {
 			.where(eq(apps.slug, 'secretario'))
 			.run();
 
-		expect(landingListOf(landingRows(fixture.db))[0]?.landing).toStrictEqual({
+		expect(landingListOf(landingRows(fixture.db), 'es-ES')[0]?.landing).toStrictEqual({
 			kind: 'external',
 			url: 'https://secretario.example/'
 		});

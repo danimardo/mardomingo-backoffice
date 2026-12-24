@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W45 · `/admin/estadisticas`: estadísticas de un periodo con filtro GET (T319; BE-FR-54). Lo que no tiene datos se muestra como
 	// «sin datos», nunca como cero. Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import BarChart from '$lib/components/ui/BarChart.svelte';
 	import Pagination from '$lib/components/ui/Pagination.svelte';
@@ -21,7 +22,7 @@
 	let { data }: { data: PageData } = $props();
 
 	function euros(cents: number | null): string {
-		return cents === null ? m.admin_stats_no_data() : formatEuros(cents);
+		return cents === null ? m.admin_stats_no_data() : formatEuros(cents, ADMIN_FORMAT_TAG);
 	}
 
 	const weekColumns = [
@@ -222,19 +223,19 @@
 		<dl>
 			<div>
 				<dt>{m.admin_stats_absorbed_debt()}</dt>
-				<dd>{formatCredits(data.stats.absorbedDebtMicro)}</dd>
+				<dd>{formatCredits(data.stats.absorbedDebtMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
 				<dt>{m.admin_stats_absorbed_replay()}</dt>
-				<dd>{formatCredits(data.stats.absorbedReplayMicro)}</dd>
+				<dd>{formatCredits(data.stats.absorbedReplayMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
 				<dt>{m.admin_stats_absorbed_limit()}</dt>
-				<dd>{formatCredits(data.stats.absorbedLimitMicro)}</dd>
+				<dd>{formatCredits(data.stats.absorbedLimitMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
 				<dt>{m.admin_stats_forfeited()}</dt>
-				<dd>{formatCredits(data.stats.forfeitedMicro)}</dd>
+				<dd>{formatCredits(data.stats.forfeitedMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 		</dl>
 	</Card>
@@ -243,7 +244,7 @@
 		<dl>
 			<div>
 				<dt>{m.admin_stats_gifted()}</dt>
-				<dd>{formatCredits(data.stats.giftedMicro)}</dd>
+				<dd>{formatCredits(data.stats.giftedMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
 				<dt>{m.admin_stats_invitation_signups()}</dt>
@@ -275,6 +276,7 @@
 	{#if data.stats.groups.length > 0}
 		<Card id="por-grupo" title={m.admin_stats_groups_heading()}>
 			<ChartContainer
+				formatTag={ADMIN_FORMAT_TAG}
 				title={m.admin_stats_chart_group_cost()}
 				period={`${data.desde} – ${data.hasta}`}
 				unit={m.admin_stats_unit_euros()}
@@ -283,7 +285,7 @@
 				labelHeading={m.admin_stats_group_key()}
 				collapsible
 			>
-				<BarChart points={groupPoints} orientation="horizontal" />
+				<BarChart formatTag={ADMIN_FORMAT_TAG} points={groupPoints} orientation="horizontal" />
 			</ChartContainer>
 			<DataTable
 				caption={m.admin_stats_groups_heading()}
@@ -302,6 +304,7 @@
 	<Card id="serie-diaria" title={m.admin_stats_daily()}>
 		<div class="charts">
 			<ChartContainer
+				formatTag={ADMIN_FORMAT_TAG}
 				title={m.admin_stats_chart_revenue()}
 				period={`${data.desde} – ${data.hasta}`}
 				unit={m.admin_stats_unit_euros()}
@@ -309,9 +312,10 @@
 				points={revenuePoints}
 				collapsible
 			>
-				<BarChart points={revenuePoints} />
+				<BarChart formatTag={ADMIN_FORMAT_TAG} points={revenuePoints} />
 			</ChartContainer>
 			<ChartContainer
+				formatTag={ADMIN_FORMAT_TAG}
 				title={m.admin_stats_chart_cost()}
 				period={`${data.desde} – ${data.hasta}`}
 				unit={m.admin_stats_unit_euros()}
@@ -319,7 +323,7 @@
 				points={costPoints}
 				collapsible
 			>
-				<BarChart points={costPoints} tone="secondary" />
+				<BarChart formatTag={ADMIN_FORMAT_TAG} points={costPoints} tone="secondary" />
 			</ChartContainer>
 		</div>
 	</Card>

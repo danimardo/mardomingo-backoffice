@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W35 · `/admin/usuarios/[userId]`: ficha de la cuenta y sus acciones con confirmación (T306; BE-FR-50, BE-FR-18). Cada acción
 	// destructiva se confirma con una casilla aparte y el motivo es obligatorio. Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
@@ -105,13 +106,16 @@
 				items={[
 					{
 						label: m.admin_account_balance_total(),
-						value: formatCredits(data.balance.totalMicro)
+						value: formatCredits(data.balance.totalMicro, ADMIN_FORMAT_TAG)
 					},
 					{
 						label: m.admin_account_balance_available(),
-						value: formatCredits(data.balance.availableMicro)
+						value: formatCredits(data.balance.availableMicro, ADMIN_FORMAT_TAG)
 					},
-					{ label: m.admin_account_balance_debt(), value: formatCredits(data.balance.debtMicro) }
+					{
+						label: m.admin_account_balance_debt(),
+						value: formatCredits(data.balance.debtMicro, ADMIN_FORMAT_TAG)
+					}
 				]}
 			/>
 			<p>
@@ -154,9 +158,10 @@
 					{#each data.buckets as row, index (index)}
 						<li>
 							{bucketKindLabel(row.kind)} · {bucketSourceLabel(row.source)} · {formatCredits(
-								row.remainingMicro
-							)} / {formatCredits(row.initialMicro)}{row.expiresAt
-								? ` · ${m.admin_account_bucket_expires()} ${formatLastValidDay(row.expiresAt)}`
+								row.remainingMicro,
+								ADMIN_FORMAT_TAG
+							)} / {formatCredits(row.initialMicro, ADMIN_FORMAT_TAG)}{row.expiresAt
+								? ` · ${m.admin_account_bucket_expires()} ${formatLastValidDay(row.expiresAt, ADMIN_FORMAT_TAG)}`
 								: ''}{row.simulated ? ` · ${m.admin_account_payment_simulated()}` : ''}
 						</li>
 					{/each}
@@ -175,9 +180,10 @@
 				<ul>
 					{#each data.invoices as row (row.id)}
 						<li>
-							{row.number} · {invoiceKindLabel(row.kind)} · {formatDate(row.issuedAt)} · {formatEuros(
-								row.amountEurCents
-							)}
+							{row.number} · {invoiceKindLabel(row.kind)} · {formatDate(
+								row.issuedAt,
+								ADMIN_FORMAT_TAG
+							)} · {formatEuros(row.amountEurCents, ADMIN_FORMAT_TAG)}
 						</li>
 					{/each}
 				</ul>
@@ -200,8 +206,9 @@
 				<ul>
 					{#each data.payments as row (row.id)}
 						<li>
-							{formatDateTime(row.createdAt)} · {paymentStatusLabel(row.status)} · {formatEuros(
-								row.amountEurCents
+							{formatDateTime(row.createdAt, ADMIN_FORMAT_TAG)} · {paymentStatusLabel(row.status)} · {formatEuros(
+								row.amountEurCents,
+								ADMIN_FORMAT_TAG
 							)}{row.simulated ? ` · ${m.admin_account_payment_simulated()}` : ''}
 						</li>
 					{/each}
@@ -220,9 +227,9 @@
 				<ul>
 					{#each data.consumption as row, index (index)}
 						<li>
-							{formatDateTime(row.createdAt)} · {row.appId} · {row.operation} · {consumptionStatusLabel(
+							{formatDateTime(row.createdAt, ADMIN_FORMAT_TAG)} · {row.appId} · {row.operation} · {consumptionStatusLabel(
 								row.status
-							)} · {formatCredits(row.chargedMicro)}
+							)} · {formatCredits(row.chargedMicro, ADMIN_FORMAT_TAG)}
 						</li>
 					{/each}
 				</ul>
@@ -240,8 +247,9 @@
 				<ul>
 					{#each data.movements as row, index (index)}
 						<li>
-							{formatDateTime(row.createdAt)} · {movementTypeLabel(row.type)} · {formatCredits(
-								row.amountMicro
+							{formatDateTime(row.createdAt, ADMIN_FORMAT_TAG)} · {movementTypeLabel(row.type)} · {formatCredits(
+								row.amountMicro,
+								ADMIN_FORMAT_TAG
 							)}
 						</li>
 					{/each}

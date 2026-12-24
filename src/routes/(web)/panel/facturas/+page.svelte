@@ -21,10 +21,10 @@
 
 	const rows = $derived(
 		data.invoices.map((invoice) => [
-			formatDate(invoice.date),
+			formatDate(invoice.date, data.formatTag),
 			invoiceKindLabel(invoice.kind),
 			invoice.number,
-			formatEuros(invoice.amountEurCents)
+			formatEuros(invoice.amountEurCents, data.formatTag)
 		])
 	);
 	const columns = $derived([

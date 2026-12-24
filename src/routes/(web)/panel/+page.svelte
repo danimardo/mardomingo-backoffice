@@ -36,8 +36,10 @@
 	const bucketRows = $derived(
 		data.buckets.map((bucket) => [
 			bucket.kind === 'free' ? m.panel_bucket_free() : m.panel_bucket_paid(),
-			formatCredits(bucket.remainingMicro),
-			bucket.expiresOn === null ? m.panel_bucket_no_expiry() : formatDate(bucket.expiresOn),
+			formatCredits(bucket.remainingMicro, data.formatTag),
+			bucket.expiresOn === null
+				? m.panel_bucket_no_expiry()
+				: formatDate(bucket.expiresOn, data.formatTag),
 			bucket.simulated ? m.panel_bucket_simulated() : ''
 		])
 	);
@@ -62,6 +64,7 @@
 <div class="columns">
 	<div class="main">
 		<BalanceCard
+			formatTag={data.formatTag}
 			totalMicro={data.balance.totalMicro}
 			reservedMicro={data.balance.reservedMicro}
 			availableMicro={data.balance.availableMicro}
