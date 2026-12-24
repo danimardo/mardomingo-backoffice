@@ -143,8 +143,8 @@ test('@BE-FR-54 las estadísticas muestran «sin datos» donde no hay datos, nun
 	await page.waitForLoadState('networkidle');
 
 	await expect(page.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeVisible();
-	await expect(page.getByText('descargas: sin datos')).toBeVisible();
-	await expect(page.getByText(/^altas: /)).toBeVisible();
+	await expect(page.getByText('Descargas: sin datos')).toBeVisible();
+	await expect(page.getByText(/^Altas: /)).toBeVisible();
 });
 
 test('@BE-FR-50 la lista encuentra la cuenta por email y su ficha muestra bolsas, facturas y datos fiscales', async ({

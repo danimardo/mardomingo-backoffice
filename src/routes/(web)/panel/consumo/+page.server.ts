@@ -10,10 +10,15 @@ import { consumptionRowDto } from '$lib/server/features/ai';
 import { usedAppOptionsOf } from '$lib/server/web/used-apps';
 import { parsePanelFilters, queryOfFilters } from '$lib/schemas/common/filters';
 import { madridMidnight, addDays } from '$lib/shared/dates';
+import { ariaSortOf, sortHref, sortOf } from '$lib/shared/sorting';
 import { toEpochMs, type EpochMs } from '$lib/shared/time';
 import type { PageServerLoad } from './$types';
 
 const NO_ERRORS: Readonly<Record<string, string>> = Object.freeze({});
+
+/** Columnas de la URL y su columna en la consulta (BE-FR-116). */
+const COLUMNS = Object.freeze(['fecha', 'estado', 'creditos'] as const);
+const SORT_BY = Object.freeze({ fecha: 'date', estado: 'status', creditos: 'credits' } as const);
 
 export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const access = accessFor(locals.user, 'verified');
@@ -45,6 +50,8 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 			rows: [],
 			pagination: null,
 			exportHref: null,
+			column: null,
+			headers: null,
 			applied: false
 		};
 	}
@@ -53,13 +60,15 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const fromMs = filters.desde === null ? null : madridMidnight(filters.desde);
 	const toMs: EpochMs | null =
 		filters.hasta === null ? null : toEpochMs(madridMidnight(addDays(filters.hasta, 1)) - 1);
+	const sort = sortOf(url.searchParams, COLUMNS, { column: 'fecha', order: filters.orden });
 	const page = consumptionPage(composition.db, {
 		userId: access.user.id,
 		fromMs,
 		toMs,
 		appId: filters.app,
 		page: filters.pagina,
-		order: filters.orden
+		order: filters.orden,
+		sortBy: SORT_BY[sort.column]
 	});
 	const appNames = appNamesOf(
 		composition.apps,
@@ -70,10 +79,23 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		page.rows.map((row) => row.operation)
 	);
 
+	// La columna por defecto no ensucia los enlaces.
+	const column = sort.column === 'fecha' ? null : sort.column;
+	const path = resolve('/panel/consumo');
+	const header = (key: (typeof COLUMNS)[number]) => ({
+		sortHref: sortHref(path, url.searchParams, sort, key, key === 'fecha' ? 'desc' : 'asc'),
+		sort: ariaSortOf(sort, key)
+	});
 	return {
 		echo,
 		appOptions: usedAppOptionsOf(composition, access.user.id),
 		filters,
+		column,
+		headers: {
+			fecha: header('fecha'),
+			estado: header('estado'),
+			creditos: header('creditos')
+		},
 		errors: NO_ERRORS,
 		rows: page.rows.map((row) =>
 			consumptionRowDto(row, {
@@ -83,8 +105,8 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		),
 		pagination: {
 			...page.pagination,
-			previousHref: `${resolve('/panel/consumo')}${queryOfFilters(filters, page.pagination.page - 1)}`,
-			nextHref: `${resolve('/panel/consumo')}${queryOfFilters(filters, page.pagination.page + 1)}`
+			previousHref: `${resolve('/panel/consumo')}${queryOfFilters(filters, page.pagination.page - 1, column)}`,
+			nextHref: `${resolve('/panel/consumo')}${queryOfFilters(filters, page.pagination.page + 1, column)}`
 		},
 		exportHref: null,
 		applied: filters.desde !== null || filters.hasta !== null || filters.app !== null

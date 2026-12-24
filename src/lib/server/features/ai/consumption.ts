@@ -33,6 +33,8 @@ export function consumptionPage(
 		readonly appId: string | null;
 		readonly page: number;
 		readonly order?: 'asc' | 'desc';
+		/** Columna de orden (BE-FR-116); por defecto, la fecha. */
+		readonly sortBy?: 'date' | 'status' | 'credits';
 	}
 ): ConsumptionPage {
 	const conditions = [eq(aiOperations.userId, input.userId)];
@@ -50,7 +52,17 @@ export function consumptionPage(
 		})
 		.from(aiOperations)
 		.where(and(...conditions))
-		.orderBy(byDate(aiOperations.createdAt), byDate(aiOperations.id))
+		.orderBy(
+			byDate(
+				{
+					date: aiOperations.createdAt,
+					status: aiOperations.status,
+					credits: aiOperations.chargedMicro
+				}[input.sortBy ?? 'date']
+			),
+			byDate(aiOperations.createdAt),
+			byDate(aiOperations.id)
+		)
 		.limit(CONSUMPTION_PAGE_SIZE + 1)
 		.offset((input.page - 1) * CONSUMPTION_PAGE_SIZE)
 		.all();

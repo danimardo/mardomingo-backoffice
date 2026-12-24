@@ -13,13 +13,15 @@
 	interface Props {
 		title: string;
 		items: readonly Item[];
+		/** Título de sección, al tamaño de los demás de la página, en lugar del de portada. */
+		compact?: boolean;
 	}
 
-	let { title, items }: Props = $props();
+	let { title, items, compact = false }: Props = $props();
 </script>
 
 <section class="faq" aria-labelledby="faq-titulo">
-	<h2 id="faq-titulo">{title}</h2>
+	<h2 id="faq-titulo" class:compact>{title}</h2>
 	<div class="list">
 		{#each items as item (item.question)}
 			<details name="faq">
@@ -44,6 +46,13 @@
 		font-weight: var(--font-weight-title);
 		letter-spacing: -0.025em;
 		line-height: 1.15;
+	}
+
+	h2.compact {
+		margin-block-end: var(--space-5);
+		font-size: var(--font-size-xl);
+		letter-spacing: normal;
+		line-height: 1.25;
 	}
 
 	.list {

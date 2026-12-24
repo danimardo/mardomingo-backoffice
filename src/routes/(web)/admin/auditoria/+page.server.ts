@@ -7,7 +7,12 @@ import { accessFor } from '$lib/server/features/accounts';
 import { auditPage } from '$lib/server/features/audit';
 import { madridPeriodBounds } from '$lib/shared/dates';
 import { pageNumber } from '$lib/shared/paging';
+import { ariaSortOf, sortHref, sortOf } from '$lib/shared/sorting';
 import type { PageServerLoad } from './$types';
+
+/** Columnas de la URL y su columna en la consulta (BE-FR-116). */
+const COLUMNS = Object.freeze(['fecha', 'accion', 'entidad'] as const);
+const SORT_BY = Object.freeze({ fecha: 'date', accion: 'action', entidad: 'entity' } as const);
 
 export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 	const access = accessFor(locals.user, 'admin');
@@ -26,12 +31,20 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 	const page = pageNumber(url.searchParams.get('pagina'));
 	const entity = url.searchParams.get('entidad') || null;
 	const action = url.searchParams.get('accion') || null;
+	const sort = sortOf(url.searchParams, COLUMNS, { column: 'fecha', order: 'desc' });
 	const result = auditPage(getComposition().db, {
 		entity,
 		action,
 		fromMs: from === null ? null : from.fromMs,
 		toMs: to === null ? null : to.toMs,
-		page
+		page,
+		sortBy: SORT_BY[sort.column],
+		order: sort.order
+	});
+	const path = resolve('/admin/auditoria');
+	const header = (column: (typeof COLUMNS)[number]) => ({
+		sortHref: sortHref(path, url.searchParams, sort, column, column === 'fecha' ? 'desc' : 'asc'),
+		sort: ariaSortOf(sort, column)
 	});
 	return {
 		filters: {
@@ -41,6 +54,8 @@ export const load: PageServerLoad = ({ locals, url, setHeaders }) => {
 			hasta: url.searchParams.get('hasta') ?? ''
 		},
 		total: result.total,
+		sort,
+		headers: { fecha: header('fecha'), accion: header('accion'), entidad: header('entidad') },
 		rows: result.rows.map((row) => ({
 			id: row.id,
 			action: row.action,

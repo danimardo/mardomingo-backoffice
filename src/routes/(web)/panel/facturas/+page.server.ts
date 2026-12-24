@@ -10,15 +10,18 @@ import { billingProfileOf } from '$lib/server/features/invoicing';
 import { civilDateOf } from '$lib/shared/dates';
 import { formatDate } from '$lib/format/dates';
 import {
+	INVOICE_COLUMNS,
 	INVOICES_PAGE_SIZE,
 	kindParam,
 	orderParam,
 	pageOf,
 	pageParam,
 	selectInvoices,
+	type InvoiceColumn,
 	type InvoiceKind,
 	type InvoiceOrder
 } from '$lib/shared/invoice-list';
+import { ariaSortOf, sortHref, sortOf } from '$lib/shared/sorting';
 import { toEpochMs } from '$lib/shared/time';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -55,13 +58,28 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	// UX-09: filtro por tipo y orden por fecha en la URL, paginado de 20 en 20; la URL comparte el resultado.
 	const kind = kindParam(url.searchParams.get('tipo'));
 	const order = orderParam(url.searchParams.get('orden'));
-	const matching = selectInvoices(invoices, kind, order);
+	// BE-FR-116: la columna de orden viaja en la URL junto al sentido.
+	const sort = sortOf(url.searchParams, INVOICE_COLUMNS, { column: 'fecha', order });
+	const matching = selectInvoices(invoices, kind, order, sort.column);
 	const { page, pages, start } = pageOf(matching.length, pageParam(url.searchParams.get('pagina')));
 	const pageHrefs = Array.from({ length: pages }, (_, index) =>
-		hrefOfInvoices({ tipo: kind, orden: order, pagina: index + 1 })
+		hrefOfInvoices({ tipo: kind, orden: order, columna: sort.column, pagina: index + 1 })
 	);
 
+	const path = resolve('/panel/facturas');
+	const header = (key: InvoiceColumn) => ({
+		sortHref: sortHref(path, url.searchParams, sort, key, key === 'fecha' ? 'desc' : 'asc'),
+		sort: ariaSortOf(sort, key)
+	});
+
 	return {
+		column: sort.column,
+		headers: {
+			fecha: header('fecha'),
+			tipo: header('tipo'),
+			numero: header('numero'),
+			importe: header('importe')
+		},
 		invoices: matching.slice(start, start + INVOICES_PAGE_SIZE).map((invoice) => ({
 			date: civilDateOf(invoice.issuedAt),
 			kind: invoice.kind,
@@ -85,10 +103,12 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 function hrefOfInvoices(input: {
 	readonly tipo: InvoiceKind | null;
 	readonly orden: InvoiceOrder;
+	readonly columna: InvoiceColumn;
 	readonly pagina: number;
 }): string {
 	const params = new URLSearchParams();
 	if (input.tipo !== null) params.set('tipo', input.tipo);
+	if (input.columna !== 'fecha') params.set('columna', input.columna);
 	if (input.orden === 'asc') params.set('orden', 'asc');
 	if (input.pagina > 1) params.set('pagina', String(input.pagina));
 	const query = params.toString();

@@ -873,6 +873,8 @@ export interface MovementsPage {
 	};
 }
 
+export type MovementsSort = 'date' | 'type' | 'credits';
+
 /**
  * Movimientos de una cuenta por fecha, de 25 en 25 (BE-FR-49.3; UX-09). Por defecto, los más recientes primero. Sin motivos
  * del administrador ni ids de bolsa: el panel no los muestra. El rango se da en milisegundos (el llamador lo calcula con el
@@ -887,6 +889,8 @@ export function movementsPage(
 		readonly appId: string | null;
 		readonly page: number;
 		readonly order?: 'asc' | 'desc';
+		/** Columna de orden (BE-FR-116); por defecto, la fecha. */
+		readonly sortBy?: MovementsSort;
 	}
 ): MovementsPage {
 	const conditions = [eq(creditMovements.userId, input.userId)];
@@ -904,7 +908,17 @@ export function movementsPage(
 		})
 		.from(creditMovements)
 		.where(and(...conditions))
-		.orderBy(byDate(creditMovements.createdAt), byDate(creditMovements.id))
+		.orderBy(
+			byDate(
+				{
+					date: creditMovements.createdAt,
+					type: creditMovements.type,
+					credits: creditMovements.amountMicro
+				}[input.sortBy ?? 'date']
+			),
+			byDate(creditMovements.createdAt),
+			byDate(creditMovements.id)
+		)
 		.limit(MOVEMENTS_PAGE_SIZE + 1)
 		.offset((input.page - 1) * MOVEMENTS_PAGE_SIZE)
 		.all();

@@ -236,8 +236,10 @@ Accesibilidad:
 - Los formularios tienen `label` visible y asociado, errores en texto junto al campo, enlazados con
   `aria-describedby` y anunciados (`aria-live`), y `autocomplete` correcto. El color nunca es el
   único indicador.
-- Las gráficas (LayerChart) tienen un título descriptivo y una **tabla de datos equivalente**
-  accesible.
+- Las gráficas se dibujan con componentes propios del sistema de diseño (SVG pintado en el
+  servidor, `ui/BarChart`), sin JavaScript en el cliente ni bibliotecas de gráficas, para que
+  funcionen con la política de seguridad de contenido y sin JavaScript. Tienen un título
+  descriptivo y una **tabla de datos equivalente** accesible.
 - Se respeta `prefers-reduced-motion`. La interfaz funciona con zoom al 200 %, con el espaciado
   de texto de WCAG y con una anchura de 320 px sin desplazamiento horizontal de la página (las
   tablas pueden desplazarse dentro de su contenedor).
@@ -625,7 +627,6 @@ constitución.
 | Plugins de mensajes de Paraglide | `@inlang/plugin-message-format` / `@inlang/plugin-m-function-matcher` | **4.5.0** / **2.3.0** (devDependencies). `project.inlang/settings.json` los carga desde `node_modules`; el valor por defecto de Paraglide los descarga de jsDelivr en cada build, algo que queda PROHIBIDO |
 | Estilos | `tailwindcss` / `@tailwindcss/vite` | **4.3.3** / **4.3.3** |
 | Iconos | `@lucide/svelte` | **1.69.0** (licencia ISC; verificada en el registro de npm el 2026-11-18; el plan confirma el fijado exacto al instalar) |
-| Gráficas | `layerchart` | **2.6.1** |
 | Email | `resend` | **6.32.1** |
 | Tareas programadas | `croner` | **10.0.1** (zona `Europe/Madrid` explícita en cada tarea) |
 | Logs del servidor | `pino` | **10.4.0** (en `dependencies`). `pino-abstract-transport` 3.0.0 llega solo como dependencia de `pino`; no es dependencia directa de la v4 |
@@ -1136,4 +1137,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 3.3.1 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-23
+**Version**: 3.4.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-24

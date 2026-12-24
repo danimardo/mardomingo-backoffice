@@ -2,6 +2,9 @@
 	// W45 · `/admin/estadisticas`: estadísticas de un periodo con filtro GET (T319; BE-FR-54). Lo que no tiene datos se muestra como
 	// «sin datos», nunca como cero. Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
+	import BarChart from '$lib/components/ui/BarChart.svelte';
+	import Pagination from '$lib/components/ui/Pagination.svelte';
+	import RangeShortcuts from '$lib/components/ui/RangeShortcuts.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import ChartContainer from '$lib/components/ui/ChartContainer.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
@@ -29,6 +32,13 @@
 		{ key: 'login', label: m.admin_stats_stage_first_login(), align: 'end' as const },
 		{ key: 'operation', label: m.admin_stats_stage_first_operation(), align: 'end' as const }
 	];
+	const stageLabels: Record<string, string> = {
+		descargas: m.admin_stats_stage_downloads(),
+		altas: m.admin_stats_stage_signups(),
+		verificadas: m.admin_stats_stage_verified(),
+		primer_login: m.admin_stats_stage_first_login(),
+		primera_operacion: m.admin_stats_stage_first_operation()
+	};
 	const countText = (value: number | null | undefined): string =>
 		String(value ?? m.admin_stats_no_data());
 	const weekRows = $derived(
@@ -41,12 +51,56 @@
 			countText(row.counts.primera_operacion)
 		])
 	);
-	const groupColumns = [
-		{ key: 'key', label: m.admin_stats_group_key() },
-		{ key: 'operations', label: m.admin_stats_group_operations(), align: 'end' as const },
-		{ key: 'cost', label: m.admin_stats_group_cost(), align: 'end' as const },
+	const groupColumns = $derived([
+		{ key: 'key', label: m.admin_stats_group_key(), ...data.stats?.groupHeaders.grupo },
+		{
+			key: 'operations',
+			label: m.admin_stats_group_operations(),
+			align: 'end' as const,
+			...data.stats?.groupHeaders.operaciones
+		},
+		{
+			key: 'cost',
+			label: m.admin_stats_group_cost(),
+			align: 'end' as const,
+			...data.stats?.groupHeaders.coste
+		},
 		{ key: 'unconverted', label: m.admin_stats_group_unconverted(), align: 'end' as const }
-	];
+	]);
+	const presetLabels = {
+		last7: m.admin_stats_range_last7,
+		last30: m.admin_stats_range_last30,
+		last90: m.admin_stats_range_last90,
+		thisMonth: m.admin_stats_range_this_month,
+		previousMonth: m.admin_stats_range_previous_month
+	};
+	const presetItems = $derived(
+		data.presets.map((preset) => ({
+			label: presetLabels[preset.key](),
+			href: preset.href,
+			current: preset.current
+		}))
+	);
+	const revenuePoints = $derived(
+		(data.stats?.days ?? []).map((day) => ({
+			label: day.day,
+			value: day.revenueEurCents === null ? null : day.revenueEurCents / 100
+		}))
+	);
+	const costPoints = $derived(
+		(data.stats?.days ?? []).map((day) => ({
+			label: day.day,
+			value: day.costEurCents === null ? null : day.costEurCents / 100
+		}))
+	);
+	const groupHrefFor = (page: number): string =>
+		data.stats?.groupPagination.pageHrefs[page - 1] ?? '';
+	const groupPoints = $derived(
+		(data.stats?.groups ?? []).map((group) => ({
+			label: group.key,
+			value: group.costEurCents === null ? null : group.costEurCents / 100
+		}))
+	);
 	const groupRows = $derived(
 		(data.stats?.groups ?? []).map((group) => [
 			group.key,
@@ -63,8 +117,11 @@
 
 <PageHeader title={m.admin_stats_title()} description={m.admin_stats_intro()} />
 
-<Card
-	><form method="GET" action={resolve('/admin/estadisticas')}>
+<Card>
+	<div class="presets">
+		<RangeShortcuts label={m.admin_stats_range_label()} items={presetItems} />
+	</div>
+	<form method="GET" action={resolve('/admin/estadisticas')}>
 		<FormGrid>
 			<div data-span="3">
 				<TextField
@@ -72,7 +129,7 @@
 					name="desde"
 					label={m.admin_billing_from()}
 					value={data.desde}
-					hint="AAAA-MM-DD"
+					type="date"
 				/>
 			</div>
 			<div data-span="3">
@@ -81,7 +138,7 @@
 					name="hasta"
 					label={m.admin_billing_to()}
 					value={data.hasta}
-					hint="AAAA-MM-DD"
+					type="date"
 				/>
 			</div>
 			<div data-span="3">
@@ -126,8 +183,8 @@
 				<Button type="submit" variant="primary">{m.admin_billing_filter()}</Button>
 			</div>
 		</FormGrid>
-	</form></Card
->
+	</form>
+</Card>
 
 {#if data.stats === null}
 	<EmptyState variant="empty" title={m.admin_billing_no_period()} />
@@ -199,7 +256,7 @@
 		<p>{m.admin_stats_downloads_pending()}</p>
 		<ul>
 			{#each data.stats.funnel as step (step.stage)}
-				<li>{step.stage}: {step.count ?? m.admin_stats_no_data()}</li>
+				<li>{stageLabels[step.stage] ?? step.stage}: {step.count ?? m.admin_stats_no_data()}</li>
 			{/each}
 		</ul>
 		<p>{m.admin_stats_active_users({ count: String(data.stats.activeUsers) })}</p>
@@ -217,36 +274,54 @@
 
 	{#if data.stats.groups.length > 0}
 		<Card id="por-grupo" title={m.admin_stats_groups_heading()}>
+			<ChartContainer
+				title={m.admin_stats_chart_group_cost()}
+				period={`${data.desde} – ${data.hasta}`}
+				unit={m.admin_stats_unit_euros()}
+				validity={m.admin_stats_validity()}
+				points={groupPoints}
+				labelHeading={m.admin_stats_group_key()}
+				collapsible
+			>
+				<BarChart points={groupPoints} orientation="horizontal" />
+			</ChartContainer>
 			<DataTable
 				caption={m.admin_stats_groups_heading()}
 				hideCaption
 				columns={groupColumns}
 				rows={groupRows}
 			/>
+			<Pagination
+				current={data.stats.groupPagination.page}
+				total={data.stats.groupPagination.pages}
+				hrefFor={groupHrefFor}
+			/>
 		</Card>
 	{/if}
 
 	<Card id="serie-diaria" title={m.admin_stats_daily()}>
-		<ChartContainer
-			title={m.admin_stats_chart_revenue()}
-			period={`${data.desde} – ${data.hasta}`}
-			unit={m.admin_stats_unit_euros()}
-			validity={m.admin_stats_validity()}
-			points={data.stats.days.map((day) => ({
-				label: day.day,
-				value: day.revenueEurCents === null ? null : day.revenueEurCents / 100
-			}))}
-		/>
-		<ChartContainer
-			title={m.admin_stats_chart_cost()}
-			period={`${data.desde} – ${data.hasta}`}
-			unit={m.admin_stats_unit_euros()}
-			validity={m.admin_stats_validity()}
-			points={data.stats.days.map((day) => ({
-				label: day.day,
-				value: day.costEurCents === null ? null : day.costEurCents / 100
-			}))}
-		/>
+		<div class="charts">
+			<ChartContainer
+				title={m.admin_stats_chart_revenue()}
+				period={`${data.desde} – ${data.hasta}`}
+				unit={m.admin_stats_unit_euros()}
+				validity={m.admin_stats_validity()}
+				points={revenuePoints}
+				collapsible
+			>
+				<BarChart points={revenuePoints} />
+			</ChartContainer>
+			<ChartContainer
+				title={m.admin_stats_chart_cost()}
+				period={`${data.desde} – ${data.hasta}`}
+				unit={m.admin_stats_unit_euros()}
+				validity={m.admin_stats_validity()}
+				points={costPoints}
+				collapsible
+			>
+				<BarChart points={costPoints} tone="secondary" />
+			</ChartContainer>
+		</div>
 	</Card>
 
 	{#if data.stats.unconvertedOperations > 0}
@@ -255,6 +330,17 @@
 {/if}
 
 <style>
+	.presets {
+		margin-block-end: var(--space-4);
+	}
+
+	.charts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: var(--space-6);
+		align-items: start;
+	}
+
 	dl {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

@@ -900,6 +900,28 @@ Requisitos de la funcionalidad `specs/009-invitaciones-usuarios/` (2026-12-23). 
 
 - CA1: el registro (BE-FR-01) deja de ser la única alta y la invitación no lleva captcha; la cuenta invitada nace verificada (BE-FR-02) y no cuenta en el límite de altas (BE-FR-11); existe saldo gratuito sin caducidad (BE-FR-13 y 14); invitar está en usuarios (BE-FR-50), con su correo (BE-FR-58), estadísticas de regalos y altas (BE-FR-54), acciones de auditoría (BE-FR-55), sustitución de la cuenta sin verificar (BE-FR-68) y retención de 30 días (BE-FR-83).
 
+### 5.21 Precios, estadísticas y listados (spec 010)
+
+Requisitos de `specs/010-precios-listados/` (2026-12-23). Solo web: sin cambios en la API ni en el esquema. Amplían BE-FR-73, BE-FR-54 y UX-09. Las secciones 5.19 y 5.20 y los BE-FR-105 a 112 pertenecen a las specs 008 y 009.
+
+**BE-FR-113 — Página de precios orientada a la compra.**
+
+- CA1: `/precios` muestra primero los paquetes activos (BE-FR-23), con uno destacado (el de mayor bonificación; sin bonificaciones, el central, marcado «Recomendado»), y debajo el coste por operación (BE-FR-73) y las preguntas frecuentes.
+- CA2: cada paquete da como máximo tres ejemplos de para qué alcanza, calculados con sus créditos y los costes típicos publicados, redondeando hacia abajo. Sin costes no hay ejemplos; sin paquetes o sin operaciones la página lo dice y sigue completa. No hay cifras fijas, testimonios ni promesas.
+- CA3: no muestra nombres de modelos, márgenes ni coste real. Si el rol no puede comprar (BE-FR-25 CA2), lo anuncia como «próximamente» y no ofrece la compra.
+
+**BE-FR-114 — Fechas, rangos y gráficas en las estadísticas.**
+
+- CA1: `/admin/estadisticas` ofrece selectores de fecha nativos y rangos de un clic (7, 30 y 90 días, este mes y el anterior) como enlaces GET que conservan los demás filtros; por defecto, los últimos 30 días de Madrid.
+- CA2: gráficas del sistema de diseño de ingresos y costes por día y de coste por grupo, pintadas en el servidor (sin JavaScript), con su tabla equivalente; un día sin datos es «sin datos», no cero.
+
+**BE-FR-115 — Divisores de columnas.** Todas las tablas de la web separan sus columnas; en pantallas estrechas las filas-tarjeta no los necesitan.
+
+**BE-FR-116 — Orden y paginación de las listas largas.**
+
+- CA1: usuarios, auditoría, movimientos, consumo, facturas y la tabla por grupo de estadísticas se ordenan en el servidor desde los encabezados, con parámetros GET validados contra una lista de columnas, y se paginan; al cambiar el orden se vuelve a la primera página y se conservan los filtros.
+- CA2: funciona sin JavaScript y a 320 px, donde los encabezados ordenables se ven como botones; la paginación con muchas páginas enlaza solo la primera, la última y las vecinas.
+
 ---
 
 ## 6. Modelo de datos
