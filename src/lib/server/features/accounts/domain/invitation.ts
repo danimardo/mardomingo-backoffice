@@ -62,9 +62,8 @@ function isForbiddenInMessage(code: number): boolean {
 
 export function messageIssueOf(message: string): 'too_long' | 'control' | null {
 	if (message.length > MESSAGE_MAX_LENGTH) return 'too_long';
-	const forbidden = Array.from(message).some((char) =>
-		isForbiddenInMessage(char.codePointAt(0) ?? 0)
-	);
+	// Por unidades UTF-16: ninguno de los rangos prohibidos está fuera del plano básico.
+	const forbidden = message.split('').some((unit) => isForbiddenInMessage(unit.charCodeAt(0)));
 	return forbidden ? 'control' : null;
 }
 

@@ -146,3 +146,17 @@ describe('purgeDueOf (IN-FR-026)', () => {
 		);
 	});
 });
+
+describe('mensaje personal: límites de los rangos prohibidos', () => {
+	const withCode = (code: number) => messageIssueOf(`hola${String.fromCharCode(code)}`);
+
+	it('rechaza los controles y los cambios de dirección del texto', () => {
+		for (const code of [0, 31, 127, 159, 0x202a, 0x202e, 0x2066, 0x2069])
+			expect(withCode(code)).toBe('control');
+	});
+
+	it('admite los caracteres que quedan justo fuera de cada rango', () => {
+		for (const code of [9, 10, 13, 32, 126, 160, 0x2029, 0x202f, 0x2065, 0x206a])
+			expect(withCode(code)).toBeNull();
+	});
+});
