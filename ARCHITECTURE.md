@@ -16,7 +16,7 @@ flowchart LR
   Apps[Apps cliente<br/>Bearer + X-App-Id] -->|backend.mardomingo.com/api/v1| Routes
   Web[Navegador] -->|backend.mardomingo.com| Routes
   subgraph SvelteKit [SvelteKit · una instancia]
-    Hooks[hooks.server.ts<br/>requestId · host · preferencias · sesión] --> Routes[src/routes<br/>+server.ts · +page.server.ts]
+    Hooks[hooks.server.ts<br/>requestId · host · preferencias · sesión · idioma] --> Routes[src/routes<br/>+server.ts · +page.server.ts]
     Routes --> Features[features/*/index.ts<br/>servicios y presenters]
     Features --> Infra[db · adapters · config · logging · api]
     Jobs[jobs/ tareas programadas] --> Features
@@ -29,10 +29,11 @@ flowchart LR
 
 ```text
 src/
-  hooks.server.ts            contexto, host, Paraglide, preferencias, app, sesión, cabeceras
-  params/                    param matchers
+  hooks.server.ts            contexto, host, origen, preferencias, app, sesión, idioma, cabeceras
+  params/                    param matchers (`publicLocale`: prefijos de idioma)
   routes/
-    (web)/(public)/…         landings, precios, legales, registro, login
+    (web)/(public)/…         registro, login, autorización, invitación
+    (web)/(public)/[[lang=publicLocale]]/…  portada, precios, fichas de apps y legales (ADR 0016)
     (web)/panel/…            panel de usuario
     (web)/admin/…            panel de administración
     api/v1/…                 API de las apps (+server.ts)
@@ -69,7 +70,8 @@ src/
     components/ui/           primitivas accesibles genéricas
     components/layout/       marco: cabecera, pie, navegación, menú de cuenta, tema y efectos
     components/<f>/          componentes de una funcionalidad
-messages/es.json             textos de Paraglide (claves con prefijo de funcionalidad)
+messages/<idioma>.json       textos de Paraglide (claves con prefijo de funcionalidad; `es` es la base)
+docs/i18n/glosario.md        términos del producto en los siete idiomas
 tests/http/                  hooks y API contra el build
 tests/architecture/          fronteras, dependencias y reglas estáticas
 tests/builders/  tests/mock-servers/
@@ -92,8 +94,8 @@ dentro de este margen.
 | 1   | `audit`         | Registro inmutable de las acciones del administrador                                                                                                                                                                        | `admin_audit`                                                                                                                                | BE-FR-55                                                  | —                                                                |
 | 2   | `notifications` | Envío de emails, anuncios y estado de las alertas                                                                                                                                                                           | `alerts_state`, `announcements`                                                                                                              | BE-FR-58, 85                                              | audit                                                            |
 | 3   | `apps`          | Registro de apps, catálogo de operaciones, plantillas, configuración con herencia global → app → operación, mantenimiento, versiones y soporte                                                                              | `apps`, `app_operations`, `prompt_templates`, `settings`                                                                                     | BE-FR-47 (datos), 48 (datos), 61, 62, 77, 78, 84          | audit                                                            |
-| 4   | `legal`         | Documentos legales, aceptaciones y declaración de edad                                                                                                                                                                      | `legal_documents`, `terms_acceptances`                                                                                                       | BE-FR-60, 69, 70                                          | audit, notifications                                             |
-| 5   | `pricing`       | Tarificación, coste máximo, tipo de cambio y precios orientativos                                                                                                                                                           | `price_references`, `fx_rates`                                                                                                               | BE-FR-19–22, 72, 73, 87                                   | apps, audit, notifications                                       |
+| 4   | `legal`         | Documentos legales, aceptaciones y declaración de edad                                                                                                                                                                      | `legal_documents`, `legal_translations`, `terms_acceptances`                                                                                 | BE-FR-60, 69, 70, 124                                     | audit, notifications                                             |
+| 5   | `pricing`       | Tarificación, coste máximo, tipo de cambio, precios y equivalencias orientativas                                                                                                                                            | `price_references`, `fx_rates`, `currency_rates`                                                                                             | BE-FR-19–22, 72, 73, 87, 122                              | apps, audit, notifications                                       |
 | 6   | `credits`       | Bolsas, saldo, reservas, deuda, caducidad, ajustes, ledger, tope diario, compra real y aviso de saldo bajo                                                                                                                  | `credit_buckets`, `user_balances`, `credit_holds`, `credit_movements`, `welcome_grants`, `gift_buckets`, `daily_cap_exemptions`              | BE-FR-11.6, 12–18, 49.7, 71, 110                          | apps, audit, notifications                                       |
 | 7   | `invoicing`     | Datos fiscales, facturas y exportación contable                                                                                                                                                                             | `billing_profiles`, `invoices`                                                                                                               | BE-FR-74–76                                               | apps, audit, notifications                                       |
 | 8   | `accounts`      | Better Auth (plugins `bearer` y `admin`), registro, verificación, sesiones, perfil, cambio de email, antiabuso, captcha (adaptador `CaptchaVerifier`), límites de autenticación, actividad por app, invitaciones y _guards_ | `user`, `session`, `account`, `verification`, `auth_rate_limits`, `login_attempts`, `disposable_domains`, `user_app_activity`, `invitations` | BE-FR-01–06, 09–11 (salvo 11.6), 45, 63–69, 108, 109, 111 | apps, audit, notifications, legal, credits                       |
@@ -117,6 +119,12 @@ dentro de este margen.
 - **CSRF** (constitución, principio III): la comprobación de origen la hace `handle` en las rutas de la web
   (todo lo que no es `/api/v1/*`); la API usa solo Bearer. Con el dominio único (ADR 0010) ambas
   comparten host y la distinción es solo por ruta.
+
+- **Idioma** (ADR 0016): el tipo `Locale`, la lista de idiomas activos y la resolución son puros y viven en
+  `$lib/shared/locale.ts`; lo usan cliente y servidor y no son una funcionalidad. Una funcionalidad que envía un correo
+  recibe el idioma **como parámetro**: el dato está en `user` (dueña: `accounts`) y ninguna anterior lo lee.
+- **Contenido traducible**: cada dueña guarda las traducciones en la columna JSON `translations` de su tabla y expone
+  el valor ya resuelto para un idioma; la regla de reserva (pedido → inglés → español) es una sola función de `$lib/shared`.
 
 ## 4. Reglas de dependencia
 
@@ -214,22 +222,23 @@ JavaScript se aplica sin recargar (`Historias.md` 16.4, DS-03).
 | Una pantalla                                                        | `src/routes/(web)/…` con `+page.server.ts` y componentes en `components/<f>/` |
 | Un componente reutilizable o del marco                              | `components/ui/` o `components/layout/`, con tokens de `design-system/`       |
 | Una tarea programada                                                | `jobs/`, que solo llama a API públicas                                        |
-| Un texto visible                                                    | `messages/es.json`, con clave `<f>_…`                                         |
+| Un texto visible                                                    | `messages/es.json`, con clave `<f>_…`, y los demás idiomas activos            |
+| Resolver o formatear por idioma                                     | `$lib/shared/locale.ts` y `$lib/format/` (reciben el idioma)                  |
 
 ## 8. Convenciones para no generar código anticuado
 
 Los modelos de IA tienden a reproducir APIs antiguas. Con las versiones fijadas en la constitución:
 
-| Tecnología   | Usar                                                                        | No introducir                                                                                           |
-| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Svelte 5     | runes (`$state`, `$derived`, `$props`), _snippets_, `onclick`               | `export let`, `$:`, slots, `on:click`, `createEventDispatcher`                                          |
-| SvelteKit 2  | `$app/state`, `resolve()`, `error()`/`redirect()` sin `throw`               | `$app/stores`, `throw redirect()`, rutas escritas a mano                                                |
-| Tailwind 4   | `@import "tailwindcss"` y `@theme` en el CSS, `@tailwindcss/vite`           | `tailwind.config.js`, `@tailwind base`, plugin de PostCSS                                               |
-| ESLint 10    | configuración _flat_ (`eslint.config.js`)                                   | `.eslintrc*`, `--cache`                                                                                 |
-| Zod 4        | `z.email()`, `z.uuid()`, `z.int()`, `z.strictObject`, parámetro `error`     | `z.string().email()`, `errorMap`, `invalid_type_error`, `z.coerce.number()` en importes                 |
-| Vitest 5     | `test.projects` en la configuración                                         | fichero `vitest.workspace`                                                                              |
-| Drizzle 0.45 | _query builder_ (`db.select()…`), índices como array en `sqliteTable`       | API relacional `db.query` (exige reunir todos los esquemas), `drizzle-kit push` en staging o producción |
-| Paraglide 2  | `m.clave()` de `$lib/paraglide/messages`, `paraglideMiddleware` en `handle` | el adaptador antiguo `@inlang/paraglide-sveltekit`                                                      |
+| Tecnología   | Usar                                                                                                                                                            | No introducir                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Svelte 5     | runes (`$state`, `$derived`, `$props`), _snippets_, `onclick`                                                                                                   | `export let`, `$:`, slots, `on:click`, `createEventDispatcher`                                          |
+| SvelteKit 2  | `$app/state`, `resolve()`, `error()`/`redirect()` sin `throw`                                                                                                   | `$app/stores`, `throw redirect()`, rutas escritas a mano                                                |
+| Tailwind 4   | `@import "tailwindcss"` y `@theme` en el CSS, `@tailwindcss/vite`                                                                                               | `tailwind.config.js`, `@tailwind base`, plugin de PostCSS                                               |
+| ESLint 10    | configuración _flat_ (`eslint.config.js`)                                                                                                                       | `.eslintrc*`, `--cache`                                                                                 |
+| Zod 4        | `z.email()`, `z.uuid()`, `z.int()`, `z.strictObject`, parámetro `error`                                                                                         | `z.string().email()`, `errorMap`, `invalid_type_error`, `z.coerce.number()` en importes                 |
+| Vitest 5     | `test.projects` en la configuración                                                                                                                             | fichero `vitest.workspace`                                                                              |
+| Drizzle 0.45 | _query builder_ (`db.select()…`), índices como array en `sqliteTable`                                                                                           | API relacional `db.query` (exige reunir todos los esquemas), `drizzle-kit push` en staging o producción |
+| Paraglide 2  | `m.clave()` de `$lib/paraglide/messages`, `paraglideMiddleware` en `handle`, `{ locale }` explícito fuera de una petición; ningún `m.clave()` a nivel de módulo | el adaptador antiguo `@inlang/paraglide-sveltekit`                                                      |
 
 ## 9. Patrones
 
@@ -250,7 +259,7 @@ nuevas que dupliquen una existente.
 - **Ficheros de contención** (añadir solo líneas, sin reordenar):
   - migraciones: se generan solo después de actualizar la rama con `main`; si hay conflicto, se
     borra la migración propia y se vuelve a generar; nunca se editan las ya integradas;
-  - `messages/es.json`: claves con prefijo de la funcionalidad, agrupadas por ella;
+  - `messages/*.json`: claves con prefijo de la funcionalidad, agrupadas por ella, con el mismo orden en todos los idiomas;
   - `logging/events.ts` y el montaje del OpenAPI en `api/`: una línea por funcionalidad;
   - el _seed_ de `settings`: una sección por funcionalidad.
 - drizzle-kit lee `features/*/schema.ts` por patrón y no se usa la API relacional, así que no hace

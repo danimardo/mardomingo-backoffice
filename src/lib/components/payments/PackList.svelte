@@ -8,7 +8,14 @@
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import PackCard from '$lib/components/ui/PackCard.svelte';
 	import type { IconName } from '$lib/components/ui/icons';
-	import { bestPackId, formatCredits, formatEuros, formatCreditsPerEuro } from './format';
+	import { creditsPluralCount } from '$lib/format/credits';
+	import {
+		bestPackId,
+		formatCredits,
+		formatEuros,
+		formatCreditsPerEuro,
+		perEuroMicro
+	} from './format';
 
 	interface Pack {
 		readonly id: string;
@@ -18,7 +25,7 @@
 		readonly creditsMicro: number;
 	}
 
-	let { packs }: { packs: readonly Pack[] } = $props();
+	let { packs, formatTag }: { packs: readonly Pack[]; formatTag: string } = $props();
 	const best = $derived(bestPackId(packs));
 
 	const perks: readonly { icon: IconName; text: string }[] = [
@@ -41,12 +48,13 @@
 				bonus={pack.bonusPct > 0
 					? m.payments_pack_bonus_pill({ percent: String(pack.bonusPct) })
 					: ''}
-				credits={formatCredits(pack.creditsMicro)}
+				credits={formatCredits(pack.creditsMicro, formatTag)}
 				unit={m.payments_pack_unit()}
-				price={formatEuros(pack.priceCents)}
+				price={formatEuros(pack.priceCents, formatTag)}
 				vat={m.payments_pack_price_vat()}
 				rate={m.payments_pack_rate({
-					credits: formatCreditsPerEuro(pack.priceCents, pack.creditsMicro)
+					count: creditsPluralCount(perEuroMicro(pack.priceCents, pack.creditsMicro)),
+					credits: formatCreditsPerEuro(pack.priceCents, pack.creditsMicro, formatTag)
 				})}
 			>
 				<Button
@@ -54,7 +62,7 @@
 					href="{resolve('/panel/comprar')}?paquete={pack.id}"
 					block
 				>
-					{m.payments_pack_buy({ price: formatEuros(pack.priceCents) })}
+					{m.payments_pack_buy({ price: formatEuros(pack.priceCents, formatTag) })}
 				</Button>
 			</PackCard>
 		</li>

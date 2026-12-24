@@ -32,13 +32,19 @@
 			{ label: m.payments_result_pack(), value: data.purchase.packName },
 			{
 				label: m.payments_result_price(),
-				value: `${formatEuros(data.purchase.priceCents)} (${m.payments_vat_included_amount({ vat: formatEuros(vatCents) })})`
+				value: m.payments_price_with_vat({
+					price: formatEuros(data.purchase.priceCents, data.formatTag),
+					vat: formatEuros(vatCents, data.formatTag)
+				})
 			},
 			{
 				label: m.payments_result_credits(),
-				value: formatCredits(data.purchase.creditsMicro)
+				value: formatCredits(data.purchase.creditsMicro, data.formatTag)
 			},
-			{ label: m.payments_result_balance(), value: formatCredits(data.balanceMicro) },
+			{
+				label: m.payments_result_balance(),
+				value: formatCredits(data.balanceMicro, data.formatTag)
+			},
 			...(data.purchase.simulated
 				? [{ label: m.payments_result_mode(), value: m.payments_result_simulated() }]
 				: [])

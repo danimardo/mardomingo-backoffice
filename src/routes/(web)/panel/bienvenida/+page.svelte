@@ -4,7 +4,7 @@
 	import Card from '$lib/components/ui/Card.svelte';
 	import StepList from '$lib/components/ui/StepList.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
-	import { formatCredits } from '$lib/format/credits';
+	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import type { PageData } from './$types';
@@ -15,7 +15,7 @@
 	const expiresText = $derived(
 		data.welcome.expiresOn === null
 			? ''
-			: new Date(`${data.welcome.expiresOn}T12:00:00Z`).toLocaleDateString('es-ES', {
+			: new Date(`${data.welcome.expiresOn}T12:00:00Z`).toLocaleDateString(data.formatTag, {
 					day: 'numeric',
 					month: 'long',
 					year: 'numeric',
@@ -37,7 +37,8 @@
 		{#if data.welcome.status === 'granted'}
 			<p>
 				{m.accounts_welcome_credits_granted({
-					amount: formatCredits(data.welcome.grantedMicro),
+					count: creditsPluralCount(data.welcome.grantedMicro),
+					amount: formatCredits(data.welcome.grantedMicro, data.formatTag),
 					date: expiresText
 				})}
 			</p>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// `/admin/usuarios/invitaciones/[id]` (spec 009): detalle y acciones de una invitación. Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -25,7 +26,7 @@
 	const invitation = $derived(data.invitation);
 	const open = $derived(invitation.state !== 'accepted' && invitation.state !== 'revoked');
 	const erasable = $derived(invitation.state !== 'accepted' && invitation.email !== null);
-	const when = (ms: number): string => formatDateTime(new Date(ms).toISOString());
+	const when = (ms: number): string => formatDateTime(new Date(ms).toISOString(), ADMIN_FORMAT_TAG);
 
 	const failure = $derived.by(() => {
 		if (!form || !('status' in form)) return '';
@@ -93,7 +94,10 @@
 <Card>
 	<DetailList
 		items={[
-			{ label: m.admin_invitations_credits(), value: formatCredits(invitation.amountMicro) },
+			{
+				label: m.admin_invitations_credits(),
+				value: formatCredits(invitation.amountMicro, ADMIN_FORMAT_TAG)
+			},
 			{
 				label: m.admin_invitations_expiry(),
 				value:

@@ -14,15 +14,13 @@
 		readonly value: number | null;
 	}
 
-	// Millares separados también con cuatro cifras, como en el resto de importes.
-	const numbers = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
-
 	let {
 		title,
 		period,
 		unit,
 		validity,
 		points,
+		formatTag,
 		busy = false,
 		labelHeading = m.chart_day(),
 		collapsible = false,
@@ -33,6 +31,8 @@
 		unit: string;
 		validity: string;
 		points: readonly Point[];
+		/** Etiqueta BCP 47 con la que se escriben las cifras. */
+		formatTag: string;
 		busy?: boolean;
 		/** Encabezado de la primera columna de la tabla equivalente; por defecto, «Día». */
 		labelHeading?: string;
@@ -40,6 +40,9 @@
 		collapsible?: boolean;
 		children?: Snippet;
 	} = $props();
+
+	// Millares separados también con cuatro cifras, como en el resto de importes.
+	const numbers = $derived(new Intl.NumberFormat(formatTag, { useGrouping: 'always' }));
 </script>
 
 <figure class="chart" aria-busy={busy ? 'true' : undefined}>

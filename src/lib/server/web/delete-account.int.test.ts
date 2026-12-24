@@ -272,7 +272,7 @@ describe('modelo de vista de W29 (T287)', () => {
 	it('tiene exactamente las claves del contrato: loss y affectedApps', () => {
 		const made = makeAccount();
 
-		const view = deleteAccountView(composition, made.id);
+		const view = deleteAccountView(composition, made.id, 'es-ES');
 
 		expect(Object.keys(view).sort()).toEqual(['affectedApps', 'loss']);
 		expect(Object.keys(view.loss).sort()).toEqual(['eurEquivalentCents', 'totalMicro']);
@@ -282,7 +282,7 @@ describe('modelo de vista de W29 (T287)', () => {
 		const made = makeAccount();
 		const balance = composition.credits.getBalance(made.id);
 
-		const view = deleteAccountView(composition, made.id);
+		const view = deleteAccountView(composition, made.id, 'es-ES');
 
 		expect(view.loss.totalMicro).toBe(balance.freeMicro + balance.paidMicro);
 		expect(view.loss.totalMicro).toBeGreaterThan(0);
@@ -297,7 +297,7 @@ describe('modelo de vista de W29 (T287)', () => {
 			.values({ id, name: '', email: `${id}@ejemplo.es`, emailVerified: true })
 			.run();
 
-		const view = deleteAccountView(composition, id);
+		const view = deleteAccountView(composition, id, 'es-ES');
 
 		expect(view).toEqual({ loss: { totalMicro: 0, eurEquivalentCents: 0 }, affectedApps: [] });
 	});

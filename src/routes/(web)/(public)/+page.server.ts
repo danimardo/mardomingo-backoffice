@@ -4,10 +4,10 @@ import { getComposition } from '$lib/server/composition.cache';
 import { landingListOf, landingRows, supportEmail } from '$lib/server/features/apps';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => {
+export const load: PageServerLoad = ({ locals }) => {
 	const { apps, db } = getComposition();
 	return {
-		apps: landingListOf(landingRows(db)),
+		apps: landingListOf(landingRows(db), locals.formatTag),
 		supportEmail: supportEmail(apps)
 	};
 };

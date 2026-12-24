@@ -274,8 +274,14 @@ Usabilidad:
 - **Mejora progresiva**: todos los formularios funcionan sin JavaScript (form actions de SvelteKit
   con `use:enhance`). Solo las gráficas y el captcha del registro pueden requerir JavaScript
   (sección «Mejora progresiva»).
-- Todo el texto visible está en español y sale de los mensajes de **Paraglide**. PROHIBIDO el texto
-  visible *hardcodeado* en componentes, servidores o emails.
+- Todo el texto visible sale de los mensajes de **Paraglide**. PROHIBIDO el texto visible
+  *hardcodeado* en componentes, servidores o emails, y resolver un mensaje a nivel de módulo (quedaría
+  fijado en un idioma para todas las peticiones).
+- **Idiomas**: la web no administrativa, los emails a usuarios y los mensajes de error de la API se
+  ofrecen en `es`, `en`, `fr`, `de`, `it`, `pt` e `hi`; cualquier otro idioma ve inglés. La
+  administración y los correos al administrador, solo en español. Los documentos legales, en español
+  (vinculante) e inglés. Un idioma solo se activa cuando tiene todos sus textos, y una comprobación
+  automática falla si falta alguno o si sus variables no coinciden con las del original.
 - Los mensajes de error explican qué ha pasado, dónde, qué puede hacer el usuario y qué se ha
   conservado, sin jerga técnica. Los botones nombran su resultado concreto.
 - Las acciones destructivas o irreversibles (borrar la cuenta, reembolsos, ajustes de saldo,
@@ -285,8 +291,11 @@ Usabilidad:
 - **PROHIBIDOS los patrones manipulativos**: urgencia falsa, opciones preseleccionadas que
   favorecen al negocio, casillas legales marcadas de antemano, bajas o borrados más difíciles que
   las altas y textos que culpabilizan.
-- Los importes se muestran siempre con las reglas de redondeo de BE-FR-22 y el formato español
-  (coma decimal, punto de miles). Al usuario nunca se le muestran modelos ni costes reales.
+- Los importes se muestran siempre con las reglas de redondeo de BE-FR-22. Importes, fechas y números
+  se formatean según el idioma de la pantalla (en administración, formato español: coma decimal,
+  punto de miles). El euro es siempre el precio principal; una equivalencia en otra moneda es
+  secundaria, orientativa, con la fecha del tipo del BCE. Al usuario nunca se le muestran modelos ni
+  costes reales.
 - Las personas y tareas de `Historias.md` 16.1 son hipótesis. Antes del lanzamiento público con
   cobros reales se hace la prueba de usabilidad de 16.10 y se corrigen sus hallazgos.
 
@@ -461,7 +470,7 @@ Todo dato no confiable se valida con **Zod** al cruzar una frontera, y solo ahí
     se valida lo que se usa.
 - **Errores**:
   - Un fallo de validación produce `400 VALIDATION_ERROR` con `details.field` (la ruta del primer
-    error) y un mensaje en español procedente de Paraglide, mediante `z.config({ customError })`.
+    error) y un mensaje de Paraglide en el idioma de la petición, mediante `z.config({ customError })`.
   - PROHIBIDO incluir el valor recibido (`reportInput`) en respuestas, logs o errores: en `/ai/*`
     y `/sync` sería contenido del usuario.
   - Una respuesta inválida de un proveedor produce `PROVIDER_ERROR` saneado y un evento en el log
@@ -623,7 +632,7 @@ constitución.
 | Autenticación | `better-auth` | **1.7.16** (plugins `bearer` y `admin`; adaptador Drizzle). El captcha (Turnstile) y los límites de autenticación son propios de la funcionalidad `accounts` (D-02), porque por la API de servidor no actúan ni el plugin `captcha` ni el `rateLimit` |
 | Validación | `zod` | **4.6.5** |
 | OpenAPI | `zod-openapi` | **6.0.2** |
-| i18n | `@inlang/paraglide-js` | **2.27.0** (solo `es`) |
+| i18n | `@inlang/paraglide-js` | **2.27.0** (`es`, `en`, `fr`, `de`, `it`, `pt`, `hi`; principio IX) |
 | Plugins de mensajes de Paraglide | `@inlang/plugin-message-format` / `@inlang/plugin-m-function-matcher` | **4.5.0** / **2.3.0** (devDependencies). `project.inlang/settings.json` los carga desde `node_modules`; el valor por defecto de Paraglide los descarga de jsDelivr en cada build, algo que queda PROHIBIDO |
 | Estilos | `tailwindcss` / `@tailwindcss/vite` | **4.3.3** / **4.3.3** |
 | Iconos | `@lucide/svelte` | **1.69.0** (licencia ISC; verificada en el registro de npm el 2026-11-18; el plan confirma el fijado exacto al instalar) |
@@ -661,7 +670,7 @@ No se usa ninguna librería de componentes de UI de terceros: los componentes so
 | Cloudflare Turnstile | Captcha del registro. |
 | Mistral API | Voxtral (`voxtral-mini-latest`) para transcripción. |
 | OpenRouter API v1 | Texto, imagen y respaldo de audio. |
-| BCE | Tipo de referencia diario EUR/USD. |
+| BCE | Tipos de referencia diarios: EUR/USD (tarificación) y los demás publicados (equivalencia orientativa). |
 | GitHub + GitHub Actions | Repositorio privado `mardomingo-backoffice` y CI. |
 
 ### Política de actualización
@@ -726,10 +735,12 @@ framework.
 - Opciones de página: `ssr = true` en todo el proyecto; `prerender = false` en la v4 (el
   contenido de landings, precios y legales sale de la BD); `trailingSlash` por defecto.
 - `handle` es un `sequence(...)` con este orden: contexto de la petición (`requestId`, logger) →
-  separación por host → middleware de Paraglide → preferencias de apariencia (cookies de tema y
-  efectos validadas con Zod → `event.locals`, solo en la web) → resolución de la app (`X-App-Id`,
-  solo en la API) → sesión (Better Auth → `event.locals`) → cabeceras de seguridad. `event.locals` está
-  tipado en `src/app.d.ts`.
+  separación por host → comprobación de origen (solo web) → preferencias de apariencia (cookies de
+  tema y efectos validadas con Zod → `event.locals`, solo en la web) → resolución de la app
+  (`X-App-Id`, solo en la API) → CORS → sesión (Better Auth → `event.locals`) → idioma (resolución
+  propia, que puede usar el idioma de la cuenta, y middleware de Paraglide) → cabeceras de seguridad.
+  Un paso anterior al de idioma que responda con texto pasa el idioma de forma explícita.
+  `event.locals` está tipado en `src/app.d.ts`.
 
 ### Carga de datos
 
@@ -1021,8 +1032,8 @@ Además de las que enumera la sección 9 de `Historias.md`:
   `/speckit-analyze` → `/speckit-implement` → `/speckit-converge` (comprueba que lo implementado
   cumple la especificación, el plan y los contratos de UX antes de cerrar).
 - Cada especificación cita los requisitos `BE-FR-XX` de `Historias.md` que cubre.
-- Identificadores del código, nombres de tablas y columnas en **inglés**. Documentación, textos
-  visibles y mensajes de commit en **español**.
+- Identificadores del código, nombres de tablas y columnas en **inglés**. Documentación y mensajes de
+  commit en **español**. El texto visible sigue el principio IX.
 - Commits con **Conventional Commits** (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`).
 - Ramas: `main` (despliega a producción) y ramas de trabajo
   `NNN-nombre-corto`, creadas por spec-kit. `main` está protegida: solo se integra
@@ -1137,4 +1148,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 3.4.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-24
+**Version**: 3.5.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-24

@@ -16,7 +16,8 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
-			strategy: ['baseLocale']
+			// El idioma lo resuelve la aplicación (`$lib/shared/locale`, ADR 0016); Paraglide solo recibe el resultado.
+			strategy: ['custom-request', 'baseLocale']
 		})
 	],
 	build: {

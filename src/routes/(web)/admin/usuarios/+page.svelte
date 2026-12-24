@@ -1,5 +1,6 @@
 <script lang="ts">
 	// W34 · `/admin/usuarios`: búsqueda de cuentas por email o id, con paginación (T306; BE-FR-50). Filtro GET; sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/Button.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
@@ -31,7 +32,7 @@
 			row.email,
 			row.role,
 			stateOf(row),
-			formatDate(new Date(row.createdAt).toISOString()),
+			formatDate(new Date(row.createdAt).toISOString(), ADMIN_FORMAT_TAG),
 			m.admin_users_open()
 		])
 	);

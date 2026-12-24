@@ -1,5 +1,6 @@
 <script lang="ts">
 	// `/admin/usuarios/invitar` (spec 009): datos, revisión con avisos y envío. Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -74,9 +75,17 @@
 		<DetailList
 			items={[
 				{ label: m.admin_invitations_email(), value: preview.email },
-				{ label: m.admin_invitations_credits(), value: formatCredits(preview.credits * 1_000_000) },
+				{
+					label: m.admin_invitations_credits(),
+					value: formatCredits(preview.credits * 1_000_000, ADMIN_FORMAT_TAG)
+				},
 				...(preview.eurCents !== null
-					? [{ label: m.panel_balance_eur(), value: formatEuros(preview.eurCents) }]
+					? [
+							{
+								label: m.panel_balance_eur(),
+								value: formatEuros(preview.eurCents, ADMIN_FORMAT_TAG)
+							}
+						]
 					: []),
 				{
 					label: m.admin_invitations_expiry(),

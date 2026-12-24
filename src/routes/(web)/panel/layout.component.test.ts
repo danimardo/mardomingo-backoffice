@@ -13,6 +13,9 @@ const data = {
 	appearance: { theme: 'system' as const },
 	clientLogLevel: 'info' as const,
 	publicWebUrl: 'http://localhost',
+	locale: 'es' as const,
+	formatTag: 'es-ES',
+	enabledLocales: ['es' as const],
 	pendingAcceptancesCount: 0,
 	activeAnnouncementsCount: 0
 };

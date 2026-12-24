@@ -12,6 +12,7 @@
 	import PasswordField from '$lib/components/ui/PasswordField.svelte';
 	import { singleSubmit } from '$lib/components/accounts/submit';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
+	import { creditsPluralCount } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
 
 	interface Props {
@@ -27,9 +28,12 @@
 		formError: string;
 		/** Ruta del perfil, ya resuelta, para el enlace de volver. */
 		profileHref: string;
+		/** Etiqueta BCP 47 con la que se formatean las cifras. */
+		formatTag: string;
 	}
 
-	let { lossMicro, lossEurCents, apps, errors, formError, profileHref }: Props = $props();
+	let { lossMicro, lossEurCents, apps, errors, formError, profileHref, formatTag }: Props =
+		$props();
 
 	let busy = $state(false);
 	const submit = singleSubmit((value) => {
@@ -47,8 +51,9 @@
 				<p>
 					{#if lossMicro > 0}
 						{m.privacy_delete_loss({
-							credits: formatCredits(lossMicro),
-							eur: lossEurCents === null ? '—' : formatEuros(lossEurCents)
+							count: creditsPluralCount(lossMicro),
+							credits: formatCredits(lossMicro, formatTag),
+							eur: lossEurCents === null ? '—' : formatEuros(lossEurCents, formatTag)
 						})}
 					{:else}
 						{m.privacy_delete_no_loss()}

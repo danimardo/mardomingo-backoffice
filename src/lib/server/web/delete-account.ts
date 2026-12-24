@@ -27,7 +27,11 @@ export interface DeleteAccountView {
 }
 
 /** Modelo de vista de W29. La deuda no se pierde: no coexiste con saldo positivo y el borrado no la perdona. */
-export function deleteAccountView(composition: Composition, userId: string): DeleteAccountView {
+export function deleteAccountView(
+	composition: Composition,
+	userId: string,
+	formatTag: string
+): DeleteAccountView {
 	const balance = composition.credits.getBalance(userId);
 	const lossMicro = balance.freeMicro + balance.paidMicro;
 	const appIds = [
@@ -42,7 +46,7 @@ export function deleteAccountView(composition: Composition, userId: string): Del
 		affectedApps: appIds
 			.map((id) => names.get(id))
 			.filter((name): name is string => name !== undefined)
-			.sort((left, right) => left.localeCompare(right, 'es'))
+			.sort((left, right) => left.localeCompare(right, formatTag))
 	};
 }
 

@@ -26,3 +26,4 @@ Registro de las decisiones importantes y difíciles de revertir (constitución, 
 | [0013](0013-login-de-apps-de-escritorio-con-codigo-y-pkce.md) | Inicio de sesión de apps de escritorio con código de autorización y PKCE | Aceptado                                           |
 | [0014](0014-voz-solo-con-gemini-openai-obsoleto.md)           | Voz solo con Gemini; el adaptador de OpenAI queda obsoleto               | Aceptado                                           |
 | [0015](0015-alta-por-invitacion-con-enlace-de-un-solo-uso.md) | Alta por invitación con enlace de un solo uso                            | Aceptado                                           |
+| [0016](0016-idiomas-rutas-y-resolucion-propia.md)             | Idiomas: prefijo opcional en las rutas públicas y resolución propia      | Aceptado                                           |

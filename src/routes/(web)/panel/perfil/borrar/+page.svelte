@@ -19,6 +19,7 @@
 <PageHeader title={m.privacy_delete_title()} />
 
 <DeleteAccountForm
+	formatTag={data.formatTag}
 	lossMicro={data.loss.totalMicro}
 	lossEurCents={data.loss.eurEquivalentCents}
 	apps={data.affectedApps}

@@ -88,7 +88,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	});
 	return {
 		echo,
-		appOptions: usedAppOptionsOf(composition, access.user.id),
+		appOptions: usedAppOptionsOf(composition, access.user.id, locals.formatTag),
 		filters,
 		column,
 		headers: {

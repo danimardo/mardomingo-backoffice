@@ -2,7 +2,7 @@
 	// W20 · `/panel/comprar`: lista de paquetes o paso de confirmación; «Próximamente» si la compra no está disponible (UX-06).
 	import * as m from '$lib/paraglide/messages.js';
 	import Chip from '$lib/components/ui/Chip.svelte';
-	import { formatCredits } from '$lib/format/credits';
+	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import ComingSoonNotice from '$lib/components/payments/ComingSoonNotice.svelte';
 	import PackList from '$lib/components/payments/PackList.svelte';
@@ -20,7 +20,12 @@
 
 <PageHeader title={m.payments_title()}>
 	{#snippet actions()}
-		<Chip>{m.payments_balance({ credits: formatCredits(data.balanceMicro) })}</Chip>
+		<Chip
+			>{m.payments_balance({
+				count: creditsPluralCount(data.balanceMicro),
+				credits: formatCredits(data.balanceMicro, data.formatTag)
+			})}</Chip
+		>
 	{/snippet}
 </PageHeader>
 
@@ -28,6 +33,7 @@
 	<ComingSoonNotice />
 {:else if data.selected !== null && data.intentId !== null}
 	<PurchaseStep
+		formatTag={data.formatTag}
 		pack={data.selected}
 		intentId={data.intentId}
 		waiverVersion={data.waiverText.version}
@@ -36,5 +42,5 @@
 		{formError}
 	/>
 {:else}
-	<PackList packs={data.packs} />
+	<PackList packs={data.packs} formatTag={data.formatTag} />
 {/if}

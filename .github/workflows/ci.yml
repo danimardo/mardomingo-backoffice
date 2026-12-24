@@ -55,7 +55,7 @@ jobs:
       - name: 2. Compilar mensajes
         run: pnpm exec paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide
 
-      # 2. Lint completo (Prettier y ESLint sin avisos).
+      # 2. Lint completo (Prettier y ESLint sin avisos) y textos completos en cada idioma activo (verify:messages).
       - name: 2. Lint
         run: pnpm lint
 

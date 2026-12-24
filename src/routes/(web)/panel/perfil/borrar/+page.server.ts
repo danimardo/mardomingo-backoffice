@@ -25,7 +25,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		const login = resolve('/login');
 		redirect(303, login);
 	}
-	return deleteAccountView(getComposition(), access.user.id);
+	return deleteAccountView(getComposition(), access.user.id, locals.formatTag);
 };
 
 export const actions: Actions = {

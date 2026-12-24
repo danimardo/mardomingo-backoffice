@@ -12,25 +12,29 @@
 		readonly availableMicro: number;
 		readonly debtMicro: number;
 		readonly eurCents: number | null;
+		readonly formatTag: string;
 	}
 
-	let { totalMicro, reservedMicro, availableMicro, debtMicro, eurCents }: Props = $props();
+	let { totalMicro, reservedMicro, availableMicro, debtMicro, eurCents, formatTag }: Props =
+		$props();
 </script>
 
 <BalanceHero
 	label={m.panel_balance_heading()}
-	amount={formatCredits(availableMicro)}
+	amount={formatCredits(availableMicro, formatTag)}
 	secondary={m.panel_balance_available()}
 >
 	{#snippet stats()}
-		<StatCard label={m.panel_balance_total()} value={formatCredits(totalMicro)} />
-		<StatCard label={m.panel_balance_reserved()} value={formatCredits(reservedMicro)} />
+		<StatCard label={m.panel_balance_total()} value={formatCredits(totalMicro, formatTag)} />
+		<StatCard label={m.panel_balance_reserved()} value={formatCredits(reservedMicro, formatTag)} />
 		<StatCard
 			label={m.panel_balance_eur()}
-			value={eurCents === null ? m.panel_balance_eur_unavailable() : formatEuros(eurCents)}
+			value={eurCents === null
+				? m.panel_balance_eur_unavailable()
+				: formatEuros(eurCents, formatTag)}
 		/>
 		{#if debtMicro > 0}
-			<StatCard label={m.panel_balance_debt()} value={formatCredits(debtMicro)} />
+			<StatCard label={m.panel_balance_debt()} value={formatCredits(debtMicro, formatTag)} />
 		{/if}
 	{/snippet}
 </BalanceHero>

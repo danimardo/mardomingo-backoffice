@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Resumen de una acción destructiva antes de aplicarla (UX-13, UX-14; T302): a quién afecta, cuánto, qué cambia (antes → después)
 	// y el alcance (global o por app). Solo presenta; la decisión sigue siendo la del segundo paso del formulario.
+	import * as m from '$lib/paraglide/messages.js';
+
 	interface Props {
 		subject: string;
 		amount?: string;
@@ -13,19 +15,19 @@
 </script>
 
 <section class="summary" aria-labelledby="resumen-titulo">
-	<h2 id="resumen-titulo">Resumen antes de aplicar</h2>
+	<h2 id="resumen-titulo">{m.confirmation_title()}</h2>
 	<dl>
-		<dt>Usuario o elemento</dt>
+		<dt>{m.confirmation_subject()}</dt>
 		<dd>{subject}</dd>
 		{#if amount !== ''}
-			<dt>Importe</dt>
+			<dt>{m.confirmation_amount()}</dt>
 			<dd>{amount}</dd>
 		{/if}
 		{#if before !== '' || after !== ''}
-			<dt>Antes → después</dt>
+			<dt>{m.confirmation_change()}</dt>
 			<dd>{before} → {after}</dd>
 		{/if}
-		<dt>Alcance</dt>
+		<dt>{m.confirmation_scope()}</dt>
 		<dd>{scope}</dd>
 	</dl>
 </section>

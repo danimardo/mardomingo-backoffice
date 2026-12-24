@@ -21,8 +21,11 @@ export interface LandingListItem {
 	readonly landing: { readonly kind: 'internal' | 'external'; readonly url: string | null };
 }
 
-/** Apps activas de la landing de la marca (W01), por nombre. */
-export function landingListOf(rows: readonly LandingAppRow[]): LandingListItem[] {
+/** Apps activas de la landing de la marca (W01), por nombre según el orden del idioma de la etiqueta dada. */
+export function landingListOf(
+	rows: readonly LandingAppRow[],
+	formatTag: string
+): LandingListItem[] {
 	return rows
 		.filter((row) => row.status === 'active')
 		.map((row) => ({
@@ -34,7 +37,7 @@ export function landingListOf(rows: readonly LandingAppRow[]): LandingListItem[]
 					? { kind: 'external' as const, url: row.links.landing.url }
 					: { kind: 'internal' as const, url: null }
 		}))
-		.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+		.sort((a, b) => a.name.localeCompare(b.name, formatTag));
 }
 
 export interface AppPage {

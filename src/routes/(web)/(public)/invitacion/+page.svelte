@@ -9,7 +9,7 @@
 	import ErrorSummary from '$lib/components/ui/ErrorSummary.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import PasswordField from '$lib/components/ui/PasswordField.svelte';
-	import { formatCredits } from '$lib/format/credits';
+	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -57,7 +57,10 @@
 		<p><strong>{data.offer.email}</strong></p>
 		{#if data.offer.amountMicro > 0}
 			<p>
-				{m.accounts_invite_gift({ credits: formatCredits(data.offer.amountMicro) })}
+				{m.accounts_invite_gift({
+					count: creditsPluralCount(data.offer.amountMicro),
+					credits: formatCredits(data.offer.amountMicro, data.formatTag)
+				})}
 				{data.offer.expiryDays === null
 					? m.accounts_invite_gift_no_expiry()
 					: m.accounts_invite_gift_expiry({ days: String(data.offer.expiryDays) })}

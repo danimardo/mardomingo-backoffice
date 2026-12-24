@@ -4,6 +4,7 @@
 import type { HandleClientError } from '@sveltejs/kit';
 import { page } from '$app/state';
 import * as m from '$lib/paraglide/messages.js';
+import { defineCustomClientStrategy } from '$lib/paraglide/runtime.js';
 import { applyZodMessages } from '$lib/schemas/common/zod-config';
 import {
 	describeError,
@@ -13,6 +14,14 @@ import {
 } from '$lib/logging/client';
 import type { ClientLogEventCode } from '$lib/logging/events';
 import { APP_VERSION } from '$lib/version';
+
+// En el navegador, el idioma es el que declara la página: lo pone el servidor y lo actualiza el layout raíz.
+defineCustomClientStrategy('custom-request', {
+	getLocale: () => document.documentElement.lang,
+	setLocale: () => {
+		// El idioma se cambia en el servidor (selector o perfil), nunca desde Paraglide.
+	}
+});
 
 // Mensajes de validación en español también en el navegador (principio XII).
 applyZodMessages();

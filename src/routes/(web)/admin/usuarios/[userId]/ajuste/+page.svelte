@@ -1,6 +1,7 @@
 <script lang="ts">
 	// W36 · `/admin/usuarios/[userId]/ajuste`: ajuste de saldo con vista previa y confirmación (T307; BE-FR-18, D-16). La vista previa no
 	// cambia nada; ajustarSaldo exige la casilla de confirmación. Sin JavaScript funciona igual.
+	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
@@ -70,15 +71,21 @@
 <Card>
 	<DetailList
 		items={[
-			{ label: m.admin_account_balance_total(), value: formatCredits(data.balance.totalMicro) },
-			{ label: m.admin_account_balance_debt(), value: formatCredits(data.balance.debtMicro) },
+			{
+				label: m.admin_account_balance_total(),
+				value: formatCredits(data.balance.totalMicro, ADMIN_FORMAT_TAG)
+			},
+			{
+				label: m.admin_account_balance_debt(),
+				value: formatCredits(data.balance.debtMicro, ADMIN_FORMAT_TAG)
+			},
 			{
 				label: `${m.panel_balance_available()} · ${m.admin_adjust_free()}`,
-				value: formatCredits(data.adjustable.freeMicro)
+				value: formatCredits(data.adjustable.freeMicro, ADMIN_FORMAT_TAG)
 			},
 			{
 				label: `${m.panel_balance_available()} · ${m.admin_adjust_paid()}`,
-				value: formatCredits(data.adjustable.paidMicro)
+				value: formatCredits(data.adjustable.paidMicro, ADMIN_FORMAT_TAG)
 			}
 		]}
 	/>
@@ -97,16 +104,24 @@
 		<DetailList
 			items={[
 				...(form.preview.eurCents !== null
-					? [{ label: m.panel_balance_eur(), value: formatEuros(form.preview.eurCents) }]
+					? [
+							{
+								label: m.panel_balance_eur(),
+								value: formatEuros(form.preview.eurCents, ADMIN_FORMAT_TAG)
+							}
+						]
 					: []),
 				{
 					label: m.admin_adjust_before(),
-					value: formatCredits(form.preview.balanceBeforeMicro)
+					value: formatCredits(form.preview.balanceBeforeMicro, ADMIN_FORMAT_TAG)
 				},
-				{ label: m.admin_adjust_after(), value: formatCredits(form.preview.balanceAfterMicro) },
+				{
+					label: m.admin_adjust_after(),
+					value: formatCredits(form.preview.balanceAfterMicro, ADMIN_FORMAT_TAG)
+				},
 				{
 					label: m.admin_adjust_debt_settled(),
-					value: formatCredits(form.preview.debtSettledMicro)
+					value: formatCredits(form.preview.debtSettledMicro, ADMIN_FORMAT_TAG)
 				}
 			]}
 		/>

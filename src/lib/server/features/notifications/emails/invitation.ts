@@ -1,7 +1,8 @@
 // Email de invitación (spec 009; IN-FR-009, 010). El enlace lo construye `accounts`. El mensaje del administrador es texto
 // plano: en el HTML va escapado y en el texto cada línea va citada, así que nunca se confunde con el resto del correo.
 import * as m from '$lib/paraglide/messages.js';
-import { formatCredits } from '$lib/format/credits';
+import { creditsPluralCount, formatCredits } from '$lib/format/credits';
+import { formatTagOf } from '$lib/shared/locale';
 import { MICRO_PER_CREDIT } from '$lib/shared/money';
 import { renderLayout, type EmailContent } from './layout';
 
@@ -18,9 +19,11 @@ export interface InvitationEmailInput {
 
 function giftParagraphs(input: InvitationEmailInput): string[] {
 	if (input.credits === 0) return [];
-	const credits = formatCredits(input.credits * MICRO_PER_CREDIT);
+	const micro = input.credits * MICRO_PER_CREDIT;
+	// Los correos salen en español hasta que la cuenta guarde su idioma (lote 4).
+	const credits = formatCredits(micro, formatTagOf('es'));
 	return [
-		m.notifications_invitation_gift({ credits }),
+		m.notifications_invitation_gift({ count: creditsPluralCount(micro), credits }),
 		input.expiryDays === null
 			? m.notifications_invitation_no_expiry()
 			: m.notifications_invitation_expiry({ days: String(input.expiryDays) })
