@@ -12,6 +12,8 @@ que decidir dónde se guarda y cómo se sanea.
 - Se guarda en la tabla `profile_photos` de `accounts`, como BLOB WebP de 256 px.
 - El servidor **siempre regenera** la imagen con `sharp` (dependencia nueva, detrás de `adapters/image/`); el original no se conserva.
 
+- El administrador puede borrar la fila (no crearla ni cambiarla), con motivo y entrada en `admin_audit` sin la imagen.
+
 ## Alternativas
 
 - Ficheros en el volumen: copia de seguridad y borrado aparte, con riesgo de huérfanos.

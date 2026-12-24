@@ -120,7 +120,9 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 - [ ] T043 [US4] Tabla `profile_photos` (`user_id` PK y FK `on delete cascade`, `image` blob no nulo, `byte_size` `CHECK` 1 a 204800,
       `updated_at` no nulo) en `FEAT/accounts/schema.ts`, migración, `docs/operaciones/migraciones.md`
 - [ ] T044 [US4] Test en rojo y `FEAT/accounts/photo.ts` + `photo-rate.cache.ts` (10 subidas por cuenta y hora): guardar, leer,
-      quitar, eventos en `events.ts`; borrado en `erasure.ts` (misma transacción) y exportación; `privacy` incluye `profilePhoto`
+      quitar y retirar por el administrador (motivo obligatorio; borrado y `admin_audit` en la misma transacción, sin la imagen; sin
+      foto no audita), eventos en `events.ts`; borrado en `erasure.ts` (misma transacción) y exportación; `privacy` incluye
+      `profilePhoto`
 - [ ] T045 [US4] `src/lib/schemas/accounts/photo.ts` (`z.file()` hasta 8 MB; los tres campos de recorte, todos o ninguno) y acciones
       `subirFoto` y `quitarFoto` en `PANEL/perfil/+page.server.ts`
 - [ ] T046 [US4] `PANEL/perfil/foto/+server.ts` y `ADMIN/usuarios/[userId]/foto/+server.ts` (cabeceras de
@@ -130,8 +132,10 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 - [ ] T048 [US4] `src/lib/components/accounts/PhotoCropper.svelte` (research R6): círculo, arrastre, deslizador y flechas,
       `prefers-reduced-motion`, sin `style` en línea; test de componente y de teclado
 - [ ] T049 [US4] Avatar en `src/lib/components/layout/AccountMenu.svelte` (datos desde `src/routes/+layout.server.ts`) y en
-      `ADMIN/usuarios/[userId]/+page.svelte`
-- [ ] T050 [US4] E2E `e2e/foto-perfil.spec.ts` (con y sin JavaScript, rechazo, borrado de cuenta) y checkpoint del lote 6
+      `ADMIN/usuarios/[userId]/+page.svelte`, con «Quitar foto» (acción `quitarFoto` en su `+page.server.ts`: guarda de `admin`,
+      `previsualizar` y `confirmado=true` como las demás acciones de la ficha, funciona sin JavaScript, ayudas `admin_help_*`);
+      textos en `messages/es.json`; tests de autorización, motivo y auditoría
+- [ ] T050 [US4] E2E `e2e/foto-perfil.spec.ts` (con y sin JavaScript, rechazo, retirada por el administrador, borrado de cuenta) y checkpoint del lote 6
 
 ## Fase final: cierre
 

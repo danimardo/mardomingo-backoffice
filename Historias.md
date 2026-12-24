@@ -1015,6 +1015,7 @@ Requisitos de la funcionalidad `specs/011-ayudas-guia-foto/` (2026-12-24). El de
 - CA1: la cuenta verificada sube, sustituye y quita su foto; se guarda un cuadrado de 256 px regenerado y sin metadatos.
 - CA2: con JavaScript se elige el encuadre circular; sin él se recorta el centro. Sin foto, iniciales.
 - CA3: solo la ven su dueño y el administrador.
+- CA4: el administrador puede quitarla (no subir ni poner otra) desde la ficha, con confirmación y motivo, y queda en la auditoría; la cuenta vuelve a las iniciales.
 
 **BE-FR-131 — La foto en los derechos de la persona** (FP-FR-007, 008, 010; completa BE-FR-07 y 08).
 

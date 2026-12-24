@@ -2,13 +2,14 @@
 
 Todas exigen sesión verificada (o rol `admin`); los POST pasan la comprobación de origen de la web.
 
-| Ruta                                | Entrada                                                                         | Resultado                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `/panel` `?/cerrarPrimerosPasos`    | —                                                                               | 303 a `/panel`; idempotente                                                             |
-| `/panel/perfil` `?/subirFoto`       | `multipart/form-data`: `foto`; opcionales `recorteX`, `recorteY`, `recorteLado` | 303 `?aviso=photo_saved`; `fail(400)` con el motivo; `fail(429)` al superar 10 por hora |
-| `/panel/perfil` `?/quitarFoto`      | `confirmado`                                                                    | 303 `?aviso=photo_removed`                                                              |
-| `GET /panel/perfil/foto`            | —                                                                               | la foto propia, o 404                                                                   |
-| `GET /admin/usuarios/[userId]/foto` | —                                                                               | la foto de esa cuenta, o 404; sin rol `admin`, 403 como el resto de administración      |
+| Ruta                                      | Entrada                                                                         | Resultado                                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/panel` `?/cerrarPrimerosPasos`          | —                                                                               | 303 a `/panel`; idempotente                                                                                                                        |
+| `/panel/perfil` `?/subirFoto`             | `multipart/form-data`: `foto`; opcionales `recorteX`, `recorteY`, `recorteLado` | 303 `?aviso=photo_saved`; `fail(400)` con el motivo; `fail(429)` al superar 10 por hora                                                            |
+| `/panel/perfil` `?/quitarFoto`            | `confirmado`                                                                    | 303 `?aviso=photo_removed`                                                                                                                         |
+| `GET /panel/perfil/foto`                  | —                                                                               | la foto propia, o 404                                                                                                                              |
+| `/admin/usuarios/[userId]` `?/quitarFoto` | `motivo` (1 a 500), `confirmado=true`                                           | 303 con `?aviso=saved&auditoria=<id>`; `fail(400)` sin motivo; sin confirmar solo previsualiza; sin foto no cambia ni audita; sin rol `admin`, 403 |
+| `GET /admin/usuarios/[userId]/foto`       | —                                                                               | la foto de esa cuenta, o 404; sin rol `admin`, 403 como el resto de administración                                                                 |
 
 - Recorte: enteros de 0 a 1.000.000, relativos a la imagen **ya orientada** (`recorteX`, `recorteY` sobre ancho y alto; `recorteLado` sobre
   el lado corto). O los tres o ninguno; fuera de rango o que se salga de la imagen, `fail(400)`. Sin ellos, cuadrado central.
@@ -18,11 +19,15 @@ Todas exigen sesión verificada (o rol `admin`); los POST pasan la comprobación
   sigue en 1 (campos añadidos, como en la 009).
 - API `/api/v1` y OpenAPI: sin cambios.
 
+Auditoría (`admin_audit`): acción de retirada de foto sobre la cuenta, con motivo; los valores anterior y nuevo solo indican si había
+foto y su fecha, nunca la imagen ni un resumen de ella.
+
 ## Eventos de log (`accounts/events.ts`)
 
-| Evento                          | Nivel | Campos                                                               | Cuándo          |
-| ------------------------------- | ----- | -------------------------------------------------------------------- | --------------- |
-| `accounts.photo.saved`          | info  | `userId`                                                             | foto guardada   |
-| `accounts.photo.removed`        | info  | `userId`                                                             | foto quitada    |
-| `accounts.photo.rejected`       | info  | `userId`, `reason` (`type`, `size`, `dimensions`, `damaged`, `rate`) | rechazo         |
-| `accounts.onboarding.dismissed` | info  | `userId`                                                             | tarjeta cerrada |
+| Evento                            | Nivel | Campos                                                               | Cuándo                                                      |
+| --------------------------------- | ----- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `accounts.photo.saved`            | info  | `userId`                                                             | foto guardada                                               |
+| `accounts.photo.removed`          | info  | `userId`                                                             | foto quitada                                                |
+| `accounts.photo.removed_by_admin` | info  | `userId` (cuenta afectada)                                           | el administrador la quita; el motivo solo va a la auditoría |
+| `accounts.photo.rejected`         | info  | `userId`, `reason` (`type`, `size`, `dimensions`, `damaged`, `rate`) | rechazo                                                     |
+| `accounts.onboarding.dismissed`   | info  | `userId`                                                             | tarjeta cerrada                                             |

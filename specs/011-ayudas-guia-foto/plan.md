@@ -50,7 +50,8 @@ Las tareas actualizan ambos ficheros y **requieren la aprobación del propietari
       `components/accounts/{PhotoCropper,OnboardingCard}.svelte`.
 - [x] `$lib/help/` es presentación pura: solo importa mensajes, `$lib/shared` y `$lib/format`; las rutas y componentes lo usan.
       `ui/` recibe el dato y no lo importa. Se añade a `ARCHITECTURE.md`.
-- [x] Aristas nuevas entre funcionalidades: **ninguna**. `/panel` compone `accounts`, `credits` y `payments` (se añade una lectura
+- [x] Aristas nuevas entre funcionalidades: **ninguna** (`accounts` ya depende de `audit`; la retirada por el administrador se
+      borra y audita en la misma transacción). `/panel` compone `accounts`, `credits` y `payments` (se añade una lectura
       pública a `credits` y otra a `payments`); `privacy` usa `accounts`, que ya usa.
 - [x] Tabla y columna nuevas con dueña `accounts`.
 - [x] Sin `await` dentro de transacciones: la imagen se procesa antes de escribir.
@@ -61,14 +62,14 @@ Las tareas actualizan ambos ficheros y **requieren la aprobación del propietari
 
 ## Lotes
 
-| Lote | Contenido                                                             | Tamaño            | Migración                      | Qué se ve                        |
-| ---- | --------------------------------------------------------------------- | ----------------- | ------------------------------ | -------------------------------- |
-| 1    | `FieldHelp`, prueba con lista de pendientes, apps y operaciones       | Grande            | —                              | Ayudas en Apps                   |
-| 2    | Resto de administración y parámetros de configuración                 | Grande            | —                              | Ayudas en toda la administración |
-| 3    | Campos de usuario final y sus traducciones; lista de pendientes vacía | Mediano           | —                              | Ayudas en toda la web            |
-| 4    | «?» de las tarjetas del panel y de cifras o columnas                  | Pequeño           | —                              | Ayudas de tarjetas               |
-| 5    | Primeros pasos                                                        | Pequeño a mediano | `user.onboarding_dismissed_at` | Tarjeta                          |
-| 6    | Foto de perfil (requiere privacidad publicada)                        | Mediano a grande  | `profile_photos`               | Foto                             |
+| Lote | Contenido                                                                         | Tamaño            | Migración                      | Qué se ve                        |
+| ---- | --------------------------------------------------------------------------------- | ----------------- | ------------------------------ | -------------------------------- |
+| 1    | `FieldHelp`, prueba con lista de pendientes, apps y operaciones                   | Grande            | —                              | Ayudas en Apps                   |
+| 2    | Resto de administración y parámetros de configuración                             | Grande            | —                              | Ayudas en toda la administración |
+| 3    | Campos de usuario final y sus traducciones; lista de pendientes vacía             | Mediano           | —                              | Ayudas en toda la web            |
+| 4    | «?» de las tarjetas del panel y de cifras o columnas                              | Pequeño           | —                              | Ayudas de tarjetas               |
+| 5    | Primeros pasos                                                                    | Pequeño a mediano | `user.onboarding_dismissed_at` | Tarjeta                          |
+| 6    | Foto de perfil y su retirada por el administrador (requiere privacidad publicada) | Mediano a grande  | `profile_photos`               | Foto                             |
 
 Los lotes 5 y 6 no dependen de 1 a 4; si van después del lote 1, sus campos y tarjetas nacen con ayuda (lo exige la prueba); si van
 antes, su ayuda se escribe en el lote 3 o 4. **Lo que no se integre, no bloquea lo demás.**

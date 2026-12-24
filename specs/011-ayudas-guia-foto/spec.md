@@ -23,6 +23,7 @@ tarjetas del panel de usuario; una tarjeta de primeros pasos en el resumen del p
 10. Tarjeta de primeros pasos: se puede cerrar y desaparece al completarse. Pasos: descargar la app, iniciar sesión en ella, hacer
     la primera operación y comprar créditos.
 11. Foto de perfil: subir una imagen con recorte circular, o iniciales; la ven su dueño y el administrador; se borra con la cuenta.
+12. El administrador puede quitar la foto de una persona (no subir ni poner otra), con confirmación y auditoría.
 
 ## Decisiones tomadas al especificar (el propietario no estaba; todas reversibles)
 
@@ -36,7 +37,7 @@ tarjetas del panel de usuario; una tarjeta de primeros pasos en el resumen del p
 | D6  | Las iniciales salen del email (la cuenta no pide nombre).                                                                                                                                                                                                                                                                          | Único dato siempre presente                                  |
 | D7  | Sin JavaScript se recorta el centro de la imagen y se dice antes de subirla.                                                                                                                                                                                                                                                       | Sigue siendo usable sin excepción nueva                      |
 | D8  | La foto se ve en el perfil, en el menú de cuenta de su dueño y en la ficha de la cuenta en administración. No en listados, correos, API ni exportaciones contables.                                                                                                                                                                | Mínima exposición                                            |
-| D9  | El administrador ve la foto, pero no la sube, cambia ni borra.                                                                                                                                                                                                                                                                     | No se pidió; solo la ven él y su dueño                       |
+| D9  | El administrador ve la foto y **puede quitarla** (no subir ni poner otra), desde la ficha, con confirmación, motivo obligatorio y auditoría; la persona vuelve a las iniciales y puede subir otra. **Decidido por el propietario (2026-12-24)**; el motivo obligatorio sigue la regla de las demás acciones sobre cuentas.         | Poder retirar una imagen inapropiada                         |
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -99,7 +100,9 @@ exportación y el borrado de la cuenta.
 3. **Given** un fichero no admitido, demasiado grande o dañado, **Then** se explica el motivo y la foto anterior se conserva.
 4. **Given** una foto con ubicación y modelo de cámara, **Then** la imagen guardada no contiene ningún dato adicional y está derecha.
 5. **Given** una cuenta borrada, **Then** la foto deja de existir en ese mismo acto.
-6. **Given** otra persona o nadie con sesión, **When** pide la dirección de una foto, **Then** no la obtiene.
+6. **Given** la ficha de una cuenta con foto, **When** el administrador la quita con motivo y confirmación, **Then** la cuenta muestra las
+   iniciales, queda la entrada de auditoría y la persona puede subir otra.
+7. **Given** otra persona o nadie con sesión, **When** pide la dirección de una foto, **Then** no la obtiene.
 
 ### Edge Cases
 
@@ -167,6 +170,8 @@ exportación y el borrado de la cuenta.
   centro y se avisa antes de subir.
 - **FP-FR-005**: Sin foto se muestran las iniciales (D6). La imagen o las iniciales tienen texto alternativo.
 - **FP-FR-006**: Solo la obtienen su dueño con sesión y el administrador; para cualquier otro, no existe.
+- **FP-FR-011**: El administrador DEBE poder quitar (nunca subir ni sustituir) la foto desde la ficha de la cuenta, con confirmación y
+  motivo, en un paso que funciona sin JavaScript. La acción queda en la auditoría sin la imagen, y la persona vuelve a las iniciales.
 - **FP-FR-007**: Borrar la cuenta (a petición o por inactividad) DEBE borrar la foto en la misma operación. Las copias de seguridad la
   conservan como máximo 30 días.
 - **FP-FR-008**: La exportación de datos DEBE incluir la foto guardada y su fecha.

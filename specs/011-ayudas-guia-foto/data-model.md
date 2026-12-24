@@ -16,6 +16,8 @@ más). Vuelta atrás: la imagen anterior ignora la columna y la tabla.
 | `byte_size`  | integer             | `CHECK` entre 1 y 204800                    |
 | `updated_at` | integer (`EpochMs`) | no nulo; sirve de `ETag`                    |
 
+El administrador puede borrar la fila (nunca insertarla ni cambiarla), con su entrada en `admin_audit` en la misma transacción.
+
 Una por cuenta (la PK). El dato se consulta aparte: nunca viaja con la fila de `user` ni con la sesión. `user.image` (de Better Auth)
 no se usa. `anonymizeUser` la borra en su misma transacción; el borrado físico de cuentas sin verificar la arrastra por la FK.
 
