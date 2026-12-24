@@ -277,7 +277,10 @@
 				"error": {
 					"code": "OPERATION_TOO_EXPENSIVE",
 					"message": "Esta operación supera el coste máximo permitido.",
-					"details": {}
+					"details": {
+						"estimatedMicro": 50000000,
+						"maxMicro": 40000000
+					}
 				}
 			}
 		},

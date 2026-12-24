@@ -21,6 +21,8 @@ import { aiOperations } from './schema';
 import { runChat } from './service';
 import { runSpeech } from './speech';
 
+const anyNumber: unknown = expect.any(Number);
+
 const KEY = '3f2b8c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
 const CHARGE_MICRO = 776_480;
 /** La operación sembrada no tiene precio de modelo: su estimación es el tope (12 créditos). */
@@ -97,7 +99,13 @@ describe('rechazo por límite (LC-FR-06, 10)', () => {
 
 		await expect(
 			runSpeech(f.deps, voiceDeps(), f.context(), { ...VOICE_BODY, maxChargeMicro: 1 })
-		).rejects.toMatchObject({ code: 'OPERATION_TOO_EXPENSIVE' });
+		).rejects.toMatchObject({
+			code: 'OPERATION_TOO_EXPENSIVE',
+			details: {
+				estimatedMicro: anyNumber,
+				maxMicro: anyNumber
+			}
+		});
 	});
 
 	it('el máximo no sustituye al saldo', async () => {
