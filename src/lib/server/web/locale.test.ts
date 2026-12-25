@@ -9,7 +9,7 @@ vi.mock('$lib/paraglide/runtime.js', async (importOriginal) => ({
 	locales: ['es', 'en', 'fr']
 }));
 
-const { localeHintOf, localeStep } = await import('./locale');
+const { languageTargetOf, localeHintOf, localeStep } = await import('./locale');
 
 interface Options {
 	readonly headers?: Record<string, string>;
@@ -133,5 +133,23 @@ describe('[BE-FR-119] lo que pide el navegador al iniciar sesión', () => {
 	it('la API no lee cookies', () => {
 		expect(hintOf('/api/v1/auth/login', 'fr', 'en')).toBe('en');
 		expect(hintOf('/api/v1/auth/login', 'fr', null)).toBeUndefined();
+	});
+});
+
+describe('adónde vuelve el selector de idioma (ID-FR-004)', () => {
+	it.each([
+		['/', 'en', '/en'],
+		['/en', 'es', '/'],
+		['/precios', 'en', '/en/precios'],
+		['/en/precios?x=1', 'es', '/precios?x=1'],
+		['/apps/secretario', 'en', '/en/apps/secretario'],
+		['/terminos?idioma=es', 'en', '/en/terminos'],
+		['/panel/movimientos?app=a', 'en', '/panel/movimientos?app=a'],
+		['/login?redirectTo=%2Fpanel', 'es', '/login?redirectTo=%2Fpanel'],
+		['https://ejemplo.invalid/', 'en', '/en'],
+		['//ejemplo.invalid/precios', 'en', '/en'],
+		['/.//ejemplo.invalid', 'en', '/']
+	] as const)('de %s en %s a %s', (from, locale, expected) => {
+		expect(languageTargetOf(from, locale)).toBe(expected);
 	});
 });

@@ -88,16 +88,16 @@ longitud que el español; columna corrupta: se registra y se usa el español.
 
 Es el MVP visible. Prueba independiente: registro, verificación y compra sin ver español (SC-002).
 
-- [ ] T048 [US1] Crear `docs/i18n/glosario.md` (saldo, créditos, paquete, reserva, deuda, invitación, saldo de regalo, tratamiento) con las siete columnas (ID-FR-009)
-- [ ] T049 [US1] Traducir las claves no administrativas a `messages/en.json` según el glosario
-- [ ] T050 [P] [US1] Prueba del selector (sin JavaScript, cookie, cuenta, `redirectTo` interno, prefijo en páginas públicas, aviso de formularios) en `tests/http/idiomas-selector.test.ts` y componente en `src/lib/components/layout/LanguageMenu.component.test.ts`
-- [ ] T051 [US1] `LanguageMenu.svelte` (nombres en su lengua con `lang`, ≤ 2 acciones, aviso visible) en `SiteHeader`/`SiteFooter` y marcos del panel, fuera de administración; acción `idioma` en `src/routes/(web)/(public)/preferencias/+page.server.ts`
-- [ ] T052 [P] [US1] Pruebas de `error.message` por `Accept-Language`, cuenta, idioma no admitido y sin indicación (BE-FR-120) en `tests/http/api-idioma.test.ts`
-- [ ] T053 [US1] Idioma explícito en `src/lib/server/api/{errors,handler}.ts`; `Accept-Language` documentado en `api/openapi.ts`, `docs/api/openapi-v1.json` y `docs/api/api-v1.md`; ejemplos siguen en `es`
-- [ ] T054 [US1] Activar `en` en `project.inlang/settings.json`; medir el JavaScript del cliente antes y después y anotarlo en `research.md`
-- [ ] T055 [US1] Preparar el inglés del contenido publicado en `docs/i18n/contenido-en.md` para introducirlo en administración (tarea del propietario o autorizada por él)
-- [ ] T056 [US1] E2E `e2e/idiomas.spec.ts`: escenarios de US1 a US3 en `en-US`, `ja-JP` y `ca,es,en`, correos del outbox, `/en/…`, sin JavaScript, 320 px y axe
-- [ ] T057 [US1] Checkpoint del lote 7. Antes de integrar: el propietario ha publicado la política de cookies
+- [x] T048 [US1] Crear `docs/i18n/glosario.md` (saldo, créditos, paquete, reserva, deuda, invitación, saldo de regalo, tratamiento) con las siete columnas (ID-FR-009)
+- [x] T049 [US1] Traducir las claves no administrativas a `messages/en.json` según el glosario
+- [x] T050 [P] [US1] Prueba del selector (sin JavaScript, cookie, cuenta, `redirectTo` interno, prefijo en páginas públicas, aviso de formularios) en `tests/http/idiomas-selector.test.ts` y componente en `src/lib/components/layout/LanguageMenu.component.test.ts`
+- [x] T051 [US1] `LanguageMenu.svelte` (nombres en su lengua con `lang`, ≤ 2 acciones, aviso visible) en `SiteHeader`/`SiteFooter` y marcos del panel, fuera de administración; acción `idioma` en `src/routes/(web)/(public)/preferencias/+page.server.ts`
+- [x] T052 [P] [US1] Pruebas de `error.message` por `Accept-Language`, cuenta, idioma no admitido y sin indicación (BE-FR-120) en `tests/http/api-idioma.test.ts`
+- [x] T053 [US1] Idioma explícito en `src/lib/server/api/{errors,handler}.ts`; `Accept-Language` documentado en `api/openapi.ts`, `docs/api/openapi-v1.json` y `docs/api/api-v1.md`; ejemplos siguen en `es`
+- [x] T054 [US1] Activar `en` en `project.inlang/settings.json`; medir el JavaScript del cliente antes y después y anotarlo en `research.md`
+- [x] T055 [US1] Preparar el inglés del contenido publicado en `docs/i18n/contenido-en.md` para introducirlo en administración (tarea del propietario o autorizada por él)
+- [x] T056 [US1] E2E `e2e/idiomas.spec.ts`: escenarios de US1 a US3 en `en-US`, `ja-JP` y `ca,es,en`, correos del outbox, `/en/…`, sin JavaScript, 320 px y axe
+- [x] T057 [US1] Checkpoint del lote 7. El inglés queda activo al desplegar (propietario, 2026-12-24); la política de cookies y los legales en inglés los publica el propietario justo después
 
 ## Fase 8: Lote 8, francés, alemán, italiano y portugués (US1, depende del lote 7)
 

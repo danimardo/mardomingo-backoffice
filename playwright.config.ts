@@ -72,6 +72,8 @@ export default defineConfig({
 		baseURL: process.env.E2E_BASE_URL ?? WEB_ORIGIN,
 		// La suite afirma textos en español: el navegador lo pide de forma expresa (spec 007).
 		locale: 'es-ES',
+		// Las peticiones sin navegador (`request`, altas de cuentas) no heredan `locale`; sin cabecera nacerían en inglés.
+		extraHTTPHeaders: { 'accept-language': 'es' },
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		video: nightly ? 'retain-on-failure' : 'off'

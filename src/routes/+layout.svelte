@@ -13,7 +13,12 @@
 	import { setClientLogLevel } from '$lib/logging/client';
 	import * as m from '$lib/paraglide/messages.js';
 	import { baseLocale, toLocale } from '$lib/paraglide/runtime.js';
-	import { alternateLinksOf, publicLangOf, unprefixedPathOf } from '$lib/shared/locale';
+	import {
+		alternateLinksOf,
+		LOCALE_NAMES,
+		publicLangOf,
+		unprefixedPathOf
+	} from '$lib/shared/locale';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
@@ -88,6 +93,10 @@
 		redirectTo={`${page.url.pathname}${page.url.search}`}
 		theme={appearance.theme}
 		supportEmail={data.supportEmail}
+		locale={data.locale}
+		languages={path === '/admin' || path.startsWith('/admin/')
+			? []
+			: data.enabledLocales.map((code) => ({ code, name: LOCALE_NAMES[code] }))}
 	/>
 {/key}
 

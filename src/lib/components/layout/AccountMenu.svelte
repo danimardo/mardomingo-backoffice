@@ -125,4 +125,12 @@
 	.menu li a {
 		display: flex;
 	}
+
+	/* En móvil, menos relleno lateral para que los tres enlaces de la cabecera quepan en una fila a 320 px. */
+	@media (max-width: 40rem) {
+		a,
+		summary {
+			padding: 0 var(--space-2);
+		}
+	}
 </style>

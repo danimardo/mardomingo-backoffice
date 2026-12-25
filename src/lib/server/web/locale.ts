@@ -3,12 +3,16 @@
 import { getRequestEvent } from '$app/server';
 import { redirect, type Cookies, type Handle, type RequestEvent } from '@sveltejs/kit';
 import { defineCustomServerStrategy } from '$lib/paraglide/runtime.js';
+import { safeInternalPath } from '$lib/appearance/preferences';
 import { enabledLocales, messageLocaleOf } from '$lib/server/shared/locales';
+import { PUBLIC_PATHS } from './seo';
 import {
 	formatTagOf,
+	LOCALES,
 	localizedPathOf,
 	preferredLocaleOf,
 	resolveLocale,
+	unprefixedPathOf,
 	type Locale,
 	type LocaleSurface
 } from '$lib/shared/locale';
@@ -93,6 +97,22 @@ function redirectPathOf(event: RequestEvent, account: string | null): string | u
 	});
 	if (preferred === undefined || preferred === 'es') return undefined;
 	return `${localizedPathOf(event.url.pathname, preferred)}${event.url.search}`;
+}
+
+const APP_PAGE = /^\/apps\/[^/]+$/;
+
+/**
+ * Adónde vuelve el selector de idioma: la misma página. Una pública cambia de prefijo (su idioma lo manda la dirección) y
+ * pierde `idioma=es`, que solo sirve para abrir el texto vinculante.
+ */
+export function languageTargetOf(redirectTo: string | null | undefined, locale: Locale): string {
+	const url = new URL(safeInternalPath(redirectTo), 'http://interno.invalid');
+	const lang = LOCALES.find((item) => url.pathname.split('/')[1] === item);
+	const path = unprefixedPathOf(url.pathname, lang);
+	if (!PUBLIC_PATHS.includes(path) && !APP_PAGE.test(path))
+		return safeInternalPath(`${url.pathname}${url.search}`);
+	url.searchParams.delete('idioma');
+	return safeInternalPath(`${localizedPathOf(path, locale)}${url.search}`);
 }
 
 /** Va detrás de la sesión, porque el idioma de la cuenta cuenta, y delante del middleware de Paraglide. */

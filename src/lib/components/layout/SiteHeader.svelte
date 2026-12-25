@@ -122,5 +122,15 @@
 			padding: var(--space-1) var(--space-3);
 			border-radius: var(--radius-xl);
 		}
+
+		/* Si no caben en una fila, los enlaces de sesión bajan juntos y centrados, sin quedar escalonados. */
+		nav {
+			flex-wrap: wrap;
+			justify-content: center;
+		}
+
+		nav > a {
+			padding: 0 var(--space-2);
+		}
 	}
 </style>
