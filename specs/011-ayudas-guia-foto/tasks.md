@@ -118,17 +118,19 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
       WebP antes de decodificar, máximo 40 Mpx, lado mínimo 64 px, `failOn: 'warning'`, orientar, recortar, 256 × 256 WebP, sin
       metadatos, primer fotograma; fixtures hostiles en `tests/fixtures/`; medir memoria y tiempo con 40 Mpx
 - [ ] T043 [US4] Tabla `profile_photos` (`user_id` PK y FK `on delete cascade`, `image` blob no nulo, `byte_size` `CHECK` 1 a 204800,
-      `updated_at` no nulo) en `FEAT/accounts/schema.ts`, migración, `docs/operaciones/migraciones.md`
+      `updated_at` no nulo) y columna `user.photo_removed_by_admin_at` (`integer`, admite nulo) en `FEAT/accounts/schema.ts`, migración, `docs/operaciones/migraciones.md`
 - [ ] T044 [US4] Test en rojo y `FEAT/accounts/photo.ts` + `photo-rate.cache.ts` (10 subidas por cuenta y hora): guardar, leer,
       quitar y retirar por el administrador (motivo obligatorio; borrado y `admin_audit` en la misma transacción, sin la imagen; sin
-      foto no audita), eventos en `events.ts`; borrado en `erasure.ts` (misma transacción) y exportación; `privacy` incluye
+      foto no audita; fija `photo_removed_by_admin_at`, que la siguiente subida anula, igual que `erasure.ts`, y que se exporta), eventos en `events.ts`; borrado en `erasure.ts` (misma transacción) y exportación; `privacy` incluye
       `profilePhoto`
 - [ ] T045 [US4] `src/lib/schemas/accounts/photo.ts` (`z.file()` hasta 8 MB; los tres campos de recorte, todos o ninguno) y acciones
       `subirFoto` y `quitarFoto` en `PANEL/perfil/+page.server.ts`
 - [ ] T046 [US4] `PANEL/perfil/foto/+server.ts` y `ADMIN/usuarios/[userId]/foto/+server.ts` (cabeceras de
       `contracts/primeros-pasos-y-foto.md`) con tests HTTP de acceso ajeno en `tests/http/profile-photo.test.ts`
 - [ ] T047 [US4] `src/lib/components/ui/Avatar.svelte` (imagen o iniciales, texto alternativo) y tarjeta en `PANEL/perfil/+page.svelte`
-      con aviso de recorte central en `<noscript>`, ayudas y textos en todos los idiomas activos
+      con aviso de recorte central en `<noscript>`, aviso de retirada por el
+      administrador (sin motivo ni fecha; `load` en `PANEL/perfil/+page.server.ts`, con test de claves), ayudas y textos en todos los
+      idiomas activos
 - [ ] T048 [US4] `src/lib/components/accounts/PhotoCropper.svelte` (research R6): círculo, arrastre, deslizador y flechas,
       `prefers-reduced-motion`, sin `style` en línea; test de componente y de teclado
 - [ ] T049 [US4] Avatar en `src/lib/components/layout/AccountMenu.svelte` (datos desde `src/routes/+layout.server.ts`) y en

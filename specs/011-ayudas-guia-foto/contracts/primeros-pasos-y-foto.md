@@ -15,9 +15,12 @@ Todas exigen sesión verificada (o rol `admin`); los POST pasan la comprobación
   el lado corto). O los tres o ninguno; fuera de rango o que se salga de la imagen, `fail(400)`. Sin ellos, cuadrado central.
 - Fichero: `z.file()` de hasta 8 MB (cabe en `BODY_SIZE_LIMIT=10M`), firma JPEG, PNG o WebP, lado mínimo 64 px, máximo 40 Mpx.
 - Respuesta de imagen: `Content-Type: image/webp`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-cache`, `ETag` y 304.
-- Exportación RGPD: `profilePhoto: { contentType, updatedAt, dataBase64 } | null` y `profile.onboardingDismissedAt`. `schemaVersion`
+- Exportación RGPD: `profilePhoto: { contentType, updatedAt, dataBase64 } | null` `profile.onboardingDismissedAt` y `profile.photoRemovedByAdminAt`. `schemaVersion`
   sigue en 1 (campos añadidos, como en la 009).
 - API `/api/v1` y OpenAPI: sin cambios.
+
+Aviso de retirada: el `load` de `/panel/perfil` devuelve `photoRemovedByAdmin` (booleano, sin fecha ni motivo) mientras
+`user.photo_removed_by_admin_at` no sea nula; subir una foto la anula. No hay ruta ni acción para cerrarlo y no se envía correo.
 
 Auditoría (`admin_audit`): acción de retirada de foto sobre la cuenta, con motivo; los valores anterior y nuevo solo indican si había
 foto y su fecha, nunca la imagen ni un resumen de ella.

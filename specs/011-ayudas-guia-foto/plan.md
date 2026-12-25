@@ -62,14 +62,14 @@ Las tareas actualizan ambos ficheros y **requieren la aprobación del propietari
 
 ## Lotes
 
-| Lote | Contenido                                                                         | Tamaño            | Migración                      | Qué se ve                        |
-| ---- | --------------------------------------------------------------------------------- | ----------------- | ------------------------------ | -------------------------------- |
-| 1    | `FieldHelp`, prueba con lista de pendientes, apps y operaciones                   | Grande            | —                              | Ayudas en Apps                   |
-| 2    | Resto de administración y parámetros de configuración                             | Grande            | —                              | Ayudas en toda la administración |
-| 3    | Campos de usuario final y sus traducciones; lista de pendientes vacía             | Mediano           | —                              | Ayudas en toda la web            |
-| 4    | «?» de las tarjetas del panel y de cifras o columnas                              | Pequeño           | —                              | Ayudas de tarjetas               |
-| 5    | Primeros pasos                                                                    | Pequeño a mediano | `user.onboarding_dismissed_at` | Tarjeta                          |
-| 6    | Foto de perfil y su retirada por el administrador (requiere privacidad publicada) | Mediano a grande  | `profile_photos`               | Foto                             |
+| Lote | Contenido                                                                         | Tamaño            | Migración                                           | Qué se ve                        |
+| ---- | --------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------- | -------------------------------- |
+| 1    | `FieldHelp`, prueba con lista de pendientes, apps y operaciones                   | Grande            | —                                                   | Ayudas en Apps                   |
+| 2    | Resto de administración y parámetros de configuración                             | Grande            | —                                                   | Ayudas en toda la administración |
+| 3    | Campos de usuario final y sus traducciones; lista de pendientes vacía             | Mediano           | —                                                   | Ayudas en toda la web            |
+| 4    | «?» de las tarjetas del panel y de cifras o columnas                              | Pequeño           | —                                                   | Ayudas de tarjetas               |
+| 5    | Primeros pasos                                                                    | Pequeño a mediano | `user.onboarding_dismissed_at`                      | Tarjeta                          |
+| 6    | Foto de perfil y su retirada por el administrador (requiere privacidad publicada) | Mediano a grande  | `profile_photos` y `user.photo_removed_by_admin_at` | Foto                             |
 
 Los lotes 5 y 6 no dependen de 1 a 4; si van después del lote 1, sus campos y tarjetas nacen con ayuda (lo exige la prueba); si van
 antes, su ayuda se escribe en el lote 3 o 4. **Lo que no se integre, no bloquea lo demás.**

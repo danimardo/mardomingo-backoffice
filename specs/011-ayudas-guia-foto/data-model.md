@@ -1,11 +1,16 @@
 # Modelo de datos (spec 011)
 
-Dos migraciones **aditivas**, con el número que toque al generarlas sobre `main` actualizado (hoy termina en 0027 y la 007 añadirá
+Dos migraciones **aditivas** (la del lote 6 crea la tabla y añade la columna), con el número que toque al generarlas sobre `main` actualizado (hoy termina en 0027 y la 007 añadirá
 más). Vuelta atrás: la imagen anterior ignora la columna y la tabla.
 
 ## `user.onboarding_dismissed_at` (lote 5, dueña `accounts`)
 
 `integer` (`EpochMs`), admite nulo. Se fija una vez al cerrar la tarjeta. Sale en la exportación y se anula al anonimizar la cuenta.
+
+## `user.photo_removed_by_admin_at` (lote 6, dueña `accounts`)
+
+`integer` (`EpochMs`), admite nulo. La fija la retirada por el administrador, en su misma transacción; la anula la siguiente subida de
+foto (y la anonimización). Mientras no sea nula, el perfil muestra el aviso. Sale en la exportación. No guarda el motivo.
 
 ## `profile_photos` (lote 6, dueña `accounts`)
 
