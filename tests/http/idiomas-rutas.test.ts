@@ -23,7 +23,7 @@ function get(path: string, language = 'es') {
 	});
 }
 
-const PREFIXES = ['en', 'fr', 'de', 'it', 'pt'] as const;
+const PREFIXES = ['en', 'fr', 'de', 'it', 'pt', 'hi'] as const;
 
 const prefixed = (prefix: string, path: string) => `/${prefix}${path === '/' ? '' : path}`;
 

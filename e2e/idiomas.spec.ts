@@ -20,7 +20,8 @@ const LANGUAGES = [
 	{ lang: 'fr', browser: 'fr-FR' },
 	{ lang: 'de', browser: 'de-DE' },
 	{ lang: 'it', browser: 'it-IT' },
-	{ lang: 'pt', browser: 'pt-PT' }
+	{ lang: 'pt', browser: 'pt-PT' },
+	{ lang: 'hi', browser: 'hi-IN' }
 ] as const;
 
 const publicPathsOf = (lang: string): string[] => [
@@ -169,6 +170,49 @@ test.describe('alta y compra en inglés', () => {
 		await expect(page.getByRole('heading', { name: 'Purchase result' })).toBeVisible();
 		await expect(page.locator('body')).not.toContainText(SPANISH);
 		await page.waitForLoadState('networkidle');
+	});
+});
+
+/** Ficheros devanagari que pide la página (ID-FR-025). */
+function devanagariRequestsOf(page: Page): string[] {
+	const requested: string[] = [];
+	page.on('request', (request) => {
+		if (request.url().includes('devanagari')) requested.push(request.url());
+	});
+	return requested;
+}
+
+test('en español no se descarga la fuente devanagari', async ({ page }) => {
+	const requested = devanagariRequestsOf(page);
+	for (const path of ['/', '/precios', '/login']) {
+		await page.goto(path);
+		await page.evaluate(() => document.fonts.ready);
+	}
+	// El nombre «हिन्दी» del selector usa la fuente del sistema.
+	await page.getByRole('contentinfo').locator('details summary').click();
+	await expect(page.getByRole('button', { name: 'हिन्दी' })).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+
+	expect(requested).toEqual([]);
+});
+
+test.describe('hindi', () => {
+	test.use({ locale: 'hi-IN', extraHTTPHeaders: { 'accept-language': 'hi-IN' } });
+
+	test('usa la fuente devanagari propia y las cifras agrupadas como en la India', async ({
+		page
+	}) => {
+		const requested = devanagariRequestsOf(page);
+		await page.goto('/hi/precios');
+		await page.evaluate(() => document.fonts.ready);
+
+		await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+		expect(requested.length).toBeGreaterThan(0);
+		// Con cinco cifras la agrupación india coincide con la occidental; se comprueba la etiqueta con una de seis.
+		expect(await page.evaluate(() => new Intl.NumberFormat('hi-IN').format(123456))).toBe(
+			'1,23,456'
+		);
+		await expect(page.locator('main')).toContainText('27,500');
 	});
 });
 

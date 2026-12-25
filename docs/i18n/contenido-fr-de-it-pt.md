@@ -1,4 +1,4 @@
-# Francés, alemán, italiano y portugués del contenido de administración (spec 007, lote 8)
+# Francés, alemán, italiano, portugués e hindi del contenido de administración (spec 007, lotes 8 y 9)
 
 Equivalentes de [contenido-en.md](./contenido-en.md). El propietario (o quien él autorice) los pega en los campos «Otros
 idiomas» del panel. Lo que quede sin rellenar se ve en inglés y, si tampoco está, en español. Sale de los datos sembrados en el
@@ -51,3 +51,28 @@ Nombre: «Secretario AI» en todos los idiomas. Descripción: vacía; si se escr
 | Deutsch   | Desktop-App, die Bücher übersetzt und Podcasts erstellt           |
 | Italiano  | App per computer che traduce libri e crea podcast                 |
 | Português | Aplicação de computador que traduz livros e cria podcasts         |
+
+## Hindi
+
+App y paquetes: nombre «Secretario AI»; paquetes «5 € पैक», «10 € पैक» y «25 € पैक». Descripción de LexVox: «डेस्कटॉप ऐप जो
+किताबों का अनुवाद करता है और पॉडकास्ट बनाता है».
+
+| Clave                 | नाम                  |
+| --------------------- | -------------------- |
+| `improve`             | संसाधित करें         |
+| `enhance`             | बेहतर बनाएँ          |
+| `fix`                 | सुधारें              |
+| `beautify`            | Markdown सजाएँ       |
+| `translate`           | अनुवाद करें          |
+| `image-transcription` | छवि से टेक्स्ट       |
+| `direct-prompt`       | सीधा प्रॉम्प्ट       |
+| `custom-prompt`       | अपने प्रॉम्प्ट       |
+| `adhoc-prompt`        | तदर्थ प्रॉम्प्ट      |
+| `transcription`       | ऑडियो ट्रांसक्रिप्शन |
+| `image-generation`    | छवि निर्माण          |
+
+| Grupo (es)         | हिन्दी          |
+| ------------------ | --------------- |
+| Corrector          | संशोधक          |
+| PRO                | PRO             |
+| Voxtral + respaldo | Voxtral + बैकअप |
