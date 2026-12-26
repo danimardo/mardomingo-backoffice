@@ -351,3 +351,16 @@ Crea la tabla `legal_translations` (solo inserción, con sus dos triggers) y añ
 - **Volver a una imagen anterior**: arranca con el esquema nuevo; ignora la tabla y la columna, y las aceptaciones que registre
   quedan sin idioma.
 - Los triggers impiden corregir o borrar una traducción publicada: para corregirla se publica otra, y vale la última.
+
+## 0028 · Tipos orientativos: tabla `currency_rates` (spec 007)
+
+Crea la tabla `currency_rates` (tipo de referencia del BCE por moneda, para la equivalencia orientativa). **Solo aditiva**: no
+toca ninguna tabla ni fila existente. No interviene en ningún cobro.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`. La tabla nace vacía y la
+  rellena la tarea `currency-rates-ecb` al arrancar y cada día a las 16:35 (Europe/Madrid); mientras está vacía solo se ven euros.
+  El servidor necesita salida HTTPS a `data-api.ecb.europa.eu`, la misma que ya usa el tipo USD/EUR.
+- **Antes de publicar**: la ampliación de la política de cookies con `mm_currency` (borrador en `docs/legal/borradores/`).
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la tabla.
+- Si otra rama integrada antes ha usado el número 0028, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).

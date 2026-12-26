@@ -5,7 +5,7 @@ import { getSetting } from '$lib/server/features/apps';
 import { recipientOf } from '$lib/server/features/accounts';
 import { sendAccountEmail } from '$lib/server/features/notifications';
 import { refreshModelCache } from '$lib/server/features/ai';
-import { refreshFxFromEcb } from '$lib/server/features/pricing';
+import { refreshCurrencyRates, refreshFxFromEcb } from '$lib/server/features/pricing';
 import { runDownloads, runPrices } from '$lib/server/features/stats';
 import { runLedgerCheck } from './ledger-check';
 import { SCHEDULE, type ScheduledTaskName } from './schedule';
@@ -70,7 +70,11 @@ function runners(composition: Composition): Record<ScheduledTaskName, Task['run'
 				clock: composition.clock
 			}).then((count) => (count > 0 ? 1 : 0)),
 		'fx-ecb': async () =>
-			(await refreshFxFromEcb(composition.pricing)).status === 'updated' ? 1 : 0
+			(await refreshFxFromEcb(composition.pricing)).status === 'updated' ? 1 : 0,
+		'currency-rates-ecb': async () => {
+			const outcome = await refreshCurrencyRates(composition.currencyRates);
+			return outcome.status === 'updated' ? outcome.count : 0;
+		}
 	};
 }
 

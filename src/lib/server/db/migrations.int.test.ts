@@ -33,11 +33,11 @@ function namesOf(open: OpenedDatabase, type: 'table' | 'trigger'): string[] {
 }
 
 describe('migraciones sobre una BD vacía', () => {
-	it('crean las 42 tablas de las funcionalidades, los 10 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
+	it('crean las 43 tablas de las funcionalidades, los 10 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
 		opened = openDatabase(join(dir, 'app.db'));
 		migrate(opened.db, { migrationsFolder: 'drizzle' });
 
-		expect(namesOf(opened, 'table')).toHaveLength(42);
+		expect(namesOf(opened, 'table')).toHaveLength(43);
 		expect(namesOf(opened, 'trigger')).toEqual([
 			'admin_audit_no_delete',
 			'admin_audit_no_update',
@@ -655,5 +655,29 @@ describe('spec 007: la migración 0027 añade las traducciones legales', () => {
 			{ id: 't1', locale: null }
 		]);
 		expect(open.sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+	});
+});
+
+describe('spec 007: la migración 0028 añade los tipos orientativos', () => {
+	it('solo añade una tabla, que no admite tipos nulos ni fechas mal formadas', () => {
+		const open = openDatabase(join(dir, 'app.db'));
+		opened = open;
+		migrate(open.db, { migrationsFolder: migrationsUpTo('0027_legal_en_ingles') });
+		const tablesBefore = namesOf(open, 'table');
+
+		applyMigrations(open.sqlite, open.db, migrationsUpTo('0028_monedas_orientativas'));
+
+		expect(namesOf(open, 'table')).toEqual([...tablesBefore, 'currency_rates'].sort());
+		const insert = (currency: string, rate: number, date: string) =>
+			open.sqlite
+				.prepare(
+					'INSERT INTO currency_rates (currency, rate_ppm, ecb_date, fetched_at) VALUES (?, ?, ?, 1)'
+				)
+				.run(currency, rate, date);
+		insert('USD', 1_069_500, '2026-12-24');
+		expect(() => insert('GBP', 0, '2026-12-24')).toThrow(/rate_positive/);
+		expect(() => insert('GBP', 1.5, '2026-12-24')).toThrow(/rate_positive|CHECK|datatype/);
+		expect(() => insert('gbp', 1, '2026-12-24')).toThrow(/currency_form/);
+		expect(() => insert('GBP', 1, 'ayer')).toThrow(/ecb_date_format/);
 	});
 });

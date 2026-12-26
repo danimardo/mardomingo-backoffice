@@ -81,3 +81,26 @@ export const priceReferences = sqliteTable(
 		check('price_references_sample_non_negative', sql`${sql.identifier('sample_size')} >= 0`)
 	]
 );
+
+// Tipo de referencia del BCE por moneda, para la equivalencia orientativa (BE-FR-122; data-model 007). Aparte de `fx_rates`:
+// nunca interviene en un cobro. Se sustituye entera con cada publicación.
+export const currencyRates = sqliteTable(
+	'currency_rates',
+	{
+		currency: text('currency').primaryKey(),
+		ratePpm: ppm('rate_ppm').notNull(),
+		ecbDate: civilDate('ecb_date').notNull(),
+		fetchedAt: epochMs('fetched_at').notNull()
+	},
+	() => [
+		check(
+			'currency_rates_currency_form',
+			sql`${sql.identifier('currency')} GLOB '[A-Z][A-Z][A-Z]'`
+		),
+		check(
+			'currency_rates_rate_positive',
+			sql`typeof(${sql.identifier('rate_ppm')}) = 'integer' AND ${sql.identifier('rate_ppm')} > 0`
+		),
+		check('currency_rates_ecb_date_format', civilDateCheck('ecb_date'))
+	]
+);
