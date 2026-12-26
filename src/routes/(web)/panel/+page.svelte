@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { formatDate } from '$lib/format/dates';
 	import * as m from '$lib/paraglide/messages.js';
+	import CurrencyForm from '$lib/components/layout/CurrencyForm.svelte';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -70,7 +71,11 @@
 			availableMicro={data.balance.availableMicro}
 			debtMicro={data.balance.debtMicro}
 			eurCents={data.balance.eurCents}
+			eurApprox={data.balance.eurApprox}
 		/>
+		{#if data.currencyForm !== null}
+			<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
+		{/if}
 		<div class="buttons">
 			<Button href={resolve('/panel/comprar')} variant="primary">{m.payments_title()}</Button>
 			<Button href={resolve('/panel/consumo')} variant="secondary">{m.consumption_title()}</Button>

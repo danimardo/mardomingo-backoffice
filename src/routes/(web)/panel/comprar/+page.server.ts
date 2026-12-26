@@ -10,10 +10,11 @@ import { accessFor, reportDenial } from '$lib/server/features/accounts';
 import { billingProfileOf } from '$lib/server/features/invoicing';
 import { currentVersions } from '$lib/server/features/legal';
 import { toEpochMs } from '$lib/shared/time';
+import { currencyFormOf, currencyViewFor } from '$lib/server/web/currency';
 import { submitPurchase } from '$lib/server/web/purchase';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
+export const load: PageServerLoad = ({ cookies, locals, request, setHeaders, url }) => {
 	const access = accessFor(locals.user, 'verified');
 	reportDenial(locals.log, access);
 	if (access.kind === 'anonymous' || access.kind === 'blocked') {
@@ -31,7 +32,11 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	}
 
 	const composition = getComposition();
-	const packs = composition.payments.packsForSale(locals.locale);
+	const currency = currencyViewFor(composition.currencyRates, { cookies, request, locals });
+	const packs = composition.payments.packsForSale(locals.locale).map((pack) => ({
+		...pack,
+		approx: currency.equivalence?.approx(pack.priceCents) ?? null
+	}));
 	const selectedId = url.searchParams.get('paquete');
 	const selected = packs.find((pack) => pack.id === selectedId) ?? null;
 	const waiver = currentVersions(composition.legal, toEpochMs(composition.clock.now()), [
@@ -41,6 +46,7 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 
 	return {
 		packs,
+		currencyForm: currencyFormOf(currency, url),
 		balanceMicro: composition.credits.getBalance(access.user.id).totalMicro,
 		availability: composition.payments.availability(access.user.role),
 		selected,
