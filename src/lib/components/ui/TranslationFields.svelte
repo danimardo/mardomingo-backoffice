@@ -9,12 +9,15 @@
 		type Translations
 	} from '$lib/shared/translations';
 	import FormGrid from './FormGrid.svelte';
+	import type { HelpContent } from '$lib/shared/help';
 	import TextField from './TextField.svelte';
 
 	interface Field {
 		readonly key: string;
 		readonly label: string;
 		readonly maxlength: number;
+		/** Ayuda «?» del campo (spec 011). */
+		readonly help?: HelpContent | undefined;
 	}
 
 	interface Props {
@@ -41,6 +44,7 @@
 						value={values[locale]?.[field.key] ?? ''}
 						maxlength={field.maxlength}
 						lang={locale}
+						help={field.help}
 					/>
 				</div>
 			{/each}

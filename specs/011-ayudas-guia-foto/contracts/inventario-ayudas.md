@@ -54,6 +54,7 @@ Campos ocultos, botones (incluidos los del selector de tema y los atajos de rang
 | Economía: `usdEurPpm`                                                                                                | 500.000 a 2.000.000 (920.000 = 0,92 EUR por USD)                                    | Afecta al cobro de las operaciones                                                  | El del BCE; manual solo si falla      | Ya la tiene   | —                                                |
 | Economía: `operacion`, `microUsd`                                                                                    | clave de operación; micro-USD, vacío quita                                          | Cambia el precio orientativo publicado                                              | Vacío (cálculo automático)            | Ya la tiene   | —                                                |
 | Protecciones: `error` (Mistral)                                                                                      | —                                                                                   | Levanta o limpia la alerta de facturación                                           | —                                     | No            | —                                                |
+| Legal (versión inglesa, 007): `documento`, `version`, `contenido`, `motivo`, `confirmado`                            | identificador y versión ya publicados; Markdown                                     | No pide reaceptar; el español sigue vinculando                                      | —                                     | Sí            | —                                                |
 | Legal: `documento`, `version`, `contenido`, `requiereReaceptacion`                                                   | identificador y versión; texto                                                      | Publicada no se edita; con reaceptación bloquea hasta aceptar                       | Sin reaceptación si es informativo    | Sí            | Cuándo exige la ley reaceptar                    |
 | Usuarios: `q`                                                                                                        | parte del email                                                                     | Solo busca                                                                          | —                                     | No            | —                                                |
 | Ajuste: `cantidad`, `tipo`, `bolsa`, `vence`                                                                         | créditos enteros 1 a 100.000; dd/mm/aaaa                                            | Cambia el saldo real; queda en auditoría                                            | —                                     | Sí            | —                                                |
@@ -151,3 +152,12 @@ sesiones; cada sesión; y en el perfil: email, idioma y moneda, aviso de saldo, 
 Criterio: el nombre usa un término propio del producto o no dice su unidad. Panel: «Reservado», «Disponible», «Deuda», equivalencia en
 euros, columnas «Tipo» (de bolsa), «Caduca» y «Modo». Administración: cifras y columnas de estadísticas (margen, deuda absorbida,
 repeticiones no cobradas, embudo), «freno de coste» y «Aplicar al grupo». Los botones actuales nombran su resultado: ninguno lleva ayuda.
+
+## Anotado al implementar (lote 1)
+
+- El alta de operación rotulaba el coste máximo en «micro-USD»; el dato son micro-créditos (igual que la ficha de la operación). Se
+  corrigió el rótulo.
+- Los orígenes permitidos y los tipos de cliente se escriben como lista JSON (no uno por línea).
+- No se muestran (D2): efecto del esquema de sincronización en apps ya instaladas, cómo muestra cada app la versión mínima y el
+  mensaje de mantenimiento, qué modelo conviene y los valores recomendados de tiempo y coste máximos.
+- La ayuda de un campo solo puede abrirse con otra abierta desde el teclado: con ratón, el primer clic cierra la abierta.

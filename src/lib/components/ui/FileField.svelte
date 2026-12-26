@@ -4,6 +4,8 @@
 	// `<input type="file">` nativo: funciona sin JavaScript, con teclado y con lectores de pantalla, y el navegador
 	// muestra el nombre del fichero elegido. Etiqueta, ayuda y error se enlazan con `aria-describedby`; el error se
 	// indica con texto y con icono, nunca solo con color (§16.10).
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -16,6 +18,8 @@
 		error?: string;
 		required?: boolean;
 		disabled?: boolean;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
 	let {
@@ -26,7 +30,8 @@
 		hint = '',
 		error = '',
 		required = false,
-		disabled = false
+		disabled = false,
+		help
 	}: Props = $props();
 
 	const describedBy = $derived(
@@ -37,10 +42,13 @@
 </script>
 
 <div class="field" class:disabled data-field>
-	<label class="label" data-part="label" for={id}>
-		{label}
-		{#if required}<span aria-hidden="true">*</span>{/if}
-	</label>
+	<div class="label-row" data-part="label">
+		<label class="label" for={id}>
+			{label}
+			{#if required}<span aria-hidden="true">*</span>{/if}
+		</label>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<input
 		class="control"
 		data-part="control"
@@ -73,7 +81,15 @@
 		font-family: var(--font-ui);
 	}
 
+	.label-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
 	.label {
+		min-width: 0;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);

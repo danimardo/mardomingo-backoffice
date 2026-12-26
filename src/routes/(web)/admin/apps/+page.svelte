@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp } from '$lib/help/admin-common';
+	import * as help from '$lib/help/admin-apps';
 	// W39 · `/admin/apps`: apps de la plataforma y alta de una nueva (T310; BE-FR-61, BE-FR-62). Los campos complejos van como JSON validado
 	// por el servicio. Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
@@ -91,6 +93,7 @@
 			<div data-span="4">
 				<TextField
 					id="slug"
+					help={help.slugHelp()}
 					name="slug"
 					label={m.admin_apps_slug()}
 					hint={m.admin_apps_slug_format()}
@@ -99,19 +102,36 @@
 				/>
 			</div>
 			<div data-span="4">
-				<TextField id="nombre" name="nombre" label={m.admin_apps_name()} required />
+				<TextField
+					id="nombre"
+					help={help.appNameHelp()}
+					name="nombre"
+					label={m.admin_apps_name()}
+					required
+				/>
 			</div>
 			<div data-span="4">
-				<TextField id="soporte" name="soporte" label={m.admin_apps_support()} />
+				<TextField
+					id="soporte"
+					help={help.appSupportHelp()}
+					name="soporte"
+					label={m.admin_apps_support()}
+				/>
 			</div>
 			<div data-span="12">
-				<TextField id="descripcion" name="descripcion" label={m.admin_apps_description()} />
+				<TextField
+					id="descripcion"
+					help={help.appDescriptionHelp()}
+					name="descripcion"
+					label={m.admin_apps_description()}
+				/>
 			</div>
 			<div data-span="6">
 				<Textarea
 					mono
 					rows={4}
 					id="tiposCliente"
+					help={help.clientTypesHelp()}
 					name="tiposCliente"
 					label={m.admin_apps_client_types()}
 					hint={m.admin_apps_hint_client_types()}
@@ -122,6 +142,7 @@
 					mono
 					rows={4}
 					id="enlaces"
+					help={help.linksHelp()}
 					name="enlaces"
 					label={m.admin_apps_links()}
 					hint={m.admin_apps_hint_links()}
@@ -132,6 +153,7 @@
 					mono
 					rows={6}
 					id="esquemaSincronizacion"
+					help={help.syncSchemaHelp()}
 					name="esquemaSincronizacion"
 					label={m.admin_apps_sync_schema()}
 					hint={m.admin_apps_hint_sync()}
@@ -142,13 +164,20 @@
 					mono
 					rows={6}
 					id="origenes"
+					help={help.originsHelp()}
 					name="origenes"
 					label={m.admin_apps_origins()}
 					hint={m.admin_apps_hint_origins()}
 				/>
 			</div>
 			<div data-span="12">
-				<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_apps_confirm()}</Checkbox>
+				<Checkbox
+					id="confirmado"
+					helpSubject={m.admin_apps_confirm()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm()}</Checkbox
+				>
 			</div>
 			<div data-actions>
 				<Button type="submit" variant="secondary">{m.admin_apps_create()}</Button>

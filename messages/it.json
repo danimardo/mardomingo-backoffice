@@ -879,5 +879,11 @@
 	"currency_submit": "Cambia",
 	"currency_approx": "Circa {amount}",
 	"currency_note": "Gli importi in {currency} sono indicativi, al cambio della Banca centrale europea del {date}. L’addebito è in euro.",
-	"currency_checkout_note": "L’addebito è in euro; la conversione finale la fa la tua banca."
+	"currency_checkout_note": "L’addebito è in euro; la conversione finale la fa la tua banca.",
+	"help_button": "Aiuto su {subject}",
+	"help_purpose_label": "A cosa serve",
+	"help_example_label": "Esempio e formato",
+	"help_effects_label": "Cosa succede",
+	"help_recommended_label": "Consigliato",
+	"help_close": "Chiudi"
 }

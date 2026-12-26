@@ -879,5 +879,11 @@
 	"currency_submit": "Modifier",
 	"currency_approx": "Environ {amount}",
 	"currency_note": "Les montants en {currency} sont indicatifs, au taux de la Banque centrale européenne du {date}. Le paiement est en euros.",
-	"currency_checkout_note": "Vous êtes débité en euros ; la conversion finale est effectuée par votre banque."
+	"currency_checkout_note": "Vous êtes débité en euros ; la conversion finale est effectuée par votre banque.",
+	"help_button": "Aide sur {subject}",
+	"help_purpose_label": "À quoi ça sert",
+	"help_example_label": "Exemple et format",
+	"help_effects_label": "Ce que cela change",
+	"help_recommended_label": "Recommandé",
+	"help_close": "Fermer"
 }

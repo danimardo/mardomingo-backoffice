@@ -112,7 +112,7 @@ async function approveAndImport(page: Page, slug: string): Promise<void> {
 	await page.getByLabel('Modelo', { exact: true }).fill('e2e/modelo-dos');
 	await page.getByLabel(/^Tope de coste por operación/).fill('900000');
 	await page.getByLabel(/^Motivo de la importación/).fill('Alta de la app desde el E2E');
-	await page.getByRole('button', { name: 'Importar' }).click();
+	await page.getByRole('button', { name: 'Importar', exact: true }).click();
 	await page.waitForLoadState('load');
 }
 
@@ -146,7 +146,7 @@ test('[BE-FR-102/CA3] @IM-FR-13 un fichero con un modelo desconocido se corrige 
 	const text = fileFor('e2e-corregida', {}, { model: 'e2e/no-existe', max_cost_micro: 500_000 });
 	await uploadAndPreview(page, text);
 	await page.getByLabel('Motivo de la importación').fill('Corregir el modelo');
-	await page.getByRole('button', { name: 'Importar' }).click();
+	await page.getByRole('button', { name: 'Importar', exact: true }).click();
 	await page.waitForLoadState('load');
 	await expect(page.getByText('Modelo desconocido', { exact: false }).first()).toBeVisible();
 	await checkAccessibility(page, testInfo);
@@ -154,7 +154,7 @@ test('[BE-FR-102/CA3] @IM-FR-13 un fichero con un modelo desconocido se corrige 
 
 	await page.getByLabel('Modelo', { exact: true }).fill('e2e/modelo-uno');
 	await page.getByLabel(/^Motivo de la importación/).fill('Corregir el modelo');
-	await page.getByRole('button', { name: 'Importar' }).click();
+	await page.getByRole('button', { name: 'Importar', exact: true }).click();
 	await page.waitForLoadState('load');
 	await expect(page).toHaveURL(/\/admin\/apps\/e2e-corregida\?aviso=saved/);
 	expect(operationOf('e2e-corregida')).toMatchObject({ active: 0, model: 'e2e/modelo-uno' });
@@ -194,7 +194,7 @@ test('[BE-FR-102/CA4] reimportar secretario solo añade las operaciones nuevas y
 	await expect(page.getByText('Se añadirá', { exact: true })).toHaveCount(2);
 	await checkAccessibility(page, testInfo);
 	await page.getByLabel(/^Motivo de la importación/).fill('Añadir las descripciones');
-	await page.getByRole('button', { name: 'Importar' }).click();
+	await page.getByRole('button', { name: 'Importar', exact: true }).click();
 	await page.waitForLoadState('load');
 	await expect(page).toHaveURL(/\/admin\/apps\/secretario\?aviso=saved/);
 	const after = secretarioOperations();
@@ -217,7 +217,7 @@ test('[BE-FR-101/CA3] @IM-FR-29 un JSON roto y un tope excesivo se explican en l
 	await page.getByLabel('Modelo', { exact: true }).fill('e2e/modelo-uno');
 	await page.getByLabel(/^Tope de coste por operación/).fill('999999999999');
 	await page.getByLabel(/^Motivo de la importación/).fill('Tope excesivo');
-	await page.getByRole('button', { name: 'Importar' }).click();
+	await page.getByRole('button', { name: 'Importar', exact: true }).click();
 	await page.waitForLoadState('load');
 	await expect(
 		page.getByText('El tope de coste supera el máximo permitido.').first()

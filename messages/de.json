@@ -879,5 +879,11 @@
 	"currency_submit": "Ändern",
 	"currency_approx": "Ca. {amount}",
 	"currency_note": "Die Beträge in {currency} sind Richtwerte zum Kurs der Europäischen Zentralbank vom {date}. Abgerechnet wird in Euro.",
-	"currency_checkout_note": "Abgebucht werden Euro; die endgültige Umrechnung übernimmt deine Bank."
+	"currency_checkout_note": "Abgebucht werden Euro; die endgültige Umrechnung übernimmt deine Bank.",
+	"help_button": "Hilfe zu {subject}",
+	"help_purpose_label": "Wozu es dient",
+	"help_example_label": "Beispiel und Format",
+	"help_effects_label": "Was dann passiert",
+	"help_recommended_label": "Empfohlen",
+	"help_close": "Schließen"
 }

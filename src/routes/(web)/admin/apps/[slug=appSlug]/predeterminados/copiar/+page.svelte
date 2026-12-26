@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as fileHelp from '$lib/help/admin-app-file';
 	// W43 · copiar de la cuenta propia a los predeterminados (T312; BE-FR-42 CA3–CA4; D03). Una casilla por elemento, sin preselección. Solo
 	// se sustituyen las categorías con algún elemento marcado; las demás se conservan (C-40). Exige motivo y confirmación
 	// (BE-FR-55; C-41). Sin JavaScript funciona igual.
@@ -55,6 +57,7 @@
 						<div data-span="6">
 							<CheckboxGroup
 								id={`sel-${category.category}`}
+								help={fileHelp.defaultsElementsHelp()}
 								name={`sel:${category.category}`}
 								legend={category.category}
 								description={category.personal
@@ -67,6 +70,7 @@
 					<div data-span="8">
 						<TextField
 							id="motivo"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_defaults_reason()}
 							required
@@ -75,8 +79,12 @@
 						/>
 					</div>
 					<div data-span="4" data-align="end">
-						<Checkbox id="confirmado" name="confirmado" value="true"
-							>{m.admin_defaults_confirm()}</Checkbox
+						<Checkbox
+							id="confirmado"
+							helpSubject={m.admin_defaults_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_defaults_confirm()}</Checkbox
 						>
 					</div>
 					<div data-actions>

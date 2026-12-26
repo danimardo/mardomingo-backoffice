@@ -2,7 +2,9 @@
 
 **Feature Branch**: `011-ayudas-guia-foto`
 **Created**: 2026-12-24
-**Status**: Draft
+**Status**: Aprobada
+**Aprobación del propietario (2026-12-25)**: decisiones D1 a D9, constitución 3.6.0, ADR 0017 (dependencia `sharp`) y cambios del
+contrato visual. La foto puede integrarse antes de publicar la política de privacidad; publicarla es requisito previo al despliegue.
 **Input**: tres mejoras de la web acordadas con el propietario: un «?» de ayuda en todos los campos (administración primero) y en las
 tarjetas del panel de usuario; una tarjeta de primeros pasos en el resumen del panel; y foto de perfil con recorte circular o iniciales.
 **Requisitos**: BE-FR-127 a 131 (`Historias.md` 5.23). Modifica BE-FR-07, BE-FR-08 y BE-FR-49.

@@ -1,6 +1,6 @@
 # 0017. Foto de perfil en SQLite, regenerada con `sharp`
 
-**Estado**: Propuesto (spec 011; lo aprueba el propietario al integrar) | **Fecha**: 2026-12-24
+**Estado**: Aceptado (spec 011; aprobado por el propietario el 2026-12-25) | **Fecha**: 2026-12-24
 
 ## Contexto
 

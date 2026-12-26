@@ -4,6 +4,8 @@
 	// navegador, sin JavaScript. Temas: colores de tokens; el desplegable del navegador sigue su propio tema. Efectos: sin transiciones.
 	// Lista desplegable nativa (DS-06; T302). Usa `<select>` del navegador: teclado y lectores de pantalla ya funcionan. Etiqueta
 	// visible, ayuda o error enlazados con `aria-describedby`, y el error con texto e icono (§16.10).
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 	import Icon from './Icon.svelte';
 
 	export interface SelectOption {
@@ -20,6 +22,8 @@
 		hint?: string;
 		error?: string;
 		required?: boolean;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
 	let {
@@ -30,7 +34,8 @@
 		value = $bindable(''),
 		hint = '',
 		error = '',
-		required = false
+		required = false,
+		help
 	}: Props = $props();
 
 	const describedBy = $derived(
@@ -39,10 +44,13 @@
 </script>
 
 <div class="field" data-field>
-	<label class="label" data-part="label" for={id}>
-		{label}
-		{#if required}<span aria-hidden="true">*</span>{/if}
-	</label>
+	<div class="label-row" data-part="label">
+		<label class="label" for={id}>
+			{label}
+			{#if required}<span aria-hidden="true">*</span>{/if}
+		</label>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<select
 		class="control"
 		data-part="control"
@@ -76,7 +84,15 @@
 		font-family: var(--font-ui);
 	}
 
+	.label-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
 	.label {
+		min-width: 0;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as opHelp from '$lib/help/admin-operations';
+	import { translationHelp } from '$lib/help/admin-translations';
 	// W41 · `/admin/apps/[slug]/operaciones/[key]`: ficha de una operación de IA y su activación (T311; BE-FR-77). La comprobación
 	// del modelo viene del catálogo guardado. Sin JavaScript funciona igual.
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
@@ -23,11 +26,13 @@
 		{
 			key: 'name',
 			label: m.admin_translations_field_name(),
+			help: translationHelp(),
 			maxlength: OPERATION_TRANSLATION_LIMITS.name
 		},
 		{
 			key: 'groupLabel',
 			label: m.admin_translations_field_group(),
+			help: translationHelp(),
 			maxlength: OPERATION_TRANSLATION_LIMITS.groupLabel
 		}
 	];
@@ -91,6 +96,7 @@
 					<div data-span="8">
 						<TextField
 							id="motivo"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_operation_reason()}
 							required
@@ -99,8 +105,12 @@
 						/>
 					</div>
 					<div data-span="4" data-align="end">
-						<Checkbox id="confirmado" name="confirmado" value="true"
-							>{m.admin_operation_confirm()}</Checkbox
+						<Checkbox
+							id="confirmado"
+							helpSubject={m.admin_operation_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_operation_confirm()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -120,6 +130,7 @@
 					<div data-span="8">
 						<TextField
 							id="motivo-desactivar"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_operation_reason()}
 							required
@@ -128,8 +139,12 @@
 						/>
 					</div>
 					<div data-span="4" data-align="end">
-						<Checkbox id="confirmado-desactivar" name="confirmado" value="true"
-							>{m.admin_operation_confirm_deactivate()}</Checkbox
+						<Checkbox
+							id="confirmado-desactivar"
+							helpSubject={m.admin_operation_confirm_deactivate()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_operation_confirm_deactivate()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -148,6 +163,7 @@
 					<div>
 						<Textarea
 							id="plantilla-texto"
+							help={opHelp.templateHelp()}
 							name="plantilla"
 							label={m.admin_operation_template_body()}
 							rows={16}
@@ -157,8 +173,12 @@
 						/>
 					</div>
 					<div>
-						<Checkbox id="confirmado-plantilla" name="confirmado" value="true"
-							>{m.admin_operation_confirm_template()}</Checkbox
+						<Checkbox
+							id="confirmado-plantilla"
+							helpSubject={m.admin_operation_confirm_template()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_operation_confirm_template()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -176,6 +196,7 @@
 				<div data-span="3">
 					<TextField
 						id="tiempoMs"
+						help={opHelp.timeoutHelp()}
 						name="tiempoMs"
 						label={m.admin_operation_timeout()}
 						value={data.operation.timeoutMs.toString()}
@@ -185,6 +206,7 @@
 				<div data-span="3">
 					<TextField
 						id="tokensSalida"
+						help={opHelp.tokensHelp()}
 						name="tokensSalida"
 						label={m.admin_operation_max_tokens()}
 						value={data.operation.maxOutputTokens?.toString() ?? ''}
@@ -193,6 +215,7 @@
 				<div data-span="3">
 					<TextField
 						id="temperaturaMilli"
+						help={opHelp.temperatureHelp()}
 						name="temperaturaMilli"
 						label={m.admin_operation_temperature()}
 						value={data.operation.temperatureMilli.toString()}
@@ -202,6 +225,7 @@
 				<div data-span="3">
 					<TextField
 						id="costeMaximoMicro"
+						help={opHelp.maxCostHelp()}
 						name="costeMaximoMicro"
 						label={m.admin_operation_max_cost()}
 						value={data.operation.maxCostMicro.toString()}
@@ -211,6 +235,7 @@
 				<div data-span="8">
 					<TextField
 						id="motivo-operacion"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_operation_reason()}
 						required
@@ -219,8 +244,12 @@
 					/>
 				</div>
 				<div data-span="4" data-align="end">
-					<Checkbox id="confirmado-operacion" name="confirmado" value="true"
-						>{m.admin_operation_confirm_settings()}</Checkbox
+					<Checkbox
+						id="confirmado-operacion"
+						helpSubject={m.admin_operation_confirm_settings()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_operation_confirm_settings()}</Checkbox
 					>
 				</div>
 				<div data-actions>
@@ -248,6 +277,7 @@
 					<div data-span="3">
 						<TextField
 							id="tiempoMs-grupo"
+							help={opHelp.timeoutHelp()}
 							name="tiempoMs"
 							label={m.admin_operation_timeout()}
 							value={data.operation.timeoutMs.toString()}
@@ -257,6 +287,7 @@
 					<div data-span="3">
 						<TextField
 							id="tokensSalida-grupo"
+							help={opHelp.tokensHelp()}
 							name="tokensSalida"
 							label={m.admin_operation_max_tokens()}
 							value={data.operation.maxOutputTokens?.toString() ?? ''}
@@ -265,6 +296,7 @@
 					<div data-span="3">
 						<TextField
 							id="temperaturaMilli-grupo"
+							help={opHelp.temperatureHelp()}
 							name="temperaturaMilli"
 							label={m.admin_operation_temperature()}
 							value={data.operation.temperatureMilli.toString()}
@@ -274,6 +306,7 @@
 					<div data-span="3">
 						<TextField
 							id="costeMaximoMicro-grupo"
+							help={opHelp.maxCostHelp()}
 							name="costeMaximoMicro"
 							label={m.admin_operation_max_cost()}
 							value={data.operation.maxCostMicro.toString()}
@@ -283,6 +316,7 @@
 					<div data-span="12">
 						<TextField
 							id="motivo-grupo"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_operation_reason()}
 							required
@@ -319,6 +353,7 @@
 						<div data-span="8">
 							<TextField
 								id="motivo-aplicar-grupo"
+								help={reasonHelp()}
 								name="motivo"
 								label={m.admin_operation_reason()}
 								required
@@ -326,8 +361,12 @@
 							/>
 						</div>
 						<div data-span="4" data-align="end">
-							<Checkbox id="confirmado-grupo" name="confirmado" value="true"
-								>{m.admin_operation_confirm_group()}</Checkbox
+							<Checkbox
+								id="confirmado-grupo"
+								helpSubject={m.admin_operation_confirm_group()}
+								help={confirmHelp()}
+								name="confirmado"
+								value="true">{m.admin_operation_confirm_group()}</Checkbox
 							>
 						</div>
 						<div data-actions>

@@ -12,33 +12,33 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 
 ## Fase 0: Preparación (antes del primer lote que se implemente)
 
-- [ ] T001 Confirmar que la spec 007 está integrada en `main`, poner la rama al día, releer `specs/007-idiomas-web/contracts/`,
+- [x] T001 Confirmar que la spec 007 está integrada en `main`, poner la rama al día, releer `specs/007-idiomas-web/contracts/`,
       actualizar `specs/011-ayudas-guia-foto/contracts/inventario-ayudas.md` con los campos nuevos (idioma, moneda, traducciones) y
       comprobar en MDN las versiones de navegador que admiten `popover` (anotarlo en `research.md` R1)
-- [ ] T002 Pedir al propietario el visto bueno de las decisiones D1 a D9 de `spec.md`, de la constitución 3.6.0, del ADR 0017 y de los
+- [x] T002 Pedir al propietario el visto bueno de las decisiones D1 a D9 de `spec.md`, de la constitución 3.6.0, del ADR 0017 y de los
       cambios del contrato visual; anotar las respuestas en `specs/011-ayudas-guia-foto/spec.md`
 
 ## Fase 1: Lote 1, componente, prueba y ayudas de Apps (US1, P1; bloquea los lotes 2 a 4)
 
 **Prueba independiente**: en `/admin/apps`, abrir y cerrar ayudas con ratón y teclado, con y sin JavaScript.
 
-- [ ] T003 [US1] Test de componente en rojo en `src/lib/components/ui/FieldHelp.component.test.ts`: nombre «Ayuda sobre {subject}»,
+- [x] T003 [US1] Test de componente en rojo en `src/lib/components/ui/FieldHelp.component.test.ts`: nombre «Ayuda sobre {subject}»,
       `type="button"`, `popovertarget`, panel `popover="auto"` con solo las partes presentes y botón cerrar
-- [ ] T004 [US1] Crear `src/lib/components/ui/FieldHelp.svelte` y el tipo `HelpContent` en `src/lib/shared/help.ts` según
+- [x] T004 [US1] Crear `src/lib/components/ui/FieldHelp.svelte` y el tipo `HelpContent` en `src/lib/shared/help.ts` según
       `contracts/ayuda.md`, con sus textos comunes en `messages/*.json`
-- [ ] T005 [US1] Añadir la propiedad `help` a `TextField`, `PasswordField`, `Select`, `Textarea`, `Checkbox`, `CheckboxGroup`,
+- [x] T005 [US1] Añadir la propiedad `help` a `TextField`, `PasswordField`, `Select`, `Textarea`, `Checkbox`, `CheckboxGroup`,
       `OptionGroup`, `FileField` y `TranslationFields` en `src/lib/components/ui/`, con sus tests
-- [ ] T006 [US1] Test de arquitectura en rojo `tests/architecture/field-help.test.ts` (research R3): componentes de campo sin `help`,
+- [x] T006 [US1] Test de arquitectura en rojo `tests/architecture/field-help.test.ts` (research R3): componentes de campo sin `help`,
       controles nativos sin `FieldHelp`, entradas de `src/lib/help/` sin uso; lista `PENDING` con los ficheros aún sin hacer, que falla
       si uno de la lista ya cumple o no existe
-- [ ] T007 [US1] Crear `src/lib/help/admin-common.ts` (motivo, confirmación, fechas, orden) y las claves `admin_help_*` en
+- [x] T007 [US1] Crear `src/lib/help/admin-common.ts` (motivo, confirmación, fechas, orden) y las claves `admin_help_*` en
       `messages/es.json`
-- [ ] T008 [US1] Ayudas y líneas visibles de `ADMIN/apps/+page.svelte` y `ADMIN/apps/[slug=appSlug]/+page.svelte` en
+- [x] T008 [US1] Ayudas y líneas visibles de `ADMIN/apps/+page.svelte` y `ADMIN/apps/[slug=appSlug]/+page.svelte` en
       `src/lib/help/admin-apps.ts`, según el inventario; verificar en el código cada consecuencia antes de escribirla
-- [ ] T009 [US1] Ayudas de `ADMIN/apps/[slug=appSlug]/operaciones/[key=operationKey]/+page.svelte` en `src/lib/help/admin-operations.ts`
-- [ ] T010 [US1] Ayudas de `ADMIN/apps/importar/+page.svelte` y `ADMIN/apps/[slug=appSlug]/predeterminados/` (incluida `copiar/`) en
+- [x] T009 [US1] Ayudas de `ADMIN/apps/[slug=appSlug]/operaciones/[key=operationKey]/+page.svelte` en `src/lib/help/admin-operations.ts`
+- [x] T010 [US1] Ayudas de `ADMIN/apps/importar/+page.svelte` y `ADMIN/apps/[slug=appSlug]/predeterminados/` (incluida `copiar/`) en
       `src/lib/help/admin-app-file.ts`
-- [ ] T011 [US1] E2E en `e2e/ayudas.spec.ts`: abrir, cerrar (Escape, fuera, botón), una sola abierta, el formulario conserva lo
+- [x] T011 [US1] E2E en `e2e/ayudas.spec.ts`: abrir, cerrar (Escape, fuera, botón), una sola abierta, el formulario conserva lo
       escrito, `javaScriptEnabled: false`, 320 px; añadir una ayuda abierta a `e2e/a11y.spec.ts` en ambos temas
 - [ ] T012 [US1] Checkpoint del lote 1; anotar lo que no se pudo deducir en la columna «Pendiente» del inventario
 

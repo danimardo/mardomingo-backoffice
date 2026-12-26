@@ -879,5 +879,11 @@
 	"currency_submit": "बदलें",
 	"currency_approx": "लगभग {amount}",
 	"currency_note": "{currency} में दी गई राशियाँ केवल अनुमान के लिए हैं, यूरोपीय सेंट्रल बैंक की {date} की दर पर। भुगतान यूरो में होता है।",
-	"currency_checkout_note": "आपसे यूरो में शुल्क लिया जाता है; अंतिम रूपांतरण आपका बैंक करता है।"
+	"currency_checkout_note": "आपसे यूरो में शुल्क लिया जाता है; अंतिम रूपांतरण आपका बैंक करता है।",
+	"help_button": "{subject} के बारे में मदद",
+	"help_purpose_label": "इसका उपयोग",
+	"help_example_label": "उदाहरण और प्रारूप",
+	"help_effects_label": "इसके बाद क्या होता है",
+	"help_recommended_label": "सुझाया गया",
+	"help_close": "बंद करें"
 }

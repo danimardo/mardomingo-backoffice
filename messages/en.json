@@ -879,5 +879,11 @@
 	"currency_submit": "Change",
 	"currency_approx": "Approx. {amount}",
 	"currency_note": "Figures in {currency} are for guidance only, at the European Central Bank rate of {date}. You are charged in euros.",
-	"currency_checkout_note": "You are charged in euros; your bank makes the final conversion."
+	"currency_checkout_note": "You are charged in euros; your bank makes the final conversion.",
+	"help_button": "Help about {subject}",
+	"help_purpose_label": "What it is for",
+	"help_example_label": "Example and format",
+	"help_effects_label": "What happens next",
+	"help_recommended_label": "Recommended",
+	"help_close": "Close"
 }

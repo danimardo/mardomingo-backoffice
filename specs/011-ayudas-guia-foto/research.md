@@ -6,7 +6,8 @@
 **Motivo**: según MDN (consultado por Context7 el 2026-12-24), un popover `auto` se abre desde su botón sin JavaScript, se cierra al
 pulsar fuera o con Escape y al abrirse cierra los demás `auto`. Cumple AY-FR-002 sin código propio y sin tocar la CSP.
 **Alternativas**: `<details>` (no se cierra fuera ni con Escape sin JavaScript); diálogo propio (código y pruebas de teclado);
-`title`/tooltip (no sirve en móvil). **Sin verificar**: versiones mínimas de navegador; T001 lo comprueba antes de construir.
+`title`/tooltip (no sirve en móvil). Versiones mínimas (datos de compatibilidad de MDN, consultados el 2026-12-26): Chrome y Edge 114, Firefox 125, Safari y
+Safari en iOS 17.
 **Posición**: panel centrado (hoja inferior bajo 43,75 rem) con estilos de clase; sin posicionamiento por anclaje ni `style` en línea.
 
 ## R2. Dónde vive el contenido

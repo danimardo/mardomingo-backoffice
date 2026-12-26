@@ -1,0 +1,106 @@
+// Ayudas «?» de los campos (spec 011, BE-FR-127/128): abrir y cerrar con ratón y teclado, una sola abierta, sin perder lo
+// escrito, sin JavaScript y sin desbordar a 320 px. Las de administración usan la cuenta única, así que solo en Chromium.
+import type { Page } from '@playwright/test';
+import { ensureAdminAccount, loginAsAdmin } from './admin-account';
+import { expect, test } from './fixtures';
+import { E2E_ADMIN_EMAIL } from './constants';
+import { checkAccessibility } from './fixtures/axe';
+import { PASSWORD } from './outbox';
+
+const helpButton = (page: Page, subject: string) =>
+	page.getByRole('button', { name: `Ayuda sobre ${subject}`, exact: true });
+
+test.describe('ayudas de administración', () => {
+	test.skip(({ browserName }) => browserName !== 'chromium', 'un solo administrador por base');
+
+	test.beforeAll(async ({ baseURL }) => {
+		await ensureAdminAccount(baseURL);
+	});
+
+	test('[BE-FR-127/CA1] se abre y se cierra con botón, Escape y pulsando fuera, sin perder lo escrito', async ({
+		page
+	}) => {
+		await loginAsAdmin(page);
+		await page.goto('/admin/apps');
+		const slug = page.locator('#slug');
+		await slug.fill('a-medias');
+		const panel = page.locator('#slug-help');
+
+		await helpButton(page, 'Identificador (slug)').click();
+		await expect(panel).toBeVisible();
+		await expect(panel).toContainText('Para qué sirve');
+		await panel.getByRole('button', { name: 'Cerrar' }).click();
+		await expect(panel).toBeHidden();
+
+		await helpButton(page, 'Identificador (slug)').focus();
+		await page.keyboard.press('Enter');
+		await expect(panel).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(panel).toBeHidden();
+		await expect(helpButton(page, 'Identificador (slug)')).toBeFocused();
+
+		await helpButton(page, 'Identificador (slug)').click();
+		await expect(panel).toBeVisible();
+		await page.mouse.click(5, 5);
+		await expect(panel).toBeHidden();
+		await expect(slug).toHaveValue('a-medias');
+		await expect(page).toHaveURL(/\/admin\/apps$/);
+	});
+
+	test('[BE-FR-127/CA2] solo hay una ayuda abierta a la vez', async ({ page }) => {
+		await loginAsAdmin(page);
+		await page.goto('/admin/apps');
+
+		await helpButton(page, 'Identificador (slug)').click();
+		await page.keyboard.press('Escape');
+		await helpButton(page, 'Identificador (slug)').click();
+		// El fondo tapa el resto: la segunda se abre desde el teclado, que es como se llega a ella con una abierta.
+		await helpButton(page, 'Nombre').focus();
+		await page.keyboard.press('Enter');
+
+		await expect(page.locator('#nombre-help')).toBeVisible();
+		await expect(page.locator('#slug-help')).toBeHidden();
+	});
+
+	for (const scheme of ['light', 'dark'] as const) {
+		test(`una ayuda abierta es accesible con tema ${scheme} y cabe a 320 px`, async ({
+			page
+		}, testInfo) => {
+			await page.emulateMedia({ colorScheme: scheme });
+			await loginAsAdmin(page);
+			await page.setViewportSize({ width: 320, height: 640 });
+			await page.goto('/admin/apps');
+
+			await helpButton(page, 'Identificador (slug)').click();
+			await expect(page.locator('#slug-help')).toBeVisible();
+
+			const box = await page.locator('#slug-help').boundingBox();
+			expect(box).not.toBeNull();
+			expect(box?.x).toBeGreaterThanOrEqual(0);
+			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			);
+			expect(overflow).toBeLessThanOrEqual(0);
+			await checkAccessibility(page, testInfo);
+		});
+	}
+
+	test.describe('sin JavaScript', () => {
+		// Sin JavaScript el navegador bloquea las precargas de módulos por la CSP: no afecta a la página (como en no-js.spec).
+		test.use({ javaScriptEnabled: false, guardAllow: [/requestfailed: .*\(csp\)/] });
+
+		test('[BE-FR-127/CA3] la ayuda se abre y se cierra igual', async ({ page }) => {
+			await page.goto('/login');
+			await page.getByLabel('Email').fill(E2E_ADMIN_EMAIL);
+			await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+			await page.getByRole('button', { name: 'Entrar' }).click();
+			await page.goto('/admin/apps');
+
+			await helpButton(page, 'Identificador (slug)').click();
+			await expect(page.locator('#slug-help')).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(page.locator('#slug-help')).toBeHidden();
+		});
+	});
+});
