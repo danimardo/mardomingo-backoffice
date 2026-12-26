@@ -80,7 +80,8 @@ flowchart LR
    Los formularios y los datos de administración van sobre **superficie opaca** (Historias 16.3).
 2. **Cristal con función**: cabecera, pie, menús y superposiciones; la tarjeta de saldo (`BalanceHero`) y el bloque de la
    portada (`LandingHero`). Nunca anidado ni bajo tablas, formularios, textos legales o datos (UXEF VIS-003, UX.md LG-02
-   y LG-03). La barra lateral de administración y las tablas son **opacas**.
+   y LG-03). La barra lateral de administración y las tablas son **opacas**. Un botón secundario dentro de una tarjeta o de
+   otra superficie **no desenfoca** (2026-12-26): sería cristal anidado y encarece cada repintado.
 3. **Una acción primaria por pantalla**, con el botón primario del sistema de diseño.
 4. **Estados**: toda página con datos define carga, vacío, error, sin permiso y éxito (UXEF INT-004).
 5. **Sin JavaScript**: la navegación, los formularios y los filtros (formulario GET) funcionan sin él.
