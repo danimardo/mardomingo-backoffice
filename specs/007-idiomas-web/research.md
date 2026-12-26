@@ -162,3 +162,11 @@ Fuente: subconjunto devanagari de Poppins (400 a 700, OFL) de `@fontsource/poppi
 (el fichero latino coincide byte a byte), unos 39 KB por peso. La familia `Poppins Devanagari` solo está en la pila bajo
 `:root:lang(hi)`. Capturas a 320 y 1280 px revisadas: sin recortes ni solapes. Traducción **no verificada por hablantes
 nativos**; las formas de género se escriben «करता/करती».
+
+## Lote 10: comprobaciones (2026-12-26)
+
+- **Clave de serie del BCE** (D-08, resuelta): la documentación de la API de datos («Syntax definition») dice que una dimensión
+  se comodina omitiendo su valor, con `D..EUR.SP00.A` como ejemplo de «todas las divisas diarias contra el euro». La respuesta
+  grabada (`tests/fixtures/ecb/reference-rates.csv`) trae 44 series, incluidas las que ya no se publican, con su última fecha:
+  las oculta la regla de los 7 días.
+- **Fichas de apps**: hoy ninguna muestra un precio, así que en ellas no hay cifra orientativa que añadir.

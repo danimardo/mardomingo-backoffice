@@ -872,5 +872,12 @@
 	"legal_binding_notice": "O texto em espanhol é o que vincula.",
 	"legal_binding_link": "Ler em espanhol",
 	"language_menu_label": "Idioma",
-	"language_menu_notice": "Ao mudar de idioma, os formulários desta página ficam vazios."
+	"language_menu_notice": "Ao mudar de idioma, os formulários desta página ficam vazios.",
+	"currency_label": "Preço aproximado noutra moeda",
+	"currency_auto": "Segundo o meu navegador",
+	"currency_none": "Nenhuma: só euros",
+	"currency_submit": "Alterar",
+	"currency_approx": "Aprox. {amount}",
+	"currency_note": "Os valores em {currency} são indicativos, à taxa do Banco Central Europeu de {date}. A cobrança é em euros.",
+	"currency_checkout_note": "São cobrados euros; a conversão final é feita pelo teu banco."
 }

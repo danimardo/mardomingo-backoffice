@@ -3,9 +3,11 @@
 	// configurados; debajo, el coste típico por operación y las preguntas frecuentes. Sin paquetes o sin costes la página lo
 	// dice y sigue siendo útil. No muestra modelos ni márgenes. Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
+	import CurrencyForm from '$lib/components/layout/CurrencyForm.svelte';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import {
 		bestPackId,
+		formatApprox,
 		formatCreditsPerEuro,
 		formatEuros,
 		perEuroMicro
@@ -129,6 +131,7 @@
 							credits={formatCredits(pack.creditsMicro, data.formatTag)}
 							unit={m.payments_pack_unit()}
 							price={formatEuros(pack.priceCents, data.formatTag)}
+							approx={pack.approx ? formatApprox(pack.approx, data.formatTag) : ''}
 							vat={m.payments_pack_price_vat()}
 							rate={m.payments_pack_rate({
 								count: creditsPluralCount(perEuroMicro(pack.priceCents, pack.creditsMicro)),
@@ -152,6 +155,9 @@
 			</ul>
 			{#if data.packs.some((pack) => pack.examples.length > 0)}
 				<p class="muted">{m.prices_examples_note()}</p>
+			{/if}
+			{#if data.currencyForm !== null}
+				<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
 			{/if}
 		{/if}
 	</section>

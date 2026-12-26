@@ -11,6 +11,8 @@
 		nameLang?: string | undefined;
 		credits: string;
 		price: string;
+		/** Cifra orientativa en otra moneda, ya formateada; secundaria respecto al precio. */
+		approx?: string | undefined;
 		/** Texto de la cinta («Más ventajoso»); sin valor, no hay cinta. */
 		ribbon?: string;
 		unit?: string;
@@ -31,6 +33,7 @@
 		nameLang,
 		credits,
 		price,
+		approx = '',
 		ribbon = '',
 		unit = '',
 		bonus = '',
@@ -58,6 +61,7 @@
 		<span>{price}</span>
 		{#if vat !== ''}<span class="note">{vat}</span>{/if}
 	</p>
+	{#if approx !== ''}<p class="note">{approx}</p>{/if}
 	{#if rate !== ''}<p class="note">{rate}</p>{/if}
 	{#if examples.length > 0}
 		<div class="examples">

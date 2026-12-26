@@ -14,9 +14,10 @@ import { legalHrefOf } from '$lib/server/web/legal-page';
 import { syncedAppIds } from '$lib/server/features/sync';
 import { toEpochMs } from '$lib/shared/time';
 import { balanceEurCentsOf } from '$lib/server/web/balance-eur';
+import { currencyFormOf, currencyViewFor } from '$lib/server/web/currency';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
+export const load: PageServerLoad = ({ cookies, locals, request, setHeaders, url }) => {
 	const access = accessFor(locals.user, 'verified');
 	reportDenial(locals.log, access);
 	if (access.kind === 'anonymous' || access.kind === 'blocked') {
@@ -37,11 +38,16 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 	const userId = access.user.id;
 	const balance = composition.credits.getBalance(userId);
 	const welcome = composition.credits.welcomeOf(userId);
+	const eurCents = balanceEurCentsOf(balance.totalMicro, composition.payments.packsForSale());
+	// El saldo en euros, también en la moneda de la persona (BE-FR-122).
+	const currency = currencyViewFor(composition.currencyRates, { cookies, request, locals });
 
 	return {
 		email: access.user.email,
+		currencyForm: eurCents === null ? null : currencyFormOf(currency, url),
 		balance: {
-			eurCents: balanceEurCentsOf(balance.totalMicro, composition.payments.packsForSale()),
+			eurCents,
+			eurApprox: eurCents === null ? null : (currency.equivalence?.approx(eurCents) ?? null),
 			totalMicro: balance.totalMicro,
 			reservedMicro: balance.reservedMicro,
 			availableMicro: balance.availableMicro,

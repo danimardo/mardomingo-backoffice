@@ -1499,5 +1499,12 @@
 	"admin_legal_english_content": "Texto en inglés (Markdown)",
 	"admin_legal_english_reason": "Motivo",
 	"admin_legal_english_confirm": "Confirmo la publicación del inglés",
-	"admin_legal_english_submit": "Publicar inglés"
+	"admin_legal_english_submit": "Publicar inglés",
+	"currency_label": "Precio aproximado en otra moneda",
+	"currency_auto": "Según mi navegador",
+	"currency_none": "Ninguna: solo euros",
+	"currency_submit": "Cambiar",
+	"currency_approx": "Aprox. {amount}",
+	"currency_note": "Las cifras en {currency} son orientativas, con el tipo del Banco Central Europeo del {date}. El cobro es en euros.",
+	"currency_checkout_note": "Se cargan euros; la conversión final la hace tu banco."
 }

@@ -872,5 +872,12 @@
 	"legal_binding_notice": "स्पैनिश पाठ ही मान्य (बाध्यकारी) है।",
 	"legal_binding_link": "स्पैनिश में पढ़ें",
 	"language_menu_label": "भाषा",
-	"language_menu_notice": "भाषा बदलने पर इस पेज के फ़ॉर्म खाली हो जाते हैं।"
+	"language_menu_notice": "भाषा बदलने पर इस पेज के फ़ॉर्म खाली हो जाते हैं।",
+	"currency_label": "किसी अन्य मुद्रा में अनुमानित कीमत",
+	"currency_auto": "मेरे ब्राउज़र के अनुसार",
+	"currency_none": "कोई नहीं: केवल यूरो",
+	"currency_submit": "बदलें",
+	"currency_approx": "लगभग {amount}",
+	"currency_note": "{currency} में दी गई राशियाँ केवल अनुमान के लिए हैं, यूरोपीय सेंट्रल बैंक की {date} की दर पर। भुगतान यूरो में होता है।",
+	"currency_checkout_note": "आपसे यूरो में शुल्क लिया जाता है; अंतिम रूपांतरण आपका बैंक करता है।"
 }

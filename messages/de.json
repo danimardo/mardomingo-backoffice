@@ -872,5 +872,12 @@
 	"legal_binding_notice": "Verbindlich ist der spanische Text.",
 	"legal_binding_link": "Auf Spanisch lesen",
 	"language_menu_label": "Sprache",
-	"language_menu_notice": "Beim Sprachwechsel werden die Formulare auf dieser Seite geleert."
+	"language_menu_notice": "Beim Sprachwechsel werden die Formulare auf dieser Seite geleert.",
+	"currency_label": "Ungefährer Preis in einer anderen Währung",
+	"currency_auto": "Nach meinem Browser",
+	"currency_none": "Keine: nur Euro",
+	"currency_submit": "Ändern",
+	"currency_approx": "Ca. {amount}",
+	"currency_note": "Die Beträge in {currency} sind Richtwerte zum Kurs der Europäischen Zentralbank vom {date}. Abgerechnet wird in Euro.",
+	"currency_checkout_note": "Abgebucht werden Euro; die endgültige Umrechnung übernimmt deine Bank."
 }

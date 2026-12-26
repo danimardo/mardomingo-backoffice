@@ -8,6 +8,7 @@ import { hashPassword } from 'better-auth/crypto';
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
 import {
+	E2E_CURRENCY_RATES,
 	E2E_LOGINS_PER_IP_15MIN,
 	E2E_REGISTRATIONS_PER_IP_24H,
 	E2E_SIGNUP_ATTEMPTS_PER_IP_HOUR,
@@ -97,6 +98,14 @@ describe.skipIf(!existsSync(REQUEST_FILE))('siembra del panel para el E2E (T250)
 			db.prepare(
 				`UPDATE apps SET settings_overrides = '{"browser_login_enabled":true}' WHERE slug = 'secretario'`
 			).run();
+			// Tipos orientativos con fecha relativa a hoy (spec 007): el servidor no llega al BCE y no los sustituye.
+			const addRate = db.prepare(
+				'INSERT INTO currency_rates (currency, rate_ppm, ecb_date, fetched_at) VALUES (?, ?, ?, ?)'
+			);
+			for (const { currency, ratePpm, ageDays } of E2E_CURRENCY_RATES) {
+				const date = new Date(Date.now() - ageDays * 24 * 60 * 60 * 1000).toISOString();
+				addRate.run(currency, ratePpm, date.slice(0, 10), Date.now());
+			}
 			const row = db
 				.prepare('SELECT COUNT(*) AS total FROM credit_buckets WHERE user_id = ?')
 				.pluck()
