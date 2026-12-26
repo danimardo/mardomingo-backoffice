@@ -48,7 +48,7 @@ function purchase(userId: string, waiverId: string, attemptId = 'att_1', packId 
 }
 
 describe('compra simulada (BE-FR-25 CA1, CA3, CA5)', () => {
-	it('[BE-FR-129/CA3] una compra completada cuenta para los primeros pasos', () => {
+	it('[BE-FR-129/CA1] una compra completada cuenta para los primeros pasos', () => {
 		const { userId, waiverId } = f.addAccount('usr_primeros_pasos');
 		expect(f.payments.hasCompletedPurchase(userId)).toBe(false);
 

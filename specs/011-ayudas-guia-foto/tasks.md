@@ -40,7 +40,7 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
       `src/lib/help/admin-app-file.ts`
 - [x] T011 [US1] E2E en `e2e/ayudas.spec.ts`: abrir, cerrar (Escape, fuera, botón), una sola abierta, el formulario conserva lo
       escrito, `javaScriptEnabled: false`, 320 px; añadir una ayuda abierta a `e2e/a11y.spec.ts` en ambos temas
-- [ ] T012 [US1] Checkpoint del lote 1; anotar lo que no se pudo deducir en la columna «Pendiente» del inventario
+- [x] T012 [US1] Checkpoint del lote 1; anotar lo que no se pudo deducir en la columna «Pendiente» del inventario
 
 ## Fase 2: Lote 2, resto de administración (US1; depende del lote 1)
 

@@ -159,7 +159,7 @@ function unusedHelp(): string[] {
 	});
 }
 
-describe('ayudas de los campos', () => {
+describe('ayudas de los campos [BE-FR-127/CA4]', () => {
 	it.each([
 		['<TextField id="a" />', 1],
 		['<Checkbox id="a" help={h} />', 1],

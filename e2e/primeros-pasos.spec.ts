@@ -73,7 +73,7 @@ test('[BE-FR-129/CA1] los pasos se marcan al entrar desde la app y la tarjeta ca
 test.describe('sin JavaScript', () => {
 	test.use({ javaScriptEnabled: false, guardAllow: [/requestfailed: .*\(csp\)/] });
 
-	test('[BE-FR-129/CA4] cerrar la tarjeta es definitivo', async ({ page }) => {
+	test('[BE-FR-129/CA2] cerrar la tarjeta es definitivo', async ({ page }) => {
 		const email = await newAccount();
 		await login(page, email);
 

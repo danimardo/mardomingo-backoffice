@@ -88,7 +88,7 @@ describe('foto propia [BE-FR-130]', () => {
 		expect((await get(PHOTO, owner, { 'if-none-match': etag })).status).toBe(304);
 	});
 
-	it('nadie más la obtiene: sin sesión manda al login y otra cuenta solo ve la suya', async () => {
+	it('[BE-FR-130/CA3] nadie más la obtiene: sin sesión manda al login y otra cuenta solo ve la suya', async () => {
 		const anonymous = await get(PHOTO, null);
 		expect([anonymous.status, anonymous.headers.location]).toEqual([303, '/login']);
 		expect((await get(PHOTO, other)).status).toBe(404);
@@ -118,7 +118,7 @@ describe('foto propia [BE-FR-130]', () => {
 	});
 });
 
-describe('retirada por el administrador [BE-FR-131]', () => {
+describe('retirada por el administrador [BE-FR-130/CA4]', () => {
 	const remove = (body: string) =>
 		postAdmin(admin, `/admin/usuarios/${OWNER_ID}?/quitarFoto`, body);
 	const audits = (): number => {

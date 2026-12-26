@@ -94,7 +94,7 @@ describe('subir y quitar [BE-FR-130]', () => {
 		expect(eventsNamed(fixture.logger, 'accounts.photo.removed')).toHaveLength(1);
 	});
 
-	it('la exportación la incluye y el borrado de la cuenta la elimina en la misma transacción', async () => {
+	it('[BE-FR-131/CA1] la exportación la incluye y el borrado de la cuenta la elimina en la misma transacción', async () => {
 		await save();
 		expect(accounts.photos.exportOf(userId)).toMatchObject({ contentType: 'image/webp' });
 
@@ -112,7 +112,7 @@ describe('subir y quitar [BE-FR-130]', () => {
 	});
 });
 
-describe('retirada por el administrador [BE-FR-131]', () => {
+describe('retirada por el administrador [BE-FR-130/CA4]', () => {
 	const remove = (reason = 'imagen inapropiada') =>
 		removePhotoByAdmin(adminDeps(), { adminId: userId, userId, reason });
 

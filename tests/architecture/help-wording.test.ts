@@ -23,7 +23,7 @@ function userHelp(language: string): readonly (readonly [string, string])[] {
 	);
 }
 
-describe('redacción de las ayudas de usuario', () => {
+describe('redacción de las ayudas de usuario [BE-FR-127/CA5]', () => {
 	it.each(Object.keys(TERMS))('en %s no mencionan márgenes, costes ni proveedores', (language) => {
 		const entries = userHelp(language);
 		const forbidden = TERMS[language];

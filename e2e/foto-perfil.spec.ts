@@ -107,7 +107,7 @@ test('[BE-FR-130/CA1] encuadrar, guardar y quitar la foto, también a 320 px', a
 test.describe('rechazo', () => {
 	test.use({ guardAllow: [/status of 400 \(Bad Request\)/] });
 
-	test('[BE-FR-130/CA3] un fichero que no es una imagen se rechaza y se explica', async ({
+	test('[BE-FR-130/CA1] un fichero que no es una imagen se rechaza y se explica', async ({
 		page
 	}) => {
 		const account = await newAccount();
@@ -150,7 +150,7 @@ test.describe('sin JavaScript', () => {
 	});
 });
 
-test('[BE-FR-131/CA1] el administrador la quita con motivo y la persona lo ve', async ({
+test('[BE-FR-130/CA4] el administrador la quita con motivo y la persona lo ve', async ({
 	page,
 	baseURL,
 	browserName
