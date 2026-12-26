@@ -104,3 +104,56 @@ test.describe('ayudas de administración', () => {
 		});
 	});
 });
+
+test.describe('ayudas de la cuenta en otro idioma', () => {
+	test.use({ locale: 'de-DE', extraHTTPHeaders: { 'accept-language': 'de' } });
+
+	test('[BE-FR-128/CA1] todas las ayudas del registro caben a 320 px en alemán', async ({
+		page
+	}, testInfo) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.goto('/registro');
+		const triggers = page.getByRole('button', { name: /^Hilfe zu / });
+		const count = await triggers.count();
+		expect(count).toBeGreaterThanOrEqual(7);
+
+		for (let index = 0; index < count; index += 1) {
+			await triggers.nth(index).click();
+			const panel = page.locator('[popover]:popover-open');
+			await expect(panel).toBeVisible();
+			const box = await panel.boundingBox();
+			expect(box?.x).toBeGreaterThanOrEqual(0);
+			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+			await page.keyboard.press('Escape');
+			await expect(panel).toBeHidden();
+		}
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+
+		await page.getByRole('button', { name: 'Hilfe zu Passwort', exact: true }).click();
+		await expect(page.locator('#password-help')).toContainText('Das Passwort');
+		await checkAccessibility(page, testInfo);
+	});
+});
+
+test.describe('ayudas de la cuenta sin JavaScript', () => {
+	test.use({ javaScriptEnabled: false, guardAllow: [/requestfailed: .*\(csp\)/] });
+
+	test('[BE-FR-127/CA3] la ayuda del registro se abre y se cierra sin perder lo escrito', async ({
+		page
+	}) => {
+		await page.goto('/registro');
+		const email = page.locator('#email');
+		await email.fill('a-medias@ejemplo.es');
+
+		await helpButton(page, 'Email').click();
+		const panel = page.locator('#email-help');
+		await expect(panel).toBeVisible();
+		await panel.getByRole('button', { name: 'Cerrar' }).click();
+		await expect(panel).toBeHidden();
+		await expect(email).toHaveValue('a-medias@ejemplo.es');
+		await expect(page).toHaveURL(/\/registro$/);
+	});
+});

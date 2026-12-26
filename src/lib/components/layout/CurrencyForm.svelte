@@ -34,6 +34,7 @@
 		<div class="select">
 			<Select
 				id="moneda-orientativa"
+				help={{ purpose: m.help_currency_purpose(), effects: m.help_currency_effects() }}
 				name="currency"
 				label={m.currency_label()}
 				options={choices}

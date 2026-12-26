@@ -1,4 +1,8 @@
 <script lang="ts">
+	import * as panelHelp from '$lib/help/panel';
+	import * as actionHelp from '$lib/help/account-actions';
+	import * as payHelp from '$lib/help/payments';
+	import { PASSWORD_MAX, PASSWORD_MIN } from '$lib/schemas/accounts/register';
 	// W27 · `/panel/perfil`: email de la cuenta y cambio de contraseña con la actual (T266). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
@@ -96,6 +100,7 @@
 		<Card id="perfil-cambio-email" title={m.profile_email_change_heading()}>
 			<TextField
 				id="perfil-email"
+				help={panelHelp.accountEmailHelp()}
 				name="email"
 				label={m.profile_email_label()}
 				value={data.email}
@@ -109,6 +114,7 @@
 					<div>
 						<TextField
 							id="perfil-nuevo-email"
+							help={actionHelp.newEmailHelp()}
 							name="newEmail"
 							label={m.profile_new_email()}
 							autocomplete="email"
@@ -118,6 +124,7 @@
 					<div>
 						<PasswordField
 							id="perfil-email-contrasena"
+							help={actionHelp.currentPasswordHelp()}
 							name="currentPassword"
 							label={m.profile_email_change_password()}
 							autocomplete="current-password"
@@ -137,6 +144,7 @@
 						<div data-span="6">
 							<Select
 								id="perfil-idioma-valor"
+								help={panelHelp.localeHelp()}
 								name="locale"
 								label={m.profile_language_label()}
 								value={data.accountLocale}
@@ -160,6 +168,7 @@
 					<div data-span="6">
 						<TextField
 							id="perfil-umbral"
+							help={panelHelp.thresholdHelp()}
 							name="threshold"
 							label={m.profile_alert_label()}
 							value={thresholdText}
@@ -176,6 +185,7 @@
 				<FormGrid>
 					<PasswordField
 						id="perfil-actual"
+						help={actionHelp.currentPasswordHelp()}
 						name="currentPassword"
 						label={m.profile_current_password()}
 						autocomplete="current-password"
@@ -184,6 +194,11 @@
 					<div>
 						<PasswordField
 							id="perfil-nueva"
+							hint={m.accounts_password_rule({
+								min: String(PASSWORD_MIN),
+								max: String(PASSWORD_MAX)
+							})}
+							help={actionHelp.changedPasswordHelp()}
 							name="newPassword"
 							label={m.profile_new_password()}
 							autocomplete="new-password"
@@ -193,6 +208,7 @@
 					<div>
 						<PasswordField
 							id="perfil-repite"
+							help={actionHelp.repeatPasswordHelp()}
 							name="confirmation"
 							label={m.profile_repeat_password()}
 							autocomplete="new-password"
@@ -215,6 +231,7 @@
 					<div data-span="6">
 						<Select
 							id="fiscal-tipo"
+							help={payHelp.billingKindHelp()}
 							name="kind"
 							label={m.profile_billing_kind()}
 							value={(form?.billingValues?.kind ?? data.billing.kind) === 'business'
@@ -228,6 +245,7 @@
 					</div>
 					<TextField
 						id="fiscal-nombre"
+						help={payHelp.billingNameHelp()}
 						name="legalName"
 						autocomplete="name"
 						label={m.profile_billing_legal_name()}
@@ -236,6 +254,8 @@
 					<div data-span="6">
 						<TextField
 							id="fiscal-nif"
+							hint={m.help_tax_id_example()}
+							help={payHelp.taxIdHelp()}
 							name="taxId"
 							width="medium"
 							label={m.profile_billing_tax_id()}
@@ -244,6 +264,7 @@
 					</div>
 					<TextField
 						id="fiscal-direccion"
+						help={payHelp.addressHelp()}
 						name="address"
 						autocomplete="street-address"
 						label={m.profile_billing_address()}
@@ -252,6 +273,7 @@
 					<div data-span="3">
 						<TextField
 							id="fiscal-cp"
+							help={payHelp.postalCodeHelp()}
 							name="postalCode"
 							autocomplete="postal-code"
 							width="short"
@@ -262,6 +284,7 @@
 					<div data-span="6">
 						<TextField
 							id="fiscal-ciudad"
+							help={payHelp.cityHelp()}
 							name="city"
 							autocomplete="address-level2"
 							width="medium"
@@ -272,6 +295,8 @@
 					<div data-span="3">
 						<TextField
 							id="fiscal-pais"
+							hint={m.help_country_example()}
+							help={payHelp.countryHelp()}
 							name="country"
 							autocomplete="country"
 							width="short"

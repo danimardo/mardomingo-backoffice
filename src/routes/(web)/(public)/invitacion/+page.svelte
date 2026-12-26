@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	// `/invitacion` (spec 009): elegir contraseña y aceptar los textos legales. Funciona sin JavaScript; no lleva captcha.
 	import { enhance } from '$app/forms';
 	import AuthCard from '$lib/components/layout/AuthCard.svelte';
@@ -77,6 +78,7 @@
 
 			<PasswordField
 				id="password"
+				help={accountHelp.passwordNewHelp()}
 				name="password"
 				label={m.accounts_password_label()}
 				autocomplete="new-password"
@@ -88,6 +90,7 @@
 			/>
 			<PasswordField
 				id="passwordConfirm"
+				help={accountHelp.passwordConfirmHelp()}
 				name="passwordConfirm"
 				label={m.accounts_password_confirm_label()}
 				autocomplete="new-password"
@@ -98,6 +101,8 @@
 				<legend>{m.accounts_legal_legend()}</legend>
 				<Checkbox
 					id="acceptTerms"
+					helpSubject={m.legal_terms_title()}
+					help={accountHelp.termsHelp()}
 					name="acceptTerms"
 					checked={formState.values.acceptTerms === true}
 					error={formState.errors.acceptTerms ?? ''}
@@ -106,6 +111,8 @@
 				</Checkbox>
 				<Checkbox
 					id="acceptPrivacy"
+					helpSubject={m.legal_privacy_title()}
+					help={accountHelp.privacyHelp()}
 					name="acceptPrivacy"
 					checked={formState.values.acceptPrivacy === true}
 					error={formState.errors.acceptPrivacy ?? ''}
@@ -114,6 +121,8 @@
 				</Checkbox>
 				<Checkbox
 					id="acceptAup"
+					helpSubject={m.legal_aup_title()}
+					help={accountHelp.aupHelp()}
 					name="acceptAup"
 					checked={formState.values.acceptAup === true}
 					error={formState.errors.acceptAup ?? ''}
@@ -122,6 +131,8 @@
 				</Checkbox>
 				<Checkbox
 					id="ageDeclaration"
+					helpSubject={m.help_subject_age()}
+					help={accountHelp.ageHelp()}
 					name="ageDeclaration"
 					checked={formState.values.ageDeclaration === true}
 					error={formState.errors.ageDeclaration ?? ''}

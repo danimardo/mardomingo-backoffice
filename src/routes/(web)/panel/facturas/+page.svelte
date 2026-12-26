@@ -1,4 +1,6 @@
 <script lang="ts">
+	import * as panelHelp from '$lib/help/panel';
+	import * as payHelp from '$lib/help/payments';
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
 	import { invoiceKindLabel } from '$lib/format/labels';
 	import { formatDate } from '$lib/format/dates';
@@ -68,6 +70,7 @@
 >
 	<Select
 		id="filtro-tipo"
+		help={panelHelp.kindFilterHelp()}
 		name="tipo"
 		label={m.invoices_kind_filter()}
 		options={[
@@ -80,6 +83,7 @@
 	/>
 	<Select
 		id="filtro-orden"
+		help={panelHelp.orderHelp()}
 		name="orden"
 		label={m.invoices_order()}
 		options={[
@@ -121,6 +125,7 @@
 					<div data-span="6">
 						<Select
 							id="factura-compra"
+							help={payHelp.paymentHelp()}
 							name="paymentId"
 							label={m.invoices_full_purchase()}
 							options={data.purchases.map((purchase) => ({

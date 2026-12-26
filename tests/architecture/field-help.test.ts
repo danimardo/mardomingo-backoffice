@@ -27,25 +27,6 @@ const FIELD_SOURCES: readonly string[] = Object.freeze(
 
 const NOT_A_FIELD: readonly string[] = Object.freeze(['hidden', 'submit', 'button', 'reset']);
 
-/** Ficheros todavía sin ayudas (lotes 1 a 3). Solo puede menguar: falla si uno ya cumple o ya no existe. */
-const PENDING: readonly string[] = Object.freeze([
-	'src/lib/components/accounts/LoginForm.svelte',
-	'src/lib/components/accounts/RegisterForm.svelte',
-	'src/lib/components/accounts/ResetForm.svelte',
-	'src/lib/components/layout/CurrencyForm.svelte',
-	'src/lib/components/legal/PendingAcceptancesBanner.svelte',
-	'src/lib/components/payments/BillingFields.svelte',
-	'src/lib/components/payments/PurchaseStep.svelte',
-	'src/lib/components/privacy/DeleteAccountForm.svelte',
-	'src/routes/(web)/(public)/autorizar/[id]/+page.svelte',
-	'src/routes/(web)/(public)/invitacion/+page.svelte',
-	'src/routes/(web)/(public)/verificar/reenviar/+page.svelte',
-	'src/routes/(web)/panel/consumo/+page.svelte',
-	'src/routes/(web)/panel/facturas/+page.svelte',
-	'src/routes/(web)/panel/movimientos/+page.svelte',
-	'src/routes/(web)/panel/perfil/+page.svelte'
-]);
-
 interface AttributeNode {
 	readonly type: string;
 	readonly name?: string;
@@ -190,14 +171,8 @@ describe('ayudas de los campos', () => {
 	});
 
 	it('todo campo tiene ayuda', () => {
-		const offenders = svelteFiles
-			.filter((file) => !PENDING.includes(file))
-			.flatMap((file) => problems.get(file) ?? []);
+		const offenders = svelteFiles.flatMap((file) => problems.get(file) ?? []);
 		expect(offenders).toEqual([]);
-	});
-
-	it('la lista de pendientes solo tiene ficheros que existen y aún no cumplen', () => {
-		expect(PENDING.filter((file) => (problems.get(file)?.length ?? 0) === 0)).toEqual([]);
 	});
 
 	it('cada parámetro de configuración tiene ayuda y unidad, y ninguna sobra', () => {

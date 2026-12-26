@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as actionHelp from '$lib/help/account-actions';
 	// Documentos legales pendientes de aceptar en el panel (W18; BE-FR-70; T279). Cada documento lleva su enlace para leerlo
 	// antes de aceptar, con la versión que se acepta, y las casillas nacen sin marcar (BE-FR-70 CA2). Funciona sin JavaScript:
 	// es un formulario POST a la acción `?/aceptarDocumentos` de la página que lo contiene.
@@ -38,6 +39,8 @@
 					<div class="casilla">
 						<Checkbox
 							id={`pendiente-${item.document}`}
+							helpSubject={item.label}
+							help={actionHelp.pendingDocumentsHelp()}
 							name="documents"
 							value={`${item.document}:${item.version}`}
 						>

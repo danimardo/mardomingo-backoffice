@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as panelHelp from '$lib/help/panel';
 	// W22 · `/panel/movimientos`: lista de movimientos con filtro GET (sin JavaScript), paginación que conserva los filtros y
 	// exportación con los mismos filtros (W23). Vacío legítimo y «sin coincidencias» por separado (UX-09).
 	import { formatCredits } from '$lib/format/credits';
@@ -65,6 +66,7 @@
 >
 	<TextField
 		id="filtro-desde"
+		help={panelHelp.fromHelp()}
 		name="desde"
 		label={m.movements_from_label()}
 		value={data.echo.desde ?? ''}
@@ -76,6 +78,7 @@
 	/>
 	<TextField
 		id="filtro-hasta"
+		help={panelHelp.toHelp()}
 		name="hasta"
 		label={m.movements_to_label()}
 		value={data.echo.hasta ?? ''}
@@ -86,6 +89,7 @@
 	/>
 	<Select
 		id="filtro-app"
+		help={panelHelp.appFilterHelp()}
 		name="app"
 		label={m.movements_app_label()}
 		options={[{ value: '', label: m.movements_app_all() }, ...data.appOptions]}
@@ -93,6 +97,7 @@
 	/>
 	<Select
 		id="filtro-orden"
+		help={panelHelp.orderHelp()}
 		name="orden"
 		label={m.movements_order_label()}
 		options={[

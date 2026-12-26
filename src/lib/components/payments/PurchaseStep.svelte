@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as payHelp from '$lib/help/payments';
 	// Paso de confirmación de la compra (W20): paquete, precio con IVA incluido, renuncia al desistimiento sin premarcar,
 	// factura completa opcional y envío único (`aria-busy` mientras se procesa, sin doble envío). En escritorio, el resumen
 	// del paquete a un lado y el formulario al otro; en móvil, el resumen arriba.
@@ -132,11 +133,23 @@
 			</Notice>
 		{/if}
 
-		<Checkbox id="waiver-accepted" name="waiverAccepted" error={errors.waiverAccepted ?? ''}>
+		<Checkbox
+			id="waiver-accepted"
+			helpSubject={m.help_subject_waiver()}
+			help={payHelp.waiverHelp()}
+			name="waiverAccepted"
+			error={errors.waiverAccepted ?? ''}
+		>
 			{m.payments_waiver_label()}
 		</Checkbox>
 
-		<Checkbox id="want-full-invoice" name="wantsFullInvoice" bind:checked={wantsFullInvoice}>
+		<Checkbox
+			id="want-full-invoice"
+			helpSubject={m.help_subject_full_invoice()}
+			help={payHelp.fullInvoiceHelp()}
+			name="wantsFullInvoice"
+			bind:checked={wantsFullInvoice}
+		>
 			{m.payments_full_invoice_label()}
 		</Checkbox>
 

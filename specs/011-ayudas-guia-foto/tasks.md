@@ -63,20 +63,20 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 
 **Prueba independiente**: acceso, registro, invitación y panel con ayudas en cada idioma activo.
 
-- [ ] T020 [US2] Test en `tests/architecture/help-wording.test.ts`: ninguna clave `help_*` de ningún idioma contiene términos de
+- [x] T020 [US2] Test en `tests/architecture/help-wording.test.ts`: ninguna clave `help_*` de ningún idioma contiene términos de
       margen, coste o proveedor (lista por idioma, con OpenRouter, Mistral, Gemini y OpenAI)
-- [ ] T021 [P] [US2] Ayudas de `src/lib/components/accounts/{LoginForm,RegisterForm,ResetForm}.svelte`, `PUB/invitacion/`,
+- [x] T021 [P] [US2] Ayudas de `src/lib/components/accounts/{LoginForm,RegisterForm,ResetForm}.svelte`, `PUB/invitacion/`,
       `PUB/autorizar/[id]/`, `PUB/verificar/`, `PUB/email/confirmar/` en `src/lib/help/accounts.ts` (longitud de contraseña tomada de
       la validación real)
-- [ ] T022 [P] [US2] Ayudas de `src/lib/components/payments/{BillingFields,PurchaseStep}.svelte`,
+- [x] T022 [P] [US2] Ayudas de `src/lib/components/payments/{BillingFields,PurchaseStep}.svelte`,
       `src/lib/components/privacy/DeleteAccountForm.svelte` y `src/lib/components/legal/PendingAcceptancesBanner.svelte` en
       `src/lib/help/payments.ts` y `src/lib/help/account-actions.ts`
-- [ ] T023 [US2] Ayudas de `PANEL/{perfil,movimientos,consumo,facturas,sesiones}` (y los selectores de idioma y moneda de la 007) en
+- [x] T023 [US2] Ayudas de `PANEL/{perfil,movimientos,consumo,facturas,sesiones}` (y los selectores de idioma y moneda de la 007) en
       `src/lib/help/panel.ts`; líneas visibles solo las del inventario
-- [ ] T024 [US2] Traducir `help_*` a todos los idiomas activos siguiendo `docs/i18n/glosario.md`; `pnpm verify:messages`
-- [ ] T025 [US2] Vaciar y borrar `PENDING` en `tests/architecture/field-help.test.ts`
-- [ ] T026 [US2] Ampliar `e2e/ayudas.spec.ts` (registro sin JavaScript, un idioma no español, 320 px con el texto más largo)
-- [ ] T027 [US2] Checkpoint del lote 3 (calidad de las traducciones: no verificada por nativos)
+- [x] T024 [US2] Traducir `help_*` a todos los idiomas activos siguiendo `docs/i18n/glosario.md`; `pnpm verify:messages`
+- [x] T025 [US2] Vaciar y borrar `PENDING` en `tests/architecture/field-help.test.ts`
+- [x] T026 [US2] Ampliar `e2e/ayudas.spec.ts` (registro sin JavaScript, un idioma no español, 320 px con el texto más largo)
+- [x] T027 [US2] Checkpoint del lote 3 (calidad de las traducciones: no verificada por nativos)
 
 ## Fase 4: Lote 4, tarjetas, cifras y columnas (US2; depende del lote 3)
 

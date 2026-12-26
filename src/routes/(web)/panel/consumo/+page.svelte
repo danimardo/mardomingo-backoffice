@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as panelHelp from '$lib/help/panel';
 	// W24 · `/panel/consumo`: operaciones de IA de la cuenta con su estado y los créditos cobrados. Filtro GET sin JavaScript.
 	import { formatCredits } from '$lib/format/credits';
 	import { resolve } from '$app/paths';
@@ -76,6 +77,7 @@
 >
 	<TextField
 		id="consumo-desde"
+		help={panelHelp.fromHelp()}
 		name="desde"
 		label={m.movements_from_label()}
 		value={data.echo.desde}
@@ -86,6 +88,7 @@
 	/>
 	<TextField
 		id="consumo-hasta"
+		help={panelHelp.toHelp()}
 		name="hasta"
 		label={m.movements_to_label()}
 		value={data.echo.hasta}
@@ -96,6 +99,7 @@
 	/>
 	<Select
 		id="consumo-app"
+		help={panelHelp.appFilterHelp()}
 		name="app"
 		label={m.movements_app_label()}
 		options={[{ value: '', label: m.movements_app_all() }, ...(data.appOptions ?? [])]}
@@ -103,6 +107,7 @@
 	/>
 	<Select
 		id="consumo-orden"
+		help={panelHelp.orderHelp()}
 		name="orden"
 		label={m.movements_order_label()}
 		options={[
