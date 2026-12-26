@@ -20,6 +20,8 @@ const config = {
 	incremental: true,
 	incrementalFile: 'reports/stryker-incremental.json',
 	tempDirName: '.stryker-tmp',
+	// Los worktrees viven en `.local/worktrees/`: no se copian al sandbox.
+	ignorePatterns: ['.local'],
 	// En Windows, Vitest bloquea ficheros de caché y la limpieza de sandboxes falla con EPERM: no se borra al terminar.
 	cleanTempDir: false,
 	reporters: ['clear-text', 'progress', 'html'],
