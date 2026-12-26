@@ -120,15 +120,15 @@ Es el MVP visible. Prueba independiente: registro, verificación y compra sin ve
 `currency_rates`: `currency` PK, `rate_ppm` entero seguro > 0, `ecb_date`, `fetched_at`. No se muestra con
 `hoy − ecb_date > 7 días`. `user.currency`: `null` según navegador, `'none'` sin equivalencia, o ISO 4217.
 
-- [ ] T068 [P] [US4] Pruebas del dominio (región → moneda, región euro o desconocida, 7 días, `BigInt`, decimales por moneda) en `src/lib/server/features/pricing/domain/equivalence.test.ts`
-- [ ] T069 [US4] Implementar `features/pricing/domain/equivalence.ts`
-- [ ] T070 [P] [US4] Pruebas del adaptador (CSV de todas las monedas grabado, fila inválida, sin cuerpo, 5xx) en `src/lib/server/adapters/ecb/ecb-reference-rates.test.ts`, comprobando antes la clave de serie en la documentación del BCE
-- [ ] T071 [US4] Puerto, implementación y falso en `src/lib/server/adapters/ecb/`; tabla y migración en `features/pricing/`; tarea diaria en `src/lib/server/jobs/` y simulador en `tests/mock-servers/`; eventos en `pricing/events.ts`
-- [ ] T072 [US4] Cookie `mm_currency`, acción `moneda` en `preferencias/+page.server.ts`, `user.currency` y componente `src/lib/components/layout/CurrencyForm.svelte` (nombres con `Intl.DisplayNames`), con pruebas
-- [ ] T073 [US4] Mostrar la cifra orientativa (aproximación, nota y fecha) en precios, fichas de apps con precio, compra (con «se cargan euros; la conversión final la hace tu banco») y saldo en euros del panel; nunca en correos, movimientos, facturas ni administración (BE-FR-122); textos en todos los idiomas activos
-- [ ] T074 [P] [US4] Borrador de la ampliación de la política de cookies (`mm_currency`) en `docs/legal/`; la publica el propietario antes de integrar
-- [ ] T075 [US4] E2E de US4 con regiones US, IN, GB, sin región y tipos de 8 días en `e2e/moneda.spec.ts`
-- [ ] T076 [US4] Checkpoint del lote 10
+- [x] T068 [P] [US4] Pruebas del dominio (región → moneda, región euro o desconocida, 7 días, `BigInt`, decimales por moneda) en `src/lib/server/features/pricing/domain/equivalence.test.ts`
+- [x] T069 [US4] Implementar `features/pricing/domain/equivalence.ts`
+- [x] T070 [P] [US4] Pruebas del adaptador (CSV de todas las monedas grabado, fila inválida, sin cuerpo, 5xx) en `src/lib/server/adapters/ecb/ecb-reference-rates.test.ts`, comprobando antes la clave de serie en la documentación del BCE
+- [x] T071 [US4] Puerto, implementación y falso en `src/lib/server/adapters/ecb/`; tabla y migración en `features/pricing/`; tarea diaria en `src/lib/server/jobs/` y simulador en `tests/mock-servers/`; eventos en `pricing/events.ts`
+- [x] T072 [US4] Cookie `mm_currency`, acción `moneda` en `preferencias/+page.server.ts`, `user.currency` y componente `src/lib/components/layout/CurrencyForm.svelte` (nombres con `Intl.DisplayNames`), con pruebas
+- [x] T073 [US4] Mostrar la cifra orientativa (aproximación, nota y fecha) en precios, fichas de apps con precio, compra (con «se cargan euros; la conversión final la hace tu banco») y saldo en euros del panel; nunca en correos, movimientos, facturas ni administración (BE-FR-122); textos en todos los idiomas activos
+- [x] T074 [P] [US4] Borrador de la ampliación de la política de cookies (`mm_currency`) en `docs/legal/`; la publica el propietario antes de integrar
+- [x] T075 [US4] E2E de US4 con regiones US, IN, GB, sin región y tipos de 8 días en `e2e/moneda.spec.ts`
+- [x] T076 [US4] Checkpoint del lote 10
 
 ## Fase final: cierre
 
