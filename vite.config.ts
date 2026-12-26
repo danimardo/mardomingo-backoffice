@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -20,6 +21,12 @@ export default defineConfig({
 			strategy: ['custom-request', 'baseLocale']
 		})
 	],
+	server: {
+		// `.local` contiene los worktrees. La ruta es absoluta para que dentro de uno de ellos se siga vigilando su código.
+		watch: {
+			ignored: [`${fileURLToPath(new URL('./.local', import.meta.url)).replaceAll('\\', '/')}/**`]
+		}
+	},
 	build: {
 		// Los mapas de código se generan ocultos: no se sirven al navegador, pero
 		// permiten traducir las líneas de /client-errors (constitución, principio XI).
