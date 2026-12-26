@@ -7,7 +7,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { TURNSTILE_MOCK_URL } from './e2e/constants';
+import { ECB_UNREACHABLE_URL, TURNSTILE_MOCK_URL } from './e2e/constants';
 
 const PORT = 7390;
 const WEB_ORIGIN = `http://localhost:${String(PORT)}`;
@@ -72,6 +72,8 @@ export default defineConfig({
 		baseURL: process.env.E2E_BASE_URL ?? WEB_ORIGIN,
 		// La suite afirma textos en español: el navegador lo pide de forma expresa (spec 007).
 		locale: 'es-ES',
+		// Las peticiones sin navegador (`request`, altas de cuentas) no heredan `locale`; sin cabecera nacerían en inglés.
+		extraHTTPHeaders: { 'accept-language': 'es' },
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		video: nightly ? 'retain-on-failure' : 'off'
@@ -145,7 +147,7 @@ export default defineConfig({
 		? {
 				webServer: {
 					// Requiere `pnpm build` antes (la cadena `validate` lo hace). El captcha va al simulador de Turnstile del global setup (`MOCK_TURNSTILE_URL`).
-					command: 'node build/index.js',
+					command: 'node --import ./e2e/http-proxy-proto.mjs build/index.js',
 					url: `${WEB_ORIGIN}/api/v1/health`,
 					reuseExistingServer: !process.env.CI,
 					timeout: 60_000,
@@ -156,6 +158,8 @@ export default defineConfig({
 						PUBLIC_API_URL: API_ORIGIN,
 						PUBLIC_WEB_URL: WEB_ORIGIN,
 						BETTER_AUTH_URL: WEB_ORIGIN,
+						// Lo que en producción manda el proxy; el valor lo pone la precarga `e2e/http-proxy-proto.mjs`.
+						PROTOCOL_HEADER: 'x-forwarded-proto',
 						// Cubre el mayor max_audio_mb (10 MB): el arranque se niega si no (FR-070).
 						BODY_SIZE_LIMIT: '10M',
 						// Base nueva en cada carga: el servidor arranca siempre con datos vacíos.
@@ -165,6 +169,8 @@ export default defineConfig({
 						LOG_LEVEL: 'debug',
 						// Captcha de pruebas: el simulador que arranca el global setup en este mismo puerto.
 						MOCK_TURNSTILE_URL: TURNSTILE_MOCK_URL,
+						// Sin BCE real: los tipos de las pruebas los siembra `e2e-seed`.
+						MOCK_BCE_URL: ECB_UNREACHABLE_URL,
 						// Un solo servidor para todas las pruebas de un navegador (`test:e2e:cross-browser` arranca uno por navegador): el
 						// límite de altas por IP (3/24 h) no admite ese total.
 						E2E_REGISTRATIONS_PER_IP_24H: '100',

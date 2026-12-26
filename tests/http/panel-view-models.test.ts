@@ -94,6 +94,7 @@ describe('modelos de vista del panel con claves exactas (T270)', () => {
 			'announcements',
 			'balance',
 			'buckets',
+			'currencyForm',
 			'email',
 			'lowBalance',
 			'pendingAcceptances',
@@ -103,6 +104,7 @@ describe('modelos de vista del panel con claves exactas (T270)', () => {
 		expect(sorted(recordAt(data, 'balance'))).toStrictEqual([
 			'availableMicro',
 			'debtMicro',
+			'eurApprox',
 			'eurCents',
 			'freeMicro',
 			'nextFreeExpiry',

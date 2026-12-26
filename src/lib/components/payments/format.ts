@@ -1,4 +1,5 @@
 import { formatCredits as formatCreditsMicro } from '$lib/format/credits';
+import * as m from '$lib/paraglide/messages.js';
 // Formato de cifras según la etiqueta de formato: euros y créditos con la regla de BE-FR-22 (UX-05).
 export function formatEuros(cents: number, formatTag: string): string {
 	return new Intl.NumberFormat(formatTag, {
@@ -6,6 +7,26 @@ export function formatEuros(cents: number, formatTag: string): string {
 		currency: 'EUR',
 		useGrouping: 'always'
 	}).format(cents / 100);
+}
+
+/** Cifra orientativa ya redondeada por el servidor (`pricing`); el precio que se cobra es el de euros. */
+export interface ApproxAmount {
+	readonly currency: string;
+	readonly amount: number;
+	/** Decimales de la moneda. */
+	readonly digits: number;
+}
+
+/** «Aprox. 10,70 US$»: siempre con su marca de aproximación (ID-FR-017). */
+export function formatApprox(approx: ApproxAmount, formatTag: string): string {
+	const amount = new Intl.NumberFormat(formatTag, {
+		style: 'currency',
+		currency: approx.currency,
+		minimumFractionDigits: approx.digits,
+		maximumFractionDigits: approx.digits,
+		useGrouping: 'always'
+	}).format(approx.amount);
+	return m.currency_approx({ amount });
 }
 
 /** Créditos a partir de micro-créditos (×10⁶), con la regla de BE-FR-22: 10 o más sin decimales, menos de 10 con uno. */

@@ -34,3 +34,18 @@ export const WEBKIT_SECURE_COOKIE_SKIP =
 
 /** Origen web de la suite local (`playwright.config.ts`): sin él, el humo corre contra un despliegue (T374). */
 export const LOCAL_WEB_ORIGIN = 'http://localhost:7390';
+
+/**
+ * Puerto sin nadie escuchando para el BCE (`MOCK_BCE_URL`): el servidor E2E no llama al BCE real y conserva los tipos
+ * sembrados.
+ */
+export const ECB_UNREACHABLE_URL = 'http://127.0.0.1:7392';
+
+/** Tipos sembrados para la equivalencia (unidades por euro): redondos, para leer la cifra esperada. */
+export const E2E_CURRENCY_RATES = [
+	{ currency: 'USD', ratePpm: 1_250_000, ageDays: 0 },
+	{ currency: 'GBP', ratePpm: 800_000, ageDays: 0 },
+	{ currency: 'INR', ratePpm: 100_000_000, ageDays: 0 },
+	// Publicado hace 8 días: no se muestra.
+	{ currency: 'CHF', ratePpm: 900_000, ageDays: 8 }
+] as const;

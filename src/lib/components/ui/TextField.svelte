@@ -102,6 +102,9 @@
 	}
 
 	.label {
+		/* En un campo corto, una palabra larga de otro idioma se parte en vez de salirse (spec 007). */
+		overflow-wrap: anywhere;
+		hyphens: auto;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);

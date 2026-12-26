@@ -31,7 +31,7 @@ Solo se escriben al elegir en el selector o en el perfil.
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `/`, `/precios`, `/apps/{slug}`, `/terminos`, `/privacidad`, `/cookies`, `/uso-aceptable` | añaden las variantes `/{en,fr,de,it,pt,hi}/…`                                                                        |
 | `/preferencias?/idioma` (POST)                                                            | `{ locale, redirectTo }` → cookie, cuenta si hay sesión, 303 a `redirectTo` (con el prefijo que toque si es pública) |
-| `/preferencias?/moneda` (POST)                                                            | `{ currency, redirectTo }`                                                                                           |
+| `/preferencias?/moneda` (POST)                                                            | `{ currency, redirectTo }`; `auto` borra la cookie y la elección de la cuenta                                        |
 | `/sitemap.xml`                                                                            | una entrada por página e idioma activo, con `xhtml:link` alternativos                                                |
 
 Cada página pública lleva `<link rel="alternate" hreflang>` de cada idioma activo y `x-default` (la versión `en`; con `en`

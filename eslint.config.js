@@ -39,6 +39,8 @@ const pureDomainImports = [
 export default ts.config(
 	{
 		ignores: [
+			// Worktrees y ficheros locales (fuera de Git).
+			'.local/**',
 			'Design/**',
 			// Catálogo del sistema de diseño copiado sin adaptar (ADR 0009, T453): no se comprueba. Lo que se promueve a
 			// components/ui o layout sí; `pnpm verify:catalog` vigila que nadie lo importe.

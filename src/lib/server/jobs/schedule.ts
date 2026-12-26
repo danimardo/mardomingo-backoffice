@@ -21,6 +21,7 @@ export type ScheduledTaskName =
 	| 'release-downloads'
 	| 'models-refresh'
 	| 'fx-ecb'
+	| 'currency-rates-ecb'
 	| 'disposable-domains'
 	| 'sync-tombstones-cleanup';
 
@@ -46,5 +47,6 @@ export const SCHEDULE: readonly TaskSchedule[] = Object.freeze([
 	{ name: 'models-refresh', pattern: '10 5 * * *', catchUpOnStart: false },
 	{ name: 'sync-tombstones-cleanup', pattern: '25 4 * * *', catchUpOnStart: false },
 	{ name: 'fx-ecb', pattern: '30 16 * * *', catchUpOnStart: true },
+	{ name: 'currency-rates-ecb', pattern: '35 16 * * *', catchUpOnStart: true },
 	{ name: 'disposable-domains', pattern: '15 4 * * 1', catchUpOnStart: false }
 ]);

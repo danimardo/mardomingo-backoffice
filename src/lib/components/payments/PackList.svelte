@@ -11,10 +11,12 @@
 	import { creditsPluralCount } from '$lib/format/credits';
 	import {
 		bestPackId,
+		formatApprox,
 		formatCredits,
 		formatEuros,
 		formatCreditsPerEuro,
-		perEuroMicro
+		perEuroMicro,
+		type ApproxAmount
 	} from './format';
 
 	interface Pack {
@@ -24,6 +26,7 @@
 		readonly priceCents: number;
 		readonly bonusPct: number;
 		readonly creditsMicro: number;
+		readonly approx?: ApproxAmount | null;
 	}
 
 	let { packs, formatTag }: { packs: readonly Pack[]; formatTag: string } = $props();
@@ -53,6 +56,7 @@
 				credits={formatCredits(pack.creditsMicro, formatTag)}
 				unit={m.payments_pack_unit()}
 				price={formatEuros(pack.priceCents, formatTag)}
+				approx={pack.approx ? formatApprox(pack.approx, formatTag) : ''}
 				vat={m.payments_pack_price_vat()}
 				rate={m.payments_pack_rate({
 					count: creditsPluralCount(perEuroMicro(pack.priceCents, pack.creditsMicro)),

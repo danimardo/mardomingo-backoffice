@@ -11,6 +11,8 @@ export interface SessionUser {
 	readonly role: string;
 	/** Idioma de la cuenta; `null` o ausente si aún no está determinado. */
 	readonly locale?: string | null;
+	/** Moneda de la equivalencia orientativa: `null` según el navegador, `none` o ISO 4217. */
+	readonly currency?: string | null;
 }
 
 export type Requirement = 'user' | 'verified' | 'admin';

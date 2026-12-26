@@ -35,7 +35,18 @@
 							}
 						}
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/app/status": {
@@ -54,6 +65,15 @@
 						"name": "X-App-Version",
 						"in": "header",
 						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
 						"schema": {
 							"type": "string"
 						}
@@ -114,7 +134,18 @@
 					"503": {
 						"description": "App desactivada"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/auth/token": {
@@ -152,7 +183,18 @@
 					"503": {
 						"description": "APP_DISABLED"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/ai/transcribe": {
@@ -206,7 +248,18 @@
 					"502": {
 						"description": "Fallaron Voxtral y el respaldo (TRANSCRIPTION_FAILED, con motivos saneados)"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/ai/image": {
@@ -271,7 +324,18 @@
 					"502": {
 						"description": "El modelo no devolvió imagen o falló"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/ai/speech": {
@@ -384,7 +448,18 @@
 					"504": {
 						"description": "Tiempo agotado con el proveedor"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/ai/chat": {
@@ -676,7 +751,18 @@
 					"504": {
 						"description": "Tiempo agotado con el proveedor"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/sync": {
@@ -721,7 +807,18 @@
 					"503": {
 						"description": "Mantenimiento"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			},
 			"put": {
 				"summary": "Sustituye el documento; If-Match obligatorio con la revisión leída",
@@ -786,7 +883,18 @@
 					"503": {
 						"description": "Mantenimiento"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/defaults": {
@@ -820,7 +928,18 @@
 					"426": {
 						"description": "Versión de la app inferior a la mínima"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/auth/logout": {
@@ -833,7 +952,18 @@
 					"401": {
 						"description": "Sin sesión válida"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/auth/resend-verification": {
@@ -855,7 +985,18 @@
 					"400": {
 						"description": "Validación"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/me": {
@@ -871,7 +1012,18 @@
 					"426": {
 						"description": "Versión de la app por debajo de la mínima"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		},
 		"/me/accept-terms": {
@@ -928,7 +1080,18 @@
 					"401": {
 						"description": "Sin sesión válida"
 					}
-				}
+				},
+				"parameters": [
+					{
+						"name": "Accept-Language",
+						"in": "header",
+						"required": false,
+						"description": "Idioma preferido de error.message. Sin ella, el de la cuenta si hay sesión y, si no, español; un idioma no admitido, inglés. Los códigos no cambian.",
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
 			}
 		}
 	},

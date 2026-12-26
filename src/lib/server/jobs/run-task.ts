@@ -24,6 +24,7 @@ export type TaskName =
 	| 'retention'
 	| 'holds-cleanup'
 	| 'fx-ecb'
+	| 'currency-rates-ecb'
 	| 'inactive-accounts'
 	| 'release-downloads'
 	| 'disposable-domains';

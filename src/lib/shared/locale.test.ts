@@ -14,7 +14,8 @@ import {
 	unprefixedPathOf,
 	resolveLocale,
 	type Locale,
-	type ResolveLocaleInput
+	type ResolveLocaleInput,
+	preferredRegionOf
 } from './locale';
 
 const ALL: readonly Locale[] = LOCALES;
@@ -205,5 +206,22 @@ describe('[BE-FR-118] direcciones por idioma', () => {
 
 	it('con un solo idioma no hay referencias', () => {
 		expect(alternateLinksOf('https://x.test', '/precios', ['es'])).toStrictEqual([]);
+	});
+});
+
+describe('ID-FR-018 · preferredRegionOf', () => {
+	it.each([
+		['en-US,en;q=0.9', 'US'],
+		['en-in', 'IN'],
+		['zh-Hant-HK', 'HK'],
+		['es,es-MX;q=0.9', 'MX'],
+		['es-419', '419'],
+		['es,en-US;q=0.9', undefined],
+		['es', undefined],
+		['*', undefined],
+		['', undefined],
+		[null, undefined]
+	])('«%s» → %s', (header, region) => {
+		expect(preferredRegionOf(header)).toBe(region);
 	});
 });

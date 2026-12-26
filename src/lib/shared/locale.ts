@@ -145,6 +145,21 @@ export function formatTagOf(locale: Locale, acceptLanguage?: string | null): str
 	return DEFAULT_FORMAT_TAGS[locale];
 }
 
+/**
+ * Región que declara el navegador, para la equivalencia de moneda (ID-FR-018): la de su primer idioma o, si no la lleva, la
+ * de otra variante de ese mismo idioma. Nunca la de otro idioma de la lista.
+ */
+export function preferredRegionOf(acceptLanguage: string | null | undefined): string | undefined {
+	const tags = preferredTags(acceptLanguage);
+	const main = baseLanguageOf(tags[0] ?? '');
+	for (const tag of tags) {
+		if (baseLanguageOf(tag) !== main) continue;
+		const region = REGION.exec(tag)?.[1];
+		if (region !== undefined) return region.toUpperCase();
+	}
+	return undefined;
+}
+
 export interface LocalizedText {
 	readonly text: string;
 	/** Idioma real del texto, para marcarlo cuando difiere del de la página. */

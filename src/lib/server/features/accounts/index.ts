@@ -17,6 +17,7 @@ import type { LegalDeps } from '$lib/server/features/legal';
 import { createEmailDispatcher } from './email-dispatch';
 import { enabledLocales } from '$lib/server/shared/locales';
 import type { Locale } from '$lib/shared/locale';
+import { setCurrency } from './currency';
 import { localeOfUser, setLocale } from './locale';
 import { sendAccountEmail, type NotificationsDeps } from '$lib/server/features/notifications';
 import { createAuth, type Auth } from './auth';
@@ -211,6 +212,8 @@ export interface Accounts {
 	readonly invitations: Invitations;
 	/** Idioma elegido en el perfil. `false` si no está activo o solo hay uno. */
 	setLocale(userId: string, locale: Locale): boolean;
+	/** Guarda la moneda elegida para la equivalencia (`null`: según el navegador). La ruta valida la lista cerrada. */
+	setCurrency(userId: string, currency: string | null): void;
 	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
 	purgeInvitations(): number;
 	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
@@ -412,6 +415,9 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		},
 		drainEmails: () => emails.drain(),
 		setLocale: (userId, locale) => setLocale(deps, userId, locale),
+		setCurrency: (userId, currency) => {
+			setCurrency(deps.db, userId, currency);
+		},
 		changePassword: (headers, input) => changePassword(deps, headers, input),
 		checkCurrentPassword: (userId, password) => checkCurrentPassword(deps, userId, password),
 		revokeAllSessions: (userId) => revokeAllSessions(deps, userId),
@@ -462,7 +468,8 @@ const SESSION_USER = z.object({
 	emailVerified: z.boolean(),
 	banned: z.boolean().nullish(),
 	role: z.string().nullish(),
-	locale: z.string().nullish()
+	locale: z.string().nullish(),
+	currency: z.string().nullish()
 });
 
 /** Usuario de la sesión en la forma que usan los guards; `null` si la forma no encaja. */
@@ -475,7 +482,8 @@ export function sessionUserOf(raw: unknown): SessionUser | null {
 		emailVerified: parsed.data.emailVerified,
 		banned: parsed.data.banned === true,
 		role: parsed.data.role ?? 'user',
-		locale: parsed.data.locale ?? null
+		locale: parsed.data.locale ?? null,
+		currency: parsed.data.currency ?? null
 	};
 }
 /**

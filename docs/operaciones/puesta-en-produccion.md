@@ -128,6 +128,15 @@ Antes de dar por buenos los límites por IP y de abrir al público (constitució
 4. Revisar los textos legales y la política de cookies, y las pruebas de usabilidad de `Historias.md` (antes del
    lanzamiento público con cobros reales).
 
+## Al desplegar el inglés (spec 007)
+
+El inglés queda activo con el propio despliegue (web, correos, API, mapa del sitio y selector del pie). **Justo después:**
+
+1. Publicar en `/admin/legal` una versión de la política de cookies que nombre `mm_locale` (borrador, con huecos por
+   completar, en `docs/legal/borradores/cookies.md`).
+2. Publicar el inglés de los documentos legales (`docs/legal/borradores/en/`); sin él se ven en español con un aviso.
+3. Rellenar «Otros idiomas» en administración con `docs/i18n/contenido-en.md`.
+
 ## Si algo sale mal
 
 - **No arranca**: el log lista los nombres de las variables que faltan o son inválidas, nunca sus valores.

@@ -65,6 +65,8 @@
 <style>
 	.tabs {
 		display: grid;
+		/* La columna puede encoger: un idioma con nombres largos no debe ensanchar la página (spec 007, SC-004). */
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
 		gap: var(--space-8);
 		text-align: center;
@@ -72,10 +74,13 @@
 
 	.list {
 		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: var(--space-1);
+		max-width: 100%;
 		padding: var(--space-1);
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
+		border-radius: var(--radius-xl);
 		background: var(--surface-solid-card);
 	}
 
@@ -101,6 +106,12 @@
 	[role='tabpanel']:focus-visible {
 		outline: 2px solid var(--color-focus-ring);
 		outline-offset: 2px;
+	}
+
+	@media (max-width: 40rem) {
+		button {
+			padding: 0 var(--space-3);
+		}
 	}
 
 	@media (forced-colors: active) {

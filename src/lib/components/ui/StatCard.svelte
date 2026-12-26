@@ -8,9 +8,11 @@
 		hint?: string;
 		/** Con id, la etiqueta es un encabezado `h2` (tarjetas de un resumen). */
 		headingId?: string;
+		/** El valor es un texto en palabras y puede partirse en pantallas estrechas; una cifra, nunca. */
+		wrap?: boolean;
 	}
 
-	let { label, value, hint = '', headingId }: Props = $props();
+	let { label, value, hint = '', headingId, wrap = false }: Props = $props();
 </script>
 
 <div class="stat">
@@ -19,7 +21,7 @@
 	{:else}
 		<span class="label">{label}</span>
 	{/if}
-	<b class="value">{value}</b>
+	<b class="value" class:wrap>{value}</b>
 	{#if hint !== ''}<span class="hint">{hint}</span>{/if}
 </div>
 
@@ -51,5 +53,12 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		color: var(--color-text-primary);
+	}
+
+	/* Un valor en palabras («sin uso registrado») puede no caber en otros idiomas (spec 007, SC-004). */
+	@media (max-width: 40rem) {
+		.value.wrap {
+			white-space: normal;
+		}
 	}
 </style>

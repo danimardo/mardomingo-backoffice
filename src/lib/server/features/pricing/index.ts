@@ -17,6 +17,21 @@ export {
 	type RefreshOutcome
 } from './service';
 export { publicPricePage } from './public-prices';
+export {
+	currencyViewOf,
+	refreshCurrencyRates,
+	type CurrencyRatesDeps,
+	type CurrencyView,
+	type Equivalence,
+	type RatesOutcome
+} from './currency-rates';
+export {
+	CURRENCIES,
+	isCurrencyChoice,
+	type ApproxPrice,
+	type Currency,
+	type CurrencyChoice
+} from './domain/equivalence';
 export type { PricePage, PriceOperation } from './presenters';
 export { PRICING_LOG_EVENTS, type PricingLogFields } from './events';
 export {

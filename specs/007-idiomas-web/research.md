@@ -108,3 +108,65 @@ fechas: no cambia.
 Se quedan en español a propósito: administración (incluidos sus `toLocaleString`), los correos al administrador, los CSV, los
 textos de la API fuera de los errores (voces), el contenido sembrado que se edita en administración (lote 5) y los correos a
 usuarios hasta el lote 4. `server/web/price-examples.ts` no tiene textos: solo calcula cifras.
+
+## D-12. El inglés queda activo al desplegar (lote 7)
+
+- **Decisión del propietario (2026-12-24)**: los idiomas compilados (`project.inlang/settings.json`) se ofrecen desde el
+  despliegue. No dependen de que se hayan publicado la política de cookies ni los textos legales, y no hay interruptor en
+  administración. Sustituye a la condición previa del plan y de T057.
+- **Consecuencia**: integrar en `main` y desplegar activa el inglés. Justo después, el propietario publica la política de
+  cookies (que debe nombrar `mm_locale`) y, cuando quiera, los legales en inglés; mientras, se ven en español con un aviso.
+- Los anuncios y los nombres de operaciones y voces que consumen las apps de escritorio siguen en español.
+
+## T054. JavaScript del cliente al activar el inglés (medido el 2026-12-24)
+
+Suma de `build/client/_app/immutable/**/*.js` (163 ficheros), mismo código con `locales` `["es"]` y `["es", "en"]`:
+
+| Idiomas | Sin comprimir | gzip      |
+| ------- | ------------- | --------- |
+| es      | 654.838 B     | 238.083 B |
+| es, en  | 696.536 B     | 254.505 B |
+
++41,7 KB (+16,4 KB en gzip, +6,9 %). Son todos los ficheros del cliente, no lo que descarga una página.
+
+## T063. Francés, alemán, italiano y portugués (lote 8, 2026-12-25)
+
+JavaScript del cliente (suma de `build/client/_app/immutable/**/*.js`), con la misma medida que T054:
+
+| Idiomas                | Sin comprimir | gzip      |
+| ---------------------- | ------------- | --------- |
+| es, en                 | 696.536 B     | 254.505 B |
+| es, en, fr, de, it, pt | 898.045 B     | 318.960 B |
+
++201,5 KB (+64,5 KB en gzip, +25 %) sobre español e inglés, unos 50 KB (16 KB en gzip) por idioma. Son todos los ficheros del
+cliente, no lo que descarga una página.
+
+Desajustes corregidos en componentes centrales al revisar capturas a 320 y 1280 px: las pestañas de la portada no se partían
+(`FeatureTabs`), los nombres de la maqueta del panel pisaban las barras (`PanelMockup`), y las etiquetas de campo, los chips y
+los valores de `StatCard` se salían con palabras largas (`TextField`, `Chip`, `StatCard`, solo en pantallas estrechas los dos
+últimos; en `StatCard`, solo los valores marcados con `wrap`: las cifras no se parten).
+
+La calidad de las traducciones **no está verificada por hablantes nativos**.
+
+## T067. Hindi (lote 9, 2026-12-25)
+
+| Idiomas                    | Sin comprimir | gzip      |
+| -------------------------- | ------------- | --------- |
+| es, en, fr, de, it, pt     | 898.045 B     | 318.960 B |
+| es, en, fr, de, it, pt, hi | 966.049 B     | 344.313 B |
+
++68 KB (+25 KB en gzip). Con los siete idiomas el JavaScript del cliente es un 47 % mayor que solo en español e inglés
+(+35 % en gzip). Si molesta, la salida es la compilación por idioma de Paraglide (ver riesgos del plan); no se ha hecho.
+
+Fuente: subconjunto devanagari de Poppins (400 a 700, OFL) de `@fontsource/poppins` 5.3.1, el mismo origen que el latino
+(el fichero latino coincide byte a byte), unos 39 KB por peso. La familia `Poppins Devanagari` solo está en la pila bajo
+`:root:lang(hi)`. Capturas a 320 y 1280 px revisadas: sin recortes ni solapes. Traducción **no verificada por hablantes
+nativos**; las formas de género se escriben «करता/करती».
+
+## Lote 10: comprobaciones (2026-12-26)
+
+- **Clave de serie del BCE** (D-08, resuelta): la documentación de la API de datos («Syntax definition») dice que una dimensión
+  se comodina omitiendo su valor, con `D..EUR.SP00.A` como ejemplo de «todas las divisas diarias contra el euro». La respuesta
+  grabada (`tests/fixtures/ecb/reference-rates.csv`) trae 44 series, incluidas las que ya no se publican, con su última fecha:
+  las oculta la regla de los 7 días.
+- **Fichas de apps**: hoy ninguna muestra un precio, así que en ellas no hay cifra orientativa que añadir.

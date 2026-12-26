@@ -74,6 +74,7 @@ describe('modelo de vista de la compra con claves exactas (T246)', () => {
 			'availability',
 			'balanceMicro',
 			'billingProfile',
+			'currencyForm',
 			'intentId',
 			'packs',
 			'selected',
@@ -82,7 +83,7 @@ describe('modelo de vista de la compra con claves exactas (T246)', () => {
 		expect(sorted(recordAt(data, 'availability'))).toStrictEqual(['canPurchase', 'reason']);
 		expect(sorted(recordAt(data, 'waiverText'))).toStrictEqual(['version']);
 		expect(sorted(recordAt(data, 'billingProfile'))).toStrictEqual(['complete']);
-		const packKeys = ['bonusPct', 'creditsMicro', 'id', 'name', 'priceCents'];
+		const packKeys = ['approx', 'bonusPct', 'creditsMicro', 'id', 'name', 'priceCents'];
 		for (const pack of recordsAt(data, 'packs')) {
 			expect(sorted(pack)).toStrictEqual(packKeys);
 		}

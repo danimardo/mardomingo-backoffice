@@ -50,12 +50,14 @@
 						/>
 						<StatCard
 							label={m.sessions_col_used()}
+							wrap
 							value={item.lastUsedOn === null
 								? m.sessions_never_used()
 								: formatDate(item.lastUsedOn, data.formatTag)}
 						/>
 						<StatCard
 							label={m.sessions_col_ip()}
+							wrap
 							value={item.approxIp === '' ? m.sessions_ip_unknown() : item.approxIp}
 						/>
 					</div>

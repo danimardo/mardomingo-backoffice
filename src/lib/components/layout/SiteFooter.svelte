@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
 	import type { RouteParams } from '$app/types';
+	import LanguageMenu from './LanguageMenu.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import type { Theme } from '$lib/appearance/preferences';
 
@@ -16,9 +17,19 @@
 		redirectTo: string;
 		theme: Theme;
 		supportEmail?: string | null;
+		/** Idioma de la pantalla y los que se pueden elegir (ninguno en administración). */
+		locale?: string;
+		languages?: readonly { readonly code: string; readonly name: string }[];
 	}
 
-	let { lang, redirectTo, theme, supportEmail = null }: Props = $props();
+	let {
+		lang,
+		redirectTo,
+		theme,
+		supportEmail = null,
+		locale = 'es',
+		languages = []
+	}: Props = $props();
 </script>
 
 <footer class="footer" data-surface="glass">
@@ -52,6 +63,9 @@
 		{/if}
 	</div>
 	<div class="controls">
+		{#if languages.length > 1}
+			<LanguageMenu current={locale} {languages} {redirectTo} />
+		{/if}
 		<ThemeToggle current={theme} {redirectTo} />
 	</div>
 </footer>
@@ -80,6 +94,13 @@
 		.footer {
 			background: var(--surface-solid-chrome);
 		}
+	}
+
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
 	}
 
 	.footer p {

@@ -3,6 +3,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import Chip from '$lib/components/ui/Chip.svelte';
 	import { creditsPluralCount, formatCredits } from '$lib/format/credits';
+	import CurrencyForm from '$lib/components/layout/CurrencyForm.svelte';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import ComingSoonNotice from '$lib/components/payments/ComingSoonNotice.svelte';
 	import PackList from '$lib/components/payments/PackList.svelte';
@@ -44,3 +45,15 @@
 {:else}
 	<PackList packs={data.packs} formatTag={data.formatTag} />
 {/if}
+
+{#if data.availability.canPurchase && data.currencyForm !== null}
+	<div class="currency-choice">
+		<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
+	</div>
+{/if}
+
+<style>
+	.currency-choice {
+		margin-block-start: var(--space-8);
+	}
+</style>

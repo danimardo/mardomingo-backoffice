@@ -1,6 +1,6 @@
 <script lang="ts">
 	// W06 · Documento de cookies y, debajo, la declaración técnica de las cookies que emite la web (T351): la de sesión y las
-	// dos de preferencias. Son todas técnicas, por eso no hay banner de consentimiento (BE-FR-60).
+	// de preferencias. Son todas técnicas, por eso no hay banner de consentimiento (BE-FR-60).
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import LegalDocument from '$lib/components/legal/LegalDocument.svelte';
 	import * as m from '$lib/paraglide/messages.js';
@@ -13,10 +13,14 @@
 		{ key: 'purpose', label: m.legal_cookies_col_purpose(), align: 'start' as const },
 		{ key: 'duration', label: m.legal_cookies_col_duration(), align: 'start' as const }
 	];
-	const rows = [
+	const rows = $derived([
 		['better-auth.session_token', m.legal_cookies_session(), m.legal_cookies_session_duration()],
-		['mdm_theme', m.legal_cookies_theme(), m.legal_cookies_preference_duration()]
-	];
+		['mdm_theme', m.legal_cookies_theme(), m.legal_cookies_preference_duration()],
+		// La cookie de idioma solo se escribe cuando hay más de uno.
+		...(data.enabledLocales.length > 1
+			? [['mm_locale', m.legal_cookies_locale(), m.legal_cookies_preference_duration()]]
+			: [])
+	]);
 </script>
 
 <svelte:head>

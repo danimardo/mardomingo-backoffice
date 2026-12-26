@@ -105,12 +105,25 @@
 		color: var(--color-text-primary);
 	}
 
+	/* Una sola rejilla para que las barras queden alineadas y la columna de nombres crezca con el idioma (spec 007). */
+	.usage {
+		display: grid;
+		grid-template-columns: fit-content(70%) minmax(2rem, 1fr);
+		align-content: start;
+		column-gap: var(--space-3);
+	}
+
+	.usage > .label {
+		grid-column: 1 / -1;
+	}
+
 	.row {
 		display: grid;
-		grid-template-columns: 8rem minmax(0, 1fr);
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 		align-items: center;
-		gap: var(--space-3);
 		margin-top: var(--space-3);
+		overflow-wrap: anywhere;
 		font-size: var(--font-size-sm);
 		color: var(--color-text-primary);
 	}
@@ -155,10 +168,6 @@
 		.body {
 			grid-template-columns: 1fr;
 			gap: var(--space-4);
-		}
-
-		.row {
-			grid-template-columns: 7.5rem minmax(0, 1fr);
 		}
 	}
 </style>

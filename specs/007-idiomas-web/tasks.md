@@ -88,47 +88,47 @@ longitud que el español; columna corrupta: se registra y se usa el español.
 
 Es el MVP visible. Prueba independiente: registro, verificación y compra sin ver español (SC-002).
 
-- [ ] T048 [US1] Crear `docs/i18n/glosario.md` (saldo, créditos, paquete, reserva, deuda, invitación, saldo de regalo, tratamiento) con las siete columnas (ID-FR-009)
-- [ ] T049 [US1] Traducir las claves no administrativas a `messages/en.json` según el glosario
-- [ ] T050 [P] [US1] Prueba del selector (sin JavaScript, cookie, cuenta, `redirectTo` interno, prefijo en páginas públicas, aviso de formularios) en `tests/http/idiomas-selector.test.ts` y componente en `src/lib/components/layout/LanguageMenu.component.test.ts`
-- [ ] T051 [US1] `LanguageMenu.svelte` (nombres en su lengua con `lang`, ≤ 2 acciones, aviso visible) en `SiteHeader`/`SiteFooter` y marcos del panel, fuera de administración; acción `idioma` en `src/routes/(web)/(public)/preferencias/+page.server.ts`
-- [ ] T052 [P] [US1] Pruebas de `error.message` por `Accept-Language`, cuenta, idioma no admitido y sin indicación (BE-FR-120) en `tests/http/api-idioma.test.ts`
-- [ ] T053 [US1] Idioma explícito en `src/lib/server/api/{errors,handler}.ts`; `Accept-Language` documentado en `api/openapi.ts`, `docs/api/openapi-v1.json` y `docs/api/api-v1.md`; ejemplos siguen en `es`
-- [ ] T054 [US1] Activar `en` en `project.inlang/settings.json`; medir el JavaScript del cliente antes y después y anotarlo en `research.md`
-- [ ] T055 [US1] Preparar el inglés del contenido publicado en `docs/i18n/contenido-en.md` para introducirlo en administración (tarea del propietario o autorizada por él)
-- [ ] T056 [US1] E2E `e2e/idiomas.spec.ts`: escenarios de US1 a US3 en `en-US`, `ja-JP` y `ca,es,en`, correos del outbox, `/en/…`, sin JavaScript, 320 px y axe
-- [ ] T057 [US1] Checkpoint del lote 7. Antes de integrar: el propietario ha publicado la política de cookies
+- [x] T048 [US1] Crear `docs/i18n/glosario.md` (saldo, créditos, paquete, reserva, deuda, invitación, saldo de regalo, tratamiento) con las siete columnas (ID-FR-009)
+- [x] T049 [US1] Traducir las claves no administrativas a `messages/en.json` según el glosario
+- [x] T050 [P] [US1] Prueba del selector (sin JavaScript, cookie, cuenta, `redirectTo` interno, prefijo en páginas públicas, aviso de formularios) en `tests/http/idiomas-selector.test.ts` y componente en `src/lib/components/layout/LanguageMenu.component.test.ts`
+- [x] T051 [US1] `LanguageMenu.svelte` (nombres en su lengua con `lang`, ≤ 2 acciones, aviso visible) en `SiteHeader`/`SiteFooter` y marcos del panel, fuera de administración; acción `idioma` en `src/routes/(web)/(public)/preferencias/+page.server.ts`
+- [x] T052 [P] [US1] Pruebas de `error.message` por `Accept-Language`, cuenta, idioma no admitido y sin indicación (BE-FR-120) en `tests/http/api-idioma.test.ts`
+- [x] T053 [US1] Idioma explícito en `src/lib/server/api/{errors,handler}.ts`; `Accept-Language` documentado en `api/openapi.ts`, `docs/api/openapi-v1.json` y `docs/api/api-v1.md`; ejemplos siguen en `es`
+- [x] T054 [US1] Activar `en` en `project.inlang/settings.json`; medir el JavaScript del cliente antes y después y anotarlo en `research.md`
+- [x] T055 [US1] Preparar el inglés del contenido publicado en `docs/i18n/contenido-en.md` para introducirlo en administración (tarea del propietario o autorizada por él)
+- [x] T056 [US1] E2E `e2e/idiomas.spec.ts`: escenarios de US1 a US3 en `en-US`, `ja-JP` y `ca,es,en`, correos del outbox, `/en/…`, sin JavaScript, 320 px y axe
+- [x] T057 [US1] Checkpoint del lote 7. El inglés queda activo al desplegar (propietario, 2026-12-24); la política de cookies y los legales en inglés los publica el propietario justo después
 
 ## Fase 8: Lote 8, francés, alemán, italiano y portugués (US1, depende del lote 7)
 
-- [ ] T058 [P] [US1] `messages/fr.json` según el glosario
-- [ ] T059 [P] [US1] `messages/de.json`
-- [ ] T060 [P] [US1] `messages/it.json`
-- [ ] T061 [P] [US1] `messages/pt.json` (neutro con base europea)
-- [ ] T062 [US1] Activar los cuatro en `project.inlang/settings.json` y ampliar `e2e/idiomas.spec.ts` (todas las pantallas a 320 px sin desbordes, SC-004); corregir en `components/ui/` o `layout/`, nunca con estilos locales
-- [ ] T063 [US1] Checkpoint del lote 8 (medida de JavaScript; calidad de traducción: no verificada por nativos)
+- [x] T058 [P] [US1] `messages/fr.json` según el glosario
+- [x] T059 [P] [US1] `messages/de.json`
+- [x] T060 [P] [US1] `messages/it.json`
+- [x] T061 [P] [US1] `messages/pt.json` (neutro con base europea)
+- [x] T062 [US1] Activar los cuatro en `project.inlang/settings.json` y ampliar `e2e/idiomas.spec.ts` (todas las pantallas a 320 px sin desbordes, SC-004); corregir en `components/ui/` o `layout/`, nunca con estilos locales
+- [x] T063 [US1] Checkpoint del lote 8 (medida de JavaScript; calidad de traducción: no verificada por nativos)
 
 ## Fase 9: Lote 9, hindi (US1, depende del lote 8)
 
-- [ ] T064 [P] [US1] Añadir los `woff2` devanagari de Poppins (400 a 700, OFL) a `static/fonts/poppins/`, con `@font-face` y `unicode-range` en una familia aplicada solo con `:lang(hi)` por el sistema de diseño (`src/app.css`, `src/lib/design-system/`); «हिन्दी» en el selector usa fuente del sistema
-- [ ] T065 [US1] `messages/hi.json` y activar `hi`
-- [ ] T066 [US1] E2E: en español no se pide ningún fichero devanagari; en hindi, 320 px sin solapes y cifras con agrupación `hi-IN`, en `e2e/idiomas.spec.ts`
-- [ ] T067 [US1] Checkpoint del lote 9
+- [x] T064 [P] [US1] Añadir los `woff2` devanagari de Poppins (400 a 700, OFL) a `static/fonts/poppins/`, con `@font-face` y `unicode-range` en una familia aplicada solo con `:lang(hi)` por el sistema de diseño (`src/app.css`, `src/lib/design-system/`); «हिन्दी» en el selector usa fuente del sistema
+- [x] T065 [US1] `messages/hi.json` y activar `hi`
+- [x] T066 [US1] E2E: en español no se pide ningún fichero devanagari; en hindi, 320 px sin solapes y cifras con agrupación `hi-IN`, en `e2e/idiomas.spec.ts`
+- [x] T067 [US1] Checkpoint del lote 9
 
 ## Fase 10: Lote 10, equivalencia de moneda (US4; depende de los lotes 1, 2 y 4; independiente de 5 a 9)
 
 `currency_rates`: `currency` PK, `rate_ppm` entero seguro > 0, `ecb_date`, `fetched_at`. No se muestra con
 `hoy − ecb_date > 7 días`. `user.currency`: `null` según navegador, `'none'` sin equivalencia, o ISO 4217.
 
-- [ ] T068 [P] [US4] Pruebas del dominio (región → moneda, región euro o desconocida, 7 días, `BigInt`, decimales por moneda) en `src/lib/server/features/pricing/domain/equivalence.test.ts`
-- [ ] T069 [US4] Implementar `features/pricing/domain/equivalence.ts`
-- [ ] T070 [P] [US4] Pruebas del adaptador (CSV de todas las monedas grabado, fila inválida, sin cuerpo, 5xx) en `src/lib/server/adapters/ecb/ecb-reference-rates.test.ts`, comprobando antes la clave de serie en la documentación del BCE
-- [ ] T071 [US4] Puerto, implementación y falso en `src/lib/server/adapters/ecb/`; tabla y migración en `features/pricing/`; tarea diaria en `src/lib/server/jobs/` y simulador en `tests/mock-servers/`; eventos en `pricing/events.ts`
-- [ ] T072 [US4] Cookie `mm_currency`, acción `moneda` en `preferencias/+page.server.ts`, `user.currency` y componente `src/lib/components/layout/CurrencyForm.svelte` (nombres con `Intl.DisplayNames`), con pruebas
-- [ ] T073 [US4] Mostrar la cifra orientativa (aproximación, nota y fecha) en precios, fichas de apps con precio, compra (con «se cargan euros; la conversión final la hace tu banco») y saldo en euros del panel; nunca en correos, movimientos, facturas ni administración (BE-FR-122); textos en todos los idiomas activos
-- [ ] T074 [P] [US4] Borrador de la ampliación de la política de cookies (`mm_currency`) en `docs/legal/`; la publica el propietario antes de integrar
-- [ ] T075 [US4] E2E de US4 con regiones US, IN, GB, sin región y tipos de 8 días en `e2e/moneda.spec.ts`
-- [ ] T076 [US4] Checkpoint del lote 10
+- [x] T068 [P] [US4] Pruebas del dominio (región → moneda, región euro o desconocida, 7 días, `BigInt`, decimales por moneda) en `src/lib/server/features/pricing/domain/equivalence.test.ts`
+- [x] T069 [US4] Implementar `features/pricing/domain/equivalence.ts`
+- [x] T070 [P] [US4] Pruebas del adaptador (CSV de todas las monedas grabado, fila inválida, sin cuerpo, 5xx) en `src/lib/server/adapters/ecb/ecb-reference-rates.test.ts`, comprobando antes la clave de serie en la documentación del BCE
+- [x] T071 [US4] Puerto, implementación y falso en `src/lib/server/adapters/ecb/`; tabla y migración en `features/pricing/`; tarea diaria en `src/lib/server/jobs/` y simulador en `tests/mock-servers/`; eventos en `pricing/events.ts`
+- [x] T072 [US4] Cookie `mm_currency`, acción `moneda` en `preferencias/+page.server.ts`, `user.currency` y componente `src/lib/components/layout/CurrencyForm.svelte` (nombres con `Intl.DisplayNames`), con pruebas
+- [x] T073 [US4] Mostrar la cifra orientativa (aproximación, nota y fecha) en precios, fichas de apps con precio, compra (con «se cargan euros; la conversión final la hace tu banco») y saldo en euros del panel; nunca en correos, movimientos, facturas ni administración (BE-FR-122); textos en todos los idiomas activos
+- [x] T074 [P] [US4] Borrador de la ampliación de la política de cookies (`mm_currency`) en `docs/legal/`; la publica el propietario antes de integrar
+- [x] T075 [US4] E2E de US4 con regiones US, IN, GB, sin región y tipos de 8 días en `e2e/moneda.spec.ts`
+- [x] T076 [US4] Checkpoint del lote 10
 
 ## Fase final: cierre
 

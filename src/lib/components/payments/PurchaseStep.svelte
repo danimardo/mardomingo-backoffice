@@ -10,7 +10,14 @@
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import BillingFields from './BillingFields.svelte';
 	import { creditsPluralCount } from '$lib/format/credits';
-	import { bonusCreditsMicro, formatCredits, formatEuros, formatCreditsPerEuro } from './format';
+	import {
+		bonusCreditsMicro,
+		formatApprox,
+		formatCredits,
+		formatEuros,
+		formatCreditsPerEuro,
+		type ApproxAmount
+	} from './format';
 
 	interface Pack {
 		readonly id: string;
@@ -19,6 +26,7 @@
 		readonly priceCents: number;
 		readonly creditsMicro: number;
 		readonly bonusPct?: number;
+		readonly approx?: ApproxAmount | null;
 	}
 
 	let {
@@ -91,6 +99,10 @@
 			</div>
 		</dl>
 		<p class="vat">{m.payments_vat_included()}</p>
+		{#if pack.approx}
+			<p class="vat">{formatApprox(pack.approx, formatTag)}</p>
+			<p class="vat">{m.currency_checkout_note()}</p>
+		{/if}
 		<p class="change">
 			<a href={resolve('/panel/comprar')}>{m.payments_back_to_packs()}</a>
 		</p>

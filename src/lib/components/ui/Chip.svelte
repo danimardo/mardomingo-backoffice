@@ -52,6 +52,14 @@
 		color: var(--text-secondary);
 	}
 
+	/* En pantallas estrechas un texto largo de otro idioma se parte en vez de ensanchar la página (spec 007, SC-004). */
+	@media (max-width: 40rem) {
+		.chip {
+			max-width: 100%;
+			white-space: normal;
+		}
+	}
+
 	@media (forced-colors: active) {
 		.chip {
 			border-color: CanvasText;

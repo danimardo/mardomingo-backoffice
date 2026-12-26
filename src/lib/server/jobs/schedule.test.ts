@@ -46,14 +46,19 @@ describe('registro de tareas', () => {
 		}
 	});
 
-	it('el BCE se consulta a las 16:30 y se pone al día al arrancar junto con la caducidad y la limpieza de reservas', () => {
+	it('el BCE se consulta a las 16:30 (los tipos orientativos, a las 16:35) y se pone al día al arrancar junto con la caducidad y la limpieza de reservas', () => {
 		const byName = new Map(tasks.map((task) => [task.name, task]));
 		expect(byName.get('fx-ecb')?.pattern).toBe('30 16 * * *');
 		const catchUp = tasks
 			.filter((task) => task.catchUpOnStart)
 			.map((task) => task.name)
 			.sort();
-		expect(catchUp).toEqual(['free-credits-expiry', 'fx-ecb', 'holds-cleanup']);
+		expect(catchUp).toEqual([
+			'currency-rates-ecb',
+			'free-credits-expiry',
+			'fx-ecb',
+			'holds-cleanup'
+		]);
 	});
 
 	it('las tareas de privacidad corren de madrugada y escalonadas', () => {

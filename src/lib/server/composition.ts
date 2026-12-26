@@ -12,6 +12,7 @@ import { withOutbox } from './adapters/resend/outbox';
 import { REGISTER_CAPTCHA_ACTION } from '$lib/shared/captcha';
 import { createTurnstileVerifier } from './adapters/turnstile/turnstile-verifier';
 import { createEcbFxSource } from './adapters/ecb/ecb-fx-source';
+import { createEcbReferenceRates } from './adapters/ecb/ecb-reference-rates';
 import { createFakeInvoicing } from './adapters/invoicing/fake';
 import { createNoneInvoicing } from './adapters/invoicing/none';
 import type { InvoicingProvider } from './adapters/invoicing/provider';
@@ -49,7 +50,7 @@ import type { SyncDeps } from './features/sync';
 import { supportEmail, type AppsDeps } from './features/apps';
 import { createCredits, type Credits } from './features/credits';
 import { createProtectionsRuntime } from './features/protections';
-import { type PricingDeps } from './features/pricing';
+import { type CurrencyRatesDeps, type PricingDeps } from './features/pricing';
 import type { LegalDeps } from './features/legal';
 import type { AlertDeps, NotificationsDeps } from './features/notifications';
 import { TURNSTILE_TEST_KEY, type Env } from './config/env-schema';
@@ -76,6 +77,8 @@ export interface Composition {
 	readonly sync: SyncDeps;
 	readonly credits: Credits;
 	readonly pricing: PricingDeps;
+	/** Tipos orientativos del BCE; no intervienen en ningún cobro (BE-FR-122). */
+	readonly currencyRates: CurrencyRatesDeps;
 	readonly paymentsProvider: PaymentsProvider;
 	readonly invoicingProvider: InvoicingProvider;
 	readonly invoicing: InvoicingService;
@@ -204,6 +207,12 @@ export function createComposition(
 		audit: auditDeps,
 		alerts,
 		fxSource: createEcbFxSource({ endpoint: config.MOCK_BCE_URL ?? ECB_ENDPOINT })
+	};
+	const currencyRates: CurrencyRatesDeps = {
+		db,
+		logger,
+		clock,
+		source: createEcbReferenceRates({ endpoint: config.MOCK_BCE_URL ?? ECB_ENDPOINT })
 	};
 	const ai: AiDeps = {
 		db,
@@ -334,6 +343,7 @@ export function createComposition(
 		sync,
 		credits,
 		pricing,
+		currencyRates,
 		paymentsProvider,
 		invoicingProvider,
 		invoicing,

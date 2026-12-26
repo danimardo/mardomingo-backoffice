@@ -22,6 +22,8 @@ Orden acordado: se implementa **después de publicar el rediseño 004** y **ante
 
 **Precisión posterior (propietario, 2026-12-24)**: la decisión 10 no alcanza a los textos legales. Claude redacta la versión inglesa de los documentos legales (y el cambio de la política de cookies) **como borrador**; la publica el propietario. El resto de traducciones las redacta y publica Claude.
 
+**Activación (propietario, 2026-12-24)**: los idiomas quedan activos al desplegar, sin esperar a que se publiquen los textos legales ni la política de cookies y sin interruptor. En las apps de escritorio, los anuncios y los nombres de operaciones y voces siguen en español.
+
 ## Actualización tras las specs 008, 009 y 010 (2026-12-24)
 
 - **Invitaciones (009)**: el correo de invitación y la página `/invitacion` entran en esta funcionalidad (ID-FR-028). El dato del idioma de la invitación ya existe (español por defecto).

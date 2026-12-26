@@ -23,6 +23,15 @@ describe('Poppins servida desde el propio servidor', () => {
 		}
 	);
 
+	it.each(WEIGHTS.map(String))(
+		'/fonts/poppins/poppins-devanagari-%s-normal.woff2 responde 200',
+		async (weight) => {
+			const path = `/fonts/poppins/poppins-devanagari-${weight}-normal.woff2`;
+
+			expect((await send(baseUrl, path, { host })).status).toBe(200);
+		}
+	);
+
 	it('la licencia OFL se sirve junto a las fuentes', async () => {
 		const result = await send(baseUrl, '/fonts/poppins/OFL-Poppins.txt', { host });
 
