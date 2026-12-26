@@ -1,11 +1,11 @@
 // Saneado con `sharp` (research R5): firma de bytes antes de decodificar, tope de píxeles, `failOn: 'warning'`, orientación
 // EXIF, recorte, 256 × 256 WebP. `sharp` no copia metadatos a la salida salvo que se le pida, y solo lee el primer fotograma.
 import sharp from 'sharp';
+import { PHOTO_MAX_PIXELS } from '$lib/shared/photo';
 import type { ImageProcessor, ProcessedImage, RegionOf } from './image-processor';
 
 export const AVATAR_SIZE = 256;
 export const AVATAR_MAX_BYTES = 204_800;
-const MAX_PIXELS = 24_000_000;
 const MIN_SIDE = 64;
 
 // Sin caché de operaciones: cada foto es distinta y la memoria importa más que repetir un cálculo.
@@ -29,12 +29,16 @@ async function toAvatar(input: Buffer, regionOf: RegionOf): Promise<ProcessedIma
 		// La cabecera se lee sin tope para poder decir «dimensiones» en lugar de «dañada»; no decodifica píxeles.
 		const header = await sharp(input, { limitInputPixels: false }).metadata();
 		const { width, height } = header.autoOrient;
-		if (width * height > MAX_PIXELS || Math.min(width, height) < MIN_SIDE) {
+		if (width * height > PHOTO_MAX_PIXELS || Math.min(width, height) < MIN_SIDE) {
 			return { ok: false, reason: 'dimensions' };
 		}
 		const region = regionOf(width, height);
 		if (region === null) return { ok: false, reason: 'region' };
-		const options = { limitInputPixels: MAX_PIXELS, failOn: 'warning', autoOrient: true } as const;
+		const options = {
+			limitInputPixels: PHOTO_MAX_PIXELS,
+			failOn: 'warning',
+			autoOrient: true
+		} as const;
 		const encode = (quality: number): Promise<Buffer> =>
 			sharp(input, options)
 				.extract({ left: region.left, top: region.top, width: region.size, height: region.size })

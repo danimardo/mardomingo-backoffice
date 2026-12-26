@@ -146,6 +146,11 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 - [ ] T052 `pnpm validate`, `pnpm test:e2e:cross-browser`, `pnpm test:trace` y capturas visuales solo en el contenedor de Playwright;
       recorrer `quickstart.md` e informar de cada comprobación de UX como comprobado, pendiente, no verificable o no aplica
 
+## Decisiones posteriores (2026-12-26)
+
+- [x] T053 Máximo de 24 Mpx en el servidor y sus textos (FP-FR-002)
+- [x] T054 Reducción en el navegador de las imágenes de más de 24 Mpx, con pruebas de 48 Mpx con y sin JavaScript (FP-FR-013)
+
 ## Dependencias y paralelismo
 
 - Lote 1 antes que 2, 3 y 4; el 4 después del 3. Los lotes 5 y 6 no dependen de nada más que de la Fase 0; si llegan antes del lote 1,

@@ -1,8 +1,7 @@
 // Subida de la foto de perfil (spec 011, contracts/primeros-pasos-y-foto.md): el fichero y, opcionales, los tres enteros del
 // recorte elegido en el navegador (partes por millón). O los tres o ninguno. El contenido del fichero se valida aparte.
 import * as z from 'zod';
-
-export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+import { PHOTO_MAX_BYTES } from '$lib/shared/photo';
 
 const ppm = z.preprocess(
 	(value) => (value === '' || value === null ? undefined : value),

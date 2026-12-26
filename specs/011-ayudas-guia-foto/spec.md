@@ -167,6 +167,10 @@ exportación y el borrado de la cuenta.
 - **FP-FR-001**: Una cuenta verificada DEBE poder subir, sustituir y quitar su foto desde el perfil. Quitarla pide confirmación.
 - **FP-FR-002**: Se admiten JPEG, PNG y WebP de hasta 8 MB, de al menos 64 px por lado y como máximo 24 megapíxeles (decisión del propietario, 2026-12-26; antes 40). El tipo se
   comprueba por el contenido, no por el nombre.
+- **FP-FR-013**: Con JavaScript, una imagen de más de 24 megapíxeles (las de 48 o 50 de los móviles) DEBE reducirse en el navegador
+  antes de subirla y aceptarse, derecha y con el encuadre elegido, sin pasar de 8 MB; se avisa de que se ha reducido. El servidor
+  mantiene su límite y sigue generando la imagen guardada. Sin JavaScript, o si el navegador no puede reducirla, se muestra el aviso
+  de dimensiones (decisión del propietario, 2026-12-26).
 - **FP-FR-003**: Se guarda **solo** una imagen cuadrada de 256 × 256 generada de nuevo por el servidor, orientada correctamente y sin
   metadatos. El fichero original no se conserva.
 - **FP-FR-004**: Con JavaScript, la persona elige el encuadre circular (mover y acercar, también con teclado); sin JavaScript se usa el

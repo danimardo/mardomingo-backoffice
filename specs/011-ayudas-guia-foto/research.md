@@ -83,8 +83,16 @@ Imagen plana, un proceso de Node en Windows por formato, con `sharp` 0.35.6 sin 
 | WebP    | 418 ms, 406 MB                      | 265 ms, 275 MB                      |
 
 **Decidido por el propietario (2026-12-26): el máximo baja de 40 a 24 Mpx.** El WebP sigue siendo el peor caso (unos 210 MB de
-más) y no hay cola que limite las subidas simultáneas; el límite es de 10 por cuenta y hora. Las cámaras que guardan a 48 o 50 Mpx
-quedan fuera y la persona ve el aviso de dimensiones. No se ha medido en Linux ni con fotografías reales.
+más) y no hay cola que limite las subidas simultáneas; el límite es de 10 por cuenta y hora. Las fotos de 48 o 50 Mpx de los
+móviles se reducen en el navegador (ver abajo); sin JavaScript se ve el aviso de dimensiones. No se ha medido en Linux ni con fotografías reales.
+
+## Reducción en el navegador de las fotos de más de 24 Mpx (FP-FR-013)
+
+`createImageBitmap` con `imageOrientation: 'from-image'` aplica el giro EXIF, un `canvas` la redibuja a 4096 px de lado largo y
+`DataTransfer` la deja en el campo de fichero, así que el envío sigue siendo el formulario normal. No usa direcciones `blob:` ni
+`data:`, por lo que la CSP no cambia. 4096 px dejan un recorte de más de 256 px con el acercamiento máximo (×4) en una foto 4:3.
+La copia no lleva metadatos. Si el navegador no puede (sin memoria, sin `DataTransfer`), se envía el original y responde el
+servidor. No se ha probado en móviles reales.
 
 ## Encuadre: deslizador nativo (T048)
 

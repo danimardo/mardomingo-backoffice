@@ -1,11 +1,13 @@
 <script lang="ts">
 	// Fichero de la foto con encuadre circular (spec 011, research R6). Sin JavaScript queda el campo de fichero nativo y el
 	// servidor recorta el centro. Con JavaScript, la imagen elegida se dibuja en un lienzo (sin direcciones `blob:`), se mueve
-	// arrastrando o con las flechas y se acerca con el deslizador; se envía el fichero original y tres enteros del encuadre.
+	// arrastrando o con las flechas y se acerca con el deslizador; se envía el fichero y tres enteros del encuadre. Una imagen
+	// que pasa del máximo de píxeles se sustituye en el campo por una copia reducida (`reduce-photo.ts`).
 	import FieldHelp from '$lib/components/ui/FieldHelp.svelte';
 	import FileField from '$lib/components/ui/FileField.svelte';
 	import { photoFileHelp, photoZoomHelp } from '$lib/help/photo';
 	import * as m from '$lib/paraglide/messages.js';
+	import { reducedSize, reducePhoto } from './reduce-photo';
 
 	interface Props {
 		error?: string;
@@ -24,6 +26,10 @@
 	let centre = $state({ x: 0, y: 0 });
 	let canvas = $state<HTMLCanvasElement>();
 	let drag: { x: number; y: number } | null = null;
+	let reduced = $state(false);
+	/** Preparación en curso de la imagen elegida: el formulario no se envía hasta que acaba. */
+	let preparing: Promise<void> | null = null;
+	let chosen = 0;
 
 	const short = $derived(bitmap === null ? 0 : Math.min(bitmap.width, bitmap.height));
 	const side = $derived(short / zoom);
@@ -42,15 +48,44 @@
 		};
 	}
 
-	async function choose(file: File | undefined): Promise<void> {
+	/** Deja en el campo la copia reducida y la devuelve ya decodificada; si el navegador no puede, se envía el original. */
+	async function shrink(input: HTMLInputElement, original: ImageBitmap): Promise<ImageBitmap> {
+		const size = reducedSize(original);
+		if (size === null) return original;
+		try {
+			const file = await reducePhoto(original, size, input.files?.[0]?.type ?? '');
+			if (file === null) return original;
+			const copy = await createImageBitmap(file);
+			const data = new DataTransfer();
+			data.items.add(file);
+			input.files = data.files;
+			original.close();
+			reduced = true;
+			return copy;
+		} catch {
+			return original;
+		}
+	}
+
+	async function choose(input: HTMLInputElement): Promise<void> {
+		const turn = (chosen += 1);
+		const file = input.files?.[0];
 		bitmap?.close();
 		bitmap = null;
+		reduced = false;
 		if (file === undefined || typeof createImageBitmap !== 'function') return;
 		let loaded: ImageBitmap;
 		try {
-			loaded = await createImageBitmap(file);
+			// La orientación EXIF se aplica aquí: la copia reducida ya sale derecha.
+			loaded = await createImageBitmap(file, { imageOrientation: 'from-image' });
 		} catch {
 			// No es una imagen que el navegador lea: sin encuadre; el servidor dirá por qué no vale.
+			return;
+		}
+		// Si mientras tanto se ha elegido otra, esta se descarta sin tocar el campo.
+		if (turn === chosen) loaded = await shrink(input, loaded);
+		if (turn !== chosen) {
+			loaded.close();
 			return;
 		}
 		zoom = 1;
@@ -59,15 +94,29 @@
 	}
 
 	function watchFile(node: HTMLElement) {
+		const form = node.closest('form');
 		const onChange = (event: Event): void => {
 			const input = event.target;
 			if (input instanceof HTMLInputElement && input.type === 'file') {
-				void choose(input.files?.[0]);
+				const task = choose(input).finally(() => {
+					if (preparing === task) preparing = null;
+				});
+				preparing = task;
 			}
 		};
+		// Enviar antes de tener la copia mandaría el original: se espera y se envía después.
+		const onSubmit = (event: SubmitEvent): void => {
+			if (preparing === null) return;
+			event.preventDefault();
+			void preparing.then(() => {
+				form?.requestSubmit(event.submitter);
+			});
+		};
 		node.addEventListener('change', onChange);
+		form?.addEventListener('submit', onSubmit);
 		return () => {
 			node.removeEventListener('change', onChange);
+			form?.removeEventListener('submit', onSubmit);
 		};
 	}
 
@@ -116,6 +165,7 @@
 		help={photoFileHelp()}
 		{error}
 	/>
+	<p class="reduced" role="status">{reduced ? m.profile_photo_reduced() : ''}</p>
 	{#if bitmap !== null}
 		<p id="perfil-encuadre-instrucciones">{m.profile_photo_crop_instructions()}</p>
 		<button
@@ -160,6 +210,11 @@
 		display: grid;
 		gap: var(--space-3);
 		min-width: 0;
+	}
+
+	/* Vacío no ocupa hueco en la rejilla, pero sigue anunciando lo que se escriba. */
+	.reduced:empty {
+		position: absolute;
 	}
 
 	p {
