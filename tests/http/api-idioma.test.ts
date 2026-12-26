@@ -15,7 +15,10 @@ describe('[BE-FR-120] idioma de los errores de la API', () => {
 	it.each([
 		['en-GB', ENGLISH],
 		['ja', ENGLISH],
-		['de, es;q=0.5', SPANISH],
+		['ru, es;q=0.5', SPANISH],
+		['hi-IN', 'आपका सत्र मान्य नहीं है। कृपया फिर से साइन इन करें।'],
+		['de-DE', 'Deine Sitzung ist ungültig. Melde dich erneut an.'],
+		['pt-BR, es;q=0.5', 'A tua sessão não é válida. Inicia sessão novamente.'],
 		['es-AR', SPANISH],
 		['', SPANISH],
 		['*', SPANISH]

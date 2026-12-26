@@ -147,7 +147,7 @@ export default defineConfig({
 		? {
 				webServer: {
 					// Requiere `pnpm build` antes (la cadena `validate` lo hace). El captcha va al simulador de Turnstile del global setup (`MOCK_TURNSTILE_URL`).
-					command: 'node build/index.js',
+					command: 'node --import ./e2e/http-proxy-proto.mjs build/index.js',
 					url: `${WEB_ORIGIN}/api/v1/health`,
 					reuseExistingServer: !process.env.CI,
 					timeout: 60_000,
@@ -158,6 +158,8 @@ export default defineConfig({
 						PUBLIC_API_URL: API_ORIGIN,
 						PUBLIC_WEB_URL: WEB_ORIGIN,
 						BETTER_AUTH_URL: WEB_ORIGIN,
+						// Lo que en producción manda el proxy; el valor lo pone la precarga `e2e/http-proxy-proto.mjs`.
+						PROTOCOL_HEADER: 'x-forwarded-proto',
 						// Cubre el mayor max_audio_mb (10 MB): el arranque se niega si no (FR-070).
 						BODY_SIZE_LIMIT: '10M',
 						// Base nueva en cada carga: el servidor arranca siempre con datos vacíos.

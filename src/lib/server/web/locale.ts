@@ -49,13 +49,15 @@ export function localeOfRequest(event: LocaleRequest, account: string | null = n
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
-/** Recuerda la elección de idioma en el navegador (contracts/locale.md, «Cookies»). */
+/**
+ * Recuerda la elección de idioma en el navegador (contracts/locale.md, «Cookies»). `Secure` lo pone SvelteKit en todo origen
+ * salvo `http://localhost`, donde WebKit descartaría la cookie.
+ */
 export function writeLocaleCookie(cookies: Cookies, locale: Locale): void {
 	cookies.set(LOCALE_COOKIE, locale, {
 		path: '/',
 		httpOnly: true,
 		sameSite: 'lax',
-		secure: true,
 		maxAge: ONE_YEAR_SECONDS
 	});
 }

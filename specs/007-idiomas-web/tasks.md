@@ -101,19 +101,19 @@ Es el MVP visible. Prueba independiente: registro, verificación y compra sin ve
 
 ## Fase 8: Lote 8, francés, alemán, italiano y portugués (US1, depende del lote 7)
 
-- [ ] T058 [P] [US1] `messages/fr.json` según el glosario
-- [ ] T059 [P] [US1] `messages/de.json`
-- [ ] T060 [P] [US1] `messages/it.json`
-- [ ] T061 [P] [US1] `messages/pt.json` (neutro con base europea)
-- [ ] T062 [US1] Activar los cuatro en `project.inlang/settings.json` y ampliar `e2e/idiomas.spec.ts` (todas las pantallas a 320 px sin desbordes, SC-004); corregir en `components/ui/` o `layout/`, nunca con estilos locales
-- [ ] T063 [US1] Checkpoint del lote 8 (medida de JavaScript; calidad de traducción: no verificada por nativos)
+- [x] T058 [P] [US1] `messages/fr.json` según el glosario
+- [x] T059 [P] [US1] `messages/de.json`
+- [x] T060 [P] [US1] `messages/it.json`
+- [x] T061 [P] [US1] `messages/pt.json` (neutro con base europea)
+- [x] T062 [US1] Activar los cuatro en `project.inlang/settings.json` y ampliar `e2e/idiomas.spec.ts` (todas las pantallas a 320 px sin desbordes, SC-004); corregir en `components/ui/` o `layout/`, nunca con estilos locales
+- [x] T063 [US1] Checkpoint del lote 8 (medida de JavaScript; calidad de traducción: no verificada por nativos)
 
 ## Fase 9: Lote 9, hindi (US1, depende del lote 8)
 
-- [ ] T064 [P] [US1] Añadir los `woff2` devanagari de Poppins (400 a 700, OFL) a `static/fonts/poppins/`, con `@font-face` y `unicode-range` en una familia aplicada solo con `:lang(hi)` por el sistema de diseño (`src/app.css`, `src/lib/design-system/`); «हिन्दी» en el selector usa fuente del sistema
-- [ ] T065 [US1] `messages/hi.json` y activar `hi`
-- [ ] T066 [US1] E2E: en español no se pide ningún fichero devanagari; en hindi, 320 px sin solapes y cifras con agrupación `hi-IN`, en `e2e/idiomas.spec.ts`
-- [ ] T067 [US1] Checkpoint del lote 9
+- [x] T064 [P] [US1] Añadir los `woff2` devanagari de Poppins (400 a 700, OFL) a `static/fonts/poppins/`, con `@font-face` y `unicode-range` en una familia aplicada solo con `:lang(hi)` por el sistema de diseño (`src/app.css`, `src/lib/design-system/`); «हिन्दी» en el selector usa fuente del sistema
+- [x] T065 [US1] `messages/hi.json` y activar `hi`
+- [x] T066 [US1] E2E: en español no se pide ningún fichero devanagari; en hindi, 320 px sin solapes y cifras con agrupación `hi-IN`, en `e2e/idiomas.spec.ts`
+- [x] T067 [US1] Checkpoint del lote 9
 
 ## Fase 10: Lote 10, equivalencia de moneda (US4; depende de los lotes 1, 2 y 4; independiente de 5 a 9)
 

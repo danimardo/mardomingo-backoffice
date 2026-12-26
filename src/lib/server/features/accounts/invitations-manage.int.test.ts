@@ -107,6 +107,7 @@ describe('idioma de la invitación [BE-FR-121]', () => {
 	});
 
 	it('sin elegirlo es español, y un idioma no activo se rechaza', async () => {
+		inEnglish();
 		await invite();
 		expect(row()?.locale).toBe('es');
 		expect(fixture.mail.sent[0]?.text).not.toContain('/en/privacidad');
