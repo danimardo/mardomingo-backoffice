@@ -293,6 +293,9 @@ test.describe('desplegable de facturación con teclado', () => {
 		await expect(billing).not.toHaveAttribute('open');
 
 		await page.locator('input[name="wantsFullInvoice"]').focus();
+		// Entre la casilla y el desplegable está el «?» de la casilla (spec 011).
+		await page.keyboard.press('Tab');
+		await expect(page.locator('input[name="wantsFullInvoice"] ~ .field-help button.trigger')).toBeFocused();
 		await page.keyboard.press('Tab');
 		await expect(summary).toBeFocused();
 		const outline = await summary.evaluate((el) => getComputedStyle(el).outlineStyle);
