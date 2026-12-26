@@ -13,13 +13,13 @@ const button = (subject: string) =>
 	screen.queryByRole('button', { name: `Ayuda sobre ${subject}` });
 
 describe('ayuda en tarjetas, cifras y columnas (spec 011)', () => {
-	it('Card usa el título como asunto y pone el «?» al final', () => {
+	it('Card usa el título como asunto y pone el «?» en su fila', () => {
 		render(Card, { props: { id: 'tarjeta', title: 'Sesiones', help, children } });
 
 		expect(button('Sesiones')?.getAttribute('popovertarget')).toBe('tarjeta-help');
-		expect(screen.getByRole('region', { name: 'Sesiones' }).lastElementChild?.className).toContain(
-			'card-help'
-		);
+		const head = screen.getByRole('heading', { name: 'Sesiones' }).parentElement;
+		expect(head?.className).toContain('card-head');
+		expect(head?.contains(button('Sesiones'))).toBe(true);
 	});
 
 	it('Card sin título usa helpId y helpSubject', () => {

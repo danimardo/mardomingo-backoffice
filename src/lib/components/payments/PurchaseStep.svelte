@@ -182,6 +182,11 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-2);
+		margin-block-end: var(--space-2);
+	}
+
+	.eyebrow-row > :global(.field-help) {
+		margin-inline: 0 -12px;
 	}
 
 	.layout {
@@ -214,7 +219,7 @@
 	}
 
 	.eyebrow {
-		margin: 0 0 var(--space-2);
+		margin: 0;
 		font-size: var(--font-size-xs);
 		font-weight: var(--font-weight-control);
 		letter-spacing: 0.04em;

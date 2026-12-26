@@ -55,7 +55,10 @@
 
 <article class="pack" class:best={ribbon !== ''}>
 	{#if ribbon !== ''}<p class="ribbon">{ribbon}</p>{/if}
-	<svelte:element this={`h${String(level)}`} class="name" lang={nameLang}>{name}</svelte:element>
+	<div class="name-row">
+		<svelte:element this={`h${String(level)}`} class="name" lang={nameLang}>{name}</svelte:element>
+		{#if help !== undefined}<FieldHelp id={helpId} subject={name} {help} />{/if}
+	</div>
 	<!-- El hueco de la bonificación se reserva siempre para que las cifras de todas las tarjetas queden a la misma altura. -->
 	<div class="bonus-slot">
 		{#if bonus !== ''}<p class="bonus">{bonus}</p>{/if}
@@ -81,9 +84,6 @@
 		</div>
 	{/if}
 	{#if children !== undefined}<div class="action">{@render children()}</div>{/if}
-	{#if help !== undefined}
-		<div class="card-help"><FieldHelp id={helpId} subject={name} {help} /></div>
-	{/if}
 </article>
 
 <style>
@@ -218,15 +218,20 @@
 		}
 	}
 
-	/* El «?» abajo a la derecha, sin ensanchar la tarjeta: su zona táctil entra en el relleno. */
-	.card-help {
+	/* El «?» en la fila del nombre, a la derecha y centrado con él, sin agrandar la fila. */
+	.name-row {
 		display: flex;
-		justify-content: flex-end;
-		margin-block: 0 calc(-1 * var(--space-3));
-		margin-inline-end: calc(-1 * var(--space-3));
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
 	}
 
-	.card-help > :global(.field-help) {
-		margin: 0;
+	.name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.name-row > :global(.field-help) {
+		margin-inline: 0 -12px;
 	}
 </style>

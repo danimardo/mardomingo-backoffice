@@ -49,7 +49,6 @@
 		inset-block-start: 0;
 		inset-inline-end: 0;
 		display: flex;
-		padding-block-start: var(--space-4);
 	}
 
 	.has-help legend {

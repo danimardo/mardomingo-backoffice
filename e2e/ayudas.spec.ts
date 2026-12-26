@@ -179,6 +179,21 @@ test.describe('ayudas de las tarjetas del panel', () => {
 			const count = await triggers.count();
 			expect(count).toBeGreaterThan(0);
 
+			// El «?» de una tarjeta o de un campo queda centrado con el texto de su fila.
+			const offsets = await page.evaluate(() =>
+				[...document.querySelectorAll('.card-head, .label-row, .name-row, .eyebrow-row')].flatMap(
+					(row) => {
+						const trigger = row.querySelector('.field-help .trigger');
+						const text = row.firstElementChild;
+						if (!trigger || !text) return [];
+						const a = text.getBoundingClientRect();
+						const b = trigger.getBoundingClientRect();
+						return [Math.abs(b.y + b.height / 2 - (a.y + a.height / 2))];
+					}
+				)
+			);
+			expect(Math.max(0, ...offsets), 'desalineación del «?»').toBeLessThanOrEqual(1);
+
 			for (let index = 0; index < count; index += 1) {
 				if (!(await triggers.nth(index).isVisible())) continue;
 				await triggers.nth(index).click();

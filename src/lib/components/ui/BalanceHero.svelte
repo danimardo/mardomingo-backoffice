@@ -23,13 +23,13 @@
 </script>
 
 <section class="hero" data-surface="glass" aria-labelledby="{id}-label">
-	<h2 id="{id}-label" class="label">{label}</h2>
+	<div class="label-row">
+		<h2 id="{id}-label" class="label">{label}</h2>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<p class="amount">{amount}</p>
 	{#if secondary !== ''}<p class="secondary">{secondary}</p>{/if}
 	{#if stats !== undefined}<div class="stats">{@render stats()}</div>{/if}
-	{#if help !== undefined}
-		<div class="card-help"><FieldHelp {id} subject={label} {help} /></div>
-	{/if}
 </section>
 
 <style>
@@ -46,7 +46,7 @@
 	}
 
 	.label {
-		margin: 0 0 var(--space-1);
+		margin: 0;
 		font-size: var(--font-size-sm);
 		color: var(--text-secondary);
 	}
@@ -96,15 +96,16 @@
 		}
 	}
 
-	/* El «?» abajo a la derecha, sin ensanchar la tarjeta: su zona táctil entra en el relleno. */
-	.card-help {
+	/* El «?» en la fila del título, a la derecha y centrado con él, sin agrandar la fila. */
+	.label-row {
 		display: flex;
-		justify-content: flex-end;
-		margin-block: auto calc(-1 * var(--space-3));
-		margin-inline-end: calc(-1 * var(--space-3));
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		margin-block-end: var(--space-1);
 	}
 
-	.card-help > :global(.field-help) {
-		margin: 0;
+	.label-row > :global(.field-help) {
+		margin-inline: 0 -12px;
 	}
 </style>

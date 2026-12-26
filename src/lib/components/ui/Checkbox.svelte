@@ -69,9 +69,6 @@
 		grid-template-columns: auto minmax(0, auto) auto;
 		justify-content: start;
 	}
-	.checkbox > :global(.field-help) {
-		margin-block: -12px;
-	}
 	input {
 		/* Casilla con el color de marca (RD-FR-05): `appearance: none` y la marca se dibuja con un pseudoelemento, sin icono.
 		   24 px: mínimo de objetivo táctil (WCAG 2.2 AA). */

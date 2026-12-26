@@ -54,8 +54,9 @@
 	.field-help {
 		display: inline-flex;
 		flex: none;
-		/* La caja ocupa 1,25 rem de alto aunque el botón mida 44 px. */
-		margin-block: -16px -8px;
+		/* La caja ocupa 1,25 rem de alto aunque el botón mida 44 px; márgenes iguales arriba y abajo para que el círculo quede
+		   centrado con el texto de su fila. */
+		margin-block: -12px;
 		margin-inline: -8px;
 		vertical-align: middle;
 		/* No hereda mayúsculas, peso ni alineación del encabezado donde esté. */
