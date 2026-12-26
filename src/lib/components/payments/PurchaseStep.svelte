@@ -1,4 +1,6 @@
 <script lang="ts">
+	import FieldHelp from '$lib/components/ui/FieldHelp.svelte';
+	import * as cardHelp from '$lib/help/panel-cards';
 	import * as payHelp from '$lib/help/payments';
 	// Paso de confirmación de la compra (W20): paquete, precio con IVA incluido, renuncia al desistimiento sin premarcar,
 	// factura completa opcional y envío único (`aria-busy` mientras se procesa, sin doble envío). En escritorio, el resumen
@@ -57,7 +59,14 @@
 
 <div class="layout">
 	<section class="summary" aria-labelledby="resumen-titulo" data-surface="solid">
-		<p class="eyebrow">{m.payments_selected_label()}</p>
+		<div class="eyebrow-row">
+			<p class="eyebrow">{m.payments_selected_label()}</p>
+			<FieldHelp
+				id="resumen"
+				subject={m.payments_selected_label()}
+				help={cardHelp.purchaseCardHelp()}
+			/>
+		</div>
 		<div class="head">
 			<h2 id="resumen-titulo" lang={pack.nameLang}>{pack.name}</h2>
 			{#if bonusPct > 0}
@@ -168,6 +177,13 @@
 </div>
 
 <style>
+	.eyebrow-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+	}
+
 	.layout {
 		display: grid;
 		gap: var(--space-8);

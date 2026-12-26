@@ -7,6 +7,8 @@
 	// JavaScript). Las columnas se separan con un divisor (BE-FR-115). En pantallas estrechas cada fila es una tarjeta y, si la
 	// tabla se puede ordenar, los encabezados con enlace quedan a la vista como fila de botones de orden (BE-FR-116).
 	import type { Snippet } from 'svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Column {
 		readonly key: string;
@@ -14,6 +16,8 @@
 		readonly align?: 'start' | 'end';
 		readonly sortHref?: string;
 		readonly sort?: 'ascending' | 'descending' | 'none';
+		/** Ayuda «?» del encabezado. En móvil el encabezado queda a la vista para que se pueda abrir. */
+		readonly help?: HelpContent | undefined;
 	}
 
 	let {
@@ -32,7 +36,9 @@
 		cell?: Snippet<[string, string, number]>;
 	} = $props();
 
-	const sortable = $derived(columns.some((column) => column.sortHref !== undefined));
+	const sortable = $derived(
+		columns.some((column) => column.sortHref !== undefined || column.help !== undefined)
+	);
 </script>
 
 <!-- Los roles explícitos de table, row, columnheader y cell conservan la semántica cuando el CSS cambia `display` a bloque en móvil (filas-tarjeta). -->
@@ -51,6 +57,7 @@
 						role="columnheader"
 						class={column.align === 'end' ? 'num' : undefined}
 						aria-sort={column.sort ?? undefined}
+						aria-label={column.help === undefined ? undefined : column.label}
 					>
 						{#if column.sortHref}
 							{@const href = column.sortHref}
@@ -62,6 +69,9 @@
 							>
 						{:else}
 							{column.label}
+						{/if}
+						{#if column.help !== undefined}
+							<FieldHelp id="col-{column.key}" subject={column.label} help={column.help} />
 						{/if}
 					</th>
 				{/each}
@@ -181,12 +191,19 @@
 			border: none;
 		}
 
-		thead.sortable th:not(:has(a)) {
+		thead.sortable th:not(:has(a), :has(:global(button))) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;
 			overflow: hidden;
 			clip-path: inset(50%);
+		}
+
+		thead.sortable th:has(:global(button)):not(:has(a)) {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+			color: var(--color-text-secondary);
 		}
 
 		thead.sortable a {

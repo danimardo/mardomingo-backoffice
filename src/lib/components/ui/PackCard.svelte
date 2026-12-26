@@ -4,6 +4,8 @@
 	// la pone quien llama (Paraglide); si se da, el paquete se resalta con borde y cinta de texto.
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		name: string;
@@ -26,6 +28,9 @@
 		/** Nivel del encabezado del nombre, según dónde se pinte. */
 		level?: 2 | 3;
 		children?: Snippet;
+		/** Ayuda «?» común a los paquetes; `helpId` debe ser único por tarjeta. */
+		help?: HelpContent | undefined;
+		helpId?: string | undefined;
 	}
 
 	let {
@@ -42,7 +47,9 @@
 		examples = [],
 		examplesLabel = '',
 		level = 3,
-		children
+		children,
+		help,
+		helpId = ''
 	}: Props = $props();
 </script>
 
@@ -74,6 +81,9 @@
 		</div>
 	{/if}
 	{#if children !== undefined}<div class="action">{@render children()}</div>{/if}
+	{#if help !== undefined}
+		<div class="card-help"><FieldHelp id={helpId} subject={name} {help} /></div>
+	{/if}
 </article>
 
 <style>
@@ -206,5 +216,17 @@
 		.best {
 			border-width: 2px;
 		}
+	}
+
+	/* El «?» abajo a la derecha, sin ensanchar la tarjeta: su zona táctil entra en el relleno. */
+	.card-help {
+		display: flex;
+		justify-content: flex-end;
+		margin-block: 0 calc(-1 * var(--space-3));
+		margin-inline-end: calc(-1 * var(--space-3));
+	}
+
+	.card-help > :global(.field-help) {
+		margin: 0;
 	}
 </style>

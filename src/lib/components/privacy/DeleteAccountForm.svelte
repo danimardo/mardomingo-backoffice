@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	import * as actionHelp from '$lib/help/account-actions';
 	// Formulario de borrado de cuenta (W29; BE-FR-07; UX-07). Dice con claridad qué se pierde (saldo en créditos y en euros, sin
 	// reembolso), a qué afecta (todas las apps) y pide la contraseña y una casilla nunca premarcada. El foco inicial no está en
@@ -46,7 +47,12 @@
 
 <div class="zones">
 	<div class="main">
-		<Card tone="danger">
+		<Card
+			tone="danger"
+			help={cardHelp.deleteFormCardHelp()}
+			helpId="borrar-formulario"
+			helpSubject={m.privacy_delete_submit()}
+		>
 			<Notice tone="warning">
 				<p>{m.privacy_delete_all_apps()}</p>
 				<p>
@@ -95,7 +101,11 @@
 	</div>
 
 	<div class="side">
-		<Card id="borrar-apps" title={m.privacy_delete_apps_heading()}>
+		<Card
+			id="borrar-apps"
+			title={m.privacy_delete_apps_heading()}
+			help={cardHelp.deleteAppsCardHelp()}
+		>
 			{#if apps.length > 0}
 				<ul>
 					{#each apps as name (name)}

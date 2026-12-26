@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	// `/panel` (W18): saldo y desglose, bolsas con su caducidad, bienvenida, aviso de saldo bajo, documentos pendientes y soporte.
 	import { resolve } from '$app/paths';
 	import { formatDate } from '$lib/format/dates';
@@ -45,10 +46,25 @@
 		])
 	);
 	const bucketColumns = [
-		{ key: 'kind', label: m.panel_bucket_col_kind(), align: 'start' as const },
+		{
+			key: 'kind',
+			label: m.panel_bucket_col_kind(),
+			align: 'start' as const,
+			help: cardHelp.bucketKindHelp()
+		},
 		{ key: 'credits', label: m.panel_bucket_col_credits(), align: 'end' as const },
-		{ key: 'expires', label: m.panel_bucket_col_expires(), align: 'start' as const },
-		{ key: 'simulated', label: m.panel_bucket_col_mode(), align: 'start' as const }
+		{
+			key: 'expires',
+			label: m.panel_bucket_col_expires(),
+			align: 'start' as const,
+			help: cardHelp.bucketExpiresHelp()
+		},
+		{
+			key: 'simulated',
+			label: m.panel_bucket_col_mode(),
+			align: 'start' as const,
+			help: cardHelp.bucketModeHelp()
+		}
 	];
 </script>
 

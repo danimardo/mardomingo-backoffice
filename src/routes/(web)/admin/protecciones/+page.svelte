@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as figureHelp from '$lib/help/admin-figures';
 	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
 	import { settingHelp, settingUnit } from '$lib/help/admin-settings';
 	import * as contentHelp from '$lib/help/admin-content';
@@ -63,7 +64,7 @@
 {/if}
 
 <div class="pair">
-	<Card id="freno" title={m.admin_protections_brake_heading()}>
+	<Card id="freno" title={m.admin_protections_brake_heading()} help={figureHelp.brakeHelp()}>
 		<p>
 			<Chip tone={data.brake.active ? 'warn' : 'ok'}
 				>{data.brake.active

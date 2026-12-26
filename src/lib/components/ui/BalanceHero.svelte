@@ -3,6 +3,8 @@
 	// formateado: no se recalcula dinero aquí. La cifra no se parte en líneas (`nowrap`, cifras tabulares, espacio duro entre
 	// cifra y símbolo si lo trae el texto) y reduce su tamaño con `clamp()` antes de desbordar, desde 320 px.
 	import type { Snippet } from 'svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		/** Id para enlazar la región con su título. */
@@ -14,9 +16,10 @@
 		secondary?: string;
 		/** Cifras secundarias (`StatCard`) en una rejilla bajo el saldo. */
 		stats?: Snippet;
+		help?: HelpContent | undefined;
 	}
 
-	let { id = 'saldo', label, amount, secondary = '', stats }: Props = $props();
+	let { id = 'saldo', label, amount, secondary = '', stats, help }: Props = $props();
 </script>
 
 <section class="hero" data-surface="glass" aria-labelledby="{id}-label">
@@ -24,6 +27,9 @@
 	<p class="amount">{amount}</p>
 	{#if secondary !== ''}<p class="secondary">{secondary}</p>{/if}
 	{#if stats !== undefined}<div class="stats">{@render stats()}</div>{/if}
+	{#if help !== undefined}
+		<div class="card-help"><FieldHelp {id} subject={label} {help} /></div>
+	{/if}
 </section>
 
 <style>
@@ -88,5 +94,17 @@
 			backdrop-filter: none;
 			-webkit-backdrop-filter: none;
 		}
+	}
+
+	/* El «?» abajo a la derecha, sin ensanchar la tarjeta: su zona táctil entra en el relleno. */
+	.card-help {
+		display: flex;
+		justify-content: flex-end;
+		margin-block: auto calc(-1 * var(--space-3));
+		margin-inline-end: calc(-1 * var(--space-3));
+	}
+
+	.card-help > :global(.field-help) {
+		margin: 0;
 	}
 </style>

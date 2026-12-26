@@ -93,6 +93,12 @@ modules:
     regions: [UI-REG-001, UI-REG-002, UI-REG-003, UI-REG-004, UI-REG-005, UI-REG-006, UI-REG-007]
     role: admin
     surface: opaca-bajo-datos
+help_buttons:
+  spec: '011'
+  where: [campos-de-formulario, tarjetas-del-panel-de-usuario, cifras-y-columnas-con-termino-propio]
+  overlay: popover-nativo-opaco
+  narrow_screens: hoja-inferior
+  without_js: true
 design_system_refs:
   tokens: src/lib/design-system/tokens.css
   components: [src/lib/components/ui, src/lib/components/layout]

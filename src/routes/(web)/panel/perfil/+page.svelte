@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	import * as panelHelp from '$lib/help/panel';
 	import * as actionHelp from '$lib/help/account-actions';
 	import * as payHelp from '$lib/help/payments';
@@ -97,7 +98,11 @@
 
 <div class="columns">
 	<div class="column">
-		<Card id="perfil-cambio-email" title={m.profile_email_change_heading()}>
+		<Card
+			id="perfil-cambio-email"
+			title={m.profile_email_change_heading()}
+			help={cardHelp.profileEmailCardHelp()}
+		>
 			<TextField
 				id="perfil-email"
 				help={panelHelp.accountEmailHelp()}
@@ -138,7 +143,11 @@
 			</form>
 		</Card>
 		{#if data.accountLocales.length > 0}
-			<Card id="perfil-idioma" title={m.profile_language_heading()}>
+			<Card
+				id="perfil-idioma"
+				title={m.profile_language_heading()}
+				help={cardHelp.profileLanguageCardHelp()}
+			>
 				<form method="POST" action="?/guardarIdioma">
 					<FormGrid>
 						<div data-span="6">
@@ -162,7 +171,11 @@
 				</form>
 			</Card>
 		{/if}
-		<Card id="perfil-aviso-saldo" title={m.profile_alert_heading()}>
+		<Card
+			id="perfil-aviso-saldo"
+			title={m.profile_alert_heading()}
+			help={cardHelp.profileAlertCardHelp()}
+		>
 			<form method="POST" action="?/guardarAvisoSaldo">
 				<FormGrid>
 					<div data-span="6">
@@ -180,7 +193,11 @@
 				</FormGrid>
 			</form>
 		</Card>
-		<Card id="perfil-contrasena" title={m.profile_password_heading()}>
+		<Card
+			id="perfil-contrasena"
+			title={m.profile_password_heading()}
+			help={cardHelp.profilePasswordCardHelp()}
+		>
 			<form method="POST" action="?/cambiarContrasena">
 				<FormGrid>
 					<PasswordField
@@ -221,7 +238,11 @@
 		</Card>
 	</div>
 	<div class="column">
-		<Card id="perfil-datos-fiscales" title={m.profile_billing_heading()}>
+		<Card
+			id="perfil-datos-fiscales"
+			title={m.profile_billing_heading()}
+			help={cardHelp.profileBillingCardHelp()}
+		>
 			<p>{m.profile_billing_intro()}</p>
 			{#if billingErrorText !== ''}
 				<Banner level="critical">{billingErrorText}</Banner>
@@ -308,7 +329,11 @@
 				</FormGrid>
 			</form>
 		</Card>
-		<Card id="perfil-exportar" title={m.profile_export_heading()}>
+		<Card
+			id="perfil-exportar"
+			title={m.profile_export_heading()}
+			help={cardHelp.profileExportCardHelp()}
+		>
 			<p>{m.profile_export_intro()}</p>
 			<p>
 				<!-- Descarga de un fichero: se pide con un enlace normal y el servidor responde con `attachment`. -->
@@ -317,7 +342,12 @@
 				>
 			</p>
 		</Card>
-		<Card id="perfil-borrar" title={m.profile_delete_heading()} tone="danger">
+		<Card
+			id="perfil-borrar"
+			title={m.profile_delete_heading()}
+			help={cardHelp.profileDeleteCardHelp()}
+			tone="danger"
+		>
 			<p>{m.profile_delete_intro()}</p>
 			<p>
 				<Button href={resolve('/panel/perfil/borrar')} variant="ghost"

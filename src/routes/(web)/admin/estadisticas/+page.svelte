@@ -1,4 +1,6 @@
 <script lang="ts">
+	import FieldHelp from '$lib/components/ui/FieldHelp.svelte';
+	import * as figureHelp from '$lib/help/admin-figures';
 	import * as reportHelp from '$lib/help/admin-reports';
 	// W45 · `/admin/estadisticas`: estadísticas de un periodo con filtro GET (T319; BE-FR-54). Lo que no tiene datos se muestra como
 	// «sin datos», nunca como cero. Sin JavaScript funciona igual.
@@ -213,7 +215,10 @@
 				<dd>{euros(data.stats.costEurCents)}</dd>
 			</div>
 			<div>
-				<dt>{m.admin_stats_margin()}</dt>
+				<dt>
+					{m.admin_stats_margin()}
+					<FieldHelp id="margen" subject={m.admin_stats_margin()} help={figureHelp.marginHelp()} />
+				</dt>
 				<dd>{euros(data.stats.marginEurCents)}</dd>
 			</div>
 			<div>
@@ -234,11 +239,25 @@
 	<Card id="perdidas" title={m.admin_stats_losses()}>
 		<dl>
 			<div>
-				<dt>{m.admin_stats_absorbed_debt()}</dt>
+				<dt>
+					{m.admin_stats_absorbed_debt()}
+					<FieldHelp
+						id="absorbido-deuda"
+						subject={m.admin_stats_absorbed_debt()}
+						help={figureHelp.absorbedDebtHelp()}
+					/>
+				</dt>
 				<dd>{formatCredits(data.stats.absorbedDebtMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
-				<dt>{m.admin_stats_absorbed_replay()}</dt>
+				<dt>
+					{m.admin_stats_absorbed_replay()}
+					<FieldHelp
+						id="absorbido-repeticiones"
+						subject={m.admin_stats_absorbed_replay()}
+						help={figureHelp.absorbedReplayHelp()}
+					/>
+				</dt>
 				<dd>{formatCredits(data.stats.absorbedReplayMicro, ADMIN_FORMAT_TAG)}</dd>
 			</div>
 			<div>
@@ -265,7 +284,7 @@
 		</dl>
 	</Card>
 
-	<Card id="embudo-resumen" title={m.admin_stats_funnel()}>
+	<Card id="embudo-resumen" title={m.admin_stats_funnel()} help={figureHelp.funnelHelp()}>
 		<p>{m.admin_stats_downloads_pending()}</p>
 		<ul>
 			{#each data.stats.funnel as step (step.stage)}

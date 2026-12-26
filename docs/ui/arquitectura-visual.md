@@ -89,6 +89,10 @@ flowchart LR
    formulario independiente.
 8. **Saldo protagonista**: el resumen del panel tiene un único bloque principal (`BalanceHero`) y, en escritorio, una
    columna lateral de avisos y documentos pendientes. Saldo, importes y créditos no se parten en varias líneas.
+9. **Ayuda «?»** (spec 011, aprobada el 2026-12-25): todo campo y toda tarjeta del panel de usuario llevan su botón de
+   ayuda (junto a la etiqueta; en las tarjetas, abajo a la derecha). Abre una capa nativa (`popover`), opaca, que en
+   pantallas estrechas es una hoja inferior. Funciona sin JavaScript y nunca es el único sitio donde está un dato
+   necesario para completar la acción.
 
 ## 5. Comportamientos y estados comunes
 

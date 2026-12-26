@@ -20,6 +20,8 @@ const FIELD_COMPONENTS: readonly string[] = Object.freeze([
 	'TextField'
 ]);
 
+const CARD_COMPONENTS: readonly string[] = Object.freeze(['BalanceHero', 'Card', 'PackCard']);
+
 /** Los propios componentes de campo: su control nativo recibe la ayuda por `help` (lo prueban sus tests de componente). */
 const FIELD_SOURCES: readonly string[] = Object.freeze(
 	[...FIELD_COMPONENTS, 'TranslationFields'].map((name) => `src/lib/components/ui/${name}.svelte`)
@@ -172,6 +174,25 @@ describe('ayudas de los campos', () => {
 
 	it('todo campo tiene ayuda', () => {
 		const offenders = svelteFiles.flatMap((file) => problems.get(file) ?? []);
+		expect(offenders).toEqual([]);
+	});
+
+	it('toda tarjeta del panel tiene ayuda', () => {
+		const panelFiles = svelteFiles.filter(
+			(file) =>
+				file.startsWith('src/routes/(web)/panel/') ||
+				/(BalanceCard|PackList|DeleteAccountForm)\.svelte$/.test(file)
+		);
+		const offenders = panelFiles.flatMap((file) =>
+			elements(parse(readFileSync(file, 'utf8'), { modern: true }).fragment)
+				.filter(
+					(node) =>
+						node.type === 'Component' &&
+						CARD_COMPONENTS.includes(node.name) &&
+						attribute(node, 'help') === undefined
+				)
+				.map((node) => `${file}: <${node.name}> sin help`)
+		);
 		expect(offenders).toEqual([]);
 	});
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	import * as panelHelp from '$lib/help/panel';
 	import * as payHelp from '$lib/help/payments';
 	// W30 · `/panel/facturas`: lista de facturas con fecha, tipo, número e importe. Vacío legítimo si la cuenta no tiene facturas.
@@ -111,14 +112,30 @@
 		hrefFor={(page) => data.pagination.pageHrefs[page - 1] ?? ''}
 	/>
 {:else if data.filters.tipo !== ''}
-	<Card><p>{m.invoices_no_match()}</p></Card>
+	<Card
+		help={cardHelp.invoicesNoMatchCardHelp()}
+		helpId="facturas-sin-resultados"
+		helpSubject={m.invoices_title()}
+	>
+		<p>{m.invoices_no_match()}</p>
+	</Card>
 {:else}
-	<Card><EmptyState variant="empty" /></Card>
+	<Card
+		help={cardHelp.invoicesEmptyCardHelp()}
+		helpId="facturas-vacio"
+		helpSubject={m.invoices_title()}
+	>
+		<EmptyState variant="empty" />
+	</Card>
 {/if}
 
 {#if data.purchases.length > 0}
 	<div class="request">
-		<Card id="factura-completa" title={m.invoices_full_heading()}>
+		<Card
+			id="factura-completa"
+			title={m.invoices_full_heading()}
+			help={cardHelp.fullInvoiceCardHelp()}
+		>
 			<p>{m.invoices_full_intro()}</p>
 			<form method="POST" action="?/solicitarFacturaCompleta">
 				<FormGrid>

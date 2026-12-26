@@ -80,12 +80,12 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 
 ## Fase 4: Lote 4, tarjetas, cifras y columnas (US2; depende del lote 3)
 
-- [ ] T028 [US2] Tests en rojo y propiedad `help` (botón abajo a la derecha) en `src/lib/components/ui/{Card,BalanceHero,PackCard}.svelte`
-- [ ] T029 [US2] Ayuda de cada tarjeta de `PANEL/**` y de `BalanceCard.svelte` y `PackList.svelte`, en `src/lib/help/panel-cards.ts`,
+- [x] T028 [US2] Tests en rojo y propiedad `help` (botón abajo a la derecha) en `src/lib/components/ui/{Card,BalanceHero,PackCard}.svelte`
+- [x] T029 [US2] Ayuda de cada tarjeta de `PANEL/**` y de `BalanceCard.svelte` y `PackList.svelte`, en `src/lib/help/panel-cards.ts`,
       con sus traducciones; ampliar `tests/architecture/field-help.test.ts` para exigir `help` en toda tarjeta del panel
-- [ ] T030 [US2] Ayudas de las cifras y columnas listadas en el inventario (`StatCard` y `DataTable` admiten `help` en etiqueta o
+- [x] T030 [US2] Ayudas de las cifras y columnas listadas en el inventario (`StatCard` y `DataTable` admiten `help` en etiqueta o
       encabezado; en móvil, en las filas-tarjeta una sola vez), incluidas las de administración
-- [ ] T031 [US2] Actualizar `docs/ui/arquitectura-visual.md` y `.yaml` (requiere aprobación, T002), E2E y checkpoint del lote 4
+- [x] T031 [US2] Actualizar `docs/ui/arquitectura-visual.md` y `.yaml` (requiere aprobación, T002), E2E y checkpoint del lote 4
 
 ## Fase 5: Lote 5, primeros pasos (US3, P3; independiente)
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import FieldHelp from '$lib/components/ui/FieldHelp.svelte';
+	import * as figureHelp from '$lib/help/admin-figures';
 	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
 	import * as opHelp from '$lib/help/admin-operations';
 	import { translationHelp } from '$lib/help/admin-translations';
@@ -271,7 +273,14 @@
 
 	{#if data.operation.groupLabel !== null}
 		<Card id="grupo" title={`${m.admin_operation_group()}: ${data.operation.groupLabel}`}>
-			<p>{m.admin_operation_group_hint()}</p>
+			<p>
+				{m.admin_operation_group_hint()}
+				<FieldHelp
+					id="aplicar-grupo"
+					subject={m.admin_operation_group_apply()}
+					help={figureHelp.groupApplyHelp()}
+				/>
+			</p>
 			<form method="POST" action="?/previsualizarGrupo">
 				<FormGrid>
 					<div data-span="3">

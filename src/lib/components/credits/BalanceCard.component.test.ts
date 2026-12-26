@@ -32,6 +32,7 @@ describe('BalanceCard', () => {
 			formatTag: 'es-ES'
 		});
 
-		expect(screen.getByText('Deuda pendiente')).toBeInTheDocument();
+		// El nombre se repite en la ayuda: se mira la etiqueta de la cifra.
+		expect(screen.getByText('Deuda pendiente', { selector: '.label' })).toBeInTheDocument();
 	});
 });

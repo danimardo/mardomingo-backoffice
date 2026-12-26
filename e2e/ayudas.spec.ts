@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { ensureAdminAccount, loginAsAdmin } from './admin-account';
 import { expect, test } from './fixtures';
-import { E2E_ADMIN_EMAIL } from './constants';
+import { E2E_ADMIN_EMAIL, PANEL_E2E_EMAIL, PANEL_E2E_PASSWORD } from './constants';
 import { checkAccessibility } from './fixtures/axe';
 import { PASSWORD } from './outbox';
 
@@ -156,4 +156,45 @@ test.describe('ayudas de la cuenta sin JavaScript', () => {
 		await expect(email).toHaveValue('a-medias@ejemplo.es');
 		await expect(page).toHaveURL(/\/registro$/);
 	});
+});
+
+test.describe('ayudas de las tarjetas del panel', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.goto('/login');
+		await page.waitForLoadState('networkidle');
+		await page.getByLabel('Email').fill(PANEL_E2E_EMAIL);
+		await page.getByLabel('Contraseña', { exact: true }).fill(PANEL_E2E_PASSWORD);
+		await page.getByRole('button', { name: 'Entrar' }).click();
+		await expect(page).toHaveURL(/\/panel$/);
+	});
+
+	for (const route of ['/panel', '/panel/perfil', '/panel/comprar', '/panel/sesiones']) {
+		test(`[BE-FR-128/CA2] ${route}: las ayudas se abren y caben a 320 px`, async ({
+			page
+		}, testInfo) => {
+			await page.setViewportSize({ width: 320, height: 640 });
+			await page.goto(route);
+			await page.waitForLoadState('networkidle');
+			const triggers = page.getByRole('button', { name: /^Ayuda sobre / });
+			const count = await triggers.count();
+			expect(count).toBeGreaterThan(0);
+
+			for (let index = 0; index < count; index += 1) {
+				if (!(await triggers.nth(index).isVisible())) continue;
+				await triggers.nth(index).click();
+				const panel = page.locator('[popover]:popover-open');
+				await expect(panel).toBeVisible();
+				const box = await panel.boundingBox();
+				expect(box?.x).toBeGreaterThanOrEqual(0);
+				expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+				await page.keyboard.press('Escape');
+				await expect(panel).toBeHidden();
+			}
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			);
+			expect(overflow).toBeLessThanOrEqual(0);
+			await checkAccessibility(page, testInfo);
+		});
+	}
 });

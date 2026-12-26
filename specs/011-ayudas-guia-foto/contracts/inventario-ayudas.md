@@ -161,3 +161,11 @@ repeticiones no cobradas, embudo), «freno de coste» y «Aplicar al grupo». Lo
 - No se muestran (D2): efecto del esquema de sincronización en apps ya instaladas, cómo muestra cada app la versión mínima y el
   mensaje de mantenimiento, qué modelo conviene y los valores recomendados de tiempo y coste máximos.
 - La ayuda de un campo solo puede abrirse con otra abierta desde el teclado: con ratón, el primer clic cierra la abierta.
+
+## Anotado al implementar (lote 4)
+
+- No existe en el panel una tarjeta de «resumen de consumo»: llevan ayuda el vacío de consumo y el de facturas sin
+  resultados, que sí son tarjetas. La compra tiene dos: el resumen previo y el resultado.
+- «Disponible» se explica en la ayuda de la tarjeta de saldo, de la que es la cifra principal.
+- La prueba de arquitectura exige `help` en `Card`, `BalanceHero` y `PackCard` de `/panel/**`, `BalanceCard`,
+  `PackList` y `DeleteAccountForm`.

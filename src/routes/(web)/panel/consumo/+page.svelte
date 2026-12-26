@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	import * as panelHelp from '$lib/help/panel';
 	// W24 · `/panel/consumo`: operaciones de IA de la cuenta con su estado y los créditos cobrados. Filtro GET sin JavaScript.
 	import { formatCredits } from '$lib/format/credits';
@@ -139,7 +140,11 @@
 		/>
 	{/if}
 {:else if Object.keys(data.errors).length === 0}
-	<Card>
+	<Card
+		help={cardHelp.consumptionEmptyCardHelp()}
+		helpId="consumo-vacio"
+		helpSubject={m.consumption_title()}
+	>
 		<EmptyState
 			variant={data.applied ? 'no-match' : 'empty'}
 			filter={[data.echo.desde, data.echo.hasta].join(' ').trim()}
