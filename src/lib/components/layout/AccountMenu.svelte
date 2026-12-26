@@ -7,14 +7,17 @@
 	// lo maneja el navegador. «Salir» lleva a la página de cierre de sesión (W15), que lo hace por formulario. Los enlaces en
 	// reposo van subrayados: excepción aprobada por el propietario a DS-10 (2026-10-25), porque el color solo no basta (WCAG 1.4.1).
 	import { resolve } from '$app/paths';
+	import Avatar from '../ui/Avatar.svelte';
 	import * as m from '$lib/paraglide/messages.js';
 
 	interface Props {
 		signedIn: boolean;
 		isAdmin: boolean;
+		/** Foto (su fecha) o iniciales de quien ha entrado (spec 011). */
+		avatar?: { readonly initials: string; readonly version: number | null } | null;
 	}
 
-	let { signedIn, isAdmin }: Props = $props();
+	let { signedIn, isAdmin, avatar = null }: Props = $props();
 
 	// El menú vive en la cabecera, que no se recarga al navegar en el cliente: se cierra al elegir, al pulsar fuera y con
 	// Escape. Sin JavaScript sigue siendo el `<details>` nativo.
@@ -39,7 +42,20 @@
 
 {#if signedIn}
 	<details class="menu" bind:this={menu}>
-		<summary>{m.account_menu_label()}</summary>
+		<summary>
+			{#if avatar !== null}
+				<span class="avatar-slot">
+					<Avatar
+						initials={avatar.initials}
+						src={avatar.version === null
+							? null
+							: `${resolve('/panel/perfil/foto')}?v=${String(avatar.version)}`}
+						alt=""
+					/>
+				</span>
+			{/if}
+			{m.account_menu_label()}
+		</summary>
 		<ul>
 			<li><a href={resolve('/panel')} onclick={close}>{m.account_my_account()}</a></li>
 			{#if isAdmin}
@@ -105,6 +121,11 @@
 	summary:focus-visible {
 		outline: 2px solid var(--color-focus-ring);
 		outline-offset: 2px;
+	}
+
+	.avatar-slot {
+		display: inline-flex;
+		margin-inline-end: var(--space-2);
 	}
 
 	.menu {

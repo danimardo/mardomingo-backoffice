@@ -18,9 +18,10 @@
 		lang?: PublicLang;
 		signedIn?: boolean;
 		isAdmin?: boolean;
+		avatar?: { readonly initials: string; readonly version: number | null } | null;
 	}
 
-	let { lang, signedIn = false, isAdmin = false }: Props = $props();
+	let { lang, signedIn = false, isAdmin = false, avatar = null }: Props = $props();
 	const pricesHref = $derived(resolve('/(web)/(public)/[[lang=publicLocale]]/precios', { lang }));
 </script>
 
@@ -32,7 +33,7 @@
 		<a href={pricesHref} aria-current={page.url.pathname === pricesHref ? 'page' : undefined}
 			>{m.layout_nav_prices()}</a
 		>
-		<AccountMenu {signedIn} {isAdmin} />
+		<AccountMenu {signedIn} {isAdmin} {avatar} />
 	</nav>
 </header>
 

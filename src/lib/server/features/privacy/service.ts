@@ -5,6 +5,7 @@ import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
 import { immediateTransaction } from '$lib/server/db/tx';
 import {
+	type PhotoExport,
 	recipientOf,
 	type Accounts,
 	type InvitationExport,
@@ -66,6 +67,7 @@ export interface UserDataExport {
 	readonly schemaVersion: 1;
 	readonly exportedAt: string;
 	readonly profile: ProfileExport | null;
+	readonly profilePhoto: PhotoExport | null;
 	readonly billingProfile: BillingProfileExport | null;
 	readonly syncedDocuments: readonly (SyncDocumentExport & { readonly appName: string })[];
 	readonly movements: readonly MovementExportRow[];
@@ -97,6 +99,7 @@ export function exportUserData(deps: PrivacyDeps, userId: string): UserDataExpor
 		schemaVersion: 1,
 		exportedAt: new Date(deps.clock.now()).toISOString(),
 		profile: deps.accounts.exportProfile(userId),
+		profilePhoto: deps.accounts.photos.exportOf(userId),
 		billingProfile: deps.invoicing.exportBillingProfile(userId),
 		syncedDocuments: syncedDocuments.map((item) => ({
 			...item,

@@ -71,3 +71,22 @@ Respuesta del build servido en local, con los datos sembrados del E2E.
 
 El HTML sin comprimir casi se triplica porque cada campo lleva su panel en el marcado (es lo que permite abrirlo sin
 JavaScript). Comprimido son unos 3,7 KB y 2,9 KB más en dos pantallas que solo usa la administración: se acepta.
+
+## Medida de memoria y tiempo con 40 Mpx (T042, 2026-12-26)
+
+Imagen plana de 8000 × 5000, un proceso de Node en Windows por formato, con `sharp` 0.35.6 sin caché.
+
+| Formato | Tiempo | Pico de memoria residente del proceso (de partida: 72 MB) |
+| ------- | ------ | --------------------------------------------------------- |
+| JPEG    | 79 ms  | 154 MB                                                    |
+| PNG     | 58 ms  | 151 MB                                                    |
+| WebP    | 418 ms | 406 MB                                                    |
+
+**Pendiente de decidir**: el WebP de 40 Mpx es el peor caso (unos 330 MB de más) y no hay cola que limite las subidas simultáneas;
+el límite es de 10 por cuenta y hora. Conviene conocer la memoria del contenedor de producción antes de desplegar. No se ha medido en
+Linux ni con fotografías reales.
+
+## Encuadre: deslizador nativo (T048)
+
+El deslizador del catálogo (`design-catalog/forms/Slider.svelte`) necesita JavaScript propio, `div` con `role="slider"` y estilos en
+línea, que la CSP no admite. Se usa `<input type="range">` nativo con los tokens, dentro de `PhotoCropper`.

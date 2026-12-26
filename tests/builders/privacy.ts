@@ -2,6 +2,7 @@
 // compras y perfil fiscal) más lo que solo `accounts`, `sync` y `legal` guardan: credencial con contraseña, sesiones,
 // actividad por app, tokens, documentos sincronizados de dos apps y aceptaciones. Además, una segunda cuenta con sus propios
 // datos para comprobar que nada se mezcla. Todo se crea con los servicios y con filas de prueba, con semilla y reloj fijos.
+import { createSharpImageProcessor } from '$lib/server/adapters/image/sharp';
 import { hashPassword } from 'better-auth/crypto';
 import { createFakeCaptchaVerifier } from '$lib/server/adapters/turnstile/fake-verifier';
 import {
@@ -181,6 +182,7 @@ export async function privacyFixture(): Promise<PrivacyFixture> {
 		clock,
 		ids,
 		captcha: createFakeCaptchaVerifier('valid'),
+		images: createSharpImageProcessor(),
 		notifications: {
 			sender: mail,
 			logger,

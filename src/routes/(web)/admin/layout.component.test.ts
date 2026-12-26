@@ -31,7 +31,7 @@ const SECTIONS = [
 ] as const;
 const data = {
 	supportEmail: 'soporte@ejemplo.es',
-	account: { signedIn: true, isAdmin: true },
+	account: { signedIn: true, isAdmin: true, avatar: null },
 	appearance: { theme: 'system' as const },
 	clientLogLevel: 'info' as const,
 	publicWebUrl: 'http://localhost',

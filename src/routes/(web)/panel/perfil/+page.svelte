@@ -6,6 +6,10 @@
 	import { PASSWORD_MAX, PASSWORD_MIN } from '$lib/schemas/accounts/register';
 	// W27 · `/panel/perfil`: email de la cuenta y cambio de contraseña con la actual (T266). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
+	import PhotoCropper from '$lib/components/accounts/PhotoCropper.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
+	import Checkbox from '$lib/components/ui/Checkbox.svelte';
+	import { photoRemoveHelp } from '$lib/help/photo';
 	import * as m from '$lib/paraglide/messages.js';
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -28,6 +32,16 @@
 	const thresholdText = $derived(
 		data.threshold === null ? '' : String(data.threshold / 1_000_000).replace('.', ',')
 	);
+
+	const PHOTO_ERRORS: Readonly<Record<string, () => string>> = {
+		missing: m.profile_photo_error_missing,
+		type: m.profile_photo_error_type,
+		size: m.profile_photo_error_size,
+		dimensions: m.profile_photo_error_dimensions,
+		damaged: m.profile_photo_error_damaged,
+		rate: m.profile_photo_error_rate
+	};
+	const photoError = $derived(PHOTO_ERRORS[form?.photoError ?? '']?.() ?? '');
 
 	function billingMessageOf(key: string | null) {
 		switch (key) {
@@ -69,6 +83,12 @@
 {#if data.exportFailed}
 	<Banner level="critical">{m.profile_export_failed()}</Banner>
 {/if}
+{#if data.saved === 'photo_saved'}
+	<Banner level="info">{m.profile_photo_saved()}</Banner>
+{/if}
+{#if data.saved === 'photo_removed'}
+	<Banner level="info">{m.profile_photo_removed()}</Banner>
+{/if}
 {#if data.saved === 'threshold_saved'}
 	<Banner level="info">{m.profile_threshold_saved()}</Banner>
 {/if}
@@ -83,6 +103,7 @@
 {/if}
 
 <nav class="shortcuts" aria-label={m.profile_shortcuts_label()}>
+	<a href="#perfil-foto">{m.profile_photo_heading()}</a>
 	<a href="#perfil-cambio-email">{m.profile_email_label()}</a>
 	{#if data.accountLocales.length > 0}
 		<a href="#perfil-idioma">{m.profile_language_heading()}</a>
@@ -98,6 +119,47 @@
 
 <div class="columns">
 	<div class="column">
+		<Card id="perfil-foto" title={m.profile_photo_heading()} help={cardHelp.profilePhotoCardHelp()}>
+			{#if data.photoRemovedByAdmin}
+				<Banner level="warning">{m.profile_photo_removed_by_admin()}</Banner>
+			{/if}
+			<div class="photo">
+				<Avatar
+					size="large"
+					initials={data.avatar.initials}
+					src={data.avatar.version === null
+						? null
+						: `${resolve('/panel/perfil/foto')}?v=${String(data.avatar.version)}`}
+					alt={data.avatar.version === null
+						? m.profile_photo_initials({ initials: data.avatar.initials })
+						: m.profile_photo_alt()}
+				/>
+				<p>{m.profile_photo_intro()}</p>
+			</div>
+			<form method="POST" action="?/subirFoto" enctype="multipart/form-data">
+				<FormGrid>
+					<PhotoCropper error={photoError} />
+					<noscript><p>{m.profile_photo_nojs()}</p></noscript>
+					<div><Button type="submit" variant="primary">{m.profile_photo_submit()}</Button></div>
+				</FormGrid>
+			</form>
+			{#if data.avatar.version !== null}
+				<form method="POST" action="?/quitarFoto">
+					<FormGrid>
+						<Checkbox
+							id="perfil-foto-quitar"
+							name="confirmado"
+							value="true"
+							helpSubject={m.profile_photo_remove_confirm()}
+							help={photoRemoveHelp()}
+							error={form?.photoError === 'confirm' ? m.profile_photo_remove_required() : ''}
+							>{m.profile_photo_remove_confirm()}</Checkbox
+						>
+						<div><Button type="submit" variant="ghost">{m.profile_photo_remove()}</Button></div>
+					</FormGrid>
+				</form>
+			{/if}
+		</Card>
 		<Card
 			id="perfil-cambio-email"
 			title={m.profile_email_change_heading()}
@@ -384,6 +446,18 @@
 			flex-wrap: nowrap;
 			overflow-x: auto;
 		}
+	}
+
+	.photo {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		margin-block-end: var(--space-4);
+	}
+
+	.photo p {
+		margin: 0;
+		min-width: 0;
 	}
 
 	.columns {

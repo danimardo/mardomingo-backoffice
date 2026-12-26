@@ -111,37 +111,37 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 **Antes de integrar**: el propietario publica la política de privacidad (`contracts/privacidad-borrador.md`).
 
 - [ ] T040 [US4] Consultar Context7 y añadir `sharp` 0.35.6 exacto a `package.json`; comprobar instalación en Windows y `docker build`
-      con `node:24.21.0-trixie-slim`, la antigüedad mínima de `pnpm` y `pnpm audit --prod`
-- [ ] T041 [P] [US4] Tests y funciones puras `FEAT/accounts/domain/initials.ts` y `domain/crop.ts` (recorte ppm 0 a 1.000.000 →
+      con `node:24.21.0-trixie-slim`, la antigüedad mínima de `pnpm` y `pnpm audit --prod` (hecho salvo `docker build`: Docker no estaba arrancado)
+- [x] T041 [P] [US4] Tests y funciones puras `FEAT/accounts/domain/initials.ts` y `domain/crop.ts` (recorte ppm 0 a 1.000.000 →
       cuadrado en píxeles; sin recorte, central; fuera de la imagen, error)
-- [ ] T042 [US4] Tests de integración en rojo y `src/lib/server/adapters/image/{image-processor,sharp,fake}.ts`: firma JPEG, PNG o
+- [x] T042 [US4] Tests de integración en rojo y `src/lib/server/adapters/image/{image-processor,sharp,fake}.ts`: firma JPEG, PNG o
       WebP antes de decodificar, máximo 40 Mpx, lado mínimo 64 px, `failOn: 'warning'`, orientar, recortar, 256 × 256 WebP, sin
       metadatos, primer fotograma; fixtures hostiles en `tests/fixtures/`; medir memoria y tiempo con 40 Mpx
-- [ ] T043 [US4] Tabla `profile_photos` (`user_id` PK y FK `on delete cascade`, `image` blob no nulo, `byte_size` `CHECK` 1 a 204800,
+- [x] T043 [US4] Tabla `profile_photos` (`user_id` PK y FK `on delete cascade`, `image` blob no nulo, `byte_size` `CHECK` 1 a 204800,
       `updated_at` no nulo) y columna `user.photo_removed_by_admin_at` (`integer`, admite nulo) en `FEAT/accounts/schema.ts`, migración, `docs/operaciones/migraciones.md`
-- [ ] T044 [US4] Test en rojo y `FEAT/accounts/photo.ts` + `photo-rate.cache.ts` (10 subidas por cuenta y hora): guardar, leer,
+- [x] T044 [US4] Test en rojo y `FEAT/accounts/photo.ts` + `photo-rate.cache.ts` (10 subidas por cuenta y hora): guardar, leer,
       quitar y retirar por el administrador (motivo obligatorio; borrado y `admin_audit` en la misma transacción, sin la imagen; sin
       foto no audita; fija `photo_removed_by_admin_at`, que la siguiente subida anula, igual que `erasure.ts`, y que se exporta), eventos en `events.ts`; borrado en `erasure.ts` (misma transacción) y exportación; `privacy` incluye
       `profilePhoto`
-- [ ] T045 [US4] `src/lib/schemas/accounts/photo.ts` (`z.file()` hasta 8 MB; los tres campos de recorte, todos o ninguno) y acciones
+- [x] T045 [US4] `src/lib/schemas/accounts/photo.ts` (`z.file()` hasta 8 MB; los tres campos de recorte, todos o ninguno) y acciones
       `subirFoto` y `quitarFoto` en `PANEL/perfil/+page.server.ts`
-- [ ] T046 [US4] `PANEL/perfil/foto/+server.ts` y `ADMIN/usuarios/[userId]/foto/+server.ts` (cabeceras de
+- [x] T046 [US4] `PANEL/perfil/foto/+server.ts` y `ADMIN/usuarios/[userId]/foto/+server.ts` (cabeceras de
       `contracts/primeros-pasos-y-foto.md`) con tests HTTP de acceso ajeno en `tests/http/profile-photo.test.ts`
-- [ ] T047 [US4] `src/lib/components/ui/Avatar.svelte` (imagen o iniciales, texto alternativo) y tarjeta en `PANEL/perfil/+page.svelte`
+- [x] T047 [US4] `src/lib/components/ui/Avatar.svelte` (imagen o iniciales, texto alternativo) y tarjeta en `PANEL/perfil/+page.svelte`
       con aviso de recorte central en `<noscript>`, aviso de retirada por el
       administrador (sin motivo ni fecha; `load` en `PANEL/perfil/+page.server.ts`, con test de claves), ayudas y textos en todos los
       idiomas activos
-- [ ] T048 [US4] `src/lib/components/accounts/PhotoCropper.svelte` (research R6): círculo, arrastre, deslizador y flechas,
+- [x] T048 [US4] `src/lib/components/accounts/PhotoCropper.svelte` (research R6): círculo, arrastre, deslizador y flechas,
       `prefers-reduced-motion`, sin `style` en línea; test de componente y de teclado
-- [ ] T049 [US4] Avatar en `src/lib/components/layout/AccountMenu.svelte` (datos desde `src/routes/+layout.server.ts`) y en
+- [x] T049 [US4] Avatar en `src/lib/components/layout/AccountMenu.svelte` (datos desde `src/routes/+layout.server.ts`) y en
       `ADMIN/usuarios/[userId]/+page.svelte`, con «Quitar foto» (acción `quitarFoto` en su `+page.server.ts`: guarda de `admin`,
       `previsualizar` y `confirmado=true` como las demás acciones de la ficha, funciona sin JavaScript, ayudas `admin_help_*`);
       textos en `messages/es.json`; tests de autorización, motivo y auditoría
-- [ ] T050 [US4] E2E `e2e/foto-perfil.spec.ts` (con y sin JavaScript, rechazo, retirada por el administrador, borrado de cuenta) y checkpoint del lote 6
+- [x] T050 [US4] E2E `e2e/foto-perfil.spec.ts` (con y sin JavaScript, rechazo, retirada por el administrador, borrado de cuenta) y checkpoint del lote 6
 
 ## Fase final: cierre
 
-- [ ] T051 Actualizar `ARCHITECTURE.md` (tabla y columna de `accounts`, `$lib/help/`, `adapters/image/`), `CLAUDE.md` si cambia algún
+- [x] T051 Actualizar `ARCHITECTURE.md` (tabla y columna de `accounts`, `$lib/help/`, `adapters/image/`), `CLAUDE.md` si cambia algún
       comando, y el estado del ADR 0017
 - [ ] T052 `pnpm validate`, `pnpm test:e2e:cross-browser`, `pnpm test:trace` y capturas visuales solo en el contenedor de Playwright;
       recorrer `quickstart.md` e informar de cada comprobación de UX como comprobado, pendiente, no verificable o no aplica

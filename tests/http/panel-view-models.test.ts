@@ -190,6 +190,7 @@ describe('primeros pasos (spec 011, BE-FR-129)', () => {
 			method: 'POST',
 			headers: {
 				origin: `http://${webHost}`,
+				accept: 'text/html',
 				'content-type': 'application/x-www-form-urlencoded'
 			},
 			body: ''

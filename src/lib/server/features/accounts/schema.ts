@@ -2,6 +2,7 @@
 // las tablas propias de autenticación y actividad. Las claves externas hacia `apps` (funcionalidad anterior) son
 // `references()`; las que apuntan a funcionalidades posteriores se declaran solo en `schema.ts` (D-03).
 import {
+	blob,
 	check,
 	index,
 	integer,
@@ -60,6 +61,8 @@ export const user = sqliteTable(
 		currency: text('currency'),
 		// Cierre de la tarjeta de primeros pasos (spec 011): se fija una vez.
 		onboardingDismissedAt: epochMs('onboarding_dismissed_at'),
+		// Retirada de la foto por el administrador (spec 011): mientras no sea nula, el perfil lo avisa.
+		photoRemovedByAdminAt: epochMs('photo_removed_by_admin_at'),
 		lastActivityAt: epochMs('last_activity_at'),
 		inactivityWarnedAt: epochMs('inactivity_warned_at'),
 		deletedAt: epochMs('deleted_at'),
@@ -324,5 +327,22 @@ export const invitations = sqliteTable(
 		index('invitations_created_idx').on(table.createdAt),
 		index('invitations_status_link_idx').on(table.status, table.linkExpiresAt),
 		index('invitations_user_idx').on(table.userId)
+	]
+);
+
+/** Foto de perfil (spec 011, ADR 0017): aparte de `user` para que nunca viaje con la fila ni con la sesión. */
+export const profilePhotos = sqliteTable(
+	'profile_photos',
+	{
+		userId: text('user_id')
+			.primaryKey()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		/** WebP generado por el servidor. */
+		image: blob('image', { mode: 'buffer' }).notNull(),
+		byteSize: integer('byte_size').notNull(),
+		updatedAt: epochMs('updated_at').notNull()
+	},
+	() => [
+		check('profile_photos_byte_size', sql`${sql.identifier('byte_size')} BETWEEN 1 AND 204800`)
 	]
 );

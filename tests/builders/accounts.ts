@@ -1,5 +1,6 @@
 // Montaje de cuentas para las pruebas de integración (T095, T108): base de datos real de la plantilla, captcha, email y
 // registrador falsos, y el reloj del momento. Lo comparten `accounts.int.test.ts` y `abuse.int.test.ts`.
+import { createSharpImageProcessor } from '$lib/server/adapters/image/sharp';
 import {
 	createFakeCaptchaVerifier,
 	type FakeCaptchaVerifier
@@ -57,6 +58,7 @@ export function accountsFixture(): AccountsFixture {
 		clock,
 		ids,
 		captcha,
+		images: createSharpImageProcessor(),
 		notifications: { sender: mail, logger, supportEmail: () => 'soporte@mardomingo.com' },
 		apps: { db, logger, clock, ids },
 		legal: { db, logger, ids },

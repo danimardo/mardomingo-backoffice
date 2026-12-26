@@ -373,3 +373,18 @@ Añade a `user` la columna `onboarding_dismissed_at`, nula. **Solo aditiva**: un
 - **Consulta previa**: no hace falta. Las cuentas anteriores verán la tarjeta si les falta algún paso.
 - **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la columna.
 - Si otra rama integrada antes ha usado el número 0029, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0030 · Foto de perfil: `profile_photos` y `user.photo_removed_by_admin_at` (spec 011)
+
+Crea la tabla `profile_photos` (una fila por cuenta, FK a `user` con borrado en cascada) y añade a `user` la columna
+`photo_removed_by_admin_at`, nula. **Solo aditiva**: un `CREATE TABLE` y un `ADD COLUMN`, sin tocar filas.
+
+- **Orden de despliegue**: antes de desplegar, la política de privacidad que menciona la foto debe estar publicada
+  (`specs/011-ayudas-guia-foto/contracts/privacidad-borrador.md`). La migración se aplica sola al arrancar, tras la copia en
+  `pre-migrate/`.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la tabla y la columna. Las fotos guardadas se quedan en la
+  base y el borrado de cuenta de la imagen anterior **no las elimina** (anonimiza la fila de `user`, no la borra): si se vuelve atrás y
+  se borra alguna cuenta, hay que borrar a mano sus filas de `profile_photos` al volver a avanzar.
+- Las fotos entran en las copias de Litestream y en `pre-migrate/`, con su misma retención.
+- Si otra rama integrada antes ha usado el número 0030, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).

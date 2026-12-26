@@ -4,6 +4,7 @@
 	// W35 · `/admin/usuarios/[userId]`: ficha de la cuenta y sus acciones con confirmación (T306; BE-FR-50, BE-FR-18). Cada acción
 	// destructiva se confirma con una casilla aparte y el motivo es obligatorio. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import { formatCredits, formatEuros } from '$lib/components/payments/format';
@@ -43,7 +44,7 @@
 		return paging.hasNext ? paging.page + 1 : paging.page;
 	}
 
-	type PreviewAction = 'bloquear' | 'desbloquear' | 'tester' | 'cerrarSesiones';
+	type PreviewAction = 'bloquear' | 'desbloquear' | 'tester' | 'cerrarSesiones' | 'quitarFoto';
 	function isPreviewAction(value: string): value is PreviewAction {
 		return value in previewLabels;
 	}
@@ -51,7 +52,8 @@
 		bloquear: m.admin_users_submit_block,
 		desbloquear: m.admin_users_submit_unblock,
 		tester: m.admin_users_submit_tester_on,
-		cerrarSesiones: m.admin_users_submit_close
+		cerrarSesiones: m.admin_users_submit_close,
+		quitarFoto: m.admin_users_photo_remove
 	};
 	const errorText = $derived(
 		form?.formError === 'CANNOT_BLOCK_SELF'
@@ -351,6 +353,49 @@
 					</form>
 				</Card>
 			{/if}
+
+			<Card id="foto-cuenta" title={m.admin_users_photo_heading()}>
+				<Avatar
+					size="large"
+					initials={data.avatar.initials}
+					src={data.avatar.version === null
+						? null
+						: `${resolve(`/admin/usuarios/${data.account.id}/foto`)}?v=${String(data.avatar.version)}`}
+					alt={data.avatar.version === null
+						? m.admin_users_photo_initials({ initials: data.avatar.initials })
+						: m.admin_users_photo_alt()}
+				/>
+				{#if data.avatar.version === null}
+					<p>{m.admin_users_photo_none()}</p>
+				{:else}
+					<p>{m.admin_users_photo_intro()}</p>
+					<form method="POST" action="?/quitarFoto">
+						<input type="hidden" name="accion" value="quitarFoto" />
+						<TextField
+							id="motivo-foto"
+							help={reasonHelp()}
+							name="motivo"
+							label={m.admin_users_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'quitarFoto')}
+						/>
+						<Checkbox
+							id="confirmado-foto"
+							helpSubject={m.admin_users_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_users_confirm()}</Checkbox
+						>
+						<div class="buttons">
+							<Button type="submit" variant="secondary">{m.admin_users_photo_remove()}</Button>
+							<Button type="submit" formaction="?/previsualizar" variant="ghost"
+								>{m.admin_users_preview_button()}</Button
+							>
+						</div>
+					</form>
+				{/if}
+			</Card>
 
 			<Card id="tester" title={m.admin_users_tester_heading()}>
 				<form method="POST" action="?/tester">

@@ -27,4 +27,4 @@ Registro de las decisiones importantes y difíciles de revertir (constitución, 
 | [0014](0014-voz-solo-con-gemini-openai-obsoleto.md)             | Voz solo con Gemini; el adaptador de OpenAI queda obsoleto               | Aceptado                                           |
 | [0015](0015-alta-por-invitacion-con-enlace-de-un-solo-uso.md)   | Alta por invitación con enlace de un solo uso                            | Aceptado                                           |
 | [0016](0016-idiomas-rutas-y-resolucion-propia.md)               | Idiomas: prefijo opcional en las rutas públicas y resolución propia      | Aceptado                                           |
-| [0017](0017-foto-de-perfil-en-sqlite-y-regenerada-con-sharp.md) | Foto de perfil en SQLite, regenerada con `sharp`                         | Propuesto                                          |
+| [0017](0017-foto-de-perfil-en-sqlite-y-regenerada-con-sharp.md) | Foto de perfil en SQLite, regenerada con `sharp`                         | Aceptado                                           |

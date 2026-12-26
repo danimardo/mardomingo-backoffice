@@ -114,3 +114,7 @@ export const onboardingCardHelp = (): HelpContent => ({
 	purpose: m.help_card_onboarding_purpose(),
 	effects: m.help_card_onboarding_effects()
 });
+
+export const profilePhotoCardHelp = (): HelpContent => ({
+	purpose: m.help_card_photo_purpose()
+});

@@ -18,6 +18,8 @@ import {
 	accountView,
 	blockUser,
 	closeUserSessions,
+	initialsOf,
+	removePhotoByAdmin,
 	setTester,
 	unblockUser
 } from '$lib/server/features/accounts';
@@ -133,6 +135,10 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	return {
 		saved,
 		account,
+		avatar: {
+			initials: initialsOf(account.email),
+			version: composition.accounts.photos.versionOf(params.userId)
+		},
 		filters: { desde: range.desde, hasta: range.hasta, orden: range.orden },
 		keep,
 		balance: {
@@ -181,7 +187,13 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 };
 
 /** Acciones de la ficha que tienen vista previa (`?/previsualizar`). */
-const PREVIEWABLE = Object.freeze(['bloquear', 'desbloquear', 'tester', 'cerrarSesiones']);
+const PREVIEWABLE = Object.freeze([
+	'bloquear',
+	'desbloquear',
+	'tester',
+	'cerrarSesiones',
+	'quitarFoto'
+]);
 
 export const actions: Actions = {
 	// Vista previa: dice qué cambiaría la acción y no cambia nada. La confirmación la hace el formulario de la acción real.
@@ -234,6 +246,26 @@ export const actions: Actions = {
 		if (rejected !== null) return rejected;
 		try {
 			const entryId = unblockUser(getComposition().adminUsers, {
+				adminId: admin.id,
+				userId: params.userId,
+				reason: reasonOf(form)
+			});
+			const target = `${resolve('/admin/usuarios')}/${encodeURIComponent(params.userId)}`;
+			const next = entryId === null ? target : savedRedirect(target, entryId);
+			redirect(303, next);
+		} catch (cause) {
+			if (cause instanceof AppError) return failureOf(cause);
+			throw cause;
+		}
+	},
+	quitarFoto: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
+		const rejected = reasonRejection(reasonOf(form), { scope: 'quitarFoto' });
+		if (rejected !== null) return rejected;
+		try {
+			const entryId = removePhotoByAdmin(getComposition().adminUsers, {
 				adminId: admin.id,
 				userId: params.userId,
 				reason: reasonOf(form)

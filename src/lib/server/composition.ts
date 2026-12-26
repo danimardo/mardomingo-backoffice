@@ -2,6 +2,7 @@
 // validada y el logger raíz. Las funcionalidades reciben sus dependencias por parámetro; nadie importa estado
 // global salvo el contenedor de `composition.cache.ts`. Aquí se eligen los adaptadores según el entorno (T038):
 // en `APP_ENV=test` el email va al _outbox_ de ficheros y, si hay simulador, a su URL; el captcha, a su simulador.
+import { createSharpImageProcessor } from '$lib/server/adapters/image/sharp';
 import type Database from 'better-sqlite3';
 import type { RequestEvent } from '@sveltejs/kit';
 import { createSystemClock, type Clock } from './adapters/clock/clock';
@@ -167,6 +168,7 @@ export function createComposition(
 		clock,
 		ids,
 		captcha: captchaFor(config),
+		images: createSharpImageProcessor(),
 		notifications,
 		apps,
 		legal,
