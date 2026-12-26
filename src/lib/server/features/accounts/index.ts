@@ -18,6 +18,7 @@ import { createEmailDispatcher } from './email-dispatch';
 import { enabledLocales } from '$lib/server/shared/locales';
 import type { Locale } from '$lib/shared/locale';
 import { setCurrency } from './currency';
+import { dismissOnboarding, onboardingFactsOf, type OnboardingAccountFacts } from './onboarding';
 import { localeOfUser, setLocale } from './locale';
 import { sendAccountEmail, type NotificationsDeps } from '$lib/server/features/notifications';
 import { createAuth, type Auth } from './auth';
@@ -44,6 +45,7 @@ import {
 } from './service';
 
 export { blockAccount, seedDisposableDomains } from './service';
+export { onboardingStateOf, type OnboardingState, type OnboardingStep } from './domain/onboarding';
 import {
 	approveAuthorizationRequest,
 	authorizationOf,
@@ -214,6 +216,10 @@ export interface Accounts {
 	setLocale(userId: string, locale: Locale): boolean;
 	/** Guarda la moneda elegida para la equivalencia (`null`: según el navegador). La ruta valida la lista cerrada. */
 	setCurrency(userId: string, currency: string | null): void;
+	/** Lo que `accounts` sabe para los primeros pasos (BE-FR-129). */
+	onboardingFacts(userId: string): OnboardingAccountFacts;
+	/** Cierra la tarjeta de primeros pasos para siempre; repetirlo no cambia nada. */
+	dismissOnboarding(userId: string): void;
 	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
 	purgeInvitations(): number;
 	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
@@ -417,6 +423,10 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		setLocale: (userId, locale) => setLocale(deps, userId, locale),
 		setCurrency: (userId, currency) => {
 			setCurrency(deps.db, userId, currency);
+		},
+		onboardingFacts: (userId) => onboardingFactsOf(deps.db, userId),
+		dismissOnboarding: (userId) => {
+			dismissOnboarding(deps, userId);
 		},
 		changePassword: (headers, input) => changePassword(deps, headers, input),
 		checkCurrentPassword: (userId, password) => checkCurrentPassword(deps, userId, password),

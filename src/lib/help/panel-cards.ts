@@ -109,3 +109,8 @@ export const bucketExpiresHelp = (): HelpContent => ({
 export const bucketModeHelp = (): HelpContent => ({
 	purpose: m.help_bucket_mode_purpose()
 });
+
+export const onboardingCardHelp = (): HelpContent => ({
+	purpose: m.help_card_onboarding_purpose(),
+	effects: m.help_card_onboarding_effects()
+});

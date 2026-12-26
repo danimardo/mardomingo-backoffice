@@ -968,5 +968,22 @@
 	"help_debt_purpose": "Credits spent beyond your balance. They are taken from the next credits added to your account.",
 	"help_bucket_kind_purpose": "Whether the credits are free or bought.",
 	"help_bucket_expires_purpose": "Last day you can use those credits.",
-	"help_bucket_mode_purpose": "Marks credits from a simulated purchase, made as a test with no charge."
+	"help_bucket_mode_purpose": "Marks credits from a simulated purchase, made as a test with no charge.",
+	"onboarding_title": "Getting started",
+	"onboarding_step_download": "Download the app",
+	"onboarding_step_app_login": "Sign in to the app",
+	"onboarding_step_first_operation": "Run your first operation",
+	"onboarding_step_purchase": "Buy credits",
+	"onboarding_done": "Done",
+	"onboarding_pending": "To do",
+	"onboarding_unavailable": "Not available",
+	"onboarding_download_unavailable": "There is no download available yet.",
+	"onboarding_purchase_unavailable": "Credits cannot be bought right now.",
+	"onboarding_operation_hint": "You do this from the app.",
+	"onboarding_download_action": "Go to the download",
+	"onboarding_apps_action": "See my apps",
+	"onboarding_purchase_action": "See packs",
+	"onboarding_dismiss": "Don’t show again",
+	"help_card_onboarding_purpose": "What is left to get the most out of your account. Steps tick themselves off.",
+	"help_card_onboarding_effects": "If you close the card, it will not come back."
 }

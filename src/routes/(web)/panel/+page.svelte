@@ -10,6 +10,7 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import BalanceCard from '$lib/components/credits/BalanceCard.svelte';
+	import OnboardingCard from '$lib/components/accounts/OnboardingCard.svelte';
 	import PendingAcceptancesBanner from '$lib/components/legal/PendingAcceptancesBanner.svelte';
 	import AnnouncementsBanner from '$lib/components/notifications/AnnouncementsBanner.svelte';
 	import { formatCredits } from '$lib/components/payments/format';
@@ -91,6 +92,9 @@
 		/>
 		{#if data.currencyForm !== null}
 			<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
+		{/if}
+		{#if data.onboarding !== null}
+			<OnboardingCard {...data.onboarding} />
 		{/if}
 		<div class="buttons">
 			<Button href={resolve('/panel/comprar')} variant="primary">{m.payments_title()}</Button>

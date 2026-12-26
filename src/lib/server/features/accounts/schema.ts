@@ -58,6 +58,8 @@ export const user = sqliteTable(
 		locale: text('locale'),
 		// Moneda orientativa (spec 007, lote 10): `null`, según el navegador; `none`, sin equivalencia; o ISO 4217.
 		currency: text('currency'),
+		// Cierre de la tarjeta de primeros pasos (spec 011): se fija una vez.
+		onboardingDismissedAt: epochMs('onboarding_dismissed_at'),
 		lastActivityAt: epochMs('last_activity_at'),
 		inactivityWarnedAt: epochMs('inactivity_warned_at'),
 		deletedAt: epochMs('deleted_at'),

@@ -136,6 +136,7 @@ describe('reservas bajo concurrencia (BE-FR-71 CA1, SC-002)', () => {
 		});
 		if (!first.ok) throw new Error('la primera reserva debía caber');
 		fixture.credits.chargeAndRelease({ holdId: first.holdId, realCostMicro: 1205 * CREDIT });
+		expect(fixture.credits.hasUsage(userId)).toBe(true);
 
 		const outcome = fixture.credits.reserve({
 			userId,
@@ -674,5 +675,14 @@ describe('motivo del rechazo por saldo (spec 002, LV-FR-06)', () => {
 			amountMicro: 5_000 * CREDIT
 		});
 		expect(tooBig).toMatchObject({ ok: false, balanceReason: 'balance' });
+	});
+});
+
+describe('primeros pasos (BE-FR-129)', () => {
+	it('la bienvenida no es un consumo: sin operaciones cobradas no hay uso', () => {
+		const userId = fixture.addUser('usr_sin_uso');
+		fixture.credits.grantWelcome({ userId, emailNormalizedHash: 'hash-uso' });
+
+		expect(fixture.credits.hasUsage(userId)).toBe(false);
 	});
 });

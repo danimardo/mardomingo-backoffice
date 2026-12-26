@@ -1882,5 +1882,22 @@
 	"admin_help_stats_margin_purpose": "Ingresos del periodo menos el coste de IA. Con filtros de app u operación aparece sin datos.",
 	"admin_help_stats_debt_purpose": "Créditos consumidos que no se cobraron porque la cuenta llegó a su deuda máxima.",
 	"admin_help_stats_replay_purpose": "Coste de las peticiones repetidas que se ejecutaron sin volver a cobrarse.",
-	"admin_help_stats_funnel_purpose_card": "Cuántas cuentas llegan a cada paso, desde la descarga hasta la primera operación."
+	"admin_help_stats_funnel_purpose_card": "Cuántas cuentas llegan a cada paso, desde la descarga hasta la primera operación.",
+	"onboarding_title": "Primeros pasos",
+	"onboarding_step_download": "Descargar la app",
+	"onboarding_step_app_login": "Iniciar sesión en la app",
+	"onboarding_step_first_operation": "Hacer la primera operación",
+	"onboarding_step_purchase": "Comprar créditos",
+	"onboarding_done": "Hecho",
+	"onboarding_pending": "Pendiente",
+	"onboarding_unavailable": "No disponible",
+	"onboarding_download_unavailable": "Todavía no hay ninguna descarga disponible.",
+	"onboarding_purchase_unavailable": "Ahora mismo no se pueden comprar créditos.",
+	"onboarding_operation_hint": "Se hace desde la app.",
+	"onboarding_download_action": "Ir a la descarga",
+	"onboarding_apps_action": "Ver mis apps",
+	"onboarding_purchase_action": "Ver paquetes",
+	"onboarding_dismiss": "No mostrar más",
+	"help_card_onboarding_purpose": "Lo que te falta para sacar partido a tu cuenta. Cada paso se marca solo.",
+	"help_card_onboarding_effects": "Si cierras la tarjeta, no vuelve a aparecer."
 }

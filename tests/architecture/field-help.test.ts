@@ -181,7 +181,7 @@ describe('ayudas de los campos', () => {
 		const panelFiles = svelteFiles.filter(
 			(file) =>
 				file.startsWith('src/routes/(web)/panel/') ||
-				/(BalanceCard|PackList|DeleteAccountForm)\.svelte$/.test(file)
+				/(BalanceCard|PackList|DeleteAccountForm|OnboardingCard)\.svelte$/.test(file)
 		);
 		const offenders = panelFiles.flatMap((file) =>
 			elements(parse(readFileSync(file, 'utf8'), { modern: true }).fragment)

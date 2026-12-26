@@ -968,5 +968,22 @@
 	"help_debt_purpose": "Créditos gastos além do teu saldo. São descontados dos próximos créditos que entrarem na conta.",
 	"help_bucket_kind_purpose": "Se os créditos são grátis ou comprados.",
 	"help_bucket_expires_purpose": "Último dia em que podes usar esses créditos.",
-	"help_bucket_mode_purpose": "Assinala créditos de uma compra simulada, feita como teste e sem cobrança."
+	"help_bucket_mode_purpose": "Assinala créditos de uma compra simulada, feita como teste e sem cobrança.",
+	"onboarding_title": "Primeiros passos",
+	"onboarding_step_download": "Descarregar a app",
+	"onboarding_step_app_login": "Iniciar sessão na app",
+	"onboarding_step_first_operation": "Fazer a primeira operação",
+	"onboarding_step_purchase": "Comprar créditos",
+	"onboarding_done": "Feito",
+	"onboarding_pending": "Por fazer",
+	"onboarding_unavailable": "Indisponível",
+	"onboarding_download_unavailable": "Ainda não há nenhuma transferência disponível.",
+	"onboarding_purchase_unavailable": "De momento não é possível comprar créditos.",
+	"onboarding_operation_hint": "É feito a partir da app.",
+	"onboarding_download_action": "Ir para a transferência",
+	"onboarding_apps_action": "Ver as minhas apps",
+	"onboarding_purchase_action": "Ver pacotes",
+	"onboarding_dismiss": "Não voltar a mostrar",
+	"help_card_onboarding_purpose": "O que te falta para tirares partido da tua conta. Os passos são assinalados sozinhos.",
+	"help_card_onboarding_effects": "Se fechares o cartão, não volta a aparecer."
 }

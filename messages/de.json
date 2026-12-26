@@ -968,5 +968,22 @@
 	"help_debt_purpose": "Über dein Guthaben hinaus verbrauchte Credits. Sie werden von den nächsten Credits abgezogen, die auf dein Konto kommen.",
 	"help_bucket_kind_purpose": "Ob die Credits kostenlos oder gekauft sind.",
 	"help_bucket_expires_purpose": "Letzter Tag, an dem du diese Credits nutzen kannst.",
-	"help_bucket_mode_purpose": "Kennzeichnet Credits aus einem simulierten Kauf, als Test und ohne Abbuchung."
+	"help_bucket_mode_purpose": "Kennzeichnet Credits aus einem simulierten Kauf, als Test und ohne Abbuchung.",
+	"onboarding_title": "Erste Schritte",
+	"onboarding_step_download": "App herunterladen",
+	"onboarding_step_app_login": "In der App anmelden",
+	"onboarding_step_first_operation": "Ersten Vorgang ausführen",
+	"onboarding_step_purchase": "Credits kaufen",
+	"onboarding_done": "Erledigt",
+	"onboarding_pending": "Offen",
+	"onboarding_unavailable": "Nicht verfügbar",
+	"onboarding_download_unavailable": "Noch ist kein Download verfügbar.",
+	"onboarding_purchase_unavailable": "Derzeit können keine Credits gekauft werden.",
+	"onboarding_operation_hint": "Das machst du in der App.",
+	"onboarding_download_action": "Zum Download",
+	"onboarding_apps_action": "Meine Apps ansehen",
+	"onboarding_purchase_action": "Pakete ansehen",
+	"onboarding_dismiss": "Nicht mehr anzeigen",
+	"help_card_onboarding_purpose": "Was noch fehlt, um dein Konto voll zu nutzen. Die Schritte werden automatisch abgehakt.",
+	"help_card_onboarding_effects": "Wenn du die Karte schließt, erscheint sie nicht mehr."
 }

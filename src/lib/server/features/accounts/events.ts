@@ -58,6 +58,7 @@ export interface AccountsLogFields {
 	'accounts.password.reset_completed': Record<string, never>;
 	'accounts.password.changed': { count: number };
 	'accounts.password.change_rejected': { reason: 'wrong_password' | 'validation' | 'locked' };
+	'accounts.onboarding.dismissed': Record<string, never>;
 	'accounts.email_change.requested': { status: 'sent' | 'suppressed' };
 	'accounts.email_change.applied': { count: number };
 	'accounts.email_change.rejected': {
@@ -134,6 +135,7 @@ export const ACCOUNTS_LOG_EVENTS = Object.freeze({
 	'accounts.password.reset_completed': { level: 'info', msg: 'Contraseña restablecida' },
 	'accounts.password.changed': { level: 'info', msg: 'Contraseña cambiada' },
 	'accounts.password.change_rejected': { level: 'info', msg: 'Cambio de contraseña rechazado' },
+	'accounts.onboarding.dismissed': { level: 'info', msg: 'Primeros pasos cerrados' },
 	'accounts.email_change.requested': { level: 'info', msg: 'Cambio de email solicitado' },
 	'accounts.email_change.applied': { level: 'info', msg: 'Email cambiado' },
 	'accounts.email_change.rejected': { level: 'info', msg: 'Cambio de email rechazado' },

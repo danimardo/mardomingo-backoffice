@@ -968,5 +968,22 @@
 	"help_debt_purpose": "Crediti spesi oltre il tuo saldo. Verranno scalati dai prossimi crediti accreditati.",
 	"help_bucket_kind_purpose": "Indica se i crediti sono gratuiti o acquistati.",
 	"help_bucket_expires_purpose": "Ultimo giorno in cui puoi usare quei crediti.",
-	"help_bucket_mode_purpose": "Segnala i crediti di un acquisto simulato, fatto come prova e senza addebito."
+	"help_bucket_mode_purpose": "Segnala i crediti di un acquisto simulato, fatto come prova e senza addebito.",
+	"onboarding_title": "Primi passi",
+	"onboarding_step_download": "Scaricare l’app",
+	"onboarding_step_app_login": "Accedere all’app",
+	"onboarding_step_first_operation": "Fare la prima operazione",
+	"onboarding_step_purchase": "Comprare crediti",
+	"onboarding_done": "Fatto",
+	"onboarding_pending": "Da fare",
+	"onboarding_unavailable": "Non disponibile",
+	"onboarding_download_unavailable": "Non è ancora disponibile alcun download.",
+	"onboarding_purchase_unavailable": "Al momento non è possibile comprare crediti.",
+	"onboarding_operation_hint": "Si fa dall’app.",
+	"onboarding_download_action": "Vai al download",
+	"onboarding_apps_action": "Vedi le mie app",
+	"onboarding_purchase_action": "Vedi i pacchetti",
+	"onboarding_dismiss": "Non mostrare più",
+	"help_card_onboarding_purpose": "Cosa ti manca per sfruttare il tuo account. I passi si spuntano da soli.",
+	"help_card_onboarding_effects": "Se chiudi la scheda, non ricompare."
 }

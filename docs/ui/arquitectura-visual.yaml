@@ -99,6 +99,11 @@ help_buttons:
   overlay: popover-nativo-opaco
   narrow_screens: hoja-inferior
   without_js: true
+panel_onboarding:
+  spec: '011'
+  region: UI-REG-006
+  placement: bajo-el-saldo
+  dismissible: true
 design_system_refs:
   tokens: src/lib/design-system/tokens.css
   components: [src/lib/components/ui, src/lib/components/layout]

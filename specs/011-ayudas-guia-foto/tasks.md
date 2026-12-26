@@ -91,20 +91,20 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 
 **Prueba independiente**: cuenta nueva → login de app → operación → compra, y cierre sin JavaScript.
 
-- [ ] T032 [P] [US3] Test y función pura en `FEAT/accounts/domain/onboarding.ts` (`data-model.md`): pasos `done`, `pending`,
+- [x] T032 [P] [US3] Test y función pura en `FEAT/accounts/domain/onboarding.ts` (`data-model.md`): pasos `done`, `pending`,
       `unavailable` y `visible = no cerrada && algún paso distinto de 'done'`
-- [ ] T033 [US3] Columna `user.onboarding_dismissed_at` (`integer`, admite nulo) en `FEAT/accounts/schema.ts` y migración en
+- [x] T033 [US3] Columna `user.onboarding_dismissed_at` (`integer`, admite nulo) en `FEAT/accounts/schema.ts` y migración en
       `drizzle/`; test de migración; anotar en `docs/operaciones/migraciones.md`
-- [ ] T034 [US3] En `FEAT/accounts/onboarding.ts` e `index.ts`: estado (hay fila en `user_app_activity`; fecha de cierre) y cierre
+- [x] T034 [US3] En `FEAT/accounts/onboarding.ts` e `index.ts`: estado (hay fila en `user_app_activity`; fecha de cierre) y cierre
       idempotente con evento `accounts.onboarding.dismissed`; anular en `erasure.ts` y añadir a la exportación; tests de integración
-- [ ] T035 [P] [US3] `hasUsage(userId)` (movimiento `usage`) en `FEAT/credits/` con test de integración
-- [ ] T036 [P] [US3] `hasCompletedPurchase(userId)` (estado `completed` o posterior reembolso) en `FEAT/payments/` con test de
+- [x] T035 [P] [US3] `hasUsage(userId)` (movimiento `usage`) en `FEAT/credits/` con test de integración
+- [x] T036 [P] [US3] `hasCompletedPurchase(userId)` (estado `completed` o posterior reembolso) en `FEAT/payments/` con test de
       integración; reutilizar la consulta de disponibilidad de compra existente
-- [ ] T037 [US3] `src/lib/components/accounts/OnboardingCard.svelte` (estado con texto e icono, acción por paso, «Cerrar»), textos en
+- [x] T037 [US3] `src/lib/components/accounts/OnboardingCard.svelte` (estado con texto e icono, acción por paso, «Cerrar»), textos en
       todos los idiomas activos, `load` y acción `cerrarPrimerosPasos` en `PANEL/+page.server.ts`, bajo el saldo en
       `PANEL/+page.svelte`; descarga: enlace directo si hay una sola app con descarga, si no `/panel/apps`; sin enlace, texto
-- [ ] T038 [US3] Tests de la acción y del `load` (autorización, claves devueltas) y E2E `e2e/primeros-pasos.spec.ts`
-- [ ] T039 [US3] Actualizar `docs/ui/arquitectura-visual.md`/`.yaml` y checkpoint del lote 5
+- [x] T038 [US3] Tests de la acción y del `load` (autorización, claves devueltas) y E2E `e2e/primeros-pasos.spec.ts`
+- [x] T039 [US3] Actualizar `docs/ui/arquitectura-visual.md`/`.yaml` y checkpoint del lote 5
 
 ## Fase 6: Lote 6, foto de perfil (US4, P4; independiente)
 

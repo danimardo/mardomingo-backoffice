@@ -93,6 +93,8 @@ flowchart LR
    ayuda (junto a la etiqueta; en las tarjetas, abajo a la derecha). Abre una capa nativa (`popover`), opaca, que en
    pantallas estrechas es una hoja inferior. Funciona sin JavaScript y nunca es el único sitio donde está un dato
    necesario para completar la acción.
+10. **Primeros pasos** (spec 011): el resumen del panel puede mostrar, bajo el saldo, una tarjeta con cuatro pasos y su
+    estado escrito. Desaparece al completarlos o al cerrarla.
 
 ## 5. Comportamientos y estados comunes
 

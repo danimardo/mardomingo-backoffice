@@ -113,6 +113,7 @@ export function anonymizeUser(deps: AccountsDeps, userId: string): boolean {
 				banReason: null,
 				locale: null,
 				currency: null,
+				onboardingDismissedAt: null,
 				role: 'user',
 				deletedAt: deps.clock.now(),
 				updatedAt: new Date(deps.clock.now())
@@ -134,6 +135,7 @@ export interface ProfileExport {
 	readonly lastActivityAt: string | null;
 	readonly locale: string | null;
 	readonly currency: string | null;
+	readonly onboardingDismissedAt: string | null;
 	readonly apps: readonly {
 		readonly appId: string;
 		readonly firstLoginAt: string;
@@ -167,6 +169,8 @@ export function exportProfile(deps: AccountsDeps, userId: string): ProfileExport
 		lastActivityAt: row.lastActivityAt === null ? null : iso(row.lastActivityAt),
 		locale: row.locale,
 		currency: row.currency,
+		onboardingDismissedAt:
+			row.onboardingDismissedAt === null ? null : iso(row.onboardingDismissedAt),
 		apps: deps.db
 			.select()
 			.from(userAppActivity)

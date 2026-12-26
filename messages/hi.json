@@ -968,5 +968,22 @@
 	"help_debt_purpose": "आपके शेष से ज़्यादा खर्च हुए क्रेडिट। आगे खाते में आने वाले क्रेडिट से काटे जाएँगे।",
 	"help_bucket_kind_purpose": "क्रेडिट मुफ़्त हैं या खरीदे हुए।",
 	"help_bucket_expires_purpose": "वह आखिरी दिन जब तक आप ये क्रेडिट इस्तेमाल कर सकते हैं।",
-	"help_bucket_mode_purpose": "परीक्षण के तौर पर, बिना भुगतान वाली नकली खरीद के क्रेडिट दिखाता है।"
+	"help_bucket_mode_purpose": "परीक्षण के तौर पर, बिना भुगतान वाली नकली खरीद के क्रेडिट दिखाता है।",
+	"onboarding_title": "शुरुआती कदम",
+	"onboarding_step_download": "ऐप डाउनलोड करें",
+	"onboarding_step_app_login": "ऐप में साइन इन करें",
+	"onboarding_step_first_operation": "पहली कार्रवाई करें",
+	"onboarding_step_purchase": "क्रेडिट खरीदें",
+	"onboarding_done": "पूरा",
+	"onboarding_pending": "बाकी",
+	"onboarding_unavailable": "उपलब्ध नहीं",
+	"onboarding_download_unavailable": "अभी कोई डाउनलोड उपलब्ध नहीं है।",
+	"onboarding_purchase_unavailable": "अभी क्रेडिट नहीं खरीदे जा सकते।",
+	"onboarding_operation_hint": "यह ऐप से किया जाता है।",
+	"onboarding_download_action": "डाउनलोड पर जाएँ",
+	"onboarding_apps_action": "मेरे ऐप देखें",
+	"onboarding_purchase_action": "पैक देखें",
+	"onboarding_dismiss": "फिर न दिखाएँ",
+	"help_card_onboarding_purpose": "खाते का पूरा लाभ लेने के लिए जो बाकी है। हर कदम अपने आप चिह्नित होता है।",
+	"help_card_onboarding_effects": "कार्ड बंद करने पर यह फिर नहीं दिखेगा।"
 }

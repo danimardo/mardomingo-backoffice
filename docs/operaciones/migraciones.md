@@ -364,3 +364,12 @@ toca ninguna tabla ni fila existente. No interviene en ningún cobro.
 - **Consulta previa**: no hace falta.
 - **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la tabla.
 - Si otra rama integrada antes ha usado el número 0028, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## 0029 · Primeros pasos: `user.onboarding_dismissed_at` (spec 011)
+
+Añade a `user` la columna `onboarding_dismissed_at`, nula. **Solo aditiva**: un `ADD COLUMN`, sin tocar filas.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`.
+- **Consulta previa**: no hace falta. Las cuentas anteriores verán la tarjeta si les falta algún paso.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la columna.
+- Si otra rama integrada antes ha usado el número 0029, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).

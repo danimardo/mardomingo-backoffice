@@ -968,5 +968,22 @@
 	"help_debt_purpose": "Crédits dépensés au-delà de votre solde. Ils seront déduits des prochains crédits ajoutés à votre compte.",
 	"help_bucket_kind_purpose": "Indique si les crédits sont gratuits ou achetés.",
 	"help_bucket_expires_purpose": "Dernier jour où vous pouvez utiliser ces crédits.",
-	"help_bucket_mode_purpose": "Signale les crédits issus d’un achat simulé, fait à titre d’essai et sans débit."
+	"help_bucket_mode_purpose": "Signale les crédits issus d’un achat simulé, fait à titre d’essai et sans débit.",
+	"onboarding_title": "Premiers pas",
+	"onboarding_step_download": "Télécharger l’application",
+	"onboarding_step_app_login": "Vous connecter dans l’application",
+	"onboarding_step_first_operation": "Faire une première opération",
+	"onboarding_step_purchase": "Acheter des crédits",
+	"onboarding_done": "Fait",
+	"onboarding_pending": "À faire",
+	"onboarding_unavailable": "Indisponible",
+	"onboarding_download_unavailable": "Aucun téléchargement n’est encore disponible.",
+	"onboarding_purchase_unavailable": "Il n’est pas possible d’acheter des crédits pour le moment.",
+	"onboarding_operation_hint": "Cela se fait depuis l’application.",
+	"onboarding_download_action": "Aller au téléchargement",
+	"onboarding_apps_action": "Voir mes applications",
+	"onboarding_purchase_action": "Voir les packs",
+	"onboarding_dismiss": "Ne plus afficher",
+	"help_card_onboarding_purpose": "Ce qu’il vous reste à faire pour profiter de votre compte. Les étapes se cochent toutes seules.",
+	"help_card_onboarding_effects": "Si vous fermez la carte, elle ne réapparaîtra pas."
 }

@@ -39,6 +39,7 @@ import type { AuditDeps } from '$lib/server/features/audit';
 import type { BucketKind } from './domain/ledger';
 import { immediateTransaction } from '$lib/server/db/tx';
 import {
+	hasUsageMovement,
 	deleteAdjustmentKeysBefore,
 	deleteReleasedHoldsBefore,
 	freeAccountsOpenHoldsMicro,
@@ -195,6 +196,8 @@ export interface Credits {
 		readonly order?: 'asc' | 'desc';
 		readonly sortBy?: 'date' | 'type' | 'credits';
 	}): MovementsPage;
+	/** Si la cuenta ha gastado créditos alguna vez (primeros pasos, BE-FR-129). */
+	hasUsage(userId: string): boolean;
 	/** Bolsa de bienvenida de la cuenta, para W19. */
 	welcomeOf(
 		userId: string
@@ -238,7 +241,8 @@ export function createCredits(config: CreditsConfig): Credits {
 		setLowBalanceThreshold: (input) => {
 			setLowBalanceThreshold(deps, input);
 		},
-		welcomeOf: (userId) => welcomeOf(deps, userId)
+		welcomeOf: (userId) => welcomeOf(deps, userId),
+		hasUsage: (userId) => hasUsageMovement(deps.db, userId)
 	};
 }
 
