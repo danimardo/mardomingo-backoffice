@@ -158,6 +158,9 @@ export default defineConfig({
 						PUBLIC_API_URL: API_ORIGIN,
 						PUBLIC_WEB_URL: WEB_ORIGIN,
 						BETTER_AUTH_URL: WEB_ORIGIN,
+						// Sin proxy delante, adapter-node supondría `https` y la cookie de idioma saldría `Secure`; WebKit la descarta en
+						// `http://localhost`. En producción el protocolo llega en `X-Forwarded-Proto`.
+						ORIGIN: WEB_ORIGIN,
 						// Cubre el mayor max_audio_mb (10 MB): el arranque se niega si no (FR-070).
 						BODY_SIZE_LIMIT: '10M',
 						// Base nueva en cada carga: el servidor arranca siempre con datos vacíos.
