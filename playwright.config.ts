@@ -7,7 +7,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { TURNSTILE_MOCK_URL } from './e2e/constants';
+import { ECB_UNREACHABLE_URL, TURNSTILE_MOCK_URL } from './e2e/constants';
 
 const PORT = 7390;
 const WEB_ORIGIN = `http://localhost:${String(PORT)}`;
@@ -169,6 +169,8 @@ export default defineConfig({
 						LOG_LEVEL: 'debug',
 						// Captcha de pruebas: el simulador que arranca el global setup en este mismo puerto.
 						MOCK_TURNSTILE_URL: TURNSTILE_MOCK_URL,
+						// Sin BCE real: los tipos de las pruebas los siembra `e2e-seed`.
+						MOCK_BCE_URL: ECB_UNREACHABLE_URL,
 						// Un solo servidor para todas las pruebas de un navegador (`test:e2e:cross-browser` arranca uno por navegador): el
 						// límite de altas por IP (3/24 h) no admite ese total.
 						E2E_REGISTRATIONS_PER_IP_24H: '100',
