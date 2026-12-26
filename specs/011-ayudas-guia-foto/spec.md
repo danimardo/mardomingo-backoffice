@@ -165,7 +165,7 @@ exportación y el borrado de la cuenta.
 ### Foto de perfil (BE-FR-130, BE-FR-131)
 
 - **FP-FR-001**: Una cuenta verificada DEBE poder subir, sustituir y quitar su foto desde el perfil. Quitarla pide confirmación.
-- **FP-FR-002**: Se admiten JPEG, PNG y WebP de hasta 8 MB, de al menos 64 px por lado y como máximo 40 megapíxeles. El tipo se
+- **FP-FR-002**: Se admiten JPEG, PNG y WebP de hasta 8 MB, de al menos 64 px por lado y como máximo 24 megapíxeles (decisión del propietario, 2026-12-26; antes 40). El tipo se
   comprueba por el contenido, no por el nombre.
 - **FP-FR-003**: Se guarda **solo** una imagen cuadrada de 256 × 256 generada de nuevo por el servidor, orientada correctamente y sin
   metadatos. El fichero original no se conserva.

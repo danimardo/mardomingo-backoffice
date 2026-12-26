@@ -29,19 +29,11 @@ describe('FormGrid [UX-19]', () => {
 		expect(source).toContain('grid-column: span 12');
 	});
 
-	it('en móvil pasa de 2–4 a 6 columnas y de 5–11 a 12', () => {
+	it('en móvil todos los campos ocupan las 12 columnas', () => {
 		const source = readFileSync('src/lib/components/ui/FormGrid.svelte', 'utf-8');
 		const mobile = source.slice(source.indexOf('@media (max-width: 43.75rem)'));
 
-		expect(mobile).toMatch(/\[data-span='4'\]\)\s*\{\s*grid-column: span 6/);
-		expect(mobile).toMatch(/\[data-span='11'\]\)\s*\{\s*grid-column: span 12/);
-	});
-});
-
-describe('FormGrid: desplegables en móvil [UX-19]', () => {
-	it('una celda con desplegable ocupa todo el ancho en móvil', () => {
-		const source = readFileSync('src/lib/components/ui/FormGrid.svelte', 'utf-8');
-
-		expect(source).toContain('[data-span]:has(select)');
+		expect(mobile).toMatch(/\.grid > :global\(\[data-span\]\)\s*\{\s*grid-column: span 12/);
+		expect(mobile).not.toMatch(/span (?!12)\d/);
 	});
 });

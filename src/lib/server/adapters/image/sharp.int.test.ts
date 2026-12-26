@@ -96,9 +96,13 @@ describe('saneado de la foto [BE-FR-130]', () => {
 		);
 	});
 
-	it('menos de 64 px de lado o más de 40 Mpx se rechazan', async () => {
+	it('menos de 64 px de lado o más de 24 Mpx se rechazan', async () => {
 		expect(await reasonOf(await flat(63, 500).png().toBuffer())).toBe('dimensions');
-		expect(await reasonOf(await flat(8001, 5000).png().toBuffer())).toBe('dimensions');
+		expect(await reasonOf(await flat(6001, 4000).png().toBuffer())).toBe('dimensions');
+	});
+
+	it('24 Mpx justos se admiten', async () => {
+		expect((await avatarOf(await flat(6000, 4000).png().toBuffer())).length).toBeGreaterThan(0);
 	});
 
 	it('un recorte que no cabe se rechaza', async () => {

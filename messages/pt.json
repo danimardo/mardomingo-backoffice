@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "Escolhe uma imagem.",
 	"profile_photo_error_type": "Esse ficheiro não é uma imagem JPEG, PNG ou WebP.",
 	"profile_photo_error_size": "A imagem tem mais de 8 MB.",
-	"profile_photo_error_dimensions": "A imagem ou o enquadramento não são válidos: precisa de pelo menos 64 px de lado e no máximo 40 megapíxeis.",
+	"profile_photo_error_dimensions": "A imagem ou o enquadramento não são válidos: precisa de pelo menos 64 px de lado e no máximo 24 megapíxeis.",
 	"profile_photo_error_damaged": "Não foi possível ler a imagem: parece danificada.",
 	"profile_photo_error_rate": "Carregaste muitas imagens seguidas. Tenta novamente daqui a uma hora.",
 	"profile_photo_crop_label": "Enquadramento",

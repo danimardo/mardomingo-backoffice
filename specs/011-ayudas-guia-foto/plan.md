@@ -17,7 +17,7 @@ contratos.
 **Pruebas**: Vitest y Playwright contra el build. TDD en el saneado, la autorización de la foto, el borrado y el estado de los pasos.
 **Plataforma**: un contenedor en la UE.
 **Rendimiento**: la ayuda añade marcado, sin JavaScript. Se mide el HTML y el JS de Economía y del perfil antes y después; la foto se
-procesa en la petición (acotada por tamaño y píxeles; medir memoria con 40 Mpx).
+procesa en la petición (acotada por tamaño y píxeles; medir memoria con el máximo de píxeles (24 Mpx)).
 **Restricciones**: sin JavaScript todo funciona; 320 px; CSP sin cambios; la API no cambia.
 **Escala**: unas 240 apariciones de campo en 30 ficheros (recuento sobre `main`), unas 60 claves de configuración y unas 20 tarjetas.
 

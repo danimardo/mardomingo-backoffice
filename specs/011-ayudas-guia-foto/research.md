@@ -42,7 +42,7 @@ detrás de `$lib/server/adapters/image/`. Según su documentación (Context7, `/
 convierte a sRGB; `autoOrient` aplica la orientación EXIF; `limitInputPixels` y `failOn: 'warning'` acotan entradas hostiles; hay
 binarios precompilados para Linux x64 (glibc) y Windows x64.
 **Proceso**: comprobar la firma de bytes (JPEG, PNG, WebP) **antes** de llamar a la biblioteca (nunca SVG ni GIF) → metadatos con
-límite de 40 Mpx → orientar → recortar cuadrado → 256 × 256 → WebP. Solo el primer fotograma.
+límite de 24 Mpx → orientar → recortar cuadrado → 256 × 256 → WebP. Solo el primer fotograma.
 **Alternativas**: `ffmpeg`, ya en la imagen (decodificar imágenes hostiles en un proceso y orientación EXIF no garantizada en 7.1,
 sin verificar); recortar en el navegador y confiar (sin JavaScript no hay recorte y el servidor no puede fiarse).
 
@@ -72,19 +72,19 @@ Respuesta del build servido en local, con los datos sembrados del E2E.
 El HTML sin comprimir casi se triplica porque cada campo lleva su panel en el marcado (es lo que permite abrirlo sin
 JavaScript). Comprimido son unos 3,7 KB y 2,9 KB más en dos pantallas que solo usa la administración: se acepta.
 
-## Medida de memoria y tiempo con 40 Mpx (T042, 2026-12-26)
+## Medida de memoria y tiempo y máximo de píxeles (T042, 2026-12-26)
 
-Imagen plana de 8000 × 5000, un proceso de Node en Windows por formato, con `sharp` 0.35.6 sin caché.
+Imagen plana, un proceso de Node en Windows por formato, con `sharp` 0.35.6 sin caché (partida: 65–72 MB).
 
-| Formato | Tiempo | Pico de memoria residente del proceso (de partida: 72 MB) |
-| ------- | ------ | --------------------------------------------------------- |
-| JPEG    | 79 ms  | 154 MB                                                    |
-| PNG     | 58 ms  | 151 MB                                                    |
-| WebP    | 418 ms | 406 MB                                                    |
+| Formato | 8000 × 5000 (40 Mpx): tiempo y pico | 6000 × 4000 (24 Mpx): tiempo y pico |
+| ------- | ----------------------------------- | ----------------------------------- |
+| JPEG    | 79 ms, 154 MB                       | 78 ms, 126 MB                       |
+| PNG     | 58 ms, 151 MB                       | 70 ms, 125 MB                       |
+| WebP    | 418 ms, 406 MB                      | 265 ms, 275 MB                      |
 
-**Pendiente de decidir**: el WebP de 40 Mpx es el peor caso (unos 330 MB de más) y no hay cola que limite las subidas simultáneas;
-el límite es de 10 por cuenta y hora. Conviene conocer la memoria del contenedor de producción antes de desplegar. No se ha medido en
-Linux ni con fotografías reales.
+**Decidido por el propietario (2026-12-26): el máximo baja de 40 a 24 Mpx.** El WebP sigue siendo el peor caso (unos 210 MB de
+más) y no hay cola que limite las subidas simultáneas; el límite es de 10 por cuenta y hora. Las cámaras que guardan a 48 o 50 Mpx
+quedan fuera y la persona ve el aviso de dimensiones. No se ha medido en Linux ni con fotografías reales.
 
 ## Encuadre: deslizador nativo (T048)
 

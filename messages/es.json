@@ -1917,7 +1917,7 @@
 	"profile_photo_error_missing": "Elige una imagen.",
 	"profile_photo_error_type": "Ese fichero no es una imagen JPEG, PNG o WebP.",
 	"profile_photo_error_size": "La imagen pesa más de 8 MB.",
-	"profile_photo_error_dimensions": "La imagen o su encuadre no valen: necesita al menos 64 px de lado y como máximo 40 megapíxeles.",
+	"profile_photo_error_dimensions": "La imagen o su encuadre no valen: necesita al menos 64 px de lado y como máximo 24 megapíxeles.",
 	"profile_photo_error_damaged": "No se ha podido leer la imagen: parece dañada.",
 	"profile_photo_error_rate": "Has subido muchas imágenes seguidas. Inténtalo dentro de una hora.",
 	"profile_photo_crop_label": "Encuadre",

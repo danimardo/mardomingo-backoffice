@@ -126,6 +126,13 @@
 		color: var(--color-text-secondary);
 	}
 
+	/* En móvil el campo va en una sola columna: las palabras no se parten con guiones. */
+	@media (max-width: 43.75rem) {
+		.label {
+			hyphens: manual;
+		}
+	}
+
 	.control {
 		min-height: 44px;
 		padding: var(--space-2) var(--space-3);

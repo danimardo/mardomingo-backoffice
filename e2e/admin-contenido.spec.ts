@@ -698,13 +698,13 @@ test('@UX-13 la ficha de operación, la entrada de auditoría y la copia de pred
 });
 
 // Anchos de campo por tipo de dato (004, T070; UX-19): medidos en el navegador sobre el formulario de ajuste de saldo.
-test('@UX-19 los campos cortos ocupan 3 de 12 columnas en escritorio y 6 en móvil, con al menos 44 px de alto', async ({
+test('@UX-19 los campos cortos ocupan 3 de 12 columnas en escritorio y las 12 en móvil, con al menos 44 px de alto', async ({
 	page
 }) => {
 	await loginAsAdmin(page);
 	for (const [width, columns] of [
 		[1440, 3],
-		[390, 6]
+		[390, 12]
 	] as const) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto(`/admin/usuarios/${userIdOf(email)}/ajuste`);

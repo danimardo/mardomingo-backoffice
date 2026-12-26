@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "कोई चित्र चुनें।",
 	"profile_photo_error_type": "यह फ़ाइल JPEG, PNG या WebP चित्र नहीं है।",
 	"profile_photo_error_size": "चित्र 8 MB से बड़ा है।",
-	"profile_photo_error_dimensions": "चित्र या उसकी काट मान्य नहीं है: हर भुजा कम से कम 64 px और अधिकतम 40 मेगापिक्सेल।",
+	"profile_photo_error_dimensions": "चित्र या उसकी काट मान्य नहीं है: हर भुजा कम से कम 64 px और अधिकतम 24 मेगापिक्सेल।",
 	"profile_photo_error_damaged": "चित्र पढ़ा नहीं जा सका: वह खराब लगता है।",
 	"profile_photo_error_rate": "आपने लगातार कई चित्र अपलोड किए हैं। एक घंटे बाद फिर कोशिश करें।",
 	"profile_photo_crop_label": "फ़्रेमिंग",

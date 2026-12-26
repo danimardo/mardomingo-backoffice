@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "Wähle ein Bild aus.",
 	"profile_photo_error_type": "Diese Datei ist kein JPEG-, PNG- oder WebP-Bild.",
 	"profile_photo_error_size": "Das Bild ist größer als 8 MB.",
-	"profile_photo_error_dimensions": "Das Bild oder der Ausschnitt ist ungültig: mindestens 64 px je Seite und höchstens 40 Megapixel.",
+	"profile_photo_error_dimensions": "Das Bild oder der Ausschnitt ist ungültig: mindestens 64 px je Seite und höchstens 24 Megapixel.",
 	"profile_photo_error_damaged": "Das Bild konnte nicht gelesen werden: Es scheint beschädigt zu sein.",
 	"profile_photo_error_rate": "Du hast viele Bilder nacheinander hochgeladen. Versuche es in einer Stunde erneut.",
 	"profile_photo_crop_label": "Bildausschnitt",

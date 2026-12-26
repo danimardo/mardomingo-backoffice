@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "Choisissez une image.",
 	"profile_photo_error_type": "Ce fichier n’est pas une image JPEG, PNG ou WebP.",
 	"profile_photo_error_size": "L’image dépasse 8 Mo.",
-	"profile_photo_error_dimensions": "L’image ou son cadrage ne convient pas : il faut au moins 64 px de côté et 40 mégapixels au maximum.",
+	"profile_photo_error_dimensions": "L’image ou son cadrage ne convient pas : il faut au moins 64 px de côté et 24 mégapixels au maximum.",
 	"profile_photo_error_damaged": "Impossible de lire l’image : elle semble endommagée.",
 	"profile_photo_error_rate": "Vous avez envoyé beaucoup d’images à la suite. Réessayez dans une heure.",
 	"profile_photo_crop_label": "Cadrage",

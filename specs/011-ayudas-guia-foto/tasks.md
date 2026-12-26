@@ -115,8 +115,8 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 - [x] T041 [P] [US4] Tests y funciones puras `FEAT/accounts/domain/initials.ts` y `domain/crop.ts` (recorte ppm 0 a 1.000.000 →
       cuadrado en píxeles; sin recorte, central; fuera de la imagen, error)
 - [x] T042 [US4] Tests de integración en rojo y `src/lib/server/adapters/image/{image-processor,sharp,fake}.ts`: firma JPEG, PNG o
-      WebP antes de decodificar, máximo 40 Mpx, lado mínimo 64 px, `failOn: 'warning'`, orientar, recortar, 256 × 256 WebP, sin
-      metadatos, primer fotograma; fixtures hostiles en `tests/fixtures/`; medir memoria y tiempo con 40 Mpx
+      WebP antes de decodificar, máximo 24 Mpx, lado mínimo 64 px, `failOn: 'warning'`, orientar, recortar, 256 × 256 WebP, sin
+      metadatos, primer fotograma; fixtures hostiles en `tests/fixtures/`; medir memoria y tiempo con el máximo de píxeles
 - [x] T043 [US4] Tabla `profile_photos` (`user_id` PK y FK `on delete cascade`, `image` blob no nulo, `byte_size` `CHECK` 1 a 204800,
       `updated_at` no nulo) y columna `user.photo_removed_by_admin_at` (`integer`, admite nulo) en `FEAT/accounts/schema.ts`, migración, `docs/operaciones/migraciones.md`
 - [x] T044 [US4] Test en rojo y `FEAT/accounts/photo.ts` + `photo-rate.cache.ts` (10 subidas por cuenta y hora): guardar, leer,

@@ -13,7 +13,7 @@ Todas exigen sesión verificada (o rol `admin`); los POST pasan la comprobación
 
 - Recorte: enteros de 0 a 1.000.000, relativos a la imagen **ya orientada** (`recorteX`, `recorteY` sobre ancho y alto; `recorteLado` sobre
   el lado corto). O los tres o ninguno; fuera de rango o que se salga de la imagen, `fail(400)`. Sin ellos, cuadrado central.
-- Fichero: `z.file()` de hasta 8 MB (cabe en `BODY_SIZE_LIMIT=10M`), firma JPEG, PNG o WebP, lado mínimo 64 px, máximo 40 Mpx.
+- Fichero: `z.file()` de hasta 8 MB (cabe en `BODY_SIZE_LIMIT=10M`), firma JPEG, PNG o WebP, lado mínimo 64 px, máximo 24 Mpx.
 - Respuesta de imagen: `Content-Type: image/webp`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-cache`, `ETag` y 304.
 - Exportación RGPD: `profilePhoto: { contentType, updatedAt, dataBase64 } | null` `profile.onboardingDismissedAt` y `profile.photoRemovedByAdminAt`. `schemaVersion`
   sigue en 1 (campos añadidos, como en la 009).

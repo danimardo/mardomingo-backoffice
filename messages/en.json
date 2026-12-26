@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "Choose an image.",
 	"profile_photo_error_type": "That file is not a JPEG, PNG or WebP image.",
 	"profile_photo_error_size": "The image is larger than 8 MB.",
-	"profile_photo_error_dimensions": "The image or its crop is not valid: it needs at least 64 px on each side and at most 40 megapixels.",
+	"profile_photo_error_dimensions": "The image or its crop is not valid: it needs at least 64 px on each side and at most 24 megapixels.",
 	"profile_photo_error_damaged": "The image could not be read: it seems to be damaged.",
 	"profile_photo_error_rate": "You have uploaded many images in a row. Try again in an hour.",
 	"profile_photo_crop_label": "Framing",

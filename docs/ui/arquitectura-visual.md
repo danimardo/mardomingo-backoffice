@@ -75,6 +75,8 @@ flowchart LR
    compartir fila con otros, con el ancho de la tabla de anchos de campo (rejilla de 12 columnas: 2–3 columnas los datos
    cortos, 4–6 los de longitud media y 12 los de longitud abierta); el resto sigue en una columna. Los campos nunca se
    estiran más de lo que su contenido necesita. Es una desviación aprobada de «una columna por defecto» de UXEF FORMS.
+   En pantallas estrechas (≤ 43,75 rem) todos los campos van en **una sola columna** (decisión del propietario,
+   2026-12-26): a media anchura las etiquetas se partían con guiones.
    Los formularios y los datos de administración van sobre **superficie opaca** (Historias 16.3).
 2. **Cristal con función**: cabecera, pie, menús y superposiciones; la tarjeta de saldo (`BalanceHero`) y el bloque de la
    portada (`LandingHero`). Nunca anidado ni bajo tablas, formularios, textos legales o datos (UXEF VIS-003, UX.md LG-02

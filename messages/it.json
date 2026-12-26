@@ -1003,7 +1003,7 @@
 	"profile_photo_error_missing": "Scegli un’immagine.",
 	"profile_photo_error_type": "Il file non è un’immagine JPEG, PNG o WebP.",
 	"profile_photo_error_size": "L’immagine supera gli 8 MB.",
-	"profile_photo_error_dimensions": "L’immagine o il ritaglio non sono validi: servono almeno 64 px per lato e al massimo 40 megapixel.",
+	"profile_photo_error_dimensions": "L’immagine o il ritaglio non sono validi: servono almeno 64 px per lato e al massimo 24 megapixel.",
 	"profile_photo_error_damaged": "Impossibile leggere l’immagine: sembra danneggiata.",
 	"profile_photo_error_rate": "Hai caricato molte immagini di seguito. Riprova tra un’ora.",
 	"profile_photo_crop_label": "Inquadratura",

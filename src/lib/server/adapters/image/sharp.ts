@@ -5,7 +5,7 @@ import type { ImageProcessor, ProcessedImage, RegionOf } from './image-processor
 
 export const AVATAR_SIZE = 256;
 export const AVATAR_MAX_BYTES = 204_800;
-const MAX_PIXELS = 40_000_000;
+const MAX_PIXELS = 24_000_000;
 const MIN_SIDE = 64;
 
 // Sin caché de operaciones: cada foto es distinta y la memoria importa más que repetir un cálculo.
