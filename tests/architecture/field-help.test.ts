@@ -6,6 +6,8 @@ import { join, relative, sep } from 'node:path';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { HELPED_SETTINGS, settingHelp, settingUnit } from '../../src/lib/help/admin-settings';
+import { SETTING_SCHEMAS } from '../../src/lib/server/features/apps/json-schemas';
 
 const FIELD_COMPONENTS: readonly string[] = Object.freeze([
 	'Checkbox',
@@ -30,7 +32,6 @@ const PENDING: readonly string[] = Object.freeze([
 	'src/lib/components/accounts/LoginForm.svelte',
 	'src/lib/components/accounts/RegisterForm.svelte',
 	'src/lib/components/accounts/ResetForm.svelte',
-	'src/lib/components/admin/TranslationsForm.svelte',
 	'src/lib/components/layout/CurrencyForm.svelte',
 	'src/lib/components/legal/PendingAcceptancesBanner.svelte',
 	'src/lib/components/payments/BillingFields.svelte',
@@ -39,19 +40,6 @@ const PENDING: readonly string[] = Object.freeze([
 	'src/routes/(web)/(public)/autorizar/[id]/+page.svelte',
 	'src/routes/(web)/(public)/invitacion/+page.svelte',
 	'src/routes/(web)/(public)/verificar/reenviar/+page.svelte',
-	'src/routes/(web)/admin/anuncios/+page.svelte',
-	'src/routes/(web)/admin/auditoria/+page.svelte',
-	'src/routes/(web)/admin/economia/+page.svelte',
-	'src/routes/(web)/admin/estadisticas/+page.svelte',
-	'src/routes/(web)/admin/facturacion/+page.svelte',
-	'src/routes/(web)/admin/legal/+page.svelte',
-	'src/routes/(web)/admin/protecciones/+page.svelte',
-	'src/routes/(web)/admin/usuarios/[userId]/+page.svelte',
-	'src/routes/(web)/admin/usuarios/[userId]/ajuste/+page.svelte',
-	'src/routes/(web)/admin/usuarios/[userId]/pagos/[paymentId]/reembolso/+page.svelte',
-	'src/routes/(web)/admin/usuarios/+page.svelte',
-	'src/routes/(web)/admin/usuarios/invitaciones/[id]/+page.svelte',
-	'src/routes/(web)/admin/usuarios/invitar/+page.svelte',
 	'src/routes/(web)/panel/consumo/+page.svelte',
 	'src/routes/(web)/panel/facturas/+page.svelte',
 	'src/routes/(web)/panel/movimientos/+page.svelte',
@@ -212,7 +200,16 @@ describe('ayudas de los campos', () => {
 		expect(PENDING.filter((file) => (problems.get(file)?.length ?? 0) === 0)).toEqual([]);
 	});
 
+	it('cada parámetro de configuración tiene ayuda y unidad, y ninguna sobra', () => {
+		expect([...HELPED_SETTINGS].sort()).toEqual(Object.keys(SETTING_SCHEMAS).sort());
+		const incomplete = HELPED_SETTINGS.filter(
+			(key) => settingUnit(key) === '' || settingHelp(key, '1').purpose === ''
+		);
+		expect(incomplete).toEqual([]);
+	});
+
 	it('no sobra ninguna ayuda en src/lib/help/', () => {
-		expect(unusedHelp()).toEqual([]);
+		// `HELPED_SETTINGS` solo existe para que la prueba anterior compare las claves.
+		expect(unusedHelp().filter((problem) => !problem.includes('«HELPED_SETTINGS»'))).toEqual([]);
 	});
 });

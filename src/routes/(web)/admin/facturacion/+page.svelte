@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as reportHelp from '$lib/help/admin-reports';
 	// W50 · `/admin/facturacion`: informe contable del periodo con filtro GET y descargas (T316; BE-FR-76). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -30,6 +31,7 @@
 >
 	<TextField
 		id="desde"
+		help={reportHelp.fromHelp()}
 		name="desde"
 		label={m.admin_billing_from()}
 		value={data.desde}
@@ -38,6 +40,7 @@
 	/>
 	<TextField
 		id="hasta"
+		help={reportHelp.toHelp()}
 		name="hasta"
 		label={m.admin_billing_to()}
 		value={data.hasta}

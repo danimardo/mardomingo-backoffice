@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as userHelp from '$lib/help/admin-users';
 	// W34 · `/admin/usuarios`: búsqueda de cuentas por email o id, con paginación (T306; BE-FR-50). Filtro GET; sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
@@ -60,7 +61,13 @@
 	variant="primary"
 	action={resolve('/admin/usuarios')}
 >
-	<TextField id="busqueda" name="q" label={m.admin_users_search_label()} value={data.q} />
+	<TextField
+		id="busqueda"
+		help={userHelp.searchHelp()}
+		name="q"
+		label={m.admin_users_search_label()}
+		value={data.q}
+	/>
 	<!-- El orden viaja con la búsqueda y la paginación (BE-FR-116). -->
 	{#if data.sort.column !== 'alta' || data.sort.order !== 'desc'}
 		<input type="hidden" name="columna" value={data.sort.column} />

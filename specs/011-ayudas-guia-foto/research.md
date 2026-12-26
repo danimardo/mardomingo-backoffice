@@ -59,3 +59,15 @@ movimiento `usage`; `payments`: hay compra completada y si la compra está dispo
 **Motivo**: los tres datos son permanentes hasta borrar la cuenta (`user_app_activity`, ledger y pagos); `ai_operations` se anonimiza a
 los 24 meses y haría reaparecer la tarjeta, por eso no se usa.
 **Descarga**: no hay dato por persona (el enlace va directo a GitHub; `release_downloads` son recuentos). Se deduce del inicio de sesión.
+
+## Medida del HTML de economía y protecciones (T013, 2026-12-26)
+
+Respuesta del build servido en local, con los datos sembrados del E2E.
+
+| Ruta                  | Antes: bytes (gzip) | Después: bytes (gzip) |
+| --------------------- | ------------------- | --------------------- |
+| `/admin/economia`     | 67.294 (7.070)      | 189.789 (10.800)      |
+| `/admin/protecciones` | 41.369 (4.337)      | 123.244 (7.217)       |
+
+El HTML sin comprimir casi se triplica porque cada campo lleva su panel en el marcado (es lo que permite abrirlo sin
+JavaScript). Comprimido son unos 3,7 KB y 2,9 KB más en dos pantallas que solo usa la administración: se acepta.

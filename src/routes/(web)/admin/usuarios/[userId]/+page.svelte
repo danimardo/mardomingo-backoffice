@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as userHelp from '$lib/help/admin-users';
 	// W35 · `/admin/usuarios/[userId]`: ficha de la cuenta y sus acciones con confirmación (T306; BE-FR-50, BE-FR-18). Cada acción
 	// destructiva se confirma con una casilla aparte y el motivo es obligatorio. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
@@ -128,18 +130,21 @@
 		<FilterBar label={m.movements_filters_legend()} applyLabel={m.movements_apply()}>
 			<TextField
 				id="ficha-desde"
+				help={userHelp.fromHelp()}
 				name="desde"
 				label={m.movements_from_label()}
 				value={data.filters.desde}
 			/>
 			<TextField
 				id="ficha-hasta"
+				help={userHelp.toHelp()}
 				name="hasta"
 				label={m.movements_to_label()}
 				value={data.filters.hasta}
 			/>
 			<Select
 				id="ficha-orden"
+				help={userHelp.orderHelp()}
 				name="orden"
 				label={m.movements_order_label()}
 				options={[
@@ -275,8 +280,12 @@
 				<form method="POST" action={`?/${form.preview.accion}`}>
 					<input type="hidden" name="motivo" value={form.preview.reason} />
 					<input type="hidden" name="on" value={form.preview.on} />
-					<Checkbox id="confirmado-vista-previa-ficha" name="confirmado" value="true"
-						>{m.admin_users_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado-vista-previa-ficha"
+						helpSubject={m.admin_users_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_users_confirm()}</Checkbox
 					>
 					<p><Button type="submit" variant="primary">{m.admin_users_preview_apply()}</Button></p>
 				</form>
@@ -291,14 +300,19 @@
 						<input type="hidden" name="accion" value="bloquear" />
 						<TextField
 							id="motivo-bloqueo"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_users_reason()}
 							required
 							maxlength={REASON_MAX_LENGTH}
 							{...reasonFieldOf(form, 'bloquear')}
 						/>
-						<Checkbox id="confirmado-bloqueo" name="confirmado" value="true"
-							>{m.admin_users_confirm()}</Checkbox
+						<Checkbox
+							id="confirmado-bloqueo"
+							helpSubject={m.admin_users_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_users_confirm()}</Checkbox
 						>
 						<div class="buttons">
 							<Button type="submit" variant="primary">{m.admin_users_submit_block()}</Button>
@@ -314,14 +328,19 @@
 						<input type="hidden" name="accion" value="desbloquear" />
 						<TextField
 							id="motivo-desbloqueo"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_users_reason()}
 							required
 							maxlength={REASON_MAX_LENGTH}
 							{...reasonFieldOf(form, 'desbloquear')}
 						/>
-						<Checkbox id="confirmado-desbloqueo" name="confirmado" value="true"
-							>{m.admin_users_confirm()}</Checkbox
+						<Checkbox
+							id="confirmado-desbloqueo"
+							helpSubject={m.admin_users_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_users_confirm()}</Checkbox
 						>
 						<div class="buttons">
 							<Button type="submit" variant="primary">{m.admin_users_submit_unblock()}</Button>
@@ -343,14 +362,19 @@
 					/>
 					<TextField
 						id="motivo-tester"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_users_reason()}
 						required
 						maxlength={REASON_MAX_LENGTH}
 						{...reasonFieldOf(form, 'tester')}
 					/>
-					<Checkbox id="confirmado-tester" name="confirmado" value="true"
-						>{m.admin_users_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado-tester"
+						helpSubject={m.admin_users_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_users_confirm()}</Checkbox
 					>
 					<div class="buttons">
 						<Button type="submit" variant="secondary">
@@ -370,14 +394,19 @@
 					<input type="hidden" name="accion" value="cerrarSesiones" />
 					<TextField
 						id="motivo-sesiones"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_users_reason()}
 						required
 						maxlength={REASON_MAX_LENGTH}
 						{...reasonFieldOf(form, 'cerrarSesiones')}
 					/>
-					<Checkbox id="confirmado-sesiones" name="confirmado" value="true"
-						>{m.admin_users_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado-sesiones"
+						helpSubject={m.admin_users_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_users_confirm()}</Checkbox
 					>
 					<div class="buttons">
 						<Button type="submit" variant="secondary">{m.admin_users_submit_close()}</Button>

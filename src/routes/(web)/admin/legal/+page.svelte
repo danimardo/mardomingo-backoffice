@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as contentHelp from '$lib/help/admin-content';
 	// W48 · `/admin/legal`: versiones vigentes y publicación de una nueva (T314; BE-FR-70). Sin JavaScript funciona igual.
 	import Banner from '$lib/components/ui/Banner.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -83,6 +85,7 @@
 			<div data-span="6">
 				<TextField
 					id="documento"
+					help={contentHelp.legalDocumentHelp()}
 					name="documento"
 					label={m.admin_legal_document()}
 					hint="terms, privacy, aup, cookies…"
@@ -94,6 +97,7 @@
 			<div data-span="6">
 				<TextField
 					id="version"
+					help={contentHelp.legalVersionHelp()}
 					name="version"
 					label={m.admin_legal_version()}
 					hint="AAAA-MM-DD"
@@ -106,6 +110,7 @@
 				<Textarea
 					mono
 					id="contenido-documento"
+					help={contentHelp.legalContentHelp()}
 					name="contenido"
 					label={m.admin_legal_content()}
 					rows={16}
@@ -114,12 +119,21 @@
 				/>
 			</div>
 			<div data-span="12">
-				<Checkbox id="requiereReaceptacion" name="requiereReaceptacion" value="true"
-					>{m.admin_legal_require_reacceptance()}</Checkbox
+				<Checkbox
+					id="requiereReaceptacion"
+					helpSubject={m.admin_legal_require_reacceptance()}
+					help={contentHelp.legalReacceptHelp()}
+					name="requiereReaceptacion"
+					value="true">{m.admin_legal_require_reacceptance()}</Checkbox
 				>
 			</div>
 			<div data-span="12">
-				<Checkbox id="confirmado" name="confirmado" value="true">{m.admin_legal_confirm()}</Checkbox
+				<Checkbox
+					id="confirmado"
+					helpSubject={m.admin_legal_confirm()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_legal_confirm()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -136,6 +150,7 @@
 			<div data-span="6">
 				<TextField
 					id="ingles-documento"
+					help={contentHelp.legalEnDocumentHelp()}
 					name="documento"
 					label={m.admin_legal_english_document()}
 					hint="terms, privacy, aup, cookies…"
@@ -147,6 +162,7 @@
 			<div data-span="6">
 				<TextField
 					id="ingles-version"
+					help={contentHelp.legalEnVersionHelp()}
 					name="version"
 					label={m.admin_legal_english_version()}
 					hint="AAAA-MM-DD"
@@ -158,6 +174,7 @@
 				<Textarea
 					mono
 					id="ingles-contenido"
+					help={contentHelp.legalEnContentHelp()}
 					name="contenido"
 					label={m.admin_legal_english_content()}
 					rows={16}
@@ -168,6 +185,7 @@
 			<div data-span="12">
 				<TextField
 					id="ingles-motivo"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_legal_english_reason()}
 					required
@@ -176,8 +194,12 @@
 				/>
 			</div>
 			<div data-span="12">
-				<Checkbox id="ingles-confirmado" name="confirmado" value="true"
-					>{m.admin_legal_english_confirm()}</Checkbox
+				<Checkbox
+					id="ingles-confirmado"
+					helpSubject={m.admin_legal_english_confirm()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_legal_english_confirm()}</Checkbox
 				>
 			</div>
 			<div data-actions>

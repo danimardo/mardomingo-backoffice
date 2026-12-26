@@ -46,18 +46,18 @@ Abreviaturas: `ADMIN` = `src/routes/(web)/admin`, `PANEL` = `src/routes/(web)/pa
 
 **Prueba independiente**: ningún fichero de `ADMIN` queda en `PENDING`.
 
-- [ ] T013 [US1] Medir el tamaño del HTML de `/admin/economia` antes y después y anotarlo en `research.md`
-- [ ] T014 [P] [US1] Ayudas por parámetro en `src/lib/help/admin-settings.ts` (una por clave de `SETTING_SCHEMAS`, propósito desde
+- [x] T013 [US1] Medir el tamaño del HTML de `/admin/economia` antes y después y anotarlo en `research.md`
+- [x] T014 [P] [US1] Ayudas por parámetro en `src/lib/help/admin-settings.ts` (una por clave de `SETTING_SCHEMAS`, propósito desde
       `admin_economy_explain_*` y las que falten; «recomendado» desde `DEFAULT_SETTINGS` pasado por el `load`, omitido en las claves
       pendientes del inventario) y ampliar el test de arquitectura para exigirlas
-- [ ] T015 [US1] Usarlas en `ADMIN/economia/+page.svelte` y `ADMIN/protecciones/+page.svelte` (y sus `+page.server.ts`), con la unidad
+- [x] T015 [US1] Usarlas en `ADMIN/economia/+page.svelte` y `ADMIN/protecciones/+page.svelte` (y sus `+page.server.ts`), con la unidad
       como línea visible
-- [ ] T016 [P] [US1] Ayudas de `ADMIN/anuncios/+page.svelte`, `ADMIN/legal/+page.svelte` y
+- [x] T016 [P] [US1] Ayudas de `ADMIN/anuncios/+page.svelte`, `ADMIN/legal/+page.svelte` y
       `src/lib/components/admin/TranslationsForm.svelte` en `src/lib/help/admin-content.ts`
-- [ ] T017 [P] [US1] Ayudas de `ADMIN/usuarios/` (lista, ficha, `ajuste/`, `reembolso/`, `invitar/`, `invitaciones/[id]/`) en
+- [x] T017 [P] [US1] Ayudas de `ADMIN/usuarios/` (lista, ficha, `ajuste/`, `reembolso/`, `invitar/`, `invitaciones/[id]/`) en
       `src/lib/help/admin-users.ts`
-- [ ] T018 [P] [US1] Ayudas de `ADMIN/auditoria/`, `ADMIN/estadisticas/` y `ADMIN/facturacion/` en `src/lib/help/admin-reports.ts`
-- [ ] T019 [US1] Checkpoint del lote 2
+- [x] T018 [P] [US1] Ayudas de `ADMIN/auditoria/`, `ADMIN/estadisticas/` y `ADMIN/facturacion/` en `src/lib/help/admin-reports.ts`
+- [x] T019 [US1] Checkpoint del lote 2
 
 ## Fase 3: Lote 3, campos de usuario final (US2, P2; depende del lote 1)
 

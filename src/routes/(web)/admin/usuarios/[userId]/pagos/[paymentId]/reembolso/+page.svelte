@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as userHelp from '$lib/help/admin-users';
 	// W37 · reembolso de una compra (T308; BE-FR-27; D01, D02). La vista previa no cambia nada; reembolsar exige la casilla de
 	// confirmación. El administrador indica los créditos a retirar; el importe en euros solo se pide en compras reales.
 	// Sin JavaScript funciona igual.
@@ -95,6 +97,7 @@
 					<div data-span="3">
 						<TextField
 							id="importe"
+							help={userHelp.refundAmountHelp()}
 							name="importe"
 							inputmode="numeric"
 							value={values.importe ?? ''}
@@ -107,6 +110,7 @@
 				<div data-span="3">
 					<TextField
 						id="creditos"
+						help={userHelp.refundCreditsHelp()}
 						name="creditos"
 						inputmode="decimal"
 						value={values.creditos ?? ''}
@@ -118,6 +122,7 @@
 				<div data-span={data.purchase.simulated ? '9' : '6'}>
 					<TextField
 						id="motivo"
+						help={reasonHelp()}
 						name="motivo"
 						value={values.motivo ?? ''}
 						label={m.admin_refund_reason()}
@@ -127,8 +132,12 @@
 					/>
 				</div>
 				<div>
-					<Checkbox id="confirmado" name="confirmado" value="true"
-						>{m.admin_refund_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado"
+						helpSubject={m.admin_refund_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_refund_confirm()}</Checkbox
 					>
 				</div>
 				<div data-actions>

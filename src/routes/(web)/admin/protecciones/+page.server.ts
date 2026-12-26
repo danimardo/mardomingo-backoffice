@@ -8,6 +8,7 @@ import { getComposition } from '$lib/server/composition.cache';
 import { accessFor } from '$lib/server/features/accounts';
 import {
 	ceilingConflictsOf,
+	DEFAULT_SETTINGS,
 	getSetting,
 	previewSettingChange,
 	updateSetting
@@ -72,7 +73,8 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		brake: brakeStatus(composition.brake),
 		limits: PROTECTION_LIMITS.map((key) => ({
 			key,
-			value: valueText(getSetting(composition.apps, key))
+			value: valueText(getSetting(composition.apps, key)),
+			defaultValue: valueText(DEFAULT_SETTINGS[key])
 		}))
 	};
 };

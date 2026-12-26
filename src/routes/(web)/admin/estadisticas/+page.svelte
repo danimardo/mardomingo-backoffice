@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as reportHelp from '$lib/help/admin-reports';
 	// W45 · `/admin/estadisticas`: estadísticas de un periodo con filtro GET (T319; BE-FR-54). Lo que no tiene datos se muestra como
 	// «sin datos», nunca como cero. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
@@ -127,6 +128,7 @@
 			<div data-span="3">
 				<TextField
 					id="desde"
+					help={reportHelp.fromHelp()}
 					name="desde"
 					label={m.admin_billing_from()}
 					value={data.desde}
@@ -136,6 +138,7 @@
 			<div data-span="3">
 				<TextField
 					id="hasta"
+					help={reportHelp.toHelp()}
 					name="hasta"
 					label={m.admin_billing_to()}
 					value={data.hasta}
@@ -143,11 +146,18 @@
 				/>
 			</div>
 			<div data-span="3">
-				<TextField id="app" name="app" label={m.admin_stats_app_filter()} value={data.app} />
+				<TextField
+					id="app"
+					help={reportHelp.statsAppHelp()}
+					name="app"
+					label={m.admin_stats_app_filter()}
+					value={data.app}
+				/>
 			</div>
 			<div data-span="3">
 				<TextField
 					id="operacion"
+					help={reportHelp.statsOperationHelp()}
 					name="operacion"
 					label={m.admin_stats_operation_filter()}
 					value={data.operacion}
@@ -156,6 +166,7 @@
 			<div data-span="3">
 				<Select
 					id="agrupacion"
+					help={reportHelp.statsGroupingHelp()}
 					name="agrupacion"
 					label={m.admin_stats_grouping()}
 					value={data.agrupacion}
@@ -170,6 +181,7 @@
 			<div data-span="3">
 				<Select
 					id="embudo"
+					help={reportHelp.statsFunnelHelp()}
 					name="embudo"
 					label={m.admin_stats_funnel_mode()}
 					value={data.embudo}

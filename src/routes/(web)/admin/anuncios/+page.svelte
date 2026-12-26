@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as contentHelp from '$lib/help/admin-content';
+	import { translationHelp } from '$lib/help/admin-translations';
 	// W49 · `/admin/anuncios`: anuncios para una app o para todas, con su ventana y su desactivación (T315; BE-FR-85). Sin JavaScript
 	// funciona igual.
 	import Banner from '$lib/components/ui/Banner.svelte';
@@ -31,6 +34,7 @@
 		{
 			key: 'message',
 			label: m.admin_translations_field_message(),
+			help: translationHelp(),
 			maxlength: ANNOUNCEMENT_TRANSLATION_LIMITS.message
 		}
 	];
@@ -62,6 +66,7 @@
 			<div data-span="4">
 				<Select
 					id="appId"
+					help={contentHelp.annAppHelp()}
 					name="appId"
 					value={values['crear.appId'] ?? ''}
 					label={m.admin_announcements_app()}
@@ -74,6 +79,7 @@
 			<div data-span="2">
 				<Select
 					id="nivel"
+					help={contentHelp.annLevelHelp()}
 					name="nivel"
 					value={values['crear.nivel'] || 'info'}
 					label={m.admin_announcements_level()}
@@ -87,6 +93,7 @@
 			<div data-span="3">
 				<TextField
 					id="minVersion"
+					help={contentHelp.annMinHelp()}
 					name="minVersion"
 					width="short"
 					autocomplete="off"
@@ -98,6 +105,7 @@
 			<div data-span="3">
 				<TextField
 					id="maxVersion"
+					help={contentHelp.annMaxHelp()}
 					name="maxVersion"
 					width="short"
 					autocomplete="off"
@@ -109,6 +117,7 @@
 			<div data-span="12">
 				<TextField
 					id="mensaje"
+					help={contentHelp.annMessageHelp()}
 					name="mensaje"
 					value={values['crear.mensaje'] ?? ''}
 					label={m.admin_announcements_message()}
@@ -119,6 +128,7 @@
 			<div data-span="12">
 				<TextField
 					id="enlace"
+					help={contentHelp.annLinkHelp()}
 					name="enlace"
 					value={values['crear.enlace'] ?? ''}
 					label={m.admin_announcements_link()}
@@ -128,6 +138,7 @@
 			<div data-span="4">
 				<TextField
 					id="inicio"
+					help={contentHelp.annStartHelp()}
 					name="inicio"
 					width="medium"
 					autocomplete="off"
@@ -140,6 +151,7 @@
 			<div data-span="4">
 				<TextField
 					id="fin"
+					help={contentHelp.annEndHelp()}
 					name="fin"
 					width="medium"
 					autocomplete="off"
@@ -178,6 +190,7 @@
 				<div data-span="4">
 					<TextField
 						id="editar-id"
+						help={contentHelp.annIdHelp()}
 						name="anuncioId"
 						value={values['guardar.anuncioId'] ?? ''}
 						label={m.admin_announcements_id()}
@@ -187,6 +200,7 @@
 				<div data-span="4">
 					<Select
 						id="editar"
+						help={contentHelp.annAppHelp()}
 						name="appId"
 						value={values['guardar.appId'] ?? ''}
 						label={m.admin_announcements_app()}
@@ -199,6 +213,7 @@
 				<div data-span="4">
 					<Select
 						id="editar-nivel"
+						help={contentHelp.annLevelHelp()}
 						name="nivel"
 						value={values['guardar.nivel'] || 'info'}
 						label={m.admin_announcements_level()}
@@ -212,6 +227,7 @@
 				<div data-span="12">
 					<TextField
 						id="editar-mensaje"
+						help={contentHelp.annMessageHelp()}
 						name="mensaje"
 						value={values['guardar.mensaje'] ?? ''}
 						label={m.admin_announcements_message()}
@@ -221,6 +237,7 @@
 				<div data-span="12">
 					<TextField
 						id="editar-enlace"
+						help={contentHelp.annLinkHelp()}
 						name="enlace"
 						value={values['guardar.enlace'] ?? ''}
 						label={m.admin_announcements_link()}
@@ -229,6 +246,7 @@
 				<div data-span="3">
 					<TextField
 						id="editar-inicio"
+						help={contentHelp.annStartHelp()}
 						name="inicio"
 						width="medium"
 						autocomplete="off"
@@ -241,6 +259,7 @@
 				<div data-span="3">
 					<TextField
 						id="editar-fin"
+						help={contentHelp.annEndHelp()}
 						name="fin"
 						width="medium"
 						autocomplete="off"
@@ -252,6 +271,7 @@
 				<div data-span="3">
 					<TextField
 						id="editar-minVersion"
+						help={contentHelp.annMinHelp()}
 						name="minVersion"
 						width="short"
 						autocomplete="off"
@@ -262,6 +282,7 @@
 				<div data-span="3">
 					<TextField
 						id="editar-maxVersion"
+						help={contentHelp.annMaxHelp()}
 						name="maxVersion"
 						width="short"
 						autocomplete="off"
@@ -304,6 +325,7 @@
 								<div data-span="8">
 									<TextField
 										id={`motivo-anuncio-${row.id}`}
+										help={reasonHelp()}
 										name="motivo"
 										label={m.admin_announcements_reason()}
 										required
@@ -312,8 +334,12 @@
 									/>
 								</div>
 								<div data-span="4" data-align="end">
-									<Checkbox id={`confirmado-anuncio-${row.id}`} name="confirmado" value="true"
-										>{m.admin_announcements_confirm()}</Checkbox
+									<Checkbox
+										id={`confirmado-anuncio-${row.id}`}
+										helpSubject={m.admin_announcements_confirm()}
+										help={confirmHelp()}
+										name="confirmado"
+										value="true">{m.admin_announcements_confirm()}</Checkbox
 									>
 								</div>
 								<div data-actions>
