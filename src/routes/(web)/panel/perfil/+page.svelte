@@ -136,27 +136,23 @@
 				/>
 				<p>{m.profile_photo_intro()}</p>
 			</div>
-			<form method="POST" action="?/subirFoto" enctype="multipart/form-data">
-				<FormGrid>
-					<PhotoCropper error={photoError} />
-					<noscript><p>{m.profile_photo_nojs()}</p></noscript>
-					<div><Button type="submit" variant="primary">{m.profile_photo_submit()}</Button></div>
-				</FormGrid>
+			<form class="photo-form" method="POST" action="?/subirFoto" enctype="multipart/form-data">
+				<PhotoCropper error={photoError} />
+				<noscript><p>{m.profile_photo_nojs()}</p></noscript>
+				<div><Button type="submit" variant="primary">{m.profile_photo_submit()}</Button></div>
 			</form>
 			{#if data.avatar.version !== null}
-				<form method="POST" action="?/quitarFoto">
-					<FormGrid>
-						<Checkbox
-							id="perfil-foto-quitar"
-							name="confirmado"
-							value="true"
-							helpSubject={m.profile_photo_remove_confirm()}
-							help={photoRemoveHelp()}
-							error={form?.photoError === 'confirm' ? m.profile_photo_remove_required() : ''}
-							>{m.profile_photo_remove_confirm()}</Checkbox
-						>
-						<div><Button type="submit" variant="ghost">{m.profile_photo_remove()}</Button></div>
-					</FormGrid>
+				<form class="photo-form photo-remove" method="POST" action="?/quitarFoto">
+					<Checkbox
+						id="perfil-foto-quitar"
+						name="confirmado"
+						value="true"
+						helpSubject={m.profile_photo_remove_confirm()}
+						help={photoRemoveHelp()}
+						error={form?.photoError === 'confirm' ? m.profile_photo_remove_required() : ''}
+						>{m.profile_photo_remove_confirm()}</Checkbox
+					>
+					<div><Button type="submit" variant="secondary">{m.profile_photo_remove()}</Button></div>
 				</form>
 			{/if}
 		</Card>
@@ -450,14 +446,27 @@
 
 	.photo {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-4);
-		margin-block-end: var(--space-4);
 	}
 
+	/* En una tarjeta estrecha el texto baja bajo la foto en lugar de quedar en una columna de pocas palabras. */
 	.photo p {
+		flex: 1 1 12rem;
 		margin: 0;
 		min-width: 0;
+	}
+
+	.photo-form {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+
+	.photo-remove {
+		padding-block-start: var(--space-4);
+		border-block-start: 1px solid var(--border-subtle);
 	}
 
 	.columns {

@@ -92,7 +92,7 @@
 		{/each}
 	</ol>
 	<form method="POST" action="?/cerrarPrimerosPasos">
-		<Button type="submit" variant="ghost" size="sm">{m.onboarding_dismiss()}</Button>
+		<Button type="submit" variant="secondary" size="sm">{m.onboarding_dismiss()}</Button>
 	</form>
 </Card>
 
