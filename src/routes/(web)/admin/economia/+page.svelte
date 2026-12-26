@@ -283,7 +283,7 @@
 						{...reasonFieldOf(form, 'quitarTipoCambioManual')}
 					/>
 				</div>
-				<div data-span="4" data-align="end">
+				<div data-span="12">
 					<Checkbox
 						id="confirmado-quitar-fx"
 						helpSubject={m.admin_economy_confirm()}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import BalanceHero from './BalanceHero.svelte';
@@ -51,7 +51,24 @@ describe('ayuda en tarjetas, cifras y columnas (spec 011)', () => {
 			}
 		});
 
-		expect(screen.getByRole('columnheader', { name: 'Tipo' })).toBeInTheDocument();
-		expect(button('Tipo')?.getAttribute('popovertarget')).toBe('col-tipo-help');
+		const header = screen.getByRole('columnheader', { name: 'Tipo' });
+		expect(within(header).getByRole('button', { name: 'Ayuda sobre Tipo' })).toHaveAttribute(
+			'popovertarget',
+			'col-tipo-help'
+		);
+	});
+
+	it('DataTable repite el botón en la primera tarjeta sin repetir el panel', () => {
+		const { container } = render(DataTable, {
+			props: {
+				caption: 'Bolsas',
+				columns: [{ key: 'tipo', label: 'Tipo', help }],
+				rows: [['Gratis'], ['Comprados']]
+			}
+		});
+
+		const triggers = [...container.querySelectorAll('[popovertarget="col-tipo-help"].trigger')];
+		expect(triggers.map((trigger) => trigger.closest('th, td')?.tagName)).toEqual(['TH', 'TD']);
+		expect(container.querySelectorAll('#col-tipo-help')).toHaveLength(1);
 	});
 });

@@ -66,7 +66,8 @@
 	}
 	/* El «?» sigue al texto de la casilla, no se va al borde del formulario. */
 	.checkbox.with-help {
-		grid-template-columns: auto minmax(0, auto) auto;
+		/* Nunca más estrecho que la palabra más larga: en una columna estrecha el «?» no puede pisar el texto. */
+		grid-template-columns: auto minmax(min-content, auto) auto;
 		justify-content: start;
 	}
 	input {

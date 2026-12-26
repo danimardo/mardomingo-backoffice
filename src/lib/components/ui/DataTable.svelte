@@ -16,7 +16,7 @@
 		readonly align?: 'start' | 'end';
 		readonly sortHref?: string;
 		readonly sort?: 'ascending' | 'descending' | 'none';
-		/** Ayuda «?» del encabezado. En móvil el encabezado queda a la vista para que se pueda abrir. */
+		/** Ayuda «?» de la columna: en el encabezado y, en móvil, junto a la etiqueta en la primera tarjeta. */
 		readonly help?: HelpContent | undefined;
 	}
 
@@ -36,8 +36,13 @@
 		cell?: Snippet<[string, string, number]>;
 	} = $props();
 
+	// En móvil, la ayuda de una columna sin orden pasa a la primera tarjeta: en el encabezado formaría una fila suelta.
+	const inCards = (column: Column | undefined): boolean =>
+		rows.length > 0 && column?.help !== undefined && column.sortHref === undefined;
 	const sortable = $derived(
-		columns.some((column) => column.sortHref !== undefined || column.help !== undefined)
+		columns.some(
+			(column) => column.sortHref !== undefined || (column.help !== undefined && !inCards(column))
+		)
 	);
 </script>
 
@@ -55,7 +60,7 @@
 					<th
 						scope="col"
 						role="columnheader"
-						class={column.align === 'end' ? 'num' : undefined}
+						class={[column.align === 'end' && 'num', inCards(column) && 'in-cards']}
 						aria-sort={column.sort ?? undefined}
 						aria-label={column.help === undefined ? undefined : column.label}
 					>
@@ -82,13 +87,22 @@
 				<!-- svelte-ignore a11y_no_redundant_roles -->
 				<tr role="row">
 					{#each row as cell, cellIndex (cellIndex)}
+						{@const column = columns[cellIndex]}
+						{@const helpHere = index === 0 && inCards(column) ? column?.help : undefined}
 						<td
 							role="cell"
-							data-l={columns[cellIndex]?.label}
-							class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}
-							>{#if custom !== undefined}{@render custom(
+							data-l={column?.label}
+							class={[column?.align === 'end' && 'num', helpHere !== undefined && 'with-help']}
+							>{#if helpHere !== undefined}<span class="cell-help"
+									><FieldHelp
+										id="col-{column?.key}"
+										subject={column?.label ?? ''}
+										help={helpHere}
+										triggerOnly
+									/></span
+								>{/if}{#if custom !== undefined}{@render custom(
 									cell,
-									columns[cellIndex]?.key ?? '',
+									column?.key ?? '',
 									index
 								)}{:else}{cell}{/if}</td
 						>
@@ -144,6 +158,9 @@
 	.num {
 		text-align: end;
 	}
+	.cell-help {
+		display: none;
+	}
 
 	/* Móvil (RD-FR-07): cada fila es una tarjeta con la etiqueta de la columna en cada celda. Los `role` explícitos
 	   conservan la semántica de tabla al cambiar `display`; el `thead` se oculta solo a la vista. */
@@ -191,7 +208,8 @@
 			border: none;
 		}
 
-		thead.sortable th:not(:has(a), :has(:global(button))) {
+		thead.sortable th:not(:has(a), :has(:global(button))),
+		thead.sortable th.in-cards {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;
@@ -199,11 +217,17 @@
 			clip-path: inset(50%);
 		}
 
-		thead.sortable th:has(:global(button)):not(:has(a)) {
+		/* Sin filas no hay tarjeta donde poner la ayuda: se queda en el encabezado. */
+		thead.sortable th:has(:global(button)):not(:has(a), .in-cards) {
 			display: flex;
 			align-items: center;
 			gap: var(--space-2);
 			color: var(--color-text-secondary);
+		}
+
+		/* El botón del encabezado no se ve ni se enfoca; su panel lo abre el de la tarjeta. */
+		th.in-cards :global(.trigger) {
+			visibility: hidden;
 		}
 
 		thead.sortable a {
@@ -245,6 +269,17 @@
 			margin-inline-end: auto;
 			color: var(--color-text-secondary);
 			text-align: start;
+		}
+
+		td.with-help::before {
+			margin-inline-end: 0;
+		}
+
+		.cell-help {
+			display: flex;
+			align-self: center;
+			/* Pegado a su etiqueta: así el valor sigue cabiendo en la misma línea. */
+			margin-inline: calc(-1 * var(--space-2)) auto;
 		}
 	}
 </style>

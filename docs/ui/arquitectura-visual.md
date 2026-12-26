@@ -92,7 +92,8 @@ flowchart LR
 9. **Ayuda «?»** (spec 011, aprobada el 2026-12-25): todo campo y toda tarjeta del panel de usuario llevan su botón de
    ayuda (junto a la etiqueta; en las tarjetas, a la derecha de la fila del título y centrado con él, o en la primera
    fila del contenido si no tienen título). Abre una capa nativa (`popover`), opaca, que en
-   pantallas estrechas es una hoja inferior. Funciona sin JavaScript y nunca es el único sitio donde está un dato
+   pantallas estrechas es una hoja inferior. Cuando una tabla se ve como filas-tarjeta, la ayuda de cada
+   columna sin orden va junto a su etiqueta en la primera tarjeta, nunca en una fila propia. Funciona sin JavaScript y nunca es el único sitio donde está un dato
    necesario para completar la acción.
 10. **Primeros pasos** (spec 011): el resumen del panel puede mostrar, bajo el saldo, una tarjeta con cuatro pasos y su
     estado escrito. Desaparece al completarlos o al cerrarla.

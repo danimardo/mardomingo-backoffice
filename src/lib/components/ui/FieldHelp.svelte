@@ -13,9 +13,11 @@
 		/** Etiqueta visible de lo explicado. */
 		subject: string;
 		help: HelpContent;
+		/** Solo otro botón que abre el panel ya pintado con el mismo `id` (no lo repite). */
+		triggerOnly?: boolean;
 	}
 
-	let { id, subject, help }: Props = $props();
+	let { id, subject, help, triggerOnly = false }: Props = $props();
 
 	const parts = $derived(
 		[
@@ -32,21 +34,23 @@
 		<span class="mark" aria-hidden="true">?</span>
 		<span class="visually-hidden">{m.help_button({ subject })}</span>
 	</button>
-	<span id="{id}-help" class="panel" popover="auto">
-		<span class="head">
-			<span class="title">{subject}</span>
-			<button type="button" class="close" popovertarget="{id}-help" popovertargetaction="hide">
-				<Icon name="close" size={20} />
-				<span class="visually-hidden">{m.help_close()}</span>
-			</button>
-		</span>
-		{#each parts as part (part.label)}
-			<span class="part">
-				<span class="term">{part.label}</span>
-				<span class="text">{part.text}</span>
+	{#if !triggerOnly}
+		<span id="{id}-help" class="panel" popover="auto">
+			<span class="head">
+				<span class="title">{subject}</span>
+				<button type="button" class="close" popovertarget="{id}-help" popovertargetaction="hide">
+					<Icon name="close" size={20} />
+					<span class="visually-hidden">{m.help_close()}</span>
+				</button>
 			</span>
-		{/each}
-	</span>
+			{#each parts as part (part.label)}
+				<span class="part">
+					<span class="term">{part.label}</span>
+					<span class="text">{part.text}</span>
+				</span>
+			{/each}
+		</span>
+	{/if}
 </span>
 
 <style>
