@@ -63,6 +63,6 @@ No crea versión, no pide aceptar ni envía correo. Para corregirlo se publica o
 ## Notas para el revisor
 
 - Comprobado contra el código, no contra el servidor desplegado. Sin verificar: nombre real de la cookie de sesión en producción, qué guarda Turnstile, registros del proxy, regiones de Mistral y Backblaze y condiciones de los proveedores.
-- La casilla de compra de la web dice «Entiendo que, al comprar créditos que se consumen de inmediato, renuncio a mi derecho de desistimiento.». `renuncia-desistimiento.md` propone otra redacción: hay que unificarlas.
+- La casilla de compra de la web usa la redacción de `renuncia-desistimiento.md` §3 en los siete idiomas. La renuncia de sistema es la versión `2026-12-27`. Si ya habías publicado una renuncia desde la administración, sigue vigente la tuya: publica otra versión con esta frase.
 - El adaptador de voz de OpenAI sigue en el código sin operación que lo use (ADR 0014), por eso OpenAI no figura como destinatario. Si se activa, hay que añadirlo.
 - Las direcciones IP de registro y de aceptaciones se conservan tras borrar la cuenta y ninguna tarea las purga: falta fijar el plazo y después implementarlo.

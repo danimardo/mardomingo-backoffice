@@ -5,13 +5,19 @@
 import { createHash } from 'node:crypto';
 import type { Tx } from '$lib/server/db/tx';
 import type { EpochMs } from '$lib/shared/time';
-import { insertDocument } from './repository';
+import { hasPublishedByAdmin, insertDocument } from './repository';
 import { LEGAL_DOCUMENTS } from './schema';
 
 type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];
 
 /** Versión provisional de la primera publicación del sistema. */
 export const PROVISIONAL_VERSION = '2026-10-11';
+
+/**
+ * Versión de sistema de la renuncia: cambia con el texto de la casilla de compra (BE-FR-26), porque cada compra guarda la
+ * versión aceptada y las anteriores conservan la suya (BE-FR-70).
+ */
+export const WAIVER_VERSION = '2026-12-27';
 
 const BANNER =
 	'BORRADOR PROVISIONAL, SIN VALOR LEGAL. Pendiente de la revisión y aprobación del propietario (T092). Los datos entre corchetes son huecos por completar.';
@@ -48,19 +54,22 @@ export const PROVISIONAL_TEXTS: Readonly<Record<LegalDocument, string>> = Object
 	withdrawal_waiver: [
 		BANNER,
 		'Renuncia al derecho de desistimiento',
-		'Al comprar créditos digitales que se usan de inmediato, aceptas renunciar al derecho de desistimiento en los términos que apruebe el propietario. [pendiente: texto legal definitivo de la renuncia].'
+		'Acepto que la prestación del servicio comience de inmediato tras la compra y reconozco que, al hacerlo, pierdo mi derecho de desistimiento sobre el contenido digital adquirido.'
 	].join('\n\n')
 });
 
 export function seedLegalDocuments(tx: Tx, ids: () => string, now: EpochMs): void {
 	for (const document of LEGAL_DOCUMENTS) {
+		const isWaiver = document === 'withdrawal_waiver';
+		// Una renuncia publicada desde la administración manda: la de sistema no la desplaza.
+		if (isWaiver && hasPublishedByAdmin(tx, document)) continue;
 		const content = PROVISIONAL_TEXTS[document];
 		insertDocument(
 			tx,
 			{
 				id: ids(),
 				document,
-				version: PROVISIONAL_VERSION,
+				version: isWaiver ? WAIVER_VERSION : PROVISIONAL_VERSION,
 				content,
 				contentHash: createHash('sha256').update(content, 'utf8').digest('hex'),
 				// Exige aceptación: quien no haya aceptado la primera versión queda bloqueado hasta aceptarla (BE-FR-70 CA1).

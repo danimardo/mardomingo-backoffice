@@ -429,7 +429,7 @@ El proveedor activo se elige con una **variable de entorno del servidor** (`PAYM
 
 - CA5: En la v4, las compras simuladas registran el IVA español del 21 % incluido en el precio y el país `ES` (`vat_rate`, `base_eur_cents`, `vat_eur_cents`, `country`). El cálculo real del IVA llega con Stripe Tax en la fase de cobros reales (BE-FR-29), pendiente de la gestoría (12, decisiones 2 y 3).
 
-**BE-FR-26 — Aceptación previa al pago.** Antes de comprar, el usuario marca una casilla por la que acepta el inicio inmediato del servicio y reconoce la pérdida del derecho de desistimiento sobre el contenido digital. Se registra con fecha y versión del texto. En el mismo paso puede indicar que quiere **factura completa** (BE-FR-74).
+**BE-FR-26 — Aceptación previa al pago.** Antes de comprar, el usuario marca una casilla por la que acepta el inicio inmediato del servicio y reconoce la pérdida del derecho de desistimiento sobre el contenido digital. Se registra con fecha y versión del texto. La casilla dice «Acepto que la prestación del servicio comience de inmediato tras la compra y reconozco que, al hacerlo, pierdo mi derecho de desistimiento sobre el contenido digital adquirido.», traducida a los siete idiomas; si cambia el texto, cambia la versión de `withdrawal_waiver` (decisión del propietario, 2026-12-27). En el mismo paso puede indicar que quiere **factura completa** (BE-FR-74).
 
 **BE-FR-27 — Reembolsos.** No hay reembolsos automáticos ni solicitables desde el panel. El administrador puede reembolsar manualmente una compra: retira de la bolsa de esa compra el saldo no consumido que indique (movimiento `refund`), con un proveedor real ordena la devolución del importe que indique (≤ importe pagado) y se emite la factura rectificativa (BE-FR-75).
 
