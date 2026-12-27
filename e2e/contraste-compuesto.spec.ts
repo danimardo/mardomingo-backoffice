@@ -67,11 +67,32 @@ async function glassTargets(page: Page): Promise<Target[]> {
 	});
 }
 
-/** Mueve el fondo ambiental (animaciones CSS) a una fracción de su recorrido. */
+/**
+ * Espera a que acaben las transiciones y las animaciones finitas. Al cambiar de tema, el color del texto cambia al momento y
+ * el fondo de un botón lo hace con transición: medir a medias mezcla el texto de un tema con el fondo del otro. El fondo
+ * ambiental no termina nunca y no se espera.
+ */
+async function settle(page: Page): Promise<void> {
+	await page.waitForFunction(() =>
+		document
+			.getAnimations()
+			.every(
+				(animation) =>
+					animation.effect?.getComputedTiming().iterations === Infinity ||
+					animation.playState === 'finished'
+			)
+	);
+}
+
+/**
+ * Mueve el fondo ambiental (animaciones CSS sin fin) a una fracción de su recorrido. Solo esas: rebobinar una transición en
+ * curso devolvería el fondo al del tema anterior.
+ */
 async function scrubAmbient(page: Page, fraction: number): Promise<void> {
 	await page.evaluate((f) => {
 		for (const animation of document.getAnimations()) {
-			const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
+			if (animation.effect?.getComputedTiming().iterations !== Infinity) continue;
+			const duration = Number(animation.effect.getComputedTiming().duration ?? 0);
 			animation.pause();
 			animation.currentTime = duration * f;
 		}
@@ -163,7 +184,7 @@ async function measureAt(page: Page, targets: readonly Target[]): Promise<Measur
 /** Mide una página en un tema y en tres puntos del fondo ambiental; devuelve el peor caso de cada texto. */
 async function worstOf(page: Page, theme: 'light' | 'dark'): Promise<Measured[]> {
 	await emulate(page, { colorScheme: theme });
-	await page.waitForTimeout(300);
+	await settle(page);
 	const targets = await glassTargets(page);
 	const worst = new Map<string, Measured>();
 	for (const fraction of [0, 0.5, 1]) {
