@@ -157,7 +157,7 @@
 				<p class="muted">{m.prices_examples_note()}</p>
 			{/if}
 			{#if data.currencyForm !== null}
-				<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
+				<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} align="center" />
 			{/if}
 		{/if}
 	</section>

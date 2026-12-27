@@ -16,9 +16,11 @@
 		note: { readonly currency: string; readonly date: string } | null;
 		redirectTo: string;
 		formatTag: string;
+		/** `center` en las páginas centradas (precios); en el panel va alineado con las tarjetas. */
+		align?: 'start' | 'center';
 	}
 
-	let { selected, options, note, redirectTo, formatTag }: Props = $props();
+	let { selected, options, note, redirectTo, formatTag, align = 'start' }: Props = $props();
 
 	const names = $derived(new Intl.DisplayNames([getLocale()], { type: 'currency' }));
 	const choices = $derived([
@@ -28,7 +30,7 @@
 	]);
 </script>
 
-<div class="currency">
+<div class="currency" class:center={align === 'center'}>
 	<form method="POST" action="/preferencias?/moneda">
 		<input type="hidden" name="redirectTo" value={redirectTo} />
 		<div class="select">
@@ -54,17 +56,21 @@
 	.currency {
 		display: grid;
 		gap: var(--space-2);
-		justify-items: center;
+	}
+
+	.center {
 		text-align: center;
+	}
+
+	.center form {
+		justify-content: center;
 	}
 
 	form {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: flex-end;
-		justify-content: center;
 		gap: var(--space-3);
-		max-width: 100%;
 	}
 
 	/* La lista se encoge con la pantalla: los nombres largos no desbordan a 320 px. */
