@@ -1,123 +1,154 @@
-> DRAFT: NOT IN FORCE. Pending legal review (Historias.md §12, decision 4). Not published and not shown to users. Translation of the Spanish draft in `../privacidad.md`; the Spanish text is the binding one.
+BORRADOR: NO VIGENTE (draft, not in force). Delete this paragraph before publishing.
 
-# Cuenta Mardomingo Privacy Policy
-
-Draft version: 0.1 (translated on 2026-12-24). Key `privacy`. Route: `/privacidad`.
+This is a translation. The Spanish text is the binding one. [pendiente: effective date, if different from the publication date]
 
 ## 1. Data controller
 
-- Controller: [NOMBRE DEL TITULAR], self-employed, tax ID [NIF].
-- Registered address: [DOMICILIO].
+- Controller: [pendiente: name of the owner or company], [pendiente: legal form; the earlier draft said "self-employed"], tax ID [pendiente: tax ID].
+- Registered address: [pendiente: address].
 - Contact for any privacy matter: soporte@mardomingo.com.
 
-## 2. Services covered
+## 2. What this policy covers
 
-Cuenta Mardomingo offers an account and a balance shared by the applications of the platform. This policy covers all of them. Today they are:
-
-- **Secretario AI**: desktop application for Windows. It sends audio and text to the platform to be transcribed or processed with AI, and stores its synchronised data in your account.
+Cuenta Mardomingo, at `backend.mardomingo.com`, offers one account and one balance shared by the applications of the platform. This policy covers the website, the API and those applications: Secretario AI (desktop application for Windows) and [pendiente: other applications registered at the time of publication, for example LexVox].
 
 ## 3. Data we process
 
-**3.1. Account data.** Email address; its normalised form (lower case, without the "+tag" suffix and, on Gmail, without dots), used to prevent any welcome balance (none is currently granted) from being granted twice; password, stored only as a hash, which does not allow it to be recovered; verification status; creation and last activity dates.
+### 3.1. Account
 
-**3.2. Legal acceptances.** Version and date of each document you accept, including the age declaration and, for each purchase, the waiver of the right of withdrawal. Also the IP address from which you accept.
+- Your email address and its normalised form (lower case, without the "+tag" suffix and, for Gmail, without dots), used to detect repeated sign-ups.
+- Your password, stored only as a hash, which does not allow it to be recovered.
+- Whether the email is verified, the dates of sign-up and last activity, and the application you signed up with.
+- The account language, used for our emails. You choose it or, if you have none, we take it from your browser or application preference when you sign in.
+- The currency you choose for approximate figures, if you choose one.
 
-**3.3. Security and sessions.** The IP address you registered from, to limit the number of sign-ups per IP. For each session: application, device name, application version, dates and approximate IP. The IP shown in the dashboard is approximate: IPv4 truncated to /24 and IPv6 to /48 [VERIFICAR TÉCNICO: whether the IP stored in the database is already truncated or is the full one]. To limit sign-in attempts we keep the client IP for a short period and a counter of failed attempts per email, stored with a hash of the email and not with the email in clear text.
+### 3.2. Legal acceptances
 
-**3.4. Balance.** Credits, batches with their expiry, holds, debt, transactions, adjustments with their reason and the application that caused each usage.
+The document, version, date, the language in which it was shown and the IP address you accept from, including the age declaration and, for each purchase, the waiver of the right of withdrawal.
 
-**3.5. Use of AI (metadata only).** Application, operation, provider and model used, tokens, seconds of audio, cost, status, error code, idempotency key and whether the provider flagged the request for moderation.
+### 3.3. Sessions and security
 
-**3.6. Purchases, tax details and invoices.** Pack bought, amount, VAT, country and payment reference. Tax details are optional: type (individual or business), name or company name, NIF, NIE, CIF or VAT number, address, postcode, city and country. We only need them to issue a full invoice. Issued invoices are kept in the account.
+- The full IP address you signed up from, to limit the number of sign-ups per IP address.
+- For each session: the application, the device name and application version (if the application sends them), the dates and the full IP address. The dashboard shows only an approximate IP address.
+- Counters of attempts per IP address, and of failed sign-in attempts linked to a hash of the email address, to stop abuse.
+- Activity per application: first sign-in and last use.
 
-**3.7. Synchronised data of each application.** What the application stores in your account so it can be used on any device: custom replacements, quick texts, prompts and usage preferences. **You write this content** and it is kept until you change it or delete your account.
+### 3.4. Balance and AI usage
 
-**3.8. Activity per application.** The application you registered with, first sign-in to each application and first AI operation. We use it for statistics.
+- Credits, credit batches with their expiry, holds, debt, movements and adjustments with their reason.
+- For each AI operation, technical data only: application, operation, provider and model, number of tokens, characters or audio duration, cost, status, error code, idempotency key, the provider's request identifier, application version and whether the provider flagged it for moderation.
 
-**3.9. Support.** The emails you send us.
+### 3.5. Purchases, tax details and invoices
 
-**3.10. Cookies.** Those described in the cookie policy.
+Package, amount, VAT, country and payment reference. Tax details are optional: type (individual or company), name or company name, tax identification, address, postcode, city and country. They are only requested to issue a full invoice. Payments are currently simulated.
+
+### 3.6. Synchronised application data
+
+What an application stores in your account so that you can use it on any computer, for example replacements, prompts and preferences. You write this content.
+
+### 3.7. Profile photo (optional)
+
+You can add a photo to your account, in JPEG, PNG or WebP format and no larger than 8 MB. We use it to show it to you on the website and so that the service administrator can see it on your account record.
+
+- If the photo is larger than 24 megapixels and your browser is able to, it shrinks it on your device before sending it.
+- On the server we create a small square copy (256 × 256 pixels) without metadata (for example location or camera), and we do not keep the file you sent.
+- The administrator can remove your photo (for example if it is inappropriate) but cannot upload or set another one. The removal is logged, without the image, and we tell you on your profile; we keep its date until you upload another photo or delete your account.
+- We do not use it to identify you or for facial recognition, and we do not send it to artificial intelligence providers.
+
+### 3.8. Getting started
+
+To show what you have left to do, we use data we already hold (whether you have signed in to an application, used credits and bought credits) and we store the date on which you close that card.
+
+### 3.9. If you have been invited and do not have an account yet
+
+The person in charge of the service can invite you to create an account by entering your email address. For this we process your address, any personal message included with the invitation, the language, the gift balance offered, its expiry, the internal reason for the invitation and the sending dates. We use them only to send you the invitation and so that you can accept it. The link is valid for 7 days. You can ask us to delete your data before the period in section 6 ends by writing to soporte@mardomingo.com. If you accept, the rest of this policy applies.
+
+### 3.10. Browser errors, support and cookies
+
+- If the website fails in your browser, it may send us a technical report: error type, affected lines of code, page, version and number of repetitions. It does not include the error message or anything you typed.
+- The emails you send to support.
+- The cookies described in the [cookie policy](/en/cookies).
 
 ## 4. Content of AI operations
 
-We do not store the audio, texts, prompts, variables, images or results of AI operations. Nor do we store them in technical logs or in temporary files beyond the life of each request. Audio is processed in memory or in a temporary file that is deleted when processing ends, also if there is an error or a cancellation.
+We do not store in our database or technical logs the audio, text, prompts, variables, images or results of AI operations. Audio is processed in memory or in a temporary file that is deleted when the request ends, also if there is an error or it is cancelled.
 
-AI providers do receive that content in order to process it (section 7). The synchronised data in section 3.7 is stored in your account.
+The AI providers do receive that content in order to process it (section 7). The synchronised data in section 3.6 is stored in your account.
 
 ## 5. Purposes and legal bases
 
-| Purpose                                                                                                        | Legal basis                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Creating and verifying the account, and providing the service                                                  | Performance of the contract (art. 6.1.b GDPR)                                                                                                                           |
-| Processing AI operations, charging for usage, managing the balance and synchronising your data between devices | Performance of the contract                                                                                                                                             |
-| Sending service emails: verification, security, balance, expiry, legal changes and inactivity                  | Performance of the contract                                                                                                                                             |
-| Issuing invoices and keeping accounts                                                                          | Legal obligation (art. 6.1.c GDPR)                                                                                                                                      |
-| Preventing abuse: limit of sign-ups per IP, email normalisation, daily cap and temporary blocking of access    | Legitimate interest (art. 6.1.f GDPR). [PENDIENTE ABOGADO: balancing test of the legitimate interest for the registration IP and for the normalised form of the email.] |
-| Usage statistics and sign-up funnel per application                                                            | Legitimate interest. [PENDIENTE ABOGADO: legal basis for per-user statistics, not only aggregated ones.]                                                                |
-| Handling the exercise of rights and complaints                                                                 | Legal obligation                                                                                                                                                        |
+- Creating and verifying the account, providing the service, processing AI operations, managing the balance and synchronising your data: [pendiente: legal basis; proposed: performance of the contract, art. 6(1)(b) GDPR].
+- Storing and showing the profile photo: [pendiente: legal basis; proposed: providing the feature you request by uploading it].
+- Sending service emails (verification, security, balance, expiry, legal changes and inactivity): [pendiente: legal basis; proposed: performance of the contract].
+- Sending an invitation to someone who does not have an account yet: [pendiente: legal basis and whether it is a commercial communication; information duty under art. 14 GDPR].
+- Issuing invoices and keeping accounts: [pendiente: legal basis; proposed: legal obligation, art. 6(1)(c) GDPR].
+- Preventing abuse (limits per IP address and per account, normalised email, blocks): [pendiente: legal basis; proposed: legitimate interest, art. 6(1)(f) GDPR, with its balancing test].
+- Usage and sign-up statistics per application: [pendiente: legal basis; proposed: legitimate interest].
+- Handling your rights and complaints: [pendiente: legal basis; proposed: legal obligation].
 
-We do not send advertising. The platform's emails are service emails.
+We do not send advertising.
 
-## 6. Retention periods
+## 6. How long we keep data
 
-- **Unverified accounts:** deleted after 7 days.
-- **Inactive accounts without real purchases:** warning after 3 years without activity; deletion 30 days later if there is no activity.
-- **Expired sessions:** deleted 30 days after expiry.
-- **Account data, profile, tax details and synchronised data:** while the account exists. When it is deleted, they are removed (section 9).
-- **Registration and legal acceptance IP addresses:** while the account exists and afterwards for the applicable limitation period. [PENDIENTE ABOGADO: limitation period applicable to proof of consent. The specification does not set a number.]
-- **Metadata of AI operations:** 24 months. After that they are anonymised and remain only as aggregated data. [PENDIENTE ABOGADO: validate the 24-month period.]
-- **Balance transactions, payments and invoices:** the statutory commercial and tax period, approximately 6 years. When the account is deleted they are left without personal data and with an opaque identifier. [PENDIENTE ABOGADO y gestoría: confirm the period.]
-- **Hash of the email for the welcome balance:** it only exists if a welcome balance is granted (none is currently granted, so it is not created); if one were granted, it would also be kept after the account is deleted, so that it is not granted twice. [PENDIENTE ABOGADO: legal basis and period for this retention, which the specification leaves without limit.]
-- **Audit records of administrator actions:** [PENDIENTE ABOGADO: period; the specification does not set it.]
-- **IP addresses and sign-in attempt counters:** [PENDIENTE ABOGADO: period; the specification only describes them as short-lived.]
-- **Technical logs:** in the initial version they go to the server's standard output and are kept by Docker's log rotation. [PENDIENTE ABOGADO: period. The specification sets 30 days for a logging system that does not exist yet and sets no period for the current rotation.]
-- **Backups:** 30 days. Deleted data disappears from backups after 30 days.
+- Account data, language, currency, tax details, synchronised data and photo: while the account exists (the photo, until you remove or replace it or the administrator removes it).
+- Unverified accounts: deleted after 7 days.
+- Accounts with no real purchase and no activity for 3 years: we warn you and, if there is still no activity in the following 30 days, they are deleted.
+- Sessions: they expire after 30 days without use and are deleted 30 days after expiring. Those you close or revoke are deleted at once.
+- Sign-in attempt counters and per-IP limit counters: deleted after 24 hours (the clean-up runs once a day).
+- Verification and recovery links: deleted once expired.
+- Invitations that are not accepted: we delete your address, the message and the link 30 days after it expires or is cancelled. If it is accepted, the address and message are removed from the invitation at that moment. We keep a record that there was an invitation (identifier, date, amount and internal reason) without your address. [pendiente: retention period for that record]
+- Technical data of AI operations: after 24 months it is unlinked from your account, your session and the provider identifier; the rest is kept for statistics.
+- Balance movements, payments and invoices: [pendiente: statutory commercial and tax period].
+- IP address at sign-up and at legal acceptances: while the account exists and also after it is deleted, [pendiente: period].
+- Log of administrator actions: [pendiente: period].
+- Server and proxy technical logs: [pendiente: which IP addresses the proxy stores and the period for both].
+- Emails held by the sending provider: [pendiente: Resend retention period].
+- Backups: 30 days. What we delete disappears from the backups within that period.
 
-## 7. Recipients and processors
+## 7. Who receives data
 
-These providers process data on our behalf in order to provide the service:
+These providers process data on our behalf:
 
-- **Mistral AI:** audio transcription. Processing in the EU.
-- **OpenRouter** and the model providers it routes each request to: text, image and backup audio. They process data outside the EU (section 8). The platform configures each request so that OpenRouter only uses providers that do not collect data (`data_collection: deny`). This reduces the risk, but does not replace the safeguards in section 8.
-- **Resend:** sending service emails.
-- **Cloudflare:** captcha verification (Turnstile) at registration.
-- **Backblaze:** backups, in the EU region.
-- **[NOMBRE DEL PROVEEDOR DE ALOJAMIENTO]:** server and database, in the EU.
+- Mistral AI: the audio to be transcribed. [pendiente: confirm the place of processing]
+- OpenRouter and the model providers it routes each request to: text, images and, when Mistral cannot transcribe, audio. In every request we ask that only providers that do not collect data are used. We do not send them your email address or your account identifier.
+- Google (Gemini API): the text turned into speech in applications that offer that feature.
+- Resend: your email address and the content of service emails, including invitations.
+- Cloudflare (Turnstile): at sign-up, the check that you are a person, with your IP address.
+- Backblaze: backups of the database, which contains the data in this policy. [pendiente: confirm the region]
+- [pendiente: hosting provider of the server and database, and country]
 
-Before the public launch we will sign or accept a data processing agreement with each provider.
+[pendiente: data processing agreements with each provider]
 
-When a payment or invoicing provider comes into service, it will be added here. [PENDIENTE ABOGADO: in the real payments phase, payment gateway and invoicing provider.]
+An application installer may be served by GitHub; when you download it, GitHub processes your request under its own policy.
 
-We may disclose data to authorities and courts when the law requires it.
+There is currently no payment gateway or invoicing provider. When there is one, it will be added here. We may disclose data to authorities and courts when the law requires it.
 
 ## 8. International transfers
 
-OpenRouter and its model providers process data outside the European Union when processing text, image and backup audio requests.
+OpenRouter, its model providers and Google may process data outside the European Union. [pendiente: safeguard for each transfer (Chapter V GDPR) and countries]
 
-[PENDIENTE ABOGADO: legal basis for transfers to OpenRouter and its providers (for example, standard contractual clauses or another safeguard under Chapter V of the GDPR), and whether the specific countries must be stated.]
-
-[PENDIENTE ABOGADO: confirm whether Resend and Cloudflare process data outside the EU and, if so, the basis for those transfers.]
+[pendiente: confirm whether Resend, Cloudflare, Mistral, Backblaze and the hosting provider process data outside the European Union]
 
 ## 9. Your rights
 
-You can request access, rectification, erasure, restriction, objection and portability of your data. From your dashboard you can download your data in JSON and delete your account. For any other request, write to soporte@mardomingo.com. We will reply within the period set by law.
+You can request access, rectification, erasure, restriction, objection and portability of your data. From the dashboard you can download your data in JSON format, including the photo, and delete your account. For any other request, or if your account is blocked, write to soporte@mardomingo.com. We will reply within the period set by law.
 
 You can lodge a complaint with the Spanish Data Protection Agency (aepd.es).
 
-**When you delete your account** we remove your personal data from the account, the profile, the tax details and the synchronised data of all applications. Balance transactions and payments are kept without personal data. Issued invoices are kept in full for the statutory period, because the law requires it. Registration and acceptance IP addresses follow the period in section 6.
+When you delete the account we close all sessions and erase your email address, password, preferences, photo, tax details, synchronised data and per-application activity. We keep, linked to an internal identifier and without your email address, balance movements, payments, the technical data of AI operations (24 months), legal acceptances and the sign-up and acceptance IP addresses. Issued invoices are kept in full for the statutory period.
 
 ## 10. Security
 
-- Encrypted connection (HTTPS) and session cookies with the `Secure`, `HttpOnly` and `SameSite=Lax` attributes.
+- Encrypted connection (HTTPS) and cookies with the `Secure`, `HttpOnly` and `SameSite=Lax` attributes.
 - Passwords stored only as hashes.
-- Provider keys outside the code, in server environment variables, with separate keys for testing and production.
-- Technical logs contain no content and no request bodies.
+- Provider keys kept out of the code, on the server.
+- Technical logs contain no passwords, email addresses, IP addresses or request content.
 - Protection against form submissions from other websites.
 
 ## 11. Minors
 
-Only people who meet the minimum age set in the terms of use may use the service.
+Only people who declare that they are at least 18 can create an account.
 
 ## 12. Changes to this policy
 
-If we change this policy, the new version will state whether it requires your acceptance or is for information only. In the second case we will tell you by email and in your dashboard. If it requires acceptance, you must accept it in order to use AI operations and synchronisation.
+Each new version states whether it requires your acceptance or is for information only. If it is for information only, we tell you by email. If it requires acceptance, you must accept it to use AI operations and synchronisation.
