@@ -13,13 +13,18 @@
 		{ key: 'purpose', label: m.legal_cookies_col_purpose(), align: 'start' as const },
 		{ key: 'duration', label: m.legal_cookies_col_duration(), align: 'start' as const }
 	];
+	// Sobre HTTPS, Better Auth antepone `__Secure-` al nombre de la cookie de sesión.
+	const sessionCookie = $derived(
+		`${data.publicWebUrl.startsWith('https:') ? '__Secure-' : ''}better-auth.session_token`
+	);
 	const rows = $derived([
-		['better-auth.session_token', m.legal_cookies_session(), m.legal_cookies_session_duration()],
+		[sessionCookie, m.legal_cookies_session(), m.legal_cookies_session_duration()],
 		['mdm_theme', m.legal_cookies_theme(), m.legal_cookies_preference_duration()],
 		// La cookie de idioma solo se escribe cuando hay más de uno.
 		...(data.enabledLocales.length > 1
 			? [['mm_locale', m.legal_cookies_locale(), m.legal_cookies_preference_duration()]]
-			: [])
+			: []),
+		['mm_currency', m.legal_cookies_currency(), m.legal_cookies_preference_duration()]
 	]);
 </script>
 

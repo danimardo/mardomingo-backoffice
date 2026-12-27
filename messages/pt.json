@@ -628,6 +628,7 @@
 	"legal_cookies_session_duration": "30 dias, renovados enquanto o usas.",
 	"legal_cookies_theme": "Memoriza o tema claro ou escuro que escolheste.",
 	"legal_cookies_locale": "Memoriza o idioma que escolheste.",
+	"legal_cookies_currency": "Guarda a moeda dos valores indicativos, se escolher uma.",
 	"legal_cookies_preference_duration": "1 ano.",
 	"legal_register_read": "Podes lê-los antes de aceitar (abrem num novo separador):",
 	"legal_register_new_tab": "{label} (abre num novo separador)",

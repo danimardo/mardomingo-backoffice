@@ -52,6 +52,7 @@ describe('documentos legales', () => {
 
 		expect(result.text).toContain('better-auth.session_token');
 		expect(result.text).toContain('mdm_theme');
+		expect(result.text).toContain('mm_currency');
 		expect(result.text).not.toContain('mdm_effects');
 	});
 

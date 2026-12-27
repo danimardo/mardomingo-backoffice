@@ -60,8 +60,6 @@ No crea versión, no pide aceptar ni envía correo. Para corregirlo se publica o
 
 ## Pendiente en el código (no se ha tocado)
 
-La página `/cookies` pinta bajo el documento su propia tabla (`src/routes/(web)/(public)/[[lang=publicLocale]]/cookies/+page.svelte`), que no incluye `mm_currency` y nombra la cookie de sesión sin el prefijo `__Secure-`.
-
 ## Notas para el revisor
 
 - Comprobado contra el código, no contra el servidor desplegado. Sin verificar: nombre real de la cookie de sesión en producción, qué guarda Turnstile, registros del proxy, regiones de Mistral y Backblaze y condiciones de los proveedores.
