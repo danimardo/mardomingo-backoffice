@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
 	try {
 		const page = await context.newPage();
 		await page.goto('/panel/comprar?paquete=pck_seed_5eur');
-		await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+		await page.getByLabel(/pierdo mi derecho de desistimiento/).check();
 		await page.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).click();
 		await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);
 		paymentPath = new URL(page.url()).pathname;

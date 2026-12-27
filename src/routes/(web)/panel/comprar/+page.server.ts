@@ -11,6 +11,7 @@ import { billingProfileOf } from '$lib/server/features/invoicing';
 import { currentVersions } from '$lib/server/features/legal';
 import { toEpochMs } from '$lib/shared/time';
 import { currencyFormOf, currencyViewFor } from '$lib/server/web/currency';
+import { clientIpOf } from '$lib/server/web/actions';
 import { submitPurchase } from '$lib/server/web/purchase';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -71,7 +72,7 @@ export const load: PageServerLoad = ({ cookies, locals, request, setHeaders, url
 };
 
 export const actions: Actions = {
-	comprar: async ({ request, locals }) => {
+	comprar: async ({ request, locals, getClientAddress }) => {
 		const access = accessFor(locals.user, 'verified');
 		if (access.kind !== 'allow') {
 			const login = resolve('/login');
@@ -82,7 +83,8 @@ export const actions: Actions = {
 			access.user,
 			await request.formData(),
 			resolve('/panel/comprar'),
-			locals.locale
+			locals.locale,
+			clientIpOf(getClientAddress)
 		);
 		if (result.kind === 'failure') return result.failure;
 		redirect(303, result.location);

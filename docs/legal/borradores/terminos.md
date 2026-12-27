@@ -52,7 +52,7 @@ Solo puede crear una cuenta quien declare tener al menos 18 años.
 
 6.1. Puedes comprar los paquetes publicados en la web. El precio se muestra en euros con IVA incluido, junto con los créditos que recibes. Las cifras en otras monedas son orientativas, con el tipo de referencia del Banco Central Europeo; el cobro es siempre en euros y la conversión final la hace tu banco.
 
-6.2. Antes de pagar debes marcar la casilla por la que renuncias al derecho de desistimiento sobre los créditos que se consumen de inmediato. [pendiente: validez y alcance de la renuncia, también para créditos comprados y no consumidos]
+6.2. Antes de pagar debes marcar esta casilla: «Acepto que la prestación del servicio comience de inmediato tras la compra y reconozco que, al hacerlo, pierdo mi derecho de desistimiento sobre el contenido digital adquirido.» [pendiente: validez y alcance de la renuncia, también para créditos comprados y no consumidos]
 
 6.3. En la fase actual el proveedor de pagos es simulado: la compra no cobra dinero, no genera factura y los créditos se acreditan al instante. [pendiente: condiciones de la fase de cobros reales]
 

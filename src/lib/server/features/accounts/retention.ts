@@ -50,6 +50,22 @@ export function purgeUnverified(deps: Deps, ttlDays: number): number {
 	return purged;
 }
 
+/**
+ * Borra la IP de las altas anteriores a `before` (BE-FR-83). La IP se recoge al registrarse, así que su antigüedad es la
+ * de la cuenta. La fila se conserva, también la de las cuentas borradas. No se puede deshacer.
+ */
+export function purgeSignupIps(deps: Deps, before: EpochMs): number {
+	return immediateTransaction(
+		deps.db,
+		(tx) =>
+			tx
+				.update(user)
+				.set({ signupIp: null })
+				.where(and(isNotNull(user.signupIp), lt(user.createdAt, new Date(before))))
+				.run().changes
+	);
+}
+
 /** Sesiones caducadas hace más de 30 días, con su IP y su equipo (BE-FR-83). Las revocadas ya no existen. */
 export function purgeExpiredSessions(deps: Deps, before: EpochMs): number {
 	return immediateTransaction(

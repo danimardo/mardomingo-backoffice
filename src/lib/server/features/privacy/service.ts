@@ -25,6 +25,7 @@ import type {
 } from '$lib/server/features/invoicing';
 import {
 	exportAcceptances,
+	purgeAcceptanceIps,
 	type AcceptanceExport,
 	type LegalDeps
 } from '$lib/server/features/legal';
@@ -180,19 +181,23 @@ export async function deleteAccount(
 export interface RetentionReport {
 	readonly sessions: number;
 	readonly aiOperations: number;
+	/** IP de registro y de aceptaciones legales borradas. */
+	readonly registrationIps: number;
 	readonly other: number;
 }
 
 /**
  * Aplica los plazos de retención de BE-FR-83 (data-model §6): cada dueña de datos borra o anonimiza lo suyo y aquí solo se
- * suman los recuentos por categoría. Las IP de registro y de aceptaciones legales no se tocan: se conservan mientras exista la
- * cuenta y después durante el plazo de prescripción, que está pendiente de confirmar (H-17).
+ * suman los recuentos por categoría. De las IP de registro y de aceptaciones legales con más de 24 meses se borra solo la IP.
  */
 export function applyRetention(deps: PrivacyDeps): RetentionReport {
 	const now = toEpochMs(deps.clock.now());
 	const cutoffs = retentionCutoffs(now);
 	const sessions = deps.accounts.purgeExpiredSessions(cutoffs.sessionsExpiredBefore);
 	const aiOperations = anonymizeOperationsBefore(deps, cutoffs.operationsBefore);
+	const registrationIps =
+		deps.accounts.purgeSignupIps(cutoffs.ipCollectedBefore) +
+		purgeAcceptanceIps(deps.legal, cutoffs.ipCollectedBefore);
 	const other =
 		deps.accounts.purgeAuthAttempts(cutoffs.attemptsBefore) +
 		deps.accounts.purgeExpiredVerifications(cutoffs.verificationsExpiredBefore) +
@@ -201,8 +206,12 @@ export function applyRetention(deps: PrivacyDeps): RetentionReport {
 		purgeAlertKeysBefore(deps, cutoffs.alertsBefore);
 	deps.logger.emit('privacy.retention.applied', { reason: 'sessions', count: sessions });
 	deps.logger.emit('privacy.retention.applied', { reason: 'ai_operations', count: aiOperations });
+	deps.logger.emit('privacy.retention.applied', {
+		reason: 'registration_ip',
+		count: registrationIps
+	});
 	deps.logger.emit('privacy.retention.applied', { reason: 'other', count: other });
-	return { sessions, aiOperations, other };
+	return { sessions, aiOperations, registrationIps, other };
 }
 
 export interface InactiveReport {

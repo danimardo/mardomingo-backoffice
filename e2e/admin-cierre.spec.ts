@@ -204,7 +204,7 @@ test('@BE-FR-27 reembolsar una compra recién pagada: la vista previa no cambia 
 	const shop = await buyer.newPage();
 	try {
 		await shop.goto('/panel/comprar?paquete=pck_seed_5eur');
-		await shop.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+		await shop.getByLabel(/pierdo mi derecho de desistimiento/).check();
 		await shop.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).click();
 		await expect(shop).toHaveURL(/\/panel\/comprar\/pay_/);
 	} finally {

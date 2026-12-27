@@ -99,7 +99,7 @@ No enviamos publicidad.
 - Invitaciones no aceptadas: borramos tu dirección, el mensaje y el enlace 30 días después de que caduque o se anule. Si se acepta, la dirección y el mensaje se borran de la invitación en ese momento. Conservamos un registro de que hubo una invitación (identificador, fecha, importe y motivo interno) sin tu dirección. [pendiente: plazo de ese registro]
 - Datos técnicos de las operaciones de IA: a los 24 meses se desvinculan de tu cuenta, tu sesión y el identificador del proveedor; el resto se conserva para estadísticas.
 - Movimientos de saldo, pagos y facturas: [pendiente: plazo legal mercantil y fiscal].
-- Dirección IP de registro y de las aceptaciones legales: mientras exista la cuenta y también después de borrarla, [pendiente: plazo].
+- Dirección IP de registro y de las aceptaciones legales: se borra a los 24 meses de recogerla, exista o no la cuenta. El resto del registro se conserva.
 - Registro de las acciones del administrador: [pendiente: plazo].
 - Registros técnicos del servidor y del proxy: [pendiente: qué direcciones IP guarda el proxy y plazo de ambos].
 - Correos en el proveedor de envío: [pendiente: plazo de Resend].
@@ -135,7 +135,7 @@ Puedes pedir acceso, rectificación, supresión, limitación, oposición y porta
 
 Puedes presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es).
 
-Al borrar la cuenta cerramos todas las sesiones y eliminamos tu email, tu contraseña, tus preferencias, la foto, los datos fiscales, los datos sincronizados y la actividad por aplicación. Conservamos, ligados a un identificador interno y sin tu email, los movimientos de saldo, los pagos, los datos técnicos de las operaciones de IA (24 meses), las aceptaciones legales y la dirección IP de registro y de aceptación. Las facturas emitidas se conservan íntegras durante el plazo legal.
+Al borrar la cuenta cerramos todas las sesiones y eliminamos tu email, tu contraseña, tus preferencias, la foto, los datos fiscales, los datos sincronizados y la actividad por aplicación. Conservamos, ligados a un identificador interno y sin tu email, los movimientos de saldo, los pagos, los datos técnicos de las operaciones de IA (24 meses), las aceptaciones legales y la dirección IP de registro y de aceptación (la IP, solo hasta los 24 meses de recogerla). Las facturas emitidas se conservan íntegras durante el plazo legal.
 
 ## 10. Seguridad
 

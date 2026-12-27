@@ -22,7 +22,7 @@ describe('PurchaseStep', () => {
 	it('la casilla de renuncia sale sin marcar; la obligatoriedad la valida el servidor, sin bloquear el envío', () => {
 		render(PurchaseStep, { props: BASE });
 
-		const waiver = screen.getByRole('checkbox', { name: /renuncio a mi derecho de desistimiento/ });
+		const waiver = screen.getByRole('checkbox', { name: /pierdo mi derecho de desistimiento/ });
 		expect(waiver).toHaveProperty('checked', false);
 		expect(waiver.hasAttribute('required')).toBe(false);
 	});
@@ -32,7 +32,7 @@ describe('PurchaseStep', () => {
 			props: { ...BASE, errors: { waiverAccepted: 'Debes aceptar la renuncia.' } }
 		});
 
-		const waiver = screen.getByRole('checkbox', { name: /renuncio a mi derecho de desistimiento/ });
+		const waiver = screen.getByRole('checkbox', { name: /pierdo mi derecho de desistimiento/ });
 		expect(waiver.getAttribute('aria-invalid')).toBe('true');
 		const describedBy = waiver.getAttribute('aria-describedby');
 		expect(describedBy).toBeTruthy();

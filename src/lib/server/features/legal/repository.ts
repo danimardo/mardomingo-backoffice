@@ -1,5 +1,5 @@
 // Acceso a `legal_documents` y `terms_acceptances`. Solo toca tablas de `legal`.
-import { and, desc, eq, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, lte, sql } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Tx } from '$lib/server/db/tx';
 import type { EpochMs } from '$lib/shared/time';
@@ -48,6 +48,18 @@ export function insertDocument(
 	const insert = tx.insert(legalDocuments).values(row);
 	if (options.ignoreExisting) insert.onConflictDoNothing().run();
 	else insert.run();
+}
+
+/** ¿Se ha publicado alguna versión del documento desde la administración? Las de sistema tienen `created_by` nulo. */
+export function hasPublishedByAdmin(tx: Tx, document: LegalDocumentName): boolean {
+	return (
+		tx
+			.select({ id: legalDocuments.id })
+			.from(legalDocuments)
+			.where(and(eq(legalDocuments.document, document), isNotNull(legalDocuments.createdBy)))
+			.limit(1)
+			.get() !== undefined
+	);
 }
 
 /** Aceptaciones de la cuenta, de la más antigua a la más reciente (BE-FR-08). */

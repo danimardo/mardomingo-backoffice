@@ -388,3 +388,18 @@ Crea la tabla `profile_photos` (una fila por cuenta, FK a `user` con borrado en 
   se borra alguna cuenta, hay que borrar a mano sus filas de `profile_photos` al volver a avanzar.
 - Las fotos entran en las copias de Litestream y en `pre-migrate/`, con su misma retención.
 - Si otra rama integrada antes ha usado el número 0030, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
+## Sin migración · Plazo de 24 meses de las IP (BE-FR-83, 2026-12-27)
+
+No cambia el esquema: `user.signup_ip` y `terms_acceptances.ip` ya admitían nulos. La tarea diaria `retention` (04:00,
+Europe/Madrid) borra la IP de las altas y de las aceptaciones recogidas antes de las 00:00 del día de hace 24 meses.
+
+- **No se puede deshacer.** Volver a una imagen anterior no recupera las IP borradas; solo quedan en las copias (Litestream y
+  `pre-migrate/`) mientras dure su retención.
+- **Primera ejecución**: en la primera pasada tras desplegar se borran de golpe las que ya hayan cumplido el plazo.
+- **Consulta previa** (cuántas se borrarían hoy):
+
+```sql
+SELECT (SELECT count(*) FROM user WHERE signup_ip IS NOT NULL AND created_at < unixepoch('now', '-24 months') * 1000) AS altas,
+       (SELECT count(*) FROM terms_acceptances WHERE ip IS NOT NULL AND accepted_at < unixepoch('now', '-24 months') * 1000) AS aceptaciones;
+```

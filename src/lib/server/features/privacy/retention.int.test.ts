@@ -1,6 +1,6 @@
 // Retención de datos contra SQLite real y reloj falso (BE-FR-83, data-model §6, D-18; T293) y aceptación SC-016 (T297): una línea
 // de registro por categoría, cada plazo en su sitio, ninguna tabla inmutable modificada y, tras ejecutar las tres tareas diarias de
-// privacidad, ninguna cuenta con compra real borrada y ningún dato personal fuera de plazo (salvo las IP, H-17).
+// privacidad, ninguna cuenta con compra real borrada y ningún dato personal fuera de plazo.
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { eventsNamed } from '../../../../../tests/builders/fake-logger';
@@ -293,6 +293,112 @@ describe('applyRetention: cada plazo', () => {
 	});
 });
 
+describe('applyRetention: IP de registro y de aceptaciones legales (24 meses)', () => {
+	function addAccount(id: string, createdAt: number, over: Partial<typeof user.$inferInsert> = {}) {
+		db()
+			.insert(user)
+			.values({
+				id,
+				name: '',
+				email: `${id}@ejemplo.es`,
+				emailVerified: true,
+				signupIp: '203.0.113.7',
+				createdAt: new Date(createdAt),
+				...over
+			})
+			.run();
+		for (const document of ['terms', 'withdrawal_waiver'] as const) {
+			db()
+				.insert(termsAcceptances)
+				.values({
+					id: `tac_${id}_${document}`,
+					userId: id,
+					document,
+					version: '1',
+					acceptedAt: toEpochMs(createdAt),
+					ip: '203.0.113.7',
+					locale: 'es'
+				})
+				.run();
+		}
+	}
+
+	const userOf = (id: string) => db().select().from(user).where(eq(user.id, id)).get();
+	const acceptancesOf = (id: string) =>
+		db()
+			.select()
+			.from(termsAcceptances)
+			.where(eq(termsAcceptances.userId, id))
+			.orderBy(termsAcceptances.id)
+			.all();
+	const ipsOf = (id: string) => [userOf(id)?.signupIp, ...acceptancesOf(id).map((row) => row.ip)];
+
+	it('el corte exacto: un milisegundo antes se borra; en el corte y después, no', () => {
+		addAccount('usr_vieja', MONTHS_24_AGO - 1);
+		addAccount('usr_limite', MONTHS_24_AGO);
+		addAccount('usr_reciente', NOW - DAY_MS);
+
+		const report = f.privacy.applyRetention();
+
+		expect(report.registrationIps).toBe(3);
+		expect(ipsOf('usr_vieja')).toEqual([null, null, null]);
+		expect(ipsOf('usr_limite')).toEqual(['203.0.113.7', '203.0.113.7', '203.0.113.7']);
+		expect(ipsOf('usr_reciente')).toEqual(['203.0.113.7', '203.0.113.7', '203.0.113.7']);
+	});
+
+	it('solo borra la IP: el resto de la cuenta y de las aceptaciones queda igual, también en una cuenta borrada', () => {
+		addAccount('usr_borrada', MONTHS_24_AGO - DAY_MS, {
+			deletedAt: toEpochMs(NOW - DAY_MS),
+			emailNormalized: null
+		});
+		const userBefore = userOf('usr_borrada');
+		const acceptancesBefore = acceptancesOf('usr_borrada');
+		const movementsBefore = db().select().from(creditMovements).all();
+
+		f.privacy.applyRetention();
+
+		expect(userOf('usr_borrada')).toEqual({ ...userBefore, signupIp: null });
+		expect(acceptancesOf('usr_borrada')).toEqual(
+			acceptancesBefore.map((row) => ({ ...row, ip: null }))
+		);
+		expect(db().select().from(creditMovements).all()).toEqual(movementsBefore);
+		expect(base().database.sqlite.pragma('foreign_key_check')).toEqual([]);
+	});
+
+	it('cuenta desde que se recogió cada IP: una aceptación reciente de una cuenta antigua conserva la suya', () => {
+		addAccount('usr_antigua', MONTHS_24_AGO - DAY_MS);
+		db()
+			.insert(termsAcceptances)
+			.values({
+				id: 'tac_nueva',
+				userId: 'usr_antigua',
+				document: 'withdrawal_waiver',
+				version: '2',
+				acceptedAt: toEpochMs(NOW - DAY_MS),
+				ip: '198.51.100.9'
+			})
+			.run();
+
+		f.privacy.applyRetention();
+
+		expect(userOf('usr_antigua')?.signupIp).toBeNull();
+		expect(acceptancesOf('usr_antigua').find((row) => row.id === 'tac_nueva')?.ip).toBe(
+			'198.51.100.9'
+		);
+	});
+
+	it('con el paso de los días alcanza la que estaba en el corte', () => {
+		addAccount('usr_limite', MONTHS_24_AGO);
+		f.privacy.applyRetention();
+		expect(userOf('usr_limite')?.signupIp).toBe('203.0.113.7');
+
+		base().clock.set(NOW + DAY_MS);
+		f.privacy.applyRetention();
+
+		expect(ipsOf('usr_limite')).toEqual([null, null, null]);
+	});
+});
+
 describe('applyRetention: garantías', () => {
 	it('una línea privacy.retention.applied por categoría, con su recuento', () => {
 		// El montaje trae sesiones y fichas con fechas anteriores al reloj del test: una primera pasada las deja en su plazo.
@@ -302,9 +408,10 @@ describe('applyRetention: garantías', () => {
 
 		f.privacy.applyRetention();
 
-		expect(retentionEvents().slice(-3)).toEqual([
+		expect(retentionEvents().slice(-4)).toEqual([
 			{ reason: 'sessions', count: 1 },
 			{ reason: 'ai_operations', count: 1 },
+			{ reason: 'registration_ip', count: 0 },
 			{ reason: 'other', count: 0 }
 		]);
 	});
@@ -317,10 +424,10 @@ describe('applyRetention: garantías', () => {
 
 		const second = f.privacy.applyRetention();
 
-		expect(second).toEqual({ sessions: 0, aiOperations: 0, other: 0 });
+		expect(second).toEqual({ sessions: 0, aiOperations: 0, registrationIps: 0, other: 0 });
 	});
 
-	it('no toca las tablas inmutables ni los triggers, y las IP de registro y de aceptaciones se conservan (H-17)', () => {
+	it('no toca las tablas inmutables ni los triggers, y las IP de menos de 24 meses se conservan', () => {
 		const sqlite = base().database.sqlite;
 		const triggersBefore = JSON.stringify(
 			sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name").all()

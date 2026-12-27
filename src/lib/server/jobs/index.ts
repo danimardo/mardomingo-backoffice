@@ -30,7 +30,7 @@ function runners(composition: Composition): Record<ScheduledTaskName, Task['run'
 	return {
 		retention: () => {
 			const report = privacy.applyRetention();
-			return report.sessions + report.aiOperations + report.other;
+			return report.sessions + report.aiOperations + report.registrationIps + report.other;
 		},
 		'unverified-accounts-cleanup': () =>
 			accounts.purgeUnverified(Number(getSetting(apps, 'unverified_account_ttl_days') ?? 7)),

@@ -52,7 +52,7 @@ Only someone who declares that they are at least 18 can create an account.
 
 6.1. You can buy the packages published on the website. The price is shown in euros including VAT, together with the credits you receive. Figures in other currencies are indicative, using the European Central Bank reference rate; you are always charged in euros and your bank makes the final conversion.
 
-6.2. Before paying you must tick the box by which you waive the right of withdrawal for credits that are consumed immediately. [pendiente: validity and scope of the waiver, including purchased credits not yet used]
+6.2. Before paying you must tick this box: "I agree that the service begins immediately after purchase and I acknowledge that, by doing so, I lose my right of withdrawal for the digital content acquired." [pendiente: validity and scope of the waiver, including purchased credits not yet used]
 
 6.3. In the current phase the payment provider is simulated: the purchase charges no money, generates no invoice and the credits are added at once. [pendiente: conditions for the phase with real charges]
 

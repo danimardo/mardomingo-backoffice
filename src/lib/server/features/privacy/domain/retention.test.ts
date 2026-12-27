@@ -42,6 +42,7 @@ describe('retentionCutoffs', () => {
 
 		expect(cutoffs.operationsBefore).toBe(madridMidnight(toCivilDate('2024-10-19')));
 		expect(cutoffs.holdsReleasedBefore).toBe(cutoffs.operationsBefore);
+		expect(cutoffs.ipCollectedBefore).toBe(madridMidnight(toCivilDate('2024-10-19')));
 	});
 
 	it('el corte de 24 meses cambia con el día de Madrid, no con el de UTC', () => {

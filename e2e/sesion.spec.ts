@@ -204,8 +204,8 @@ test('@critical @BE-FR-25 @UX-05 la compra con renuncia muestra el resultado y e
 
 	await page.getByRole('link', { name: /^Comprar por 10(,00)?\s€$/ }).click();
 	await page.waitForLoadState('networkidle');
-	await expect(page.getByLabel(/renuncio a mi derecho de desistimiento/)).not.toBeChecked();
-	await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+	await expect(page.getByLabel(/pierdo mi derecho de desistimiento/)).not.toBeChecked();
+	await page.getByLabel(/pierdo mi derecho de desistimiento/).check();
 	await page.getByRole('button', { name: /Comprar 10,00\s€ de créditos/ }).click();
 
 	await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);
@@ -219,7 +219,7 @@ test('@BE-FR-25 @UX-05 un doble envío del mismo formulario no acredita dos vece
 	await login(page);
 	await page.goto('/panel/comprar?paquete=pck_seed_5eur');
 	await page.waitForLoadState('networkidle');
-	await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+	await page.getByLabel(/pierdo mi derecho de desistimiento/).check();
 
 	await page.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).dblclick();
 
@@ -237,11 +237,11 @@ test.describe('sin JavaScript', () => {
 		await login(page);
 		await page.goto('/panel/comprar?paquete=pck_seed_10eur');
 
-		await expect(page.getByLabel(/renuncio a mi derecho de desistimiento/)).not.toBeChecked();
+		await expect(page.getByLabel(/pierdo mi derecho de desistimiento/)).not.toBeChecked();
 		await page.getByRole('button', { name: /Comprar 10,00\s€ de créditos/ }).click();
 		await expect(page.locator('#waiver-accepted-error')).toBeVisible();
 
-		await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+		await page.getByLabel(/pierdo mi derecho de desistimiento/).check();
 		await page.getByRole('button', { name: /Comprar 10,00\s€ de créditos/ }).click();
 		await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);
 		await expect(page.getByRole('heading', { name: 'Resultado de la compra' })).toBeVisible();
@@ -272,7 +272,7 @@ for (const scheme of ['light', 'dark'] as const) {
 			await page.goto('/panel/comprar?paquete=pck_seed_5eur');
 			// Marcar antes de hidratar puede perderse.
 			await page.waitForLoadState('networkidle');
-			await page.getByLabel(/renuncio a mi derecho de desistimiento/).check();
+			await page.getByLabel(/pierdo mi derecho de desistimiento/).check();
 			await page.getByRole('button', { name: /Comprar 5,00\s€ de créditos/ }).click();
 			await expect(page).toHaveURL(/\/panel\/comprar\/pay_/);
 			await checkAccessibility(page, testInfo);

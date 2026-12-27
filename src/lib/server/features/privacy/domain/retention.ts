@@ -12,6 +12,7 @@ import {
 
 const SESSION_DAYS = 30;
 const OPERATION_MONTHS = 24;
+const IP_MONTHS = 24;
 const ALERT_DAYS = 30;
 
 /** Suma (o resta) meses de calendario. Si el día no existe en el mes de destino, queda en el último día de ese mes. */
@@ -32,6 +33,8 @@ export interface RetentionCutoffs {
 	readonly sessionsExpiredBefore: EpochMs;
 	/** `ai_operations` anteriores se anonimizan: 24 meses. */
 	readonly operationsBefore: EpochMs;
+	/** IP de registro y de aceptaciones legales recogidas antes se borran: 24 meses. El resto del registro se conserva. */
+	readonly ipCollectedBefore: EpochMs;
 	/** Reservas liberadas anteriores se borran: 24 meses. */
 	readonly holdsReleasedBefore: EpochMs;
 	/** Contadores de login y de límites por IP con ventana anterior: más de 24 horas. */
@@ -43,10 +46,12 @@ export interface RetentionCutoffs {
 }
 
 export function retentionCutoffs(now: EpochMs): RetentionCutoffs {
-	const monthsAgo = madridMidnight(addMonths(civilDateOf(now), -OPERATION_MONTHS));
+	const today = civilDateOf(now);
+	const monthsAgo = madridMidnight(addMonths(today, -OPERATION_MONTHS));
 	return {
 		sessionsExpiredBefore: toEpochMs(now - SESSION_DAYS * DAY_MS),
 		operationsBefore: monthsAgo,
+		ipCollectedBefore: madridMidnight(addMonths(today, -IP_MONTHS)),
 		holdsReleasedBefore: monthsAgo,
 		attemptsBefore: toEpochMs(now - DAY_MS),
 		verificationsExpiredBefore: now,
