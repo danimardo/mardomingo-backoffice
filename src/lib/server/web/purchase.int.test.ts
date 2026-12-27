@@ -14,6 +14,7 @@ import { createComposition, type Composition } from '$lib/server/composition';
 import { setComposition } from '$lib/server/composition.cache';
 import { user } from '$lib/server/features/accounts/schema';
 import { currentVersions } from '$lib/server/features/legal';
+import { termsAcceptances } from '$lib/server/features/legal/schema';
 import { packs } from '$lib/server/features/payments/schema';
 import { toEpochMs } from '$lib/shared/time';
 import { submitPurchase } from './purchase';
@@ -110,6 +111,17 @@ describe('acción ?/comprar de W20 (T246)', () => {
 		if (result.kind !== 'redirect') throw new Error('la compra debía redirigir');
 		expect(result.location).toMatch(/^\/panel\/comprar\/pay_/);
 		expect(result.location).not.toContain('estado=repetida');
+	});
+
+	it('[BE-FR-26] guarda la IP con la que se aceptó la renuncia', () => {
+		submitPurchase(composition, sessionUser(), formFor(), '/panel/comprar', 'es', '203.0.113.7');
+
+		const ips = composition.legal.db
+			.select({ ip: termsAcceptances.ip })
+			.from(termsAcceptances)
+			.where(eq(termsAcceptances.userId, accountId))
+			.all();
+		expect(ips.map((row) => row.ip)).toContain('203.0.113.7');
 	});
 
 	it('repetir el mismo intento lleva a la compra con estado repetida', () => {

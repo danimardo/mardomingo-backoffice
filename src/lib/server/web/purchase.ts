@@ -26,7 +26,8 @@ export function submitPurchase(
 	user: SessionUser,
 	form: FormData,
 	panelPath: string,
-	shownIn: Locale = 'es'
+	shownIn: Locale = 'es',
+	ip: string | null = null
 ): PurchaseSubmit {
 	const parsed = parseForm(PurchaseForm, form, { booleans: BOOLEANS });
 	if (!parsed.ok) return { kind: 'failure', failure: parsed.failure };
@@ -36,7 +37,7 @@ export function submitPurchase(
 		const waiverId = recordWithdrawalWaiver(composition.legal, {
 			userId: user.id,
 			appId: null,
-			ip: null,
+			ip,
 			now: toEpochMs(composition.clock.now()),
 			version: data.waiverVersion,
 			shownIn
