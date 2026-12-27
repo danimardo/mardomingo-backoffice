@@ -153,6 +153,7 @@ import {
 	purgeAuthAttempts,
 	purgeExpiredSessions,
 	purgeExpiredVerifications,
+	purgeSignupIps,
 	purgeUnverified,
 	type InactivityCandidate
 } from './retention';
@@ -281,6 +282,8 @@ export interface Accounts {
 	purgeAuthAttempts(before: EpochMs): number;
 	/** Retención: tokens de verificación y recuperación caducados antes del corte. Solo `privacy`. */
 	purgeExpiredVerifications(before: EpochMs): number;
+	/** IP de las altas anteriores al corte; la cuenta se conserva. */
+	purgeSignupIps(before: EpochMs): number;
 	/** Cuentas que pueden estar inactivas o ya avisadas (BE-FR-86). Solo `privacy`. */
 	inactivityCandidates(cutoff: EpochMs): InactivityCandidate[];
 	markInactivityWarned(userId: string, at: EpochMs): void;
@@ -492,6 +495,7 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		purgeExpiredSessions: (before) => purgeExpiredSessions(deps, before),
 		purgeAuthAttempts: (before) => purgeAuthAttempts(deps, before),
 		purgeExpiredVerifications: (before) => purgeExpiredVerifications(deps, before),
+		purgeSignupIps: (before) => purgeSignupIps(deps, before),
 		inactivityCandidates: (cutoff) => inactivityCandidates(deps, cutoff),
 		markInactivityWarned: (userId, at) => {
 			markInactivityWarned(deps, userId, at);

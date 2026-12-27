@@ -99,7 +99,7 @@ We do not send advertising.
 - Invitations that are not accepted: we delete your address, the message and the link 30 days after it expires or is cancelled. If it is accepted, the address and message are removed from the invitation at that moment. We keep a record that there was an invitation (identifier, date, amount and internal reason) without your address. [pendiente: retention period for that record]
 - Technical data of AI operations: after 24 months it is unlinked from your account, your session and the provider identifier; the rest is kept for statistics.
 - Balance movements, payments and invoices: [pendiente: statutory commercial and tax period].
-- IP address at sign-up and at legal acceptances: while the account exists and also after it is deleted, [pendiente: period].
+- IP address at sign-up and at legal acceptances: deleted 24 months after it is collected, whether or not the account still exists. The rest of the record is kept.
 - Log of administrator actions: [pendiente: period].
 - Server and proxy technical logs: [pendiente: which IP addresses the proxy stores and the period for both].
 - Emails held by the sending provider: [pendiente: Resend retention period].
@@ -135,7 +135,7 @@ You can request access, rectification, erasure, restriction, objection and porta
 
 You can lodge a complaint with the Spanish Data Protection Agency (aepd.es).
 
-When you delete the account we close all sessions and erase your email address, password, preferences, photo, tax details, synchronised data and per-application activity. We keep, linked to an internal identifier and without your email address, balance movements, payments, the technical data of AI operations (24 months), legal acceptances and the sign-up and acceptance IP addresses. Issued invoices are kept in full for the statutory period.
+When you delete the account we close all sessions and erase your email address, password, preferences, photo, tax details, synchronised data and per-application activity. We keep, linked to an internal identifier and without your email address, balance movements, payments, the technical data of AI operations (24 months), legal acceptances and the sign-up and acceptance IP addresses (the IP addresses only until 24 months after they are collected). Issued invoices are kept in full for the statutory period.
 
 ## 10. Security
 

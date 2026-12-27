@@ -65,4 +65,4 @@ No crea versión, no pide aceptar ni envía correo. Para corregirlo se publica o
 - Comprobado contra el código, no contra el servidor desplegado. Sin verificar: nombre real de la cookie de sesión en producción, qué guarda Turnstile, registros del proxy, regiones de Mistral y Backblaze y condiciones de los proveedores.
 - La casilla de compra de la web usa la redacción de `renuncia-desistimiento.md` §3 en los siete idiomas. La renuncia de sistema es la versión `2026-12-27`. Si ya habías publicado una renuncia desde la administración, sigue vigente la tuya: publica otra versión con esta frase.
 - El adaptador de voz de OpenAI sigue en el código sin operación que lo use (ADR 0014), por eso OpenAI no figura como destinatario. Si se activa, hay que añadirlo.
-- Las direcciones IP de registro y de aceptaciones se conservan tras borrar la cuenta y ninguna tarea las purga: falta fijar el plazo y después implementarlo.
+- Las direcciones IP de registro y de aceptaciones se borran a los 24 meses (tarea `retention`). La web no guarda hoy la IP de la renuncia de cada compra, aunque la privacidad y `renuncia-desistimiento.md` dicen que sí.

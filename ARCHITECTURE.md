@@ -109,6 +109,8 @@ dentro de este margen.
 - **Agregados de una funcionalidad posterior** (p. ej. el coste del día de `ai` para el freno de
   `protections`, o las medianas de `ai` para los precios orientativos de `pricing`): los calcula
   su dueña y los pasa **como parámetro** el servicio o la tarea que orquesta. Nunca se importan.
+- **Retención** (BE-FR-83): la tarea diaria `retention` llama a `privacy`, y cada dueña borra lo suyo. De las IP con más de
+  24 meses, `accounts` anula `user.signup_ip` y `legal` anula `terms_acceptances.ip`; la fila se conserva.
 - `has_real_purchase` y el aviso de saldo bajo (`low_balance_threshold_µc`, `low_balance_notified`)
   viven en `user_balances` (dueña: `credits`). `payments` indica si la compra es simulada al
   acreditarla, y `credits` actualiza la marca.
