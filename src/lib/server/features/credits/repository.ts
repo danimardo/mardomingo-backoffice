@@ -405,6 +405,17 @@ export function freeAccountsOpenHoldsMicro(db: Db | Tx, now: number): number {
 		.reduce((sum, hold) => sum + hold.amountMicro, 0);
 }
 
+/** Si la cuenta tiene algún consumo (BE-FR-129): una operación sin cobro no deja movimiento. */
+export function hasUsageMovement(db: Db | Tx, userId: string): boolean {
+	const row = db
+		.select({ id: creditMovements.id })
+		.from(creditMovements)
+		.where(and(eq(creditMovements.userId, userId), eq(creditMovements.type, 'usage')))
+		.limit(1)
+		.get();
+	return row !== undefined;
+}
+
 /** Si la cuenta tiene una compra real (BE-FR-11 CA2). Sin fila de saldo, no la tiene. */
 export function hasRealPurchaseOf(db: Db | Tx, userId: string): boolean {
 	const row = db

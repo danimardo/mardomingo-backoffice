@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -73,5 +74,15 @@ describe('Button: variante de peligro, tamaño pequeño y ancho completo (RD-FR-
 		expect(button.classList.contains('secondary')).toBe(true);
 		expect(button.classList.contains('md')).toBe(true);
 		expect(button.classList.contains('block')).toBe(false);
+	});
+});
+
+describe('Button: sin cristal anidado', () => {
+	it('el secundario no desenfoca dentro de una tarjeta ni de otra superficie', () => {
+		const source = readFileSync('src/lib/components/ui/Button.svelte', 'utf-8');
+
+		expect(source).toMatch(
+			/:global\(\.card\) \.secondary,\s*:global\(\[data-surface\]\) \.secondary \{\s*backdrop-filter: none;/
+		);
 	});
 });

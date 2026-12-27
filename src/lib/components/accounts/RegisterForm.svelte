@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	// Formulario de registro (W08; BE-FR-01; UX-01, UX-02). Envía a `?/registrar` por POST. El captcha de Turnstile va
 	// dentro del formulario, para que su respuesta viaje con los demás campos; el script lo carga este componente al montar.
 	import { enhance } from '$app/forms';
@@ -115,6 +116,7 @@
 
 	<TextField
 		id="email"
+		help={accountHelp.emailHelp()}
 		name="email"
 		type="email"
 		label={m.accounts_email_label()}
@@ -126,6 +128,7 @@
 
 	<PasswordField
 		id="password"
+		help={accountHelp.passwordNewHelp()}
 		name="password"
 		label={m.accounts_password_label()}
 		autocomplete="new-password"
@@ -138,6 +141,7 @@
 
 	<PasswordField
 		id="passwordConfirm"
+		help={accountHelp.passwordConfirmHelp()}
 		name="passwordConfirm"
 		label={m.accounts_password_confirm_label()}
 		autocomplete="new-password"
@@ -148,6 +152,8 @@
 		<legend>{m.accounts_legal_legend()}</legend>
 		<Checkbox
 			id="acceptTerms"
+			helpSubject={m.legal_terms_title()}
+			help={accountHelp.termsHelp()}
 			name="acceptTerms"
 			checked={values.acceptTerms === true}
 			error={errors.acceptTerms ?? ''}
@@ -156,6 +162,8 @@
 		</Checkbox>
 		<Checkbox
 			id="acceptPrivacy"
+			helpSubject={m.legal_privacy_title()}
+			help={accountHelp.privacyHelp()}
 			name="acceptPrivacy"
 			checked={values.acceptPrivacy === true}
 			error={errors.acceptPrivacy ?? ''}
@@ -164,6 +172,8 @@
 		</Checkbox>
 		<Checkbox
 			id="acceptAup"
+			helpSubject={m.legal_aup_title()}
+			help={accountHelp.aupHelp()}
 			name="acceptAup"
 			checked={values.acceptAup === true}
 			error={errors.acceptAup ?? ''}
@@ -172,6 +182,8 @@
 		</Checkbox>
 		<Checkbox
 			id="ageDeclaration"
+			helpSubject={m.help_subject_age()}
+			help={accountHelp.ageHelp()}
 			name="ageDeclaration"
 			checked={values.ageDeclaration === true}
 			error={errors.ageDeclaration ?? ''}

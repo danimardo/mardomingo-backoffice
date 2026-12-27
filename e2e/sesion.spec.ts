@@ -292,7 +292,7 @@ test('@critical [UX-18] el perfil cambia la contraseña y la devuelve a la origi
 	await page.getByLabel('Contraseña actual', { exact: true }).fill(PASSWORD);
 	await page.getByLabel('Contraseña nueva', { exact: true }).fill(NUEVA);
 	await page.getByLabel('Repite la contraseña nueva').fill(NUEVA);
-	await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+	await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click();
 
 	await expect(page).toHaveURL(/\/panel\/perfil\?aviso=password_changed$/);
 	await expect(page.getByText('Tu contraseña se ha cambiado')).toBeVisible();
@@ -303,7 +303,7 @@ test('@critical [UX-18] el perfil cambia la contraseña y la devuelve a la origi
 	await page.getByLabel('Contraseña actual', { exact: true }).fill(NUEVA);
 	await page.getByLabel('Contraseña nueva', { exact: true }).fill(PASSWORD);
 	await page.getByLabel('Repite la contraseña nueva').fill(PASSWORD);
-	await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+	await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click();
 	await expect(page).toHaveURL(/\/panel\/perfil\?aviso=password_changed$/);
 });
 

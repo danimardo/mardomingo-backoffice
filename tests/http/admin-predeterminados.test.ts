@@ -193,7 +193,8 @@ describe('predeterminados con sesión de administrador (W42–W43, T312)', () =>
 		expect(vista.status).toBe(200);
 		expect(vista.text).toContain('sel:prompts');
 		expect(vista.text).toContain('sel:preferences');
-		const aviso = 'datos personales';
+		// La frase del aviso, no solo «datos personales»: la ayuda «?» del motivo (spec 011) también los nombra.
+		const aviso = 'puede contener datos personales de la cuenta';
 		expect(vista.text.split(aviso).length - 1).toBe(1);
 		expect(vista.text).not.toMatch(/\schecked[\s=>]/);
 		// `prompts` es la primera categoría del esquema: su aviso aparece antes del grupo `preferences`.

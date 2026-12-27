@@ -40,7 +40,11 @@ El saldo de los usuarios es dinero real. Ningún atajo justifica ponerlo en ries
 
 - PROHIBIDO persistir el contenido de los usuarios (textos, prompts, variables, audios, imágenes y
   resultados de IA) en la BD, en logs, en trazas de error o en ficheros que sobrevivan a la
-  petición (BE-FR-38). Los temporales se borran en un `finally`.
+  petición (BE-FR-38). Los temporales se borran en un `finally`. **Única excepción**: la foto de
+  perfil que la propia persona sube a su cuenta (BE-FR-130), como mucho una por cuenta, regenerada
+  por el servidor sin metadatos (el original no se conserva), visible solo para ella y el
+  administrador, incluida en la exportación y borrada con la cuenta. No alcanza a ningún contenido
+  enviado o devuelto por la IA.
 - Los errores de proveedores se **sanean** antes de registrarse o devolverse, sin contenido, sin
   nombres de modelo y sin datos internos.
 - Toda llamada a OpenRouter incluye `data_collection: "deny"` (BE-FR-33). El cliente nunca ve ni
@@ -282,6 +286,10 @@ Usabilidad:
   administración y los correos al administrador, solo en español. Los documentos legales, en español
   (vinculante) e inglés. Un idioma solo se activa cuando tiene todos sus textos, y una comprobación
   automática falla si falta alguno o si sus variables no coinciden con las del original.
+- **Ayuda por campo** (BE-FR-127): todo campo tiene un «?» que abre su ayuda al pulsar, se cierra
+  fuera o con Escape y funciona sin JavaScript. Una prueba falla si un campo no la tiene. La ayuda
+  imprescindible no vive solo en ella, y los textos de usuario final no hablan de márgenes, costes
+  ni proveedores.
 - Los mensajes de error explican qué ha pasado, dónde, qué puede hacer el usuario y qué se ha
   conservado, sin jerga técnica. Los botones nombran su resultado concreto.
 - Las acciones destructivas o irreversibles (borrar la cuenta, reembolsos, ajustes de saldo,
@@ -495,7 +503,9 @@ Todo dato no confiable se valida con **Zod** al cruzar una frontera, y solo ahí
     proceda. `If-Match` se valida como texto de solo dígitos.
   - `Idempotency-Key` se valida con `z.uuid()`.
 - **Ficheros**: el audio se valida con `z.file()` (tamaño máximo según la configuración). El MIME
-  declarado no es una prueba: la verificación real la hace ffprobe (BE-FR-44).
+  declarado no es una prueba: la verificación real la hace ffprobe (BE-FR-44). Una imagen subida
+  (foto de perfil) se valida con `z.file()` y, por su contenido, con la biblioteca de imagen: tipo
+  admitido (nunca SVG), tamaño y número de píxeles máximos; se guarda solo una copia regenerada.
 - **Fechas**: los esquemas de entrada aceptan el formato visible (`dd/mm/aaaa`) y el ISO, y
   devuelven los tipos de fecha del proyecto (sección «Datos y almacenamiento»), nunca `Date`.
 - **Dónde vive cada esquema**:
@@ -637,6 +647,7 @@ constitución.
 | Estilos | `tailwindcss` / `@tailwindcss/vite` | **4.3.3** / **4.3.3** |
 | Iconos | `@lucide/svelte` | **1.69.0** (licencia ISC; verificada en el registro de npm el 2026-11-18; el plan confirma el fijado exacto al instalar) |
 | Email | `resend` | **6.32.1** |
+| Imágenes | `sharp` | **0.35.6** (Apache-2.0; solo en `$lib/server/adapters/image/`; regenera la foto de perfil; ADR 0017) |
 | Tareas programadas | `croner` | **10.0.1** (zona `Europe/Madrid` explícita en cada tarea) |
 | Logs del servidor | `pino` | **10.4.0** (en `dependencies`). `pino-abstract-transport` 3.0.0 llega solo como dependencia de `pino`; no es dependencia directa de la v4 |
 | Logs del navegador | `loglevel` | **1.9.2** |
@@ -871,7 +882,8 @@ framework.
 - Solo se usan para:
   - la API de las apps (`/api/v1/*`);
   - los webhooks de pagos;
-  - las descargas autenticadas por `GET` (CSV, PDF de facturas, exportación RGPD);
+  - las descargas autenticadas por `GET` (CSV, PDF de facturas, exportación RGPD) y las imágenes
+    propias que solo pueden ver personas autorizadas (foto de perfil);
   - `/client-errors`.
 - Cada endpoint valida con Zod (principio XII). La API responde con `json()` y el formato de
   error de 7.1, mediante un formateador común; nunca con `error()` ni `+error.svelte`.
@@ -1148,4 +1160,4 @@ el motivo). Los lotes cierran con la
 - **Revisión periódica**: al cerrar cada fase (v4, Stripe y fase 2) se revisa la constitución,
   sobre todo la tabla de versiones y la migración pendiente a SvelteKit 3.
 
-**Version**: 3.5.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-24
+**Version**: 3.6.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-12-24

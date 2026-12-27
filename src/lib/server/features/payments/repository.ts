@@ -1,7 +1,7 @@
 // Repositorio de pagos (BE-FR-23, BE-FR-25 CA4, BE-FR-27; data-model 2.9; T223). La tabla `payments` la crea L02; aquí solo
 // se lee y se escribe. Las transiciones de estado válidas las comprueba el servicio con el dominio; el repositorio no decide
 // negocio. Toda búsqueda filtra por `user_id` cuando la compra es de un usuario concreto.
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Tx } from '$lib/server/db/tx';
 import { toEurCents, type EurCents } from '$lib/shared/money';
@@ -9,6 +9,17 @@ import type { EpochMs } from '$lib/shared/time';
 import { packs, payments, refundKeys } from './schema';
 
 export type RefundKeyRow = typeof refundKeys.$inferSelect;
+
+/** Si la cuenta ha completado alguna compra, aunque después se reembolsara (BE-FR-129). */
+export function hasCompletedPayment(db: Db | Tx, userId: string): boolean {
+	const row = db
+		.select({ id: payments.id })
+		.from(payments)
+		.where(and(eq(payments.userId, userId), ne(payments.status, 'pending')))
+		.limit(1)
+		.get();
+	return row !== undefined;
+}
 
 /** Clave de un reembolso ya intentado (R12): la de este formulario, si existe. */
 export function findRefundKey(db: Db | Tx, key: string): RefundKeyRow | undefined {

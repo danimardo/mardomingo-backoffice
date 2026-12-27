@@ -3,6 +3,8 @@
 	// `aria-describedby`, `aria-invalid`, anchura proporcional y estados con los tokens del sistema. Sin altura fija: `rows`
 	// fija el mínimo y el usuario puede redimensionar en vertical. El error se indica con texto y con icono, nunca solo con
 	// color (§16.10). Sin JavaScript el valor viaja en el formulario y se devuelve en `value` tras un fallo.
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -22,6 +24,8 @@
 		maxlength?: number;
 		/** JSON o Markdown: tipografía monoespaciada. */
 		mono?: boolean;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
 	let {
@@ -36,7 +40,8 @@
 		rows = 6,
 		width = 'full',
 		maxlength,
-		mono = false
+		mono = false,
+		help
 	}: Props = $props();
 
 	// La ayuda se queda junto al campo aunque haya un error (UXEF FORM-006): el campo se describe con las dos.
@@ -48,10 +53,13 @@
 </script>
 
 <div class="field {width}" class:disabled data-field>
-	<label class="label" data-part="label" for={id}>
-		{label}
-		{#if required}<span aria-hidden="true">*</span>{/if}
-	</label>
+	<div class="label-row" data-part="label">
+		<label class="label" for={id}>
+			{label}
+			{#if required}<span aria-hidden="true">*</span>{/if}
+		</label>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<textarea
 		class="control"
 		data-part="control"
@@ -93,7 +101,15 @@
 		max-inline-size: 20rem;
 	}
 
+	.label-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
 	.label {
+		min-width: 0;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);

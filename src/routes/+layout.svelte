@@ -84,7 +84,12 @@
 {#key locale}
 	<SkipLink />
 	<AppBackground />
-	<SiteHeader {lang} signedIn={data.account.signedIn} isAdmin={data.account.isAdmin} />
+	<SiteHeader
+		{lang}
+		signedIn={data.account.signedIn}
+		isAdmin={data.account.isAdmin}
+		avatar={data.account.avatar}
+	/>
 	<main id="contenido" tabindex="-1" data-width={mainWidthOf(path)}>
 		{@render children()}
 	</main>

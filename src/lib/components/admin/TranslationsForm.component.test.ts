@@ -18,7 +18,7 @@ describe('TranslationsForm (ID-FR-021)', () => {
 		expect(container.querySelector('form')?.getAttribute('action')).toBe('?/guardarTraducciones');
 		expect(container.querySelector('input[name="anuncioId"]')).toHaveProperty('value', 'ann_1');
 		expect(container.querySelector('input[name="tr.en.name"]')).toHaveProperty('value', 'Saved');
-		expect(screen.getByRole('button')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Guardar traducciones' })).toBeTruthy();
 	});
 
 	it('tras un fallo de este formulario repinta lo escrito; si es de otro, lo guardado', () => {

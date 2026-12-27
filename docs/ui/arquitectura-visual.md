@@ -75,10 +75,13 @@ flowchart LR
    compartir fila con otros, con el ancho de la tabla de anchos de campo (rejilla de 12 columnas: 2–3 columnas los datos
    cortos, 4–6 los de longitud media y 12 los de longitud abierta); el resto sigue en una columna. Los campos nunca se
    estiran más de lo que su contenido necesita. Es una desviación aprobada de «una columna por defecto» de UXEF FORMS.
+   En pantallas estrechas (≤ 43,75 rem) todos los campos van en **una sola columna** (decisión del propietario,
+   2026-12-26): a media anchura las etiquetas se partían con guiones.
    Los formularios y los datos de administración van sobre **superficie opaca** (Historias 16.3).
 2. **Cristal con función**: cabecera, pie, menús y superposiciones; la tarjeta de saldo (`BalanceHero`) y el bloque de la
    portada (`LandingHero`). Nunca anidado ni bajo tablas, formularios, textos legales o datos (UXEF VIS-003, UX.md LG-02
-   y LG-03). La barra lateral de administración y las tablas son **opacas**.
+   y LG-03). La barra lateral de administración y las tablas son **opacas**. Un botón secundario dentro de una tarjeta o de
+   otra superficie **no desenfoca** (2026-12-26): sería cristal anidado y encarece cada repintado.
 3. **Una acción primaria por pantalla**, con el botón primario del sistema de diseño.
 4. **Estados**: toda página con datos define carga, vacío, error, sin permiso y éxito (UXEF INT-004).
 5. **Sin JavaScript**: la navegación, los formularios y los filtros (formulario GET) funcionan sin él.
@@ -89,6 +92,14 @@ flowchart LR
    formulario independiente.
 8. **Saldo protagonista**: el resumen del panel tiene un único bloque principal (`BalanceHero`) y, en escritorio, una
    columna lateral de avisos y documentos pendientes. Saldo, importes y créditos no se parten en varias líneas.
+9. **Ayuda «?»** (spec 011, aprobada el 2026-12-25): todo campo y toda tarjeta del panel de usuario llevan su botón de
+   ayuda (junto a la etiqueta; en las tarjetas, a la derecha de la fila del título y centrado con él, o en la primera
+   fila del contenido si no tienen título). Abre una capa nativa (`popover`), opaca, que en
+   pantallas estrechas es una hoja inferior. Cuando una tabla se ve como filas-tarjeta, la ayuda de cada
+   columna sin orden va junto a su etiqueta en la primera tarjeta, nunca en una fila propia. Funciona sin JavaScript y nunca es el único sitio donde está un dato
+   necesario para completar la acción.
+10. **Primeros pasos** (spec 011): el resumen del panel puede mostrar, bajo el saldo, una tarjeta con cuatro pasos y su
+    estado escrito. Desaparece al completarlos o al cerrarla.
 
 ## 5. Comportamientos y estados comunes
 

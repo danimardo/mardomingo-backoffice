@@ -155,6 +155,14 @@
 		}
 	}
 
+	/* Dentro de una tarjeta o de otra superficie no hay cristal anidado (principio XIII). Además, cada desenfoque de más se
+	   vuelve a calcular en cada repintado: sin GPU, el resumen del panel no respondía a tiempo en WebKit. */
+	:global(.card) .secondary,
+	:global([data-surface]) .secondary {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+
 	.ghost {
 		color: var(--color-accent);
 		background: transparent;

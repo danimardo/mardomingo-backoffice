@@ -9,7 +9,7 @@ vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/panel/perf
 
 const data = {
 	supportEmail: 'soporte@ejemplo.es',
-	account: { signedIn: true, isAdmin: false },
+	account: { signedIn: true, isAdmin: false, avatar: null },
 	appearance: { theme: 'system' as const },
 	clientLogLevel: 'info' as const,
 	publicWebUrl: 'http://localhost',

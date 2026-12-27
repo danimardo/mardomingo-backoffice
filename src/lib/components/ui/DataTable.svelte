@@ -7,6 +7,8 @@
 	// JavaScript). Las columnas se separan con un divisor (BE-FR-115). En pantallas estrechas cada fila es una tarjeta y, si la
 	// tabla se puede ordenar, los encabezados con enlace quedan a la vista como fila de botones de orden (BE-FR-116).
 	import type { Snippet } from 'svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Column {
 		readonly key: string;
@@ -14,6 +16,8 @@
 		readonly align?: 'start' | 'end';
 		readonly sortHref?: string;
 		readonly sort?: 'ascending' | 'descending' | 'none';
+		/** Ayuda «?» de la columna: en el encabezado y, en móvil, junto a la etiqueta en la primera tarjeta. */
+		readonly help?: HelpContent | undefined;
 	}
 
 	let {
@@ -32,7 +36,14 @@
 		cell?: Snippet<[string, string, number]>;
 	} = $props();
 
-	const sortable = $derived(columns.some((column) => column.sortHref !== undefined));
+	// En móvil, la ayuda de una columna sin orden pasa a la primera tarjeta: en el encabezado formaría una fila suelta.
+	const inCards = (column: Column | undefined): boolean =>
+		rows.length > 0 && column?.help !== undefined && column.sortHref === undefined;
+	const sortable = $derived(
+		columns.some(
+			(column) => column.sortHref !== undefined || (column.help !== undefined && !inCards(column))
+		)
+	);
 </script>
 
 <!-- Los roles explícitos de table, row, columnheader y cell conservan la semántica cuando el CSS cambia `display` a bloque en móvil (filas-tarjeta). -->
@@ -49,8 +60,9 @@
 					<th
 						scope="col"
 						role="columnheader"
-						class={column.align === 'end' ? 'num' : undefined}
+						class={[column.align === 'end' && 'num', inCards(column) && 'in-cards']}
 						aria-sort={column.sort ?? undefined}
+						aria-label={column.help === undefined ? undefined : column.label}
 					>
 						{#if column.sortHref}
 							{@const href = column.sortHref}
@@ -63,6 +75,9 @@
 						{:else}
 							{column.label}
 						{/if}
+						{#if column.help !== undefined}
+							<FieldHelp id="col-{column.key}" subject={column.label} help={column.help} />
+						{/if}
 					</th>
 				{/each}
 			</tr>
@@ -72,13 +87,22 @@
 				<!-- svelte-ignore a11y_no_redundant_roles -->
 				<tr role="row">
 					{#each row as cell, cellIndex (cellIndex)}
+						{@const column = columns[cellIndex]}
+						{@const helpHere = index === 0 && inCards(column) ? column?.help : undefined}
 						<td
 							role="cell"
-							data-l={columns[cellIndex]?.label}
-							class={columns[cellIndex]?.align === 'end' ? 'num' : undefined}
-							>{#if custom !== undefined}{@render custom(
+							data-l={column?.label}
+							class={[column?.align === 'end' && 'num', helpHere !== undefined && 'with-help']}
+							>{#if helpHere !== undefined}<span class="cell-help"
+									><FieldHelp
+										id="col-{column?.key}"
+										subject={column?.label ?? ''}
+										help={helpHere}
+										triggerOnly
+									/></span
+								>{/if}{#if custom !== undefined}{@render custom(
 									cell,
-									columns[cellIndex]?.key ?? '',
+									column?.key ?? '',
 									index
 								)}{:else}{cell}{/if}</td
 						>
@@ -134,6 +158,9 @@
 	.num {
 		text-align: end;
 	}
+	.cell-help {
+		display: none;
+	}
 
 	/* Móvil (RD-FR-07): cada fila es una tarjeta con la etiqueta de la columna en cada celda. Los `role` explícitos
 	   conservan la semántica de tabla al cambiar `display`; el `thead` se oculta solo a la vista. */
@@ -181,12 +208,26 @@
 			border: none;
 		}
 
-		thead.sortable th:not(:has(a)) {
+		thead.sortable th:not(:has(a), :has(:global(button))),
+		thead.sortable th.in-cards {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;
 			overflow: hidden;
 			clip-path: inset(50%);
+		}
+
+		/* Sin filas no hay tarjeta donde poner la ayuda: se queda en el encabezado. */
+		thead.sortable th:has(:global(button)):not(:has(a), .in-cards) {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+			color: var(--color-text-secondary);
+		}
+
+		/* El botón del encabezado no se ve ni se enfoca; su panel lo abre el de la tarjeta. */
+		th.in-cards :global(.trigger) {
+			visibility: hidden;
 		}
 
 		thead.sortable a {
@@ -228,6 +269,17 @@
 			margin-inline-end: auto;
 			color: var(--color-text-secondary);
 			text-align: start;
+		}
+
+		td.with-help::before {
+			margin-inline-end: 0;
+		}
+
+		.cell-help {
+			display: flex;
+			align-self: center;
+			/* Pegado a su etiqueta: así el valor sigue cabiendo en la misma línea. */
+			margin-inline: calc(-1 * var(--space-2)) auto;
 		}
 	}
 </style>

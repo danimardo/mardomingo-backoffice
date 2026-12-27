@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Clock } from '$lib/server/adapters/clock/clock';
+import type { ImageProcessor } from '$lib/server/adapters/image/image-processor';
 import type { CaptchaVerifier } from '$lib/server/adapters/turnstile/captcha-verifier';
 import type { Db } from '$lib/server/db/client';
 import type { Logger } from '$lib/server/logging/logger';
@@ -18,6 +19,22 @@ import { createEmailDispatcher } from './email-dispatch';
 import { enabledLocales } from '$lib/server/shared/locales';
 import type { Locale } from '$lib/shared/locale';
 import { setCurrency } from './currency';
+import {
+	exportPhoto,
+	photoOf,
+	photoRemovedByAdmin,
+	photoVersionOf,
+	rejectPhoto,
+	removePhoto,
+	savePhoto,
+	type PhotoDeps,
+	type PhotoExport,
+	type PhotoInput,
+	type SavePhotoOutcome,
+	type StoredPhoto
+} from './photo';
+import { createPhotoRate } from './photo-rate.cache';
+import { dismissOnboarding, onboardingFactsOf, type OnboardingAccountFacts } from './onboarding';
 import { localeOfUser, setLocale } from './locale';
 import { sendAccountEmail, type NotificationsDeps } from '$lib/server/features/notifications';
 import { createAuth, type Auth } from './auth';
@@ -44,6 +61,11 @@ import {
 } from './service';
 
 export { blockAccount, seedDisposableDomains } from './service';
+export { removePhotoByAdmin } from './photo';
+export type { PhotoExport, PhotoRejection, SavePhotoOutcome, StoredPhoto } from './photo';
+export { initialsOf } from './domain/initials';
+export { CROP_SCALE, type CropPpm } from './domain/crop';
+export { onboardingStateOf, type OnboardingState, type OnboardingStep } from './domain/onboarding';
 import {
 	approveAuthorizationRequest,
 	authorizationOf,
@@ -163,6 +185,8 @@ export interface AccountsConfig {
 	readonly clock: Clock;
 	readonly ids: IdGenerator;
 	readonly captcha: CaptchaVerifier;
+	/** Saneado de la foto de perfil. */
+	readonly images: ImageProcessor;
 	readonly notifications: NotificationsDeps;
 	readonly apps: AppsDeps;
 	readonly legal: LegalDeps;
@@ -208,12 +232,30 @@ export interface Invitations {
 	accept(input: AcceptInvitationInput): Promise<AcceptInvitationOutcome>;
 }
 
+export interface ProfilePhotos {
+	save(userId: string, input: PhotoInput): Promise<SavePhotoOutcome>;
+	/** Registra el rechazo de un fichero que ni se llega a leer (demasiado grande). */
+	rejectSize(userId: string): SavePhotoOutcome;
+	remove(userId: string): void;
+	of(userId: string): StoredPhoto | null;
+	/** Fecha de la foto, o `null` si no hay. */
+	versionOf(userId: string): number | null;
+	removedByAdmin(userId: string): boolean;
+	/** Exportación RGPD. Solo `privacy`. */
+	exportOf(userId: string): PhotoExport | null;
+}
+
 export interface Accounts {
 	readonly invitations: Invitations;
+	readonly photos: ProfilePhotos;
 	/** Idioma elegido en el perfil. `false` si no está activo o solo hay uno. */
 	setLocale(userId: string, locale: Locale): boolean;
 	/** Guarda la moneda elegida para la equivalencia (`null`: según el navegador). La ruta valida la lista cerrada. */
 	setCurrency(userId: string, currency: string | null): void;
+	/** Lo que `accounts` sabe para los primeros pasos (BE-FR-129). */
+	onboardingFacts(userId: string): OnboardingAccountFacts;
+	/** Cierra la tarjeta de primeros pasos para siempre; repetirlo no cambia nada. */
+	dismissOnboarding(userId: string): void;
 	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
 	purgeInvitations(): number;
 	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
@@ -395,8 +437,26 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		credits: config.credits,
 		publicWebUrl: config.publicWebUrl
 	};
+	const photoDeps: PhotoDeps = {
+		db: config.db,
+		clock: config.clock,
+		logger: config.logger,
+		images: config.images,
+		rate: createPhotoRate()
+	};
 	return {
 		auth,
+		photos: {
+			save: (userId, input) => savePhoto(photoDeps, userId, input),
+			rejectSize: (userId) => rejectPhoto(photoDeps.logger, userId, 'size'),
+			remove: (userId) => {
+				removePhoto(photoDeps, userId);
+			},
+			of: (userId) => photoOf(photoDeps.db, userId),
+			versionOf: (userId) => photoVersionOf(photoDeps.db, userId),
+			removedByAdmin: (userId) => photoRemovedByAdmin(photoDeps.db, userId),
+			exportOf: (userId) => exportPhoto(photoDeps.db, userId)
+		},
 		invitations: {
 			check: (email) => checkInvitation(invitationDeps, email),
 			create: (input) => createInvitation(invitationDeps, input),
@@ -417,6 +477,10 @@ export function createAccounts(config: AccountsConfig): Accounts {
 		setLocale: (userId, locale) => setLocale(deps, userId, locale),
 		setCurrency: (userId, currency) => {
 			setCurrency(deps.db, userId, currency);
+		},
+		onboardingFacts: (userId) => onboardingFactsOf(deps.db, userId),
+		dismissOnboarding: (userId) => {
+			dismissOnboarding(deps, userId);
 		},
 		changePassword: (headers, input) => changePassword(deps, headers, input),
 		checkCurrentPassword: (userId, password) => checkCurrentPassword(deps, userId, password),

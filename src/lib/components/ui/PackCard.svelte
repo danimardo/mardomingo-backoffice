@@ -4,6 +4,8 @@
 	// la pone quien llama (Paraglide); si se da, el paquete se resalta con borde y cinta de texto.
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		name: string;
@@ -26,6 +28,9 @@
 		/** Nivel del encabezado del nombre, según dónde se pinte. */
 		level?: 2 | 3;
 		children?: Snippet;
+		/** Ayuda «?» común a los paquetes; `helpId` debe ser único por tarjeta. */
+		help?: HelpContent | undefined;
+		helpId?: string | undefined;
 	}
 
 	let {
@@ -42,13 +47,18 @@
 		examples = [],
 		examplesLabel = '',
 		level = 3,
-		children
+		children,
+		help,
+		helpId = ''
 	}: Props = $props();
 </script>
 
 <article class="pack" class:best={ribbon !== ''}>
 	{#if ribbon !== ''}<p class="ribbon">{ribbon}</p>{/if}
-	<svelte:element this={`h${String(level)}`} class="name" lang={nameLang}>{name}</svelte:element>
+	<div class="name-row">
+		<svelte:element this={`h${String(level)}`} class="name" lang={nameLang}>{name}</svelte:element>
+		{#if help !== undefined}<FieldHelp id={helpId} subject={name} {help} />{/if}
+	</div>
 	<!-- El hueco de la bonificación se reserva siempre para que las cifras de todas las tarjetas queden a la misma altura. -->
 	<div class="bonus-slot">
 		{#if bonus !== ''}<p class="bonus">{bonus}</p>{/if}
@@ -206,5 +216,22 @@
 		.best {
 			border-width: 2px;
 		}
+	}
+
+	/* El «?» en la fila del nombre, a la derecha y centrado con él, sin agrandar la fila. */
+	.name-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+	}
+
+	.name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.name-row > :global(.field-help) {
+		margin-inline: 0 -12px;
 	}
 </style>

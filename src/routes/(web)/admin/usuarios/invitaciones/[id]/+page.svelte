@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { reasonHelp } from '$lib/help/admin-common';
+	import * as userHelp from '$lib/help/admin-users';
 	// `/admin/usuarios/invitaciones/[id]` (spec 009): detalle y acciones de una invitación. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
@@ -144,6 +146,7 @@
 			<FormGrid>
 				<TextField
 					id="motivo-anular"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_invitations_action_reason()}
 					error={reasonError('anular')}
@@ -165,14 +168,19 @@
 			<FormGrid>
 				<TextField
 					id="motivo-borrar"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_invitations_action_reason()}
 					error={reasonError('borrarDatos')}
 					maxlength={REASON_MAX_LENGTH}
 					required
 				/>
-				<Checkbox id="confirmado" name="confirmado" value="true"
-					>{m.admin_invitations_erase_confirm()}</Checkbox
+				<Checkbox
+					id="confirmado"
+					helpSubject={m.admin_invitations_erase_confirm()}
+					help={userHelp.eraseConfirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_invitations_erase_confirm()}</Checkbox
 				>
 				<div data-actions>
 					<Button type="submit" variant="secondary">{m.admin_invitations_erase()}</Button>

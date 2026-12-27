@@ -2,6 +2,8 @@
 <script lang="ts">
 	// Casilla obligatoria o no: nunca premarcada. La etiqueta es el texto de la casilla (con sus enlaces, si los tiene).
 	import type { Snippet } from 'svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		id: string;
@@ -12,6 +14,10 @@
 		error?: string;
 		required?: boolean;
 		children: Snippet;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
+		/** Nombre corto de la casilla para el botón de ayuda; obligatorio con `help` (el texto de la casilla puede llevar enlaces). */
+		helpSubject?: string;
 	}
 
 	let {
@@ -21,11 +27,13 @@
 		checked = $bindable(false),
 		error = '',
 		required = false,
-		children
+		children,
+		help,
+		helpSubject = ''
 	}: Props = $props();
 </script>
 
-<div class="checkbox">
+<div class="checkbox" class:with-help={help !== undefined}>
 	<input
 		{id}
 		{name}
@@ -37,6 +45,7 @@
 		aria-describedby={error !== '' ? `${id}-error` : undefined}
 	/>
 	<label for={id}>{@render children()}</label>
+	{#if help !== undefined}<FieldHelp {id} subject={helpSubject} {help} />{/if}
 	{#if error !== ''}
 		<p id="{id}-error" class="error">{error}</p>
 	{/if}
@@ -54,6 +63,12 @@
 		grid-template-columns: auto 1fr;
 		gap: 0.5rem;
 		align-items: start;
+	}
+	/* El «?» sigue al texto de la casilla, no se va al borde del formulario. */
+	.checkbox.with-help {
+		/* Nunca más estrecho que la palabra más larga: en una columna estrecha el «?» no puede pisar el texto. */
+		grid-template-columns: auto minmax(min-content, auto) auto;
+		justify-content: start;
 	}
 	input {
 		/* Casilla con el color de marca (RD-FR-05): `appearance: none` y la marca se dibuja con un pseudoelemento, sin icono.
@@ -117,7 +132,7 @@
 	}
 
 	.error {
-		grid-column: 2;
+		grid-column: 2 / -1;
 		margin: 0;
 		color: var(--color-danger);
 	}

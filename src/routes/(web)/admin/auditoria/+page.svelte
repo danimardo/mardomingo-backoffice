@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as reportHelp from '$lib/help/admin-reports';
 	// W46 · `/admin/auditoria`: lista de la auditoría con filtros GET y paginación (T303; BE-FR-55). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -60,6 +61,7 @@
 >
 	<TextField
 		id="filtro-entidad"
+		help={reportHelp.auditEntityHelp()}
 		name="entidad"
 		label={m.admin_audit_filter_entity()}
 		value={data.filters.entidad}
@@ -68,6 +70,7 @@
 	/>
 	<TextField
 		id="filtro-accion"
+		help={reportHelp.auditActionHelp()}
 		name="accion"
 		label={m.admin_audit_filter_action()}
 		value={data.filters.accion}
@@ -76,6 +79,7 @@
 	/>
 	<TextField
 		id="filtro-desde"
+		help={reportHelp.fromHelp()}
 		name="desde"
 		type="date"
 		label={m.admin_audit_filter_from()}
@@ -85,6 +89,7 @@
 	/>
 	<TextField
 		id="filtro-hasta"
+		help={reportHelp.toHelp()}
 		name="hasta"
 		type="date"
 		label={m.admin_audit_filter_to()}

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import * as figureHelp from '$lib/help/admin-figures';
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import { settingHelp, settingUnit } from '$lib/help/admin-settings';
+	import * as contentHelp from '$lib/help/admin-content';
 	// W44 · `/admin/protecciones`: límites de protección y freno de coste diario (T313; BE-FR-43, BE-FR-46). Cada cambio pide confirmación
 	// y motivo. Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
@@ -60,7 +64,7 @@
 {/if}
 
 <div class="pair">
-	<Card id="freno" title={m.admin_protections_brake_heading()}>
+	<Card id="freno" title={m.admin_protections_brake_heading()} help={figureHelp.brakeHelp()}>
 		<p>
 			<Chip tone={data.brake.active ? 'warn' : 'ok'}
 				>{data.brake.active
@@ -79,6 +83,7 @@
 					<div data-span="12">
 						<TextField
 							id="motivo-freno"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_protections_reason()}
 							required
@@ -87,8 +92,12 @@
 						/>
 					</div>
 					<div data-span="12">
-						<Checkbox id="confirmado-freno" name="confirmado" value="true"
-							>{m.admin_protections_confirm()}</Checkbox
+						<Checkbox
+							id="confirmado-freno"
+							helpSubject={m.admin_protections_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_protections_confirm()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -104,13 +113,18 @@
 		<form method="POST" action="?/fijarAlertaMistral">
 			<FormGrid>
 				<div data-span="12">
-					<Checkbox id="error-mistral" name="error" value="true"
-						>{m.admin_protections_mistral_error()}</Checkbox
+					<Checkbox
+						id="error-mistral"
+						helpSubject={m.admin_protections_mistral_error()}
+						help={contentHelp.mistralErrorHelp()}
+						name="error"
+						value="true">{m.admin_protections_mistral_error()}</Checkbox
 					>
 				</div>
 				<div data-span="12">
 					<TextField
 						id="motivo-mistral"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_protections_reason()}
 						required
@@ -119,8 +133,12 @@
 					/>
 				</div>
 				<div data-span="12">
-					<Checkbox id="confirmado-mistral" name="confirmado" value="true"
-						>{m.admin_protections_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado-mistral"
+						helpSubject={m.admin_protections_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_protections_confirm()}</Checkbox
 					>
 				</div>
 				<div data-actions>
@@ -140,11 +158,18 @@
 					<input type="hidden" name="clave" value={limit.key} />
 					<FormGrid>
 						<div data-span="4">
-							<TextField id={`valor-${limit.key}`} name="valor" label={m.setting_row_new_value()} />
+							<TextField
+								id={`valor-${limit.key}`}
+								help={settingHelp(limit.key, limit.defaultValue)}
+								hint={settingUnit(limit.key)}
+								name="valor"
+								label={m.setting_row_new_value()}
+							/>
 						</div>
 						<div data-span="8">
 							<TextField
 								id={`motivo-${limit.key}`}
+								help={reasonHelp()}
 								name="motivo"
 								label={m.admin_protections_reason()}
 								maxlength={REASON_MAX_LENGTH}
@@ -152,8 +177,12 @@
 							/>
 						</div>
 						<div data-span="12">
-							<Checkbox id={`confirmado-${limit.key}`} name="confirmado" value="true"
-								>{m.admin_protections_confirm()}</Checkbox
+							<Checkbox
+								id={`confirmado-${limit.key}`}
+								helpSubject={m.admin_protections_confirm()}
+								help={confirmHelp()}
+								name="confirmado"
+								value="true">{m.admin_protections_confirm()}</Checkbox
 							>
 						</div>
 						<div data-actions>
@@ -179,6 +208,7 @@
 									<div data-span="8">
 										<TextField
 											id="motivo-vista-previa"
+											help={reasonHelp()}
 											name="motivo"
 											label={m.admin_protections_reason()}
 											required
@@ -186,8 +216,12 @@
 										/>
 									</div>
 									<div data-span="4" data-align="end">
-										<Checkbox id="confirmado-vista-previa" name="confirmado" value="true"
-											>{m.admin_protections_confirm()}</Checkbox
+										<Checkbox
+											id="confirmado-vista-previa"
+											helpSubject={m.admin_protections_confirm()}
+											help={confirmHelp()}
+											name="confirmado"
+											value="true">{m.admin_protections_confirm()}</Checkbox
 										>
 									</div>
 									<div data-actions>

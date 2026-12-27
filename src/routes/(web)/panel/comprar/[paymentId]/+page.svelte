@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	// W21 · resultado de la compra: paquete, precio con IVA incluido, créditos, saldo nuevo y, si se repitió, el aviso (UX-05).
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
@@ -26,7 +27,7 @@
 	</Notice>
 {/if}
 
-<Card>
+<Card help={cardHelp.receiptCardHelp()} helpId="compra" helpSubject={m.payments_result_title()}>
 	<DetailList
 		items={[
 			{

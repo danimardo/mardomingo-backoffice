@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	// `/panel` (W18): saldo y desglose, bolsas con su caducidad, bienvenida, aviso de saldo bajo, documentos pendientes y soporte.
 	import { resolve } from '$app/paths';
 	import { formatDate } from '$lib/format/dates';
@@ -9,6 +10,7 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import BalanceCard from '$lib/components/credits/BalanceCard.svelte';
+	import OnboardingCard from '$lib/components/accounts/OnboardingCard.svelte';
 	import PendingAcceptancesBanner from '$lib/components/legal/PendingAcceptancesBanner.svelte';
 	import AnnouncementsBanner from '$lib/components/notifications/AnnouncementsBanner.svelte';
 	import { formatCredits } from '$lib/components/payments/format';
@@ -45,10 +47,25 @@
 		])
 	);
 	const bucketColumns = [
-		{ key: 'kind', label: m.panel_bucket_col_kind(), align: 'start' as const },
+		{
+			key: 'kind',
+			label: m.panel_bucket_col_kind(),
+			align: 'start' as const,
+			help: cardHelp.bucketKindHelp()
+		},
 		{ key: 'credits', label: m.panel_bucket_col_credits(), align: 'end' as const },
-		{ key: 'expires', label: m.panel_bucket_col_expires(), align: 'start' as const },
-		{ key: 'simulated', label: m.panel_bucket_col_mode(), align: 'start' as const }
+		{
+			key: 'expires',
+			label: m.panel_bucket_col_expires(),
+			align: 'start' as const,
+			help: cardHelp.bucketExpiresHelp()
+		},
+		{
+			key: 'simulated',
+			label: m.panel_bucket_col_mode(),
+			align: 'start' as const,
+			help: cardHelp.bucketModeHelp()
+		}
 	];
 </script>
 
@@ -75,6 +92,9 @@
 		/>
 		{#if data.currencyForm !== null}
 			<CurrencyForm {...data.currencyForm} formatTag={data.formatTag} />
+		{/if}
+		{#if data.onboarding !== null}
+			<OnboardingCard {...data.onboarding} />
 		{/if}
 		<div class="buttons">
 			<Button href={resolve('/panel/comprar')} variant="primary">{m.payments_title()}</Button>

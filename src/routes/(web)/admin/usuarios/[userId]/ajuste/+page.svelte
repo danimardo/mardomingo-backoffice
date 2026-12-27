@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as userHelp from '$lib/help/admin-users';
 	// W36 · `/admin/usuarios/[userId]/ajuste`: ajuste de saldo con vista previa y confirmación (T307; BE-FR-18, D-16). La vista previa no
 	// cambia nada; ajustarSaldo exige la casilla de confirmación. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG } from '$lib/shared/locale';
@@ -136,6 +138,7 @@
 			<div data-span="3">
 				<TextField
 					id="cantidad"
+					help={userHelp.adjustAmountHelp()}
 					name="cantidad"
 					inputmode="numeric"
 					autocomplete="off"
@@ -150,6 +153,7 @@
 			<div data-span="3">
 				<Select
 					id="tipo"
+					help={userHelp.adjustTypeHelp()}
 					name="tipo"
 					value={values.tipo ?? 'credit'}
 					label={m.admin_adjust_type()}
@@ -162,6 +166,7 @@
 			<div data-span="3">
 				<Select
 					id="bolsa"
+					help={userHelp.adjustKindHelp()}
 					name="bolsa"
 					value={values.bolsa ?? 'free'}
 					label={m.admin_adjust_kind()}
@@ -174,6 +179,7 @@
 			<div data-span="3">
 				<TextField
 					id="vence"
+					help={userHelp.adjustExpiresHelp()}
 					name="vence"
 					value={values.vence ?? ''}
 					label={m.admin_adjust_expires()}
@@ -184,6 +190,7 @@
 			<div data-span="9">
 				<TextField
 					id="motivo"
+					help={reasonHelp()}
 					name="motivo"
 					value={values.motivo ?? ''}
 					label={m.admin_adjust_reason()}
@@ -193,8 +200,12 @@
 				/>
 			</div>
 			<div data-span="3" data-align="end">
-				<Checkbox id="confirmado" name="confirmado" value="true"
-					>{m.admin_adjust_confirm()}</Checkbox
+				<Checkbox
+					id="confirmado"
+					helpSubject={m.admin_adjust_confirm()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_adjust_confirm()}</Checkbox
 				>
 			</div>
 			<div data-actions>

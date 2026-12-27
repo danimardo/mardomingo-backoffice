@@ -35,6 +35,7 @@ import {
 } from './domain/refund';
 import { splitVat } from './domain/vat';
 import {
+	hasCompletedPayment,
 	activePacks,
 	deleteRefundKey,
 	findByAttempt,
@@ -667,6 +668,8 @@ export function exportPayments(deps: PaymentsDeps, userId: string): PaymentExpor
 }
 
 export interface PaymentsService {
+	/** Si la cuenta ha completado alguna compra (primeros pasos, BE-FR-129). */
+	hasCompletedPurchase(userId: string): boolean;
 	paymentFactsBetween(input: { readonly fromMs: number; readonly toMs: number }): PaymentFactRow[];
 	exportPayments(userId: string): PaymentExport[];
 	requestFullInvoice(input: { readonly userId: string; readonly paymentId: string }): boolean;
@@ -702,6 +705,7 @@ export function createPaymentsService(deps: PaymentsDeps): PaymentsService {
 		refund: (input) => refund(deps, input),
 		refundPreview: (input) => refundPreview(deps, input),
 		packsForSale: (locale) => packsForSale(deps, locale),
+		hasCompletedPurchase: (userId) => hasCompletedPayment(deps.db, userId),
 		availability: (role) => purchaseAvailability(deps, role),
 		purchaseOf: (userId, paymentId, locale) => purchaseOf(deps, userId, paymentId, locale),
 		paymentIdsOf: (userId) => paymentIdsOf(deps, userId),

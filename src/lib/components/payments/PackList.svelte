@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	// Lista de paquetes a la venta (W20). Ninguno viene preseleccionado: cada uno es un enlace a su paso de confirmación.
 	// Los créditos son la cifra principal; el precio con IVA, la bonificación y el precio por crédito la acompañan. Se destaca
 	// solo el paquete de mayor bonificación (sin ella, ninguno). Debajo, las ventajas comunes a todos, una sola vez.
@@ -47,6 +48,8 @@
 		<li>
 			<PackCard
 				level={2}
+				help={cardHelp.packCardHelp()}
+				helpId="paquete-{pack.id}"
 				name={pack.name}
 				nameLang={pack.nameLang}
 				ribbon={pack.id === best ? m.payments_pack_best() : ''}

@@ -4,6 +4,8 @@
 	// `autocomplete`. Sin altura fija: el campo crece con el texto y la ampliación del navegador. El error se
 	// indica con texto y con icono, nunca solo con color (§16.10).
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -25,6 +27,8 @@
 		maxlength?: number;
 		/** Idioma del texto que se escribe, cuando no es el de la página (ID-FR-005). */
 		lang?: string | undefined;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
 	let {
@@ -41,7 +45,8 @@
 		disabled = false,
 		width = 'full',
 		maxlength,
-		lang
+		lang,
+		help
 	}: Props = $props();
 
 	// La ayuda se queda junto al campo aunque haya un error (UXEF FORM-006): el campo se describe con las dos.
@@ -53,10 +58,13 @@
 </script>
 
 <div class="field {width}" class:disabled data-field>
-	<label class="label" data-part="label" for={id}>
-		{label}
-		{#if required}<span aria-hidden="true">*</span>{/if}
-	</label>
+	<div class="label-row" data-part="label">
+		<label class="label" for={id}>
+			{label}
+			{#if required}<span aria-hidden="true">*</span>{/if}
+		</label>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<input
 		class="control"
 		data-part="control"
@@ -101,13 +109,28 @@
 		max-inline-size: 20rem;
 	}
 
+	.label-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
 	.label {
+		min-width: 0;
 		/* En un campo corto, una palabra larga de otro idioma se parte en vez de salirse (spec 007). */
 		overflow-wrap: anywhere;
 		hyphens: auto;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);
+	}
+
+	/* En móvil el campo va en una sola columna: las palabras no se parten con guiones. */
+	@media (max-width: 43.75rem) {
+		.label {
+			hyphens: manual;
+		}
 	}
 
 	.control {

@@ -33,11 +33,11 @@ function namesOf(open: OpenedDatabase, type: 'table' | 'trigger'): string[] {
 }
 
 describe('migraciones sobre una BD vacía', () => {
-	it('crean las 43 tablas de las funcionalidades, los 10 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
+	it('crean las 44 tablas de las funcionalidades, los 10 triggers de inmutabilidad y los 2 de cuenta borrada', () => {
 		opened = openDatabase(join(dir, 'app.db'));
 		migrate(opened.db, { migrationsFolder: 'drizzle' });
 
-		expect(namesOf(opened, 'table')).toHaveLength(43);
+		expect(namesOf(opened, 'table')).toHaveLength(44);
 		expect(namesOf(opened, 'trigger')).toEqual([
 			'admin_audit_no_delete',
 			'admin_audit_no_update',

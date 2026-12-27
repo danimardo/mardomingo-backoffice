@@ -3,6 +3,8 @@
 	// formateado: no se recalcula dinero aquí. La cifra no se parte en líneas (`nowrap`, cifras tabulares, espacio duro entre
 	// cifra y símbolo si lo trae el texto) y reduce su tamaño con `clamp()` antes de desbordar, desde 320 px.
 	import type { Snippet } from 'svelte';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		/** Id para enlazar la región con su título. */
@@ -14,13 +16,17 @@
 		secondary?: string;
 		/** Cifras secundarias (`StatCard`) en una rejilla bajo el saldo. */
 		stats?: Snippet;
+		help?: HelpContent | undefined;
 	}
 
-	let { id = 'saldo', label, amount, secondary = '', stats }: Props = $props();
+	let { id = 'saldo', label, amount, secondary = '', stats, help }: Props = $props();
 </script>
 
 <section class="hero" data-surface="glass" aria-labelledby="{id}-label">
-	<h2 id="{id}-label" class="label">{label}</h2>
+	<div class="label-row">
+		<h2 id="{id}-label" class="label">{label}</h2>
+		{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+	</div>
 	<p class="amount">{amount}</p>
 	{#if secondary !== ''}<p class="secondary">{secondary}</p>{/if}
 	{#if stats !== undefined}<div class="stats">{@render stats()}</div>{/if}
@@ -40,7 +46,7 @@
 	}
 
 	.label {
-		margin: 0 0 var(--space-1);
+		margin: 0;
 		font-size: var(--font-size-sm);
 		color: var(--text-secondary);
 	}
@@ -88,5 +94,18 @@
 			backdrop-filter: none;
 			-webkit-backdrop-filter: none;
 		}
+	}
+
+	/* El «?» en la fila del título, a la derecha y centrado con él, sin agrandar la fila. */
+	.label-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		margin-block-end: var(--space-1);
+	}
+
+	.label-row > :global(.field-help) {
+		margin-inline: 0 -12px;
 	}
 </style>

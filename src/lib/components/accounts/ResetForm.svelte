@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	// Formulario de recuperación de la contraseña (BE-FR-05; UX-01). Con `mode="request"` pide el enlace (W12, acción
 	// `?/solicitar`); con `mode="confirm"` fija la nueva contraseña con el token del enlace (W13, acción
 	// `?/restablecer`). El token viaja en un campo oculto y la acción lo consume una sola vez.
@@ -34,6 +35,7 @@
 	<form method="POST" action="?/solicitar" use:enhance={submit}>
 		<TextField
 			id="email"
+			help={accountHelp.emailHelp()}
 			name="email"
 			type="email"
 			label={m.accounts_email_label()}
@@ -51,6 +53,7 @@
 		<input type="hidden" name="token" value={props.token} />
 		<PasswordField
 			id="password"
+			help={accountHelp.passwordNewResetHelp()}
 			name="password"
 			label={m.accounts_password_new()}
 			autocomplete="new-password"

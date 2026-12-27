@@ -1,4 +1,7 @@
 <script lang="ts">
+	import FieldHelp from '$lib/components/ui/FieldHelp.svelte';
+	import * as cardHelp from '$lib/help/panel-cards';
+	import * as payHelp from '$lib/help/payments';
 	// Paso de confirmación de la compra (W20): paquete, precio con IVA incluido, renuncia al desistimiento sin premarcar,
 	// factura completa opcional y envío único (`aria-busy` mientras se procesa, sin doble envío). En escritorio, el resumen
 	// del paquete a un lado y el formulario al otro; en móvil, el resumen arriba.
@@ -56,7 +59,14 @@
 
 <div class="layout">
 	<section class="summary" aria-labelledby="resumen-titulo" data-surface="solid">
-		<p class="eyebrow">{m.payments_selected_label()}</p>
+		<div class="eyebrow-row">
+			<p class="eyebrow">{m.payments_selected_label()}</p>
+			<FieldHelp
+				id="resumen"
+				subject={m.payments_selected_label()}
+				help={cardHelp.purchaseCardHelp()}
+			/>
+		</div>
 		<div class="head">
 			<h2 id="resumen-titulo" lang={pack.nameLang}>{pack.name}</h2>
 			{#if bonusPct > 0}
@@ -132,11 +142,23 @@
 			</Notice>
 		{/if}
 
-		<Checkbox id="waiver-accepted" name="waiverAccepted" error={errors.waiverAccepted ?? ''}>
+		<Checkbox
+			id="waiver-accepted"
+			helpSubject={m.help_subject_waiver()}
+			help={payHelp.waiverHelp()}
+			name="waiverAccepted"
+			error={errors.waiverAccepted ?? ''}
+		>
 			{m.payments_waiver_label()}
 		</Checkbox>
 
-		<Checkbox id="want-full-invoice" name="wantsFullInvoice" bind:checked={wantsFullInvoice}>
+		<Checkbox
+			id="want-full-invoice"
+			helpSubject={m.help_subject_full_invoice()}
+			help={payHelp.fullInvoiceHelp()}
+			name="wantsFullInvoice"
+			bind:checked={wantsFullInvoice}
+		>
 			{m.payments_full_invoice_label()}
 		</Checkbox>
 
@@ -155,6 +177,18 @@
 </div>
 
 <style>
+	.eyebrow-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		margin-block-end: var(--space-2);
+	}
+
+	.eyebrow-row > :global(.field-help) {
+		margin-inline: 0 -12px;
+	}
+
 	.layout {
 		display: grid;
 		gap: var(--space-8);
@@ -185,7 +219,7 @@
 	}
 
 	.eyebrow {
-		margin: 0 0 var(--space-2);
+		margin: 0;
 		font-size: var(--font-size-xs);
 		font-weight: var(--font-weight-control);
 		letter-spacing: 0.04em;

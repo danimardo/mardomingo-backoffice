@@ -87,7 +87,8 @@ describe('apps con sesión de administrador (W39–W40, T310)', () => {
 
 		expect(page.text).toMatch(/<option value="chat"[^>]* selected/);
 		// Solo el alta de una operación es una creación; el resto de formularios de la ficha son cambios.
-		expect(page.text.match(/Confirmo la creación/g)).toHaveLength(1);
+		// Se cuentan las etiquetas de casilla: el botón y el panel de ayuda (spec 011) repiten el mismo texto.
+		expect(page.text.match(/<label[^>]*>(?:<!--[^>]*-->)*Confirmo la creación/g)).toHaveLength(1);
 		expect(page.text).toContain('Confirmo este cambio');
 	});
 

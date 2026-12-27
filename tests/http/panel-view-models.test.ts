@@ -97,6 +97,7 @@ describe('modelos de vista del panel con claves exactas (T270)', () => {
 			'currencyForm',
 			'email',
 			'lowBalance',
+			'onboarding',
 			'pendingAcceptances',
 			'supportEmail',
 			'welcome'
@@ -113,6 +114,13 @@ describe('modelos de vista del panel con claves exactas (T270)', () => {
 			'totalMicro'
 		]);
 		expect(sorted(recordAt(data, 'welcome'))).toStrictEqual(['status']);
+		expect(sorted(recordAt(data, 'onboarding'))).toStrictEqual([
+			'appLogin',
+			'download',
+			'downloadUrl',
+			'firstOperation',
+			'purchase'
+		]);
 		for (const bucket of recordsAt(data, 'buckets')) {
 			expect(sorted(bucket)).toStrictEqual([
 				'expiresOn',
@@ -172,5 +180,23 @@ describe('modelos de vista del panel con claves exactas (T270)', () => {
 		});
 		expect(result.status).toBe(303);
 		expect(String(result.headers.location)).toContain('/login');
+	});
+});
+
+describe('primeros pasos (spec 011, BE-FR-129)', () => {
+	it('anónimo: cerrar la tarjeta manda al login', async () => {
+		const result = await send(baseUrl, '/panel?/cerrarPrimerosPasos', {
+			host: webHost,
+			method: 'POST',
+			headers: {
+				origin: `http://${webHost}`,
+				accept: 'text/html',
+				'content-type': 'application/x-www-form-urlencoded'
+			},
+			body: ''
+		});
+
+		expect(result.status).toBe(303);
+		expect(result.headers.location).toBe('/login');
 	});
 });

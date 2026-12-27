@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { reasonHelp } from '$lib/help/admin-common';
+	import * as userHelp from '$lib/help/admin-users';
 	// `/admin/usuarios/invitar` (spec 009): datos, revisión con avisos y envío. Sin JavaScript funciona igual.
 	import { ADMIN_FORMAT_TAG, isLocale, LOCALE_NAMES } from '$lib/shared/locale';
 	import { resolve } from '$app/paths';
@@ -123,6 +125,7 @@
 			<div data-span="6">
 				<TextField
 					id="correo"
+					help={userHelp.inviteEmailHelp()}
 					name="correo"
 					type="email"
 					autocomplete="off"
@@ -135,6 +138,7 @@
 			<div data-span="6">
 				<TextField
 					id="creditos"
+					help={userHelp.inviteCreditsHelp()}
 					name="creditos"
 					inputmode="numeric"
 					autocomplete="off"
@@ -149,6 +153,7 @@
 			<div data-span="12">
 				<OptionGroup
 					name="caducidad"
+					help={userHelp.inviteExpiryHelp()}
 					legend={m.admin_invitations_expiry()}
 					value={values.caducidad ?? 'dias'}
 					options={[
@@ -160,6 +165,7 @@
 			<div data-span="6">
 				<TextField
 					id="dias"
+					help={userHelp.inviteDaysHelp()}
 					name="dias"
 					inputmode="numeric"
 					autocomplete="off"
@@ -174,6 +180,7 @@
 				<div data-span="6">
 					<Select
 						id="idioma"
+						help={userHelp.inviteLanguageHelp()}
 						name="idioma"
 						label={m.admin_invitations_language()}
 						value={values.idioma ?? 'es'}
@@ -185,6 +192,7 @@
 			<div data-span="12">
 				<Textarea
 					id="mensaje"
+					help={userHelp.inviteMessageHelp()}
 					name="mensaje"
 					rows={4}
 					value={values.mensaje ?? ''}
@@ -197,6 +205,7 @@
 			<div data-span="9">
 				<TextField
 					id="motivo"
+					help={reasonHelp()}
 					name="motivo"
 					value={values.motivo ?? ''}
 					label={m.admin_invitations_reason()}
@@ -207,8 +216,13 @@
 				/>
 			</div>
 			<div data-span="3" data-align="end">
-				<Checkbox id="sinTope" name="sinTope" value="true" checked={values.sinTope === 'true'}
-					>{m.admin_invitations_no_daily_cap()}</Checkbox
+				<Checkbox
+					id="sinTope"
+					helpSubject={m.admin_invitations_no_daily_cap()}
+					help={userHelp.inviteNoCapHelp()}
+					name="sinTope"
+					value="true"
+					checked={values.sinTope === 'true'}>{m.admin_invitations_no_daily_cap()}</Checkbox
 				>
 			</div>
 			<div data-actions>

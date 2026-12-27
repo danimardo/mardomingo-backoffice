@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import * as help from '$lib/help/admin-apps';
+	import * as opHelp from '$lib/help/admin-operations';
+	import { translationHelp } from '$lib/help/admin-translations';
 	// W40 · `/admin/apps/[slug]`: ficha de la app con sus sobrescrituras de límites (T310; BE-FR-61 CA3). Avisa de los predeterminados
 	// que el esquema vigente ya no admite (C-45). Sin JavaScript funciona igual.
 	import { resolve } from '$app/paths';
@@ -24,21 +28,25 @@
 		{
 			key: 'name',
 			label: m.admin_translations_field_name(),
+			help: translationHelp(),
 			maxlength: APP_TRANSLATION_LIMITS.name
 		},
 		{
 			key: 'description',
 			label: m.admin_translations_field_description(),
+			help: translationHelp(),
 			maxlength: APP_TRANSLATION_LIMITS.description
 		},
 		{
 			key: 'postVerifyText',
 			label: m.admin_translations_field_post_verify(),
+			help: translationHelp(),
 			maxlength: APP_TRANSLATION_LIMITS.postVerifyText
 		},
 		{
 			key: 'maintenanceMessage',
 			label: m.admin_translations_field_maintenance(),
+			help: translationHelp(),
 			maxlength: APP_TRANSLATION_LIMITS.maintenanceMessage
 		}
 	];
@@ -98,6 +106,7 @@
 			<div data-span="6">
 				<TextField
 					id="nombre"
+					help={help.appNameHelp()}
 					name="nombre"
 					label={m.admin_apps_details_name()}
 					value={data.details.name}
@@ -107,6 +116,7 @@
 			<div data-span="6">
 				<TextField
 					id="soporte"
+					help={help.appSupportHelp()}
 					name="soporte"
 					label={m.admin_apps_details_support()}
 					value={data.details.supportEmail}
@@ -115,6 +125,7 @@
 			<div data-span="12">
 				<TextField
 					id="descripcion"
+					help={help.appDescriptionHelp()}
 					name="descripcion"
 					label={m.admin_apps_details_description()}
 					value={data.details.description}
@@ -123,6 +134,7 @@
 			<div data-span="12">
 				<TextField
 					id="texto-post-verificacion"
+					help={help.postVerifyHelp()}
 					name="textoPostVerificacion"
 					label={m.admin_apps_details_post_verify()}
 					value={data.details.postVerifyText}
@@ -133,6 +145,7 @@
 					mono
 					rows={8}
 					id="enlaces"
+					help={help.linksHelp()}
 					name="enlaces"
 					label={m.admin_apps_details_links()}
 					value={data.details.links}
@@ -145,6 +158,7 @@
 					mono
 					rows={8}
 					id="origenes"
+					help={help.originsHelp()}
 					name="origenes"
 					label={m.admin_apps_details_origins()}
 					value={data.details.allowedOrigins}
@@ -157,6 +171,7 @@
 					mono
 					rows={10}
 					id="esquema-sincronizacion"
+					help={help.syncSchemaHelp()}
 					name="esquemaSincronizacion"
 					label={m.admin_apps_details_sync()}
 					value={data.details.syncSchema}
@@ -167,6 +182,7 @@
 			<div data-span="8">
 				<TextField
 					id="motivo-datos"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
@@ -175,8 +191,12 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado-datos" name="confirmado" value="true"
-					>{m.admin_apps_confirm_change()}</Checkbox
+				<Checkbox
+					id="confirmado-datos"
+					helpSubject={m.admin_apps_confirm_change()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -202,6 +222,7 @@
 			<div data-span="3">
 				<TextField
 					id="version-minima"
+					help={help.versionMinHelp()}
 					name="versionMinima"
 					label={m.admin_apps_versions_min()}
 					value={data.versions.minAppVersion}
@@ -211,6 +232,7 @@
 			<div data-span="3">
 				<TextField
 					id="version-recomendada"
+					help={help.versionRecommendedHelp()}
 					name="versionRecomendada"
 					label={m.admin_apps_versions_recommended()}
 					value={data.versions.recommendedAppVersion}
@@ -220,6 +242,8 @@
 			<div data-span="6" data-align="end">
 				<Checkbox
 					id="exigir-version"
+					helpSubject={m.admin_apps_versions_enforce()}
+					help={help.versionEnforceHelp()}
 					name="exigirVersion"
 					value="true"
 					checked={data.versions.enforceVersion}>{m.admin_apps_versions_enforce()}</Checkbox
@@ -228,6 +252,7 @@
 			<div data-span="8">
 				<TextField
 					id="motivo-versiones"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
@@ -236,8 +261,12 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado-versiones" name="confirmado" value="true"
-					>{m.admin_apps_confirm_change()}</Checkbox
+				<Checkbox
+					id="confirmado-versiones"
+					helpSubject={m.admin_apps_confirm_change()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -252,14 +281,27 @@
 	<form method="POST" action="?/crearOperacion">
 		<FormGrid>
 			<div data-span="4">
-				<TextField id="op-clave" name="clave" label={m.admin_apps_operation_key()} required />
+				<TextField
+					id="op-clave"
+					help={opHelp.keyHelp()}
+					name="clave"
+					label={m.admin_apps_operation_key()}
+					required
+				/>
 			</div>
 			<div data-span="4">
-				<TextField id="op-nombre" name="nombre" label={m.admin_apps_operation_name()} required />
+				<TextField
+					id="op-nombre"
+					help={opHelp.nameHelp()}
+					name="nombre"
+					label={m.admin_apps_operation_name()}
+					required
+				/>
 			</div>
 			<div data-span="4">
 				<Select
 					id="op-tipo"
+					help={opHelp.kindHelp()}
 					name="tipo"
 					label={m.admin_apps_operation_kind()}
 					value="chat"
@@ -272,14 +314,25 @@
 				/>
 			</div>
 			<div data-span="6">
-				<TextField id="op-modelo" name="modelo" label={m.admin_apps_operation_model()} />
+				<TextField
+					id="op-modelo"
+					help={opHelp.modelHelp()}
+					name="modelo"
+					label={m.admin_apps_operation_model()}
+				/>
 			</div>
 			<div data-span="6">
-				<TextField id="op-grupo" name="grupo" label={m.admin_apps_operation_group()} />
+				<TextField
+					id="op-grupo"
+					help={opHelp.groupHelp()}
+					name="grupo"
+					label={m.admin_apps_operation_group()}
+				/>
 			</div>
 			<div data-span="3">
 				<TextField
 					id="op-tiempo"
+					help={opHelp.timeoutHelp()}
 					name="tiempoMs"
 					label={m.admin_apps_operation_timeout()}
 					required
@@ -288,6 +341,7 @@
 			<div data-span="3">
 				<TextField
 					id="op-coste"
+					help={opHelp.maxCostHelp()}
 					name="costeMaximoMicro"
 					label={m.admin_apps_operation_max_cost()}
 					required
@@ -298,6 +352,7 @@
 					mono
 					rows={3}
 					id="op-capacidades"
+					help={opHelp.capabilitiesHelp()}
 					name="capacidades"
 					label={m.admin_apps_operation_capabilities()}
 					hint={m.admin_apps_hint_json()}
@@ -309,6 +364,7 @@
 					mono
 					rows={3}
 					id="op-voz"
+					help={opHelp.speechHelp()}
 					name="configuracionVoz"
 					label={m.admin_apps_operation_speech_config()}
 					hint={m.admin_apps_operation_speech_config_hint()}
@@ -317,6 +373,7 @@
 			<div data-span="8">
 				<TextField
 					id="motivo-operacion"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
@@ -325,8 +382,12 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado-operacion" name="confirmado" value="true"
-					>{m.admin_apps_confirm()}</Checkbox
+				<Checkbox
+					id="confirmado-operacion"
+					helpSubject={m.admin_apps_confirm()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -340,13 +401,18 @@
 	<form method="POST" action="?/previsualizarMantenimiento">
 		<FormGrid>
 			<div data-span="12">
-				<Checkbox id="activo-mantenimiento" name="activo" value="true"
-					>{m.admin_apps_maintenance_active()}</Checkbox
+				<Checkbox
+					id="activo-mantenimiento"
+					helpSubject={m.admin_apps_maintenance_active()}
+					help={help.maintenanceActiveHelp()}
+					name="activo"
+					value="true">{m.admin_apps_maintenance_active()}</Checkbox
 				>
 			</div>
 			<div data-span="12">
 				<TextField
 					id="mensaje-mantenimiento"
+					help={help.maintenanceMessageHelp()}
 					name="mensaje"
 					label={m.admin_apps_maintenance_message()}
 					value={data.app.maintenanceMessage}
@@ -383,6 +449,7 @@
 					<div data-span="8">
 						<TextField
 							id="motivo-mantenimiento"
+							help={reasonHelp()}
 							name="motivo"
 							label={m.admin_apps_reason()}
 							required
@@ -391,8 +458,12 @@
 						/>
 					</div>
 					<div data-span="4" data-align="end">
-						<Checkbox id="confirmado-mantenimiento" name="confirmado" value="true"
-							>{m.admin_apps_confirm_change()}</Checkbox
+						<Checkbox
+							id="confirmado-mantenimiento"
+							helpSubject={m.admin_apps_confirm_change()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_apps_confirm_change()}</Checkbox
 						>
 					</div>
 					<div data-actions>
@@ -411,6 +482,8 @@
 			<div data-span="12">
 				<Checkbox
 					id="activo-login-navegador"
+					helpSubject={m.admin_apps_browser_login_enabled()}
+					help={help.browserLoginHelp()}
 					name="activo"
 					value="true"
 					checked={data.browserLogin.enabled}>{m.admin_apps_browser_login_enabled()}</Checkbox
@@ -419,6 +492,7 @@
 			<div data-span="6">
 				<TextField
 					id="camino-login-navegador"
+					help={help.browserPathHelp()}
 					name="camino"
 					label={m.admin_apps_browser_login_path()}
 					hint={m.admin_apps_browser_login_path_hint()}
@@ -429,6 +503,7 @@
 			<div data-span="8">
 				<TextField
 					id="motivo-login-navegador"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
@@ -437,8 +512,12 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado-login-navegador" name="confirmado" value="true"
-					>{m.admin_apps_confirm_change()}</Checkbox
+				<Checkbox
+					id="confirmado-login-navegador"
+					helpSubject={m.admin_apps_confirm_change()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>
@@ -457,6 +536,7 @@
 					mono
 					rows={4}
 					id="sobrescrituras-json"
+					help={help.overridesHelp()}
 					name="sobrescrituras"
 					label={m.admin_apps_overrides_json()}
 					error={errors.sobrescrituras ?? ''}
@@ -467,6 +547,7 @@
 			<div data-span="8">
 				<TextField
 					id="motivo"
+					help={reasonHelp()}
 					name="motivo"
 					label={m.admin_apps_reason()}
 					required
@@ -475,8 +556,12 @@
 				/>
 			</div>
 			<div data-span="4" data-align="end">
-				<Checkbox id="confirmado" name="confirmado" value="true"
-					>{m.admin_apps_confirm_change()}</Checkbox
+				<Checkbox
+					id="confirmado"
+					helpSubject={m.admin_apps_confirm_change()}
+					help={confirmHelp()}
+					name="confirmado"
+					value="true">{m.admin_apps_confirm_change()}</Checkbox
 				>
 			</div>
 			<div data-actions>

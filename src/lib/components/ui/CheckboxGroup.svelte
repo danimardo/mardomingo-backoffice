@@ -3,6 +3,8 @@
 	// Espacio). Temas: colores de tokens en claro y oscuro. Efectos reducidos: sin transiciones ni cristal propios.
 	// Grupo de casillas (DS-06; T302). Un `fieldset` con su `legend`; ninguna casilla viene marcada salvo que el llamador la marque.
 	// Cada casilla tiene su propia etiqueta. El error del grupo se anuncia con texto, nunca solo con color (§16.10).
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 	import Icon from './Icon.svelte';
 
 	export interface GroupOption {
@@ -19,6 +21,8 @@
 		/** Aviso o ayuda del grupo: se pinta dentro del `fieldset` y el grupo lo describe (aria-describedby). */
 		description?: string;
 		error?: string;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
 	let {
@@ -28,7 +32,8 @@
 		options,
 		selected = $bindable([]),
 		description = '',
-		error = ''
+		error = '',
+		help
 	}: Props = $props();
 
 	const describedBy = $derived(
@@ -38,35 +43,58 @@
 	);
 </script>
 
-<fieldset
-	class="group"
-	aria-describedby={describedBy.length > 0 ? describedBy.join(' ') : undefined}
->
-	<legend>{legend}</legend>
-	{#if description !== ''}
-		<p id="{id}-desc" class="message description">{description}</p>
+<div class="group-wrap" class:has-help={help !== undefined}>
+	<fieldset
+		class="group"
+		aria-describedby={describedBy.length > 0 ? describedBy.join(' ') : undefined}
+	>
+		<legend>{legend}</legend>
+		{#if description !== ''}
+			<p id="{id}-desc" class="message description">{description}</p>
+		{/if}
+		{#each options as option (option.value)}
+			<label class="option">
+				<input
+					type="checkbox"
+					{name}
+					value={option.value}
+					bind:group={selected}
+					aria-invalid={error !== '' ? 'true' : undefined}
+				/>
+				<span>{option.label}</span>
+			</label>
+		{/each}
+		{#if error !== ''}
+			<p id="{id}-error" class="message error">
+				<Icon name="alert-triangle" size={16} />
+				<span>{error}</span>
+			</p>
+		{/if}
+	</fieldset>
+	{#if help !== undefined}
+		<div class="group-help"><FieldHelp {id} subject={legend} {help} /></div>
 	{/if}
-	{#each options as option (option.value)}
-		<label class="option">
-			<input
-				type="checkbox"
-				{name}
-				value={option.value}
-				bind:group={selected}
-				aria-invalid={error !== '' ? 'true' : undefined}
-			/>
-			<span>{option.label}</span>
-		</label>
-	{/each}
-	{#if error !== ''}
-		<p id="{id}-error" class="message error">
-			<Icon name="alert-triangle" size={16} />
-			<span>{error}</span>
-		</p>
-	{/if}
-</fieldset>
+</div>
 
 <style>
+	.group-wrap {
+		position: relative;
+		min-width: 0;
+	}
+
+	/* El «?» va en la esquina del grupo: dentro de `legend` entraría en el nombre del grupo. */
+	.group-help {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		display: flex;
+		padding-block-start: var(--space-4);
+	}
+
+	.has-help legend {
+		padding-inline-end: var(--space-12);
+	}
+
 	.group {
 		display: flex;
 		flex-direction: column;

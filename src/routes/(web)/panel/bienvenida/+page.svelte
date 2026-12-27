@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	import { resolve } from '$app/paths';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
@@ -30,7 +31,11 @@
 
 <div class="welcome">
 	<PageHeader title={m.accounts_welcome_title()} />
-	<Card>
+	<Card
+		help={cardHelp.welcomeCardHelp()}
+		helpId="bienvenida"
+		helpSubject={m.accounts_welcome_title()}
+	>
 		<Notice tone="success">
 			<p>{m.accounts_welcome_intro({ email: data.email })}</p>
 		</Notice>

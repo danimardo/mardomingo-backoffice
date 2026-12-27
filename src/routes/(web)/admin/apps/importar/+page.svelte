@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { reasonHelp } from '$lib/help/admin-common';
+	import * as fileHelp from '$lib/help/admin-app-file';
+	import * as opHelp from '$lib/help/admin-operations';
 	// W39b · `/admin/apps/importar` (spec 005): subir el fichero de una app, ver la vista previa, ajustar el dinero y confirmar. Cada
 	// paso es un formulario que funciona sin JavaScript; el servidor revalida todo al confirmar. Muestra solo códigos de error
 	// traducidos, nunca el contenido del fichero.
@@ -144,6 +147,7 @@
 	<form method="POST" action="?/previsualizar" enctype="multipart/form-data">
 		<FileField
 			id="fichero"
+			help={fileHelp.importFileHelp()}
 			name="fichero"
 			label={m.admin_import_file_label()}
 			accept=".json,application/json"
@@ -151,6 +155,7 @@
 		/>
 		<Textarea
 			id="texto"
+			help={fileHelp.importTextHelp()}
 			name="texto"
 			label={m.admin_import_text_label()}
 			hint={m.admin_import_text_hint()}
@@ -221,6 +226,8 @@
 									><div data-span="12">
 										<Checkbox
 											id={`op-${at}-activa`}
+											helpSubject={`${m.admin_import_op_active()}: ${operation.name}`}
+											help={fileHelp.importActiveHelp()}
 											name={`op.${operation.key}.activa`}
 											value="true"
 											checked={operation.effective.active}
@@ -232,6 +239,7 @@
 									<div data-span="6">
 										<TextField
 											id={`op-${at}-modelo`}
+											help={opHelp.modelHelp()}
 											name={`op.${operation.key}.modelo`}
 											label={m.admin_import_op_model()}
 											value={operation.effective.model ?? ''}
@@ -241,6 +249,7 @@
 									<div data-span="6">
 										<Textarea
 											id={`op-${at}-respaldos`}
+											help={fileHelp.importFallbacksHelp()}
 											name={`op.${operation.key}.respaldos`}
 											label={m.admin_import_op_fallbacks()}
 											hint={m.admin_import_op_fallbacks_hint()}
@@ -252,6 +261,7 @@
 									<div data-span="3">
 										<TextField
 											id={`op-${at}-tope`}
+											help={opHelp.maxCostHelp()}
 											name={`op.${operation.key}.tope`}
 											label={m.admin_import_op_cost()}
 											hint={m.admin_import_op_cost_hint({ max: data.maxCostMicro })}
@@ -266,6 +276,7 @@
 									<div data-span="3">
 										<TextField
 											id={`op-${at}-margen`}
+											help={fileHelp.importMarginHelp()}
 											name={`op.${operation.key}.margen`}
 											label={m.admin_import_op_margin()}
 											hint={m.admin_import_op_margin_hint({ max: data.maxMarginPpm })}
@@ -280,6 +291,7 @@
 									<div data-span="3">
 										<TextField
 											id={`op-${at}-estimado`}
+											help={fileHelp.importEstimatedHelp()}
 											name={`op.${operation.key}.estimado`}
 											label={m.admin_import_op_estimated()}
 											hint={m.admin_import_op_estimated_hint()}
@@ -294,6 +306,7 @@
 										<div data-span="6">
 											<TextField
 												id={`op-${at}-principal`}
+												help={fileHelp.importPrimaryHelp()}
 												name={`op.${operation.key}.principal`}
 												label={m.admin_import_op_primary()}
 												value={operation.effective.primaryModel}
@@ -303,6 +316,7 @@
 										<div data-span="6">
 											<TextField
 												id={`op-${at}-respaldo`}
+												help={fileHelp.importBackupHelp()}
 												name={`op.${operation.key}.respaldo`}
 												label={m.admin_import_op_backup()}
 												value={operation.effective.backupModel ?? ''}
@@ -321,6 +335,7 @@
 				<Card id="confirmacion" title={m.admin_import_confirm_heading()}>
 					<TextField
 						id="motivo"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_import_reason_label()}
 						hint={m.admin_import_reason_hint()}

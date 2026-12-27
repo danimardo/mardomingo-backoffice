@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	import AuthCard from '$lib/components/layout/AuthCard.svelte';
 	import { enhance } from '$app/forms';
 	import Button from '$lib/components/ui/Button.svelte';
@@ -42,6 +43,7 @@
 		>
 			<TextField
 				id="email"
+				help={accountHelp.emailHelp()}
 				name="email"
 				type="email"
 				label={m.accounts_email_label()}

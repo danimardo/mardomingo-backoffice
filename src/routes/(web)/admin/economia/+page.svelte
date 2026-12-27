@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
+	import { settingHelp, settingUnit } from '$lib/help/admin-settings';
+	import * as contentHelp from '$lib/help/admin-content';
+	import { translationHelp } from '$lib/help/admin-translations';
 	// W38 · `/admin/economia`: parámetros económicos globales, tipo de cambio manual y precio orientativo manual (T309; BE-FR-61,
 	// BE-FR-73, BE-FR-87). Cada cambio pide motivo y confirmación, y al guardar enlaza con su entrada de auditoría (UX-13). El tipo
 	// manual se previsualiza («antes → después») antes de confirmarlo (C-48). Sin JavaScript funciona igual.
@@ -35,6 +39,7 @@
 		{
 			key: 'name',
 			label: m.admin_translations_field_name(),
+			help: translationHelp(),
 			maxlength: PACK_TRANSLATION_LIMITS.name
 		}
 	];
@@ -87,6 +92,8 @@
 						<div data-span="4">
 							<TextField
 								id={`valor-${setting.key}`}
+								help={settingHelp(setting.key, setting.defaultValue)}
+								hint={settingUnit(setting.key)}
 								name="valor"
 								label={m.setting_row_new_value()}
 								value={setting.value}
@@ -96,6 +103,7 @@
 						<div data-span="8">
 							<TextField
 								id={`motivo-${setting.key}`}
+								help={reasonHelp()}
 								name="motivo"
 								label={m.admin_economy_reason()}
 								required
@@ -104,8 +112,12 @@
 							/>
 						</div>
 						<div data-span="12">
-							<Checkbox id={`confirmado-${setting.key}`} name="confirmado" value="true"
-								>{m.admin_economy_confirm()}</Checkbox
+							<Checkbox
+								id={`confirmado-${setting.key}`}
+								helpSubject={m.admin_economy_confirm()}
+								help={confirmHelp()}
+								name="confirmado"
+								value="true">{m.admin_economy_confirm()}</Checkbox
 							>
 						</div>
 						<div data-actions>
@@ -131,6 +143,7 @@
 									<div data-span="8">
 										<TextField
 											id="motivo-vista-previa"
+											help={reasonHelp()}
 											name="motivo"
 											label={m.admin_economy_reason()}
 											required
@@ -138,8 +151,12 @@
 										/>
 									</div>
 									<div data-span="4" data-align="end">
-										<Checkbox id="confirmado-vista-previa" name="confirmado" value="true"
-											>{m.admin_economy_confirm()}</Checkbox
+										<Checkbox
+											id="confirmado-vista-previa"
+											helpSubject={m.admin_economy_confirm()}
+											help={confirmHelp()}
+											name="confirmado"
+											value="true">{m.admin_economy_confirm()}</Checkbox
 										>
 									</div>
 									<div data-actions>
@@ -185,6 +202,7 @@
 				<div data-span="4">
 					<TextField
 						id="usdEurPpm"
+						help={contentHelp.fxPpmHelp()}
 						name="usdEurPpm"
 						inputmode="numeric"
 						autocomplete="off"
@@ -199,6 +217,7 @@
 				<div data-span="8">
 					<TextField
 						id="motivo-fx"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_economy_reason()}
 						required
@@ -227,6 +246,7 @@
 						<div data-span="7">
 							<TextField
 								id="motivo-fx-confirmar"
+								help={reasonHelp()}
 								name="motivo"
 								label={m.admin_economy_reason()}
 								value={form.fxPreview.reason}
@@ -235,8 +255,12 @@
 							/>
 						</div>
 						<div data-span="5" data-align="end">
-							<Checkbox id="confirmado-fx" name="confirmado" value="true"
-								>{m.admin_economy_confirm()}</Checkbox
+							<Checkbox
+								id="confirmado-fx"
+								helpSubject={m.admin_economy_confirm()}
+								help={confirmHelp()}
+								name="confirmado"
+								value="true">{m.admin_economy_confirm()}</Checkbox
 							>
 						</div>
 						<div data-actions>
@@ -251,6 +275,7 @@
 				<div data-span="8">
 					<TextField
 						id="motivo-quitar-fx"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_economy_reason()}
 						required
@@ -258,9 +283,13 @@
 						{...reasonFieldOf(form, 'quitarTipoCambioManual')}
 					/>
 				</div>
-				<div data-span="4" data-align="end">
-					<Checkbox id="confirmado-quitar-fx" name="confirmado" value="true"
-						>{m.admin_economy_confirm()}</Checkbox
+				<div data-span="12">
+					<Checkbox
+						id="confirmado-quitar-fx"
+						helpSubject={m.admin_economy_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_economy_confirm()}</Checkbox
 					>
 				</div>
 				<div data-actions>
@@ -276,6 +305,7 @@
 				<div data-span="4">
 					<TextField
 						id="operacion"
+						help={contentHelp.priceOperationHelp()}
 						name="operacion"
 						label={m.admin_economy_operation()}
 						value={form?.scope === 'guardarPrecioOrientativo' ? (values.operacion ?? '') : ''}
@@ -285,6 +315,7 @@
 				<div data-span="4">
 					<TextField
 						id="microUsd"
+						help={contentHelp.priceMicroHelp()}
 						name="microUsd"
 						inputmode="numeric"
 						autocomplete="off"
@@ -297,6 +328,7 @@
 				<div data-span="12">
 					<TextField
 						id="motivo-precio"
+						help={reasonHelp()}
 						name="motivo"
 						label={m.admin_economy_reason()}
 						required
@@ -305,8 +337,12 @@
 					/>
 				</div>
 				<div data-span="12">
-					<Checkbox id="confirmado-precio" name="confirmado" value="true"
-						>{m.admin_economy_confirm()}</Checkbox
+					<Checkbox
+						id="confirmado-precio"
+						helpSubject={m.admin_economy_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_economy_confirm()}</Checkbox
 					>
 				</div>
 				<div data-actions>

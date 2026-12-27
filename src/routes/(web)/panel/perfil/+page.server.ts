@@ -4,7 +4,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getComposition } from '$lib/server/composition.cache';
-import { accessFor, reportDenial } from '$lib/server/features/accounts';
+import { accessFor, initialsOf, reportDenial } from '$lib/server/features/accounts';
+import { PhotoUploadSchema } from '$lib/schemas/accounts/photo';
 import { billingProfileOf } from '$lib/server/features/invoicing';
 import { enabledLocales, writeLocaleCookie } from '$lib/server/web/locale';
 import { AccountLocaleSchema } from '$lib/schemas/accounts/locale';
@@ -58,11 +59,64 @@ export const load: PageServerLoad = ({ locals, setHeaders, url }) => {
 		billing: billingFormOf(access.user.id),
 		// Con un solo idioma no hay nada que elegir: la tarjeta no se pinta.
 		accountLocales: enabledLocales().length > 1 ? enabledLocales() : [],
-		accountLocale: access.user.locale ?? locals.locale
+		accountLocale: access.user.locale ?? locals.locale,
+		avatar: {
+			initials: initialsOf(access.user.email),
+			version: getComposition().accounts.photos.versionOf(access.user.id)
+		},
+		photoRemovedByAdmin: getComposition().accounts.photos.removedByAdmin(access.user.id)
 	};
 };
 
 export const actions: Actions = {
+	subirFoto: async ({ request, locals }) => {
+		const access = accessFor(locals.user, 'verified');
+		if (access.kind !== 'allow') {
+			const login = resolve('/login');
+			redirect(303, login);
+		}
+		const form = await request.formData();
+		const parsed = PhotoUploadSchema.safeParse({
+			foto: form.get('foto'),
+			recorteX: form.get('recorteX'),
+			recorteY: form.get('recorteY'),
+			recorteLado: form.get('recorteLado')
+		});
+		const photos = getComposition().accounts.photos;
+		if (!parsed.success) {
+			const issue = parsed.error.issues[0];
+			if (issue?.path[0] !== 'foto') return fail(400, { photoError: 'dimensions' });
+			if (issue.code !== 'too_big') return fail(400, { photoError: 'missing' });
+			photos.rejectSize(access.user.id);
+			return fail(400, { photoError: 'size' });
+		}
+		const { foto, recorteX: x, recorteY: y, recorteLado: side } = parsed.data;
+		const outcome = await photos.save(access.user.id, {
+			bytes: Buffer.from(await foto.arrayBuffer()),
+			crop: x === undefined || y === undefined || side === undefined ? null : { x, y, side }
+		});
+		if (outcome.status === 'not_found') {
+			const login = resolve('/login');
+			redirect(303, login);
+		}
+		if (outcome.status === 'rejected') {
+			return fail(outcome.reason === 'rate' ? 429 : 400, { photoError: outcome.reason });
+		}
+		const done = `${resolve('/panel/perfil')}?aviso=photo_saved`;
+		redirect(303, done);
+	},
+	quitarFoto: async ({ request, locals }) => {
+		const access = accessFor(locals.user, 'verified');
+		if (access.kind !== 'allow') {
+			const login = resolve('/login');
+			redirect(303, login);
+		}
+		const form = await request.formData();
+		if (form.get('confirmado') === null) return fail(400, { photoError: 'confirm' });
+		getComposition().accounts.photos.remove(access.user.id);
+		const done = `${resolve('/panel/perfil')}?aviso=photo_removed`;
+		redirect(303, done);
+	},
 	guardarIdioma: async ({ request, locals, cookies }) => {
 		const access = accessFor(locals.user, 'verified');
 		if (access.kind !== 'allow') {

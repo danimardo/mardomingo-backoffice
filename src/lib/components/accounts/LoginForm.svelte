@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	// Formulario de entrar (W11; BE-FR-03; UX-01). Envía a `?/entrar` por POST. Los enlaces de ayuda que dependen del
 	// resultado (p. ej. reenviar la verificación) quedan en la página, fuera del formulario.
 	import { enhance } from '$app/forms';
@@ -34,6 +35,7 @@
 	<input type="hidden" name="redirectTo" value={redirectTo} />
 	<TextField
 		id="email"
+		help={accountHelp.emailHelp()}
 		name="email"
 		type="email"
 		label={m.accounts_email_label()}
@@ -44,6 +46,7 @@
 	/>
 	<PasswordField
 		id="password"
+		help={accountHelp.passwordHelp()}
 		name="password"
 		label={m.accounts_password_current()}
 		autocomplete="current-password"

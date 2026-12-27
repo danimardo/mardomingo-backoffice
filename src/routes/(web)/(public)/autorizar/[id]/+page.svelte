@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as accountHelp from '$lib/help/accounts';
 	// Confirmación de la autorización de una app de escritorio (spec 003; OA-FR-05, OA-FR-06, OA-FR-10, OA-FR-15). Superficie opaca
 	// (AuthCard) con una sola acción primaria. Los formularios son normales, sin `use:enhance`: la respuesta de «Permitir» y de
 	// «Cancelar» es una página intermedia con el enlace de retorno (ADR 0013). El nombre del equipo lo dice la app: se muestra
@@ -99,6 +100,8 @@
 					</ul>
 					<Checkbox
 						id="acceptTerms"
+						helpSubject={m.help_subject_documents()}
+						help={accountHelp.documentsHelp()}
 						name="acceptTerms"
 						required
 						error={formError === 'TERMS_ACCEPTANCE_REQUIRED' ? m.oauth_error_terms() : ''}

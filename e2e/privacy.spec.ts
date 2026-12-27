@@ -104,7 +104,7 @@ for (const size of [
 			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 		);
 		expect(overflow, 'desplazamiento horizontal').toBeLessThanOrEqual(0);
-		const button = page.getByRole('button', { name: 'Borrar mi cuenta' });
+		const button = page.getByRole('button', { name: 'Borrar mi cuenta', exact: true });
 		await button.scrollIntoViewIfNeeded();
 		const box = await button.boundingBox();
 		expect(box).not.toBeNull();
@@ -133,7 +133,7 @@ test('@critical @BE-FR-07 @UX-07 borrar la cuenta pierde el saldo, cierra la ses
 	// Contraseña errónea: no se borra nada.
 	await page.getByLabel('Tu contraseña, para confirmar').fill('otra-contraseña-distinta');
 	await page.getByLabel(/Entiendo que pierdo mi saldo/).check();
-	await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+	await page.getByRole('button', { name: 'Borrar mi cuenta', exact: true }).click();
 	await page.mouse.move(0, 0);
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByRole('alert')).toContainText('La contraseña no es correcta.');
@@ -142,7 +142,7 @@ test('@critical @BE-FR-07 @UX-07 borrar la cuenta pierde el saldo, cierra la ses
 	// Casilla sin marcar: tampoco, y el error enlaza con la casilla.
 	await page.getByLabel('Tu contraseña, para confirmar').fill(PASSWORD);
 	await page.getByLabel(/Entiendo que pierdo mi saldo/).uncheck();
-	await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+	await page.getByRole('button', { name: 'Borrar mi cuenta', exact: true }).click();
 	await page.mouse.move(0, 0);
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', '#confirmLoss');
@@ -152,7 +152,7 @@ test('@critical @BE-FR-07 @UX-07 borrar la cuenta pierde el saldo, cierra la ses
 	// Con la contraseña y la casilla, se borra.
 	await page.getByLabel('Tu contraseña, para confirmar').fill(PASSWORD);
 	await page.getByLabel(/Entiendo que pierdo mi saldo/).check();
-	await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+	await page.getByRole('button', { name: 'Borrar mi cuenta', exact: true }).click();
 	await page.mouse.move(0, 0);
 	await page.waitForLoadState('networkidle');
 	await expect(page).toHaveURL(/\/cuenta-borrada$/);
@@ -214,7 +214,7 @@ test.describe('sin JavaScript', () => {
 		await page.goto('/panel/perfil/borrar');
 		await page.getByLabel('Tu contraseña, para confirmar').fill('otra-contraseña-distinta');
 		await page.getByLabel(/Entiendo que pierdo mi saldo/).check();
-		await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+		await page.getByRole('button', { name: 'Borrar mi cuenta', exact: true }).click();
 		await expect(page.getByRole('alert')).toContainText('La contraseña no es correcta.');
 		// Sin JavaScript la acción es un POST: la página vuelve con la URL de la acción.
 		await expect(page).toHaveURL(/\/panel\/perfil\/borrar(\?\/borrarCuenta)?$/);

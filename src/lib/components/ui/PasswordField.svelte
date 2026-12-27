@@ -2,6 +2,8 @@
 	// Campo de contraseña (UX-01): el mostrar/ocultar tiene nombre y estado (`aria-pressed`), y la regla de 8 a 128
 	// caracteres es visible antes de escribir. `autocomplete` según sea nueva o actual.
 	import * as m from '$lib/paraglide/messages.js';
+	import type { HelpContent } from '$lib/shared/help';
+	import FieldHelp from './FieldHelp.svelte';
 
 	interface Props {
 		id: string;
@@ -11,9 +13,20 @@
 		hint?: string;
 		error?: string;
 		required?: boolean;
+		/** Ayuda «?» del campo (spec 011). */
+		help?: HelpContent | undefined;
 	}
 
-	let { id, name, label, autocomplete, hint = '', error = '', required = true }: Props = $props();
+	let {
+		id,
+		name,
+		label,
+		autocomplete,
+		hint = '',
+		error = '',
+		required = true,
+		help
+	}: Props = $props();
 	let shown = $state(false);
 	const describedBy = $derived(
 		error !== '' ? `${id}-error` : hint !== '' ? `${id}-hint` : undefined
@@ -23,7 +36,10 @@
 <div class="field" data-field>
 	<!-- La ayuda va con la etiqueta (la regla se lee antes de escribir): comparten pista en `field-rows`. -->
 	<div class="head" data-part="label">
-		<label class="label" for={id}>{label}</label>
+		<div class="label-row">
+			<label class="label" for={id}>{label}</label>
+			{#if help !== undefined}<FieldHelp {id} subject={label} {help} />{/if}
+		</div>
 		{#if hint !== ''}
 			<p id="{id}-hint" class="hint">{hint}</p>
 		{/if}
@@ -60,7 +76,15 @@
 		display: grid;
 		gap: var(--space-2);
 	}
+	.label-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
 	.label {
+		min-width: 0;
 		font-size: var(--font-size-sm);
 		font-weight: var(--font-weight-control);
 		color: var(--color-text-secondary);

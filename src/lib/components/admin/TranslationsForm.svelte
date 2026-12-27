@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmHelp, reasonHelp } from '$lib/help/admin-common';
 	// Formulario «Otros idiomas» de la administración (spec 007, ID-FR-021): campos plegados por idioma, motivo y confirmación.
 	// Sustituye todas las traducciones del elemento; el texto en español se edita en su formulario. Sin JavaScript funciona igual.
 	import Button from '$lib/components/ui/Button.svelte';
@@ -38,6 +39,7 @@
 		<div data-span="8">
 			<TextField
 				id={`${prefix}-motivo`}
+				help={reasonHelp()}
 				name="motivo"
 				label={m.admin_translations_reason()}
 				required
@@ -46,8 +48,12 @@
 			/>
 		</div>
 		<div data-span="4" data-align="end">
-			<Checkbox id={`${prefix}-confirmado`} name="confirmado" value="true"
-				>{m.admin_translations_confirm()}</Checkbox
+			<Checkbox
+				id={`${prefix}-confirmado`}
+				helpSubject={m.admin_translations_confirm()}
+				help={confirmHelp()}
+				name="confirmado"
+				value="true">{m.admin_translations_confirm()}</Checkbox
 			>
 		</div>
 		<div data-actions>

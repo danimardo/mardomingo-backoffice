@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as cardHelp from '$lib/help/panel-cards';
 	// W26 · `/panel/sesiones`: sesiones abiertas con fecha, último uso, dispositivo e IP aproximada. Cada sesión ajena tiene su
 	// botón de cierre (un formulario POST, sin JavaScript). La sesión actual se marca como tal y no tiene botón.
 	import { formatDate } from '$lib/format/dates';
@@ -32,13 +33,19 @@
 {/if}
 
 {#if data.sessions.length === 0}
-	<Card><EmptyState variant="empty" /></Card>
+	<Card
+		help={cardHelp.sessionsEmptyCardHelp()}
+		helpId="sesiones-vacio"
+		helpSubject={m.sessions_title()}
+	>
+		<EmptyState variant="empty" />
+	</Card>
 {:else}
 	<ul class="sessions">
-		{#each data.sessions as item (item.id)}
+		{#each data.sessions as item, index (item.id)}
 			{@const device = item.deviceName === '' ? m.sessions_device_unknown() : item.deviceName}
 			<li>
-				<Card>
+				<Card help={cardHelp.sessionCardHelp()} helpId="sesion-{index}" helpSubject={device}>
 					<div class="head">
 						<h2>{device}</h2>
 						{#if item.current}<Chip tone="ok">{m.sessions_this_one()}</Chip>{/if}
