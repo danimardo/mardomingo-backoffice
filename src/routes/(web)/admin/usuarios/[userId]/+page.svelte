@@ -503,6 +503,8 @@
 
 	form {
 		display: grid;
+		/* Sin esto la columna crece hasta el ancho propio del campo de texto y desborda a 320 px. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 	}
 
