@@ -565,6 +565,9 @@ Campos nuevos, todos opcionales para el cliente (los actuales se mantienen):
 - `schemaVersion` (entero; `1`).
 - `limits`: además de `maxAudioSeconds`, `requestsPerMinute`, `maxConcurrent` (`null` = sin límite), `maxTextChars` y `maxImageMb`.
 - `operations.<key>`: además de `timeoutMs`, `kind`, `supportsImageInput`, `supportsMaxOutputTokens`, `maxOutputTokens` y `maxCostMicro`.
+- `operations.<key>.maxTextChars` (solo operaciones `chat` e `image`): caracteres máximos por petición que aplica el servidor,
+  contando todos los mensajes. Sustituye a `limits.maxTextChars`, que es el valor general de la app. En voz, el límite es
+  `speech.maxCharsPerRequest`.
 - `operations.<key>.reasoning` (BE-FR-77, solo operaciones `chat`): `"none"`, `"minimal"`, `"low"`, `"medium"`, `"high"`,
   `"xhigh"` o `"max"`, el esfuerzo de razonamiento configurado. **Ausente** (no `null`) cuando la operación no tiene ajuste y
   decide el modelo. Sirve para estimar el coste: los tokens de razonamiento se cobran como salida y cuentan dentro del tope de
