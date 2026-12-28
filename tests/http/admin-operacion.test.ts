@@ -109,6 +109,36 @@ describe('operación de IA con sesión de administrador (W41, T311)', () => {
 		expect(auditCount('apps.operation.settings')).toBe(antes);
 	});
 
+	// BE-FR-77: el recorrido completo del formulario contra el build. Se deja la columna como estaba (nula).
+	it('guarda el razonamiento y el margen con motivo, los audita y permite quitarlos', async () => {
+		const column = (name: 'reasoning_effort' | 'margin_override_ppm'): unknown => {
+			const db = new Database(databasePath, { readonly: true });
+			try {
+				return db.prepare(`SELECT ${name} FROM app_operations WHERE key = ?`).pluck().get(KEY);
+			} finally {
+				db.close();
+			}
+		};
+		const save = (action: string, field: string) =>
+			postAdmin(session, `${PAGE}?/${action}`, `${field}&motivo=Prueba+HTTP&confirmado=true`);
+		const antes = auditCount('apps.operation.reasoning');
+
+		expect((await save('guardarRazonamiento', 'razonamiento=high')).status).toBe(303);
+		expect(column('reasoning_effort')).toBe('high');
+		expect((await save('guardarRazonamiento', 'razonamiento=auto')).status).toBe(400);
+		expect(column('reasoning_effort')).toBe('high');
+		expect((await save('guardarRazonamiento', 'razonamiento=')).status).toBe(303);
+		expect(column('reasoning_effort')).toBeNull();
+		expect(auditCount('apps.operation.reasoning')).toBe(antes + 2);
+
+		const margin = column('margin_override_ppm');
+		expect((await save('guardarMargen', 'margen=1%2C5')).status).toBe(303);
+		expect(column('margin_override_ppm')).toBe(1_500_000);
+		expect((await save('guardarMargen', 'margen=')).status).toBe(303);
+		expect(column('margin_override_ppm')).toBeNull();
+		expect(margin).toBeNull();
+	});
+
 	it('una clave con formato inválido no casa con la ruta y responde 404 (param matcher, T310)', async () => {
 		const result = await send(baseUrl, `/admin/apps/${SLUG}/operaciones/op_mal_formado`, {
 			host: session.webHost,
