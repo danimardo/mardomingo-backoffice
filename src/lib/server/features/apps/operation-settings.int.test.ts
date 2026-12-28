@@ -12,7 +12,7 @@ import {
 } from '../../../../../tests/builders/apps';
 import { adminAudit } from '../audit/schema';
 import { appOperations } from './schema';
-import { updateOperationSettings } from './operation-settings';
+import { updateOperationMargin, updateOperationSettings } from './operation-settings';
 import { operationsInGroup } from './admin-apps';
 
 let f: CreditsFixture;
@@ -134,5 +134,33 @@ describe('ajustes de operación (T311)', () => {
 		expect(
 			f.db.select().from(appOperations).where(eq(appOperations.id, otra)).get()?.timeoutMs
 		).toBe(30_000);
+	});
+});
+
+describe('margen de operación (BE-FR-77)', () => {
+	const change = (marginPpm: number | null) =>
+		updateOperationMargin(deps(), {
+			actorId: adminId,
+			operationId,
+			marginPpm,
+			reason: 'precio de la voz'
+		});
+
+	it('[BE-FR-77] guarda el margen propio, audita y permite volver al global', () => {
+		change(1_500_000);
+		expect(row()?.marginOverridePpm).toBe(1_500_000);
+
+		change(null);
+		expect(row()?.marginOverridePpm).toBeNull();
+		expect(
+			f.db.select().from(adminAudit).where(eq(adminAudit.action, 'apps.operation.margin')).all()
+		).toHaveLength(2);
+	});
+
+	it.each([999_999, 10_000_001, Number.NaN])('[BE-FR-77] rechaza %s sin cambiar nada', (value) => {
+		const before = row();
+
+		expect(() => change(value)).toThrow(expect.objectContaining({ code: 'VALIDATION_ERROR' }));
+		expect(row()).toEqual(before);
 	});
 });

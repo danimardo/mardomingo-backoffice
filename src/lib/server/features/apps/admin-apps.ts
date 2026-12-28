@@ -76,6 +76,7 @@ export interface AdminOperationRow {
 	readonly maxOutputTokens: number | null;
 	readonly temperatureMilli: number;
 	readonly maxCostMicro: number;
+	readonly marginOverridePpm: number | null;
 }
 
 /** Una operación de una app para la ficha de W41 (solo lectura). */
@@ -99,6 +100,7 @@ export function operationForAdmin(
 				maxOutputTokens: appOperations.maxOutputTokens,
 				temperatureMilli: appOperations.temperatureMilli,
 				maxCostMicro: appOperations.maxCostMicro,
+				marginOverridePpm: appOperations.marginOverridePpm,
 				groupLabel: appOperations.groupLabel
 			})
 			.from(appOperations)

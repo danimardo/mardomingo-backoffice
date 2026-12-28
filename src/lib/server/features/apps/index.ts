@@ -111,6 +111,7 @@ export {
 export { operationForAdmin, operationsInGroup, type AdminOperationRow } from './admin-apps';
 export {
 	updateOperationSettings,
+	updateOperationMargin,
 	OperationSafeSettings,
 	type OperationSafeSettings as OperationSafeSettingsValue
 } from './operation-settings';

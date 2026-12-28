@@ -52,6 +52,12 @@ export const maxCostHelp = (): HelpContent => ({
 	effects: m.admin_help_op_max_cost_effects()
 });
 
+export const marginHelp = (): HelpContent => ({
+	purpose: m.admin_help_op_margin_purpose(),
+	example: m.admin_help_op_margin_example(),
+	effects: m.admin_help_op_margin_effects()
+});
+
 export const capabilitiesHelp = (): HelpContent => ({
 	purpose: m.admin_help_op_capabilities_purpose(),
 	example: m.admin_help_op_capabilities_example(),

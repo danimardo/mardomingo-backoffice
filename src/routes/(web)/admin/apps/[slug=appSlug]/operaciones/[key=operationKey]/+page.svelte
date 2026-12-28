@@ -261,6 +261,45 @@
 		</form>
 	</Card>
 
+	<Card id="margen" title={m.admin_operation_margin_heading()}>
+		<form method="POST" action="?/guardarMargen">
+			<FormGrid>
+				<div data-span="3">
+					<TextField
+						id="margen-operacion"
+						help={opHelp.marginHelp()}
+						name="margen"
+						label={m.admin_operation_margin()}
+						value={data.operation.margin}
+					/>
+				</div>
+				<div data-span="6">
+					<TextField
+						id="motivo-margen"
+						help={reasonHelp()}
+						name="motivo"
+						label={m.admin_operation_margin_reason()}
+						required
+						maxlength={REASON_MAX_LENGTH}
+						{...reasonFieldOf(form, 'margen')}
+					/>
+				</div>
+				<div data-span="3" data-align="end">
+					<Checkbox
+						id="confirmado-margen"
+						helpSubject={m.admin_operation_margin_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_operation_margin_confirm()}</Checkbox
+					>
+				</div>
+				<div data-actions>
+					<Button type="submit" variant="primary">{m.admin_operation_margin_save()}</Button>
+				</div>
+			</FormGrid>
+		</form>
+	</Card>
+
 	<Card id="traducciones" title={m.admin_translations_title()}>
 		<TranslationsForm
 			action="?/guardarTraducciones"
