@@ -1112,7 +1112,11 @@ function speechCapabilitiesOf(config: SpeechConfig): SpeechCapabilitiesDto {
 }
 
 /** Tiempo máximo total de cada operación activa (T193). */
-function operationStatuses(deps: AppsDeps, appId: string): Record<string, OperationStatusDto> {
+function operationStatuses(
+	deps: AppsDeps,
+	appId: string,
+	appLimits: Pick<AppSettings, 'max_text_chars' | 'max_image_mb'>
+): Record<string, OperationStatusDto> {
 	const entries = listOperations(deps.db, deps.logger, appId)
 		.filter((operation) => operation.active)
 		.map(
@@ -1127,6 +1131,10 @@ function operationStatuses(deps: AppsDeps, appId: string): Record<string, Operat
 						supportsMaxOutputTokens: operation.kind === 'chat',
 						maxOutputTokens: operation.kind === 'chat' ? operation.maxOutputTokens : null,
 						maxCostMicro: operation.maxCostMicro,
+						// El límite que aplica el servidor: el de la operación o, si no tiene, el de la app. La voz publica el suyo en `speech`.
+						...(operation.kind === 'chat' || operation.kind === 'image'
+							? { maxTextChars: resolveOperationLimits(appLimits, operation.limits).max_text_chars }
+							: {}),
 						// El cliente lo usa para estimar el coste; sin ajuste no aparece. Nunca el modelo ni el proveedor.
 						...(operation.kind === 'chat' && operation.reasoningEffort !== null
 							? { reasoning: operation.reasoningEffort }
@@ -1160,6 +1168,8 @@ export interface OperationStatusDto {
 	readonly maxOutputTokens: number | null;
 	/** Coste máximo por petición (µc): lo que se reserva como máximo y el tope de la operación. */
 	readonly maxCostMicro: number;
+	/** Caracteres máximos por petición; solo en operaciones de texto e imagen. */
+	readonly maxTextChars?: number;
 	/** Esfuerzo de razonamiento configurado (BE-FR-77); solo en operaciones de chat que lo tienen. */
 	readonly reasoning?: ReasoningEffort;
 	/** Capacidades de una operación de voz (spec 002, LV-FR-16); solo en ellas. Nunca el proveedor. */
@@ -1248,7 +1258,7 @@ export function appStatusOf(
 			maxTextChars: settings.max_text_chars,
 			maxImageMb: settings.max_image_mb
 		},
-		operations: operationStatuses(deps, input.appId),
+		operations: operationStatuses(deps, input.appId, settings),
 		links: {
 			register: `${web}/registro?app=${encodeURIComponent(app.slug)}`,
 			login: `${web}/login`,

@@ -64,6 +64,10 @@ export const AppStatusSchema = z
 					.number()
 					.int()
 					.meta({ description: 'Coste máximo por petición, en micro-créditos' }),
+				maxTextChars: z.number().int().optional().meta({
+					description:
+						'Caracteres máximos por petición en esta operación (texto e imagen); sustituye a `limits.maxTextChars`'
+				}),
 				reasoning: z
 					.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])
 					.optional()

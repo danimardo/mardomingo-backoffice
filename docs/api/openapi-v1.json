@@ -1295,6 +1295,12 @@
 									"maximum": 9007199254740991,
 									"description": "Coste máximo por petición, en micro-créditos"
 								},
+								"maxTextChars": {
+									"description": "Caracteres máximos por petición en esta operación (texto e imagen); sustituye a `limits.maxTextChars`",
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
 								"reasoning": {
 									"description": "Esfuerzo de razonamiento configurado en la operación de texto; ausente si no hay ajuste (decide el modelo)",
 									"type": "string",

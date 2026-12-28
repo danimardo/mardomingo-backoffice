@@ -91,6 +91,23 @@ describe('razonamiento publicado (BE-FR-77)', () => {
 });
 
 describe('configuración de lexvox (LV-FR-01, LV-FR-02, LV-FR-04)', () => {
+	it('cada operación publica su límite de texto, o el de la app si no tiene uno propio', () => {
+		f.base.db
+			.update(appOperationsTable)
+			.set({ limits: { max_text_chars: 50_000 } })
+			.where(eq(appOperationsTable.key, 'translate_eco'))
+			.run();
+		f.base.db
+			.update(appOperationsTable)
+			.set({ limits: {} })
+			.where(eq(appOperationsTable.key, 'translate_max'))
+			.run();
+		const { operations, limits } = status();
+
+		expect(operations.translate_eco?.maxTextChars).toBe(50_000);
+		expect(operations.translate_max?.maxTextChars).toBe(limits.maxTextChars);
+	});
+
 	it('existen las 15 operaciones de chat libre, con el tiempo de 180 s y la entrada de imagen solo en visión', () => {
 		const { operations } = status();
 
