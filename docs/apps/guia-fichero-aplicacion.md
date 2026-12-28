@@ -55,6 +55,7 @@ Nada que cueste dinero se fija sin la decisión del administrador. Si algo no es
 			"mode": "libre", // en la v1 solo "libre"
 			"temperature_milli": 300, // 0–2000; por defecto 700
 			"max_output_tokens": 80, // obligatorio y > 0 si kind = chat
+			"reasoning_effort": null, // opcional: none | minimal | low | medium | high | xhigh | max; solo en chat e image
 			"timeout_ms": 30000, // obligatorio, > 0
 			"capabilities": { "image_input": false, "structured_output": false, "tools": false },
 			"limits": { "max_text_chars": 4000 }, // opcional: max_text_chars, max_image_mb

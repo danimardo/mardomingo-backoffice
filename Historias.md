@@ -491,6 +491,7 @@ issueCorrective(invoice, amount)        → { invoiceId, number, pdfUrl }
 
 - `key`, nombre amigable (el que ve el usuario en el panel), tipo (`chat` / `transcription` / `image`) y modo (`libre` / `plantilla`).
 - Modelo principal y **modelos de respaldo** ordenados (BE-FR-80), proveedor preferido de OpenRouter, margen específico, temperatura.
+- Esfuerzo de razonamiento (opcional, solo `chat` e `image`): `none`, `minimal`, `low`, `medium`, `high`, `xhigh` o `max`. Sin definir, no se envía nada y decide el modelo; definido, se manda al proveedor como `reasoning.effort`. El cliente no puede indicarlo y la respuesta de la operación no lo incluye; `/app/status` publica el nivel configurado (`operations.<key>.reasoning`, ausente sin ajuste) para que la app estime el coste, sin modelo ni proveedor. El mismo ajuste viaja a los modelos de respaldo. Qué niveles admite cada modelo no se comprueba: `none` en un modelo de razonamiento obligatorio hace fallar la operación. Los tokens de razonamiento se cobran como salida y cuentan dentro de `max_output_tokens`. Se cambia en la ficha con motivo y auditoría, y "aplicar a todo el grupo" no lo propaga.
 - `max_output_tokens`, `max_cost_credits` (BE-FR-72), `estimated_max_cost_usd` (si el modelo no publica precio), _timeout_ por intento.
 - Capacidades permitidas: entrada de imagen, salida estructurada, herramientas (BE-FR-79).
 - Límites de tamaño propios (sobrescriben los de la app y los globales).

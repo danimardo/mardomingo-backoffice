@@ -152,6 +152,9 @@ export function createOpenRouterGateway(config: OpenRouterConfig): AiGateway {
 				messages: input.messages,
 				max_tokens: input.maxTokens ?? undefined,
 				temperature: input.temperature,
+				...(input.reasoningEffort !== undefined
+					? { reasoning: { effort: input.reasoningEffort } }
+					: {}),
 				...(input.responseFormat !== undefined ? { response_format: input.responseFormat } : {}),
 				...(input.tools !== undefined ? { tools: input.tools } : {}),
 				...(input.toolChoice !== undefined ? { tool_choice: input.toolChoice } : {}),

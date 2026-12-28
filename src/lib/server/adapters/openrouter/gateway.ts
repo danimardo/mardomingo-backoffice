@@ -31,6 +31,9 @@ export interface ChatRequest {
 	readonly maxTokens: number | null;
 	/** Grados, ya convertidos desde milésimas de la operación. */
 	readonly temperature: number;
+	/** Esfuerzo de razonamiento de la operación (BE-FR-77); sin definir, no se envía y manda el valor del modelo. */
+	readonly reasoningEffort?:
+		'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | undefined;
 	readonly responseFormat?: unknown;
 	readonly tools?: unknown;
 	readonly toolChoice?: unknown;

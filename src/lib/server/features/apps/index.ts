@@ -108,10 +108,16 @@ export {
 	type ActivationCheck,
 	type ActivationRejection
 } from './activation';
+export {
+	REASONING_EFFORTS,
+	acceptsReasoningEffort,
+	type ReasoningEffort
+} from './domain/reasoning';
 export { operationForAdmin, operationsInGroup, type AdminOperationRow } from './admin-apps';
 export {
 	updateOperationSettings,
 	updateOperationMargin,
+	updateOperationReasoning,
 	OperationSafeSettings,
 	type OperationSafeSettings as OperationSafeSettingsValue
 } from './operation-settings';

@@ -218,6 +218,13 @@
       "when": 1798289000476,
       "tag": "0030_foto_perfil",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798460603665,
+      "tag": "0031_razonamiento_por_operacion",
+      "breakpoints": true
     }
   ]
 }

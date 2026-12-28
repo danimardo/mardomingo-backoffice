@@ -60,6 +60,7 @@ function currentOf(
 		mode: operation.mode,
 		temperatureMilli: operation.temperatureMilli,
 		maxOutputTokens: operation.maxOutputTokens,
+		reasoningEffort: operation.reasoningEffort,
 		timeoutMs: operation.timeoutMs,
 		capabilities: operation.capabilities,
 		limits: operation.limits,
@@ -162,6 +163,7 @@ function newOperationOf(
 			? {}
 			: { temperatureMilli: operation.temperature_milli }),
 		maxOutputTokens: operation.max_output_tokens ?? null,
+		reasoningEffort: operation.reasoning_effort ?? null,
 		// El plan ya comprobó que el tope existe y es positivo; `NewOperation` lo exige como número.
 		maxCostMicro: decision.maxCostMicro ?? 0,
 		estimatedMaxCostMicroUsd: decision.estimatedMaxCostMicroUsd,

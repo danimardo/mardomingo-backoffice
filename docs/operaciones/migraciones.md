@@ -389,6 +389,18 @@ Crea la tabla `profile_photos` (una fila por cuenta, FK a `user` con borrado en 
 - Las fotos entran en las copias de Litestream y en `pre-migrate/`, con su misma retención.
 - Si otra rama integrada antes ha usado el número 0030, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
 
+## 0031 · Esfuerzo de razonamiento por operación: `app_operations.reasoning_effort` (BE-FR-77)
+
+Añade a `app_operations` la columna `reasoning_effort`, nula. **Solo aditiva**: un `ADD COLUMN`, sin tocar filas. No lleva `CHECK`
+(obligaría a recrear la tabla): los valores (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) los validan los servicios.
+
+- **Orden de despliegue**: sin requisitos. Se aplica sola al arrancar, tras la copia en `pre-migrate/`. Con la columna nula, las
+  peticiones al proveedor son las de antes.
+- **Consulta previa**: no hace falta.
+- **Volver a una imagen anterior**: arranca con el esquema nuevo e ignora la columna; deja de enviarse el ajuste (manda el valor por
+  defecto del modelo), aunque los límites que se subieran para razonar (`max_output_tokens`, coste máximo) siguen puestos.
+- Si otra rama integrada antes ha usado el número 0031, se borra esta migración y se vuelve a generar (ARCHITECTURE.md §10).
+
 ## Sin migración · Plazo de 24 meses de las IP (BE-FR-83, 2026-12-27)
 
 No cambia el esquema: `user.signup_ip` y `terms_acceptances.ip` ya admitían nulos. La tarea diaria `retention` (04:00,

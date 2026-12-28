@@ -22,6 +22,7 @@ export interface CurrentOperation {
 	readonly mode: string;
 	readonly temperatureMilli: number;
 	readonly maxOutputTokens: number | null;
+	readonly reasoningEffort: string | null;
 	readonly timeoutMs: number;
 	readonly capabilities: unknown;
 	readonly limits: unknown;
@@ -136,6 +137,7 @@ function operationDifferences(operation: AppFileOperation, current: CurrentOpera
 		current.temperatureMilli
 	);
 	check('max_output_tokens', operation.max_output_tokens ?? null, current.maxOutputTokens);
+	check('reasoning_effort', operation.reasoning_effort ?? null, current.reasoningEffort);
 	check('timeout_ms', operation.timeout_ms, current.timeoutMs);
 	check('capabilities', operation.capabilities, current.capabilities);
 	check('limits', operation.limits, current.limits);

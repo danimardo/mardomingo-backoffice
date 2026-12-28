@@ -141,6 +141,15 @@
 							{ "type": "null" }
 						]
 					},
+					"reasoning_effort": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+							},
+							{ "type": "null" }
+						]
+					},
 					"timeout_ms": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
 					"capabilities": {
 						"type": "object",

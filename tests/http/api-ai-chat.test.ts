@@ -188,6 +188,22 @@ describe('POST /api/v1/ai/chat', () => {
 		expect(errorOf(result.text).code).toBe('VALIDATION_ERROR');
 	});
 
+	it('[BE-FR-77] el cliente no puede pedir razonamiento: 400 VALIDATION_ERROR', async () => {
+		const result = await send(baseUrl, '/api/v1/ai/chat', {
+			method: 'POST',
+			host: apiHost,
+			headers,
+			body: JSON.stringify({
+				operation: 'improve',
+				messages: [{ role: 'user', content: 'x' }],
+				reasoning: { effort: 'high' }
+			})
+		});
+
+		expect(result.status).toBe(400);
+		expect(errorOf(result.text).code).toBe('VALIDATION_ERROR');
+	});
+
 	it('una operación que no existe responde 400 con field operation, sin cobro', async () => {
 		const result = await send(baseUrl, '/api/v1/ai/chat', {
 			method: 'POST',

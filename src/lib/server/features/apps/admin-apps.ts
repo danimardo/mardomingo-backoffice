@@ -1,5 +1,6 @@
 // Lectura de las apps para la administración (W39–W40; T310). Solo lectura: las escrituras pasan por `createApp`,
 // `updateAppOverrides` y `createOperation`, que validan y auditan.
+import type { ReasoningEffort } from './domain/reasoning';
 import { and, asc, count, eq } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Capabilities, SettingsOverrides } from './json-schemas';
@@ -75,6 +76,7 @@ export interface AdminOperationRow {
 	readonly groupLabel: string | null;
 	readonly maxOutputTokens: number | null;
 	readonly temperatureMilli: number;
+	readonly reasoningEffort: ReasoningEffort | null;
 	readonly maxCostMicro: number;
 	readonly marginOverridePpm: number | null;
 }
@@ -99,6 +101,7 @@ export function operationForAdmin(
 				timeoutMs: appOperations.timeoutMs,
 				maxOutputTokens: appOperations.maxOutputTokens,
 				temperatureMilli: appOperations.temperatureMilli,
+				reasoningEffort: appOperations.reasoningEffort,
 				maxCostMicro: appOperations.maxCostMicro,
 				marginOverridePpm: appOperations.marginOverridePpm,
 				groupLabel: appOperations.groupLabel

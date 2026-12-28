@@ -1,5 +1,6 @@
 // Tablas de la funcionalidad `apps` (data-model.md 2.3): registro de apps, catálogo de operaciones, plantillas
 // inmutables por versión y parámetros globales. Las claves a `user` (creador de plantillas) son `references()` (D-03).
+import { REASONING_EFFORTS } from './domain/reasoning';
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 import {
@@ -111,6 +112,8 @@ export const appOperations = sqliteTable(
 		preferredProvider: text('preferred_provider'),
 		marginOverridePpm: ppm('margin_override_ppm'),
 		temperatureMilli: integer('temperature_milli').notNull().default(700),
+		// Sin CHECK: añadirlo obligaría a recrear la tabla; los valores los validan los servicios (migración solo aditiva).
+		reasoningEffort: text('reasoning_effort', { enum: REASONING_EFFORTS }),
 		maxOutputTokens: integer('max_output_tokens'),
 		maxCostMicro: micro('max_cost_micro').notNull(),
 		estimatedMaxCostMicroUsd: microUsd('estimated_max_cost_micro_usd'),

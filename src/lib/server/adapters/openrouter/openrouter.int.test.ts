@@ -68,7 +68,18 @@ describe('petición de chat a OpenRouter', () => {
 		expect(body.provider).toMatchObject({ data_collection: 'deny', allow_fallbacks: true });
 		expect(body).not.toHaveProperty('usage');
 		expect(body).toMatchObject({ max_tokens: 512, temperature: 0.7 });
+		expect(body).not.toHaveProperty('reasoning');
 	});
+
+	it.each(['none', 'high'] as const)(
+		'[BE-FR-77] envía reasoning.effort «%s» cuando la operación lo define',
+		async (reasoningEffort) => {
+			await gateway().chat(request({ reasoningEffort }));
+
+			const body = bodyOf(mock.requests.at(-1)?.body);
+			expect(body.reasoning).toEqual({ effort: reasoningEffort });
+		}
+	);
 
 	it('pide require_parameters solo cuando la operación usa salida estructurada o herramientas', async () => {
 		await gateway().chat(

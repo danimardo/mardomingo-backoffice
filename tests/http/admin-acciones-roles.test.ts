@@ -1,4 +1,4 @@
-// Matriz de acciones de administración contra el build (BE-FR-55, BE-FR-10; T321): cada una de las 36 acciones de W35–W49 responde
+// Matriz de acciones de administración contra el build (BE-FR-55, BE-FR-10; T321): cada una de las 37 acciones de W35–W49 responde
 // 303 al login sin sesión y 403 con una cuenta normal, y ninguna cambia nada. Es la columna «sin sesión / rol incorrecto» de la matriz;
 // los casos de motivo ausente y de persistencia fallida los cubren las pruebas HTTP de cada ruta y los tests de servicio.
 import Database from 'better-sqlite3';
@@ -22,6 +22,7 @@ const ACTIONS: readonly (readonly [string, string])[] = [
 	['/admin/apps/secretario/operaciones/improve', 'desactivar'],
 	['/admin/apps/secretario/operaciones/improve', 'guardarPlantilla'],
 	['/admin/apps/secretario/operaciones/improve', 'guardarMargen'],
+	['/admin/apps/secretario/operaciones/improve', 'guardarRazonamiento'],
 	['/admin/apps/secretario/operaciones/improve', 'guardarOperacion'],
 	['/admin/apps/secretario/operaciones/improve', 'previsualizarGrupo'],
 	['/admin/apps/secretario/operaciones/improve', 'aplicarAlGrupo'],
@@ -71,8 +72,8 @@ beforeAll(async () => {
 });
 
 describe('acciones de administración: sin sesión y rol incorrecto (T321)', () => {
-	it('la matriz cubre las 36 acciones de W35–W49', () => {
-		expect(ACTIONS).toHaveLength(36);
+	it('la matriz cubre las 37 acciones de W35–W49', () => {
+		expect(ACTIONS).toHaveLength(37);
 	});
 
 	it.each(ACTIONS)('%s?/%s sin sesión manda al login (303)', async (path, action) => {

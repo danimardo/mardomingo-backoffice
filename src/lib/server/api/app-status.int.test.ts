@@ -73,6 +73,23 @@ afterEach(() => {
 	f.close();
 });
 
+describe('razonamiento publicado (BE-FR-77)', () => {
+	it('solo aparece en las operaciones con ajuste, sin modelo ni proveedor', () => {
+		expect(status().operations.translate_balanced).not.toHaveProperty('reasoning');
+
+		f.base.db
+			.update(appOperationsTable)
+			.set({ reasoningEffort: 'high' })
+			.where(eq(appOperationsTable.key, 'translate_balanced'))
+			.run();
+		const { operations } = status();
+
+		expect(operations.translate_balanced?.reasoning).toBe('high');
+		expect(operations.translate_eco).not.toHaveProperty('reasoning');
+		expect(JSON.stringify(operations)).not.toMatch(/mistral|openai|anthropic|openrouter/i);
+	});
+});
+
 describe('configuración de lexvox (LV-FR-01, LV-FR-02, LV-FR-04)', () => {
 	it('existen las 15 operaciones de chat libre, con el tiempo de 180 s y la entrada de imagen solo en visión', () => {
 		const { operations } = status();

@@ -80,6 +80,11 @@ entrada y por salida. Las columnas de coste y precio se rellenan al elegir los m
 
 El respaldo de `vision_*` debe admitir imagen.
 
+**Esfuerzo de razonamiento** (BE-FR-77, decisión del 2026-12-28): se pone en la ficha de cada operación. Con los modelos DeepSeek
+V4.1 Flash, `translate_eco` y `layout_eco` van con `none`; `translate_balanced` y `layout_balanced`, con `high`, `maxOutputTokens`
+16 000 y `maxCostMicro` 9 000 000. El razonamiento cuenta dentro del tope de salida y se cobra como salida. Si la app envía su
+propio `maxOutputTokens` en la petición, ese es el tope que incluye el razonamiento.
+
 ## 5. Comprobaciones
 
 Equivalen a `quickstart.md`, fase 1:

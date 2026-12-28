@@ -27,6 +27,7 @@
 		format_version: m.admin_import_code_format_version,
 		duplicate_key: m.admin_import_code_duplicate_key,
 		mode_unsupported: m.admin_import_code_mode_unsupported,
+		reasoning_effort_kind_mismatch: m.admin_import_code_reasoning_effort_kind_mismatch,
 		too_large: m.admin_import_code_too_large,
 		too_many_operations: m.admin_import_code_too_many_operations,
 		empty: m.admin_import_code_empty,

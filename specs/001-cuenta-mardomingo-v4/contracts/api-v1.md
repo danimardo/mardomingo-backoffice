@@ -565,6 +565,10 @@ Campos nuevos, todos opcionales para el cliente (los actuales se mantienen):
 - `schemaVersion` (entero; `1`).
 - `limits`: además de `maxAudioSeconds`, `requestsPerMinute`, `maxConcurrent` (`null` = sin límite), `maxTextChars` y `maxImageMb`.
 - `operations.<key>`: además de `timeoutMs`, `kind`, `supportsImageInput`, `supportsMaxOutputTokens`, `maxOutputTokens` y `maxCostMicro`.
+- `operations.<key>.reasoning` (BE-FR-77, solo operaciones `chat`): `"none"`, `"minimal"`, `"low"`, `"medium"`, `"high"`,
+  `"xhigh"` o `"max"`, el esfuerzo de razonamiento configurado. **Ausente** (no `null`) cuando la operación no tiene ajuste y
+  decide el modelo. Sirve para estimar el coste: los tokens de razonamiento se cobran como salida y cuentan dentro del tope de
+  salida. El cliente no puede enviarlo.
 - `pricing`: `{ version, operations: { <key>: { kind: "chat", inputPerMTokMicro, outputPerMTokMicro, roundingMicro } } }`.
   Tarifa derivada del modelo más caro entre principal y respaldos y del margen aplicable, redondeada al alza. `version`
   cambia solo si cambia algún precio. Si una operación no tiene precio de modelo, no aparece (no se inventa). El

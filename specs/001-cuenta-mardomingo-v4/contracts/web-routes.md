@@ -645,7 +645,9 @@ inexistente responde `error(404)` desde el `load`.
   `timeoutMs` total calculado.
 - **Actions**: `?/guardarOperacion`; `?/activar` (rechaza sin modelo, con modelo incapaz o sin precio ni
   coste máximo estimado); `?/desactivar`; `?/aplicarAlGrupo` (tiempo máximo, tokens, temperatura y coste máximo estimado para todas las del grupo; no el modelo, T311, C-52);
-  `?/guardarPlantilla` (crea una versión nueva inmutable).
+  `?/guardarPlantilla` (crea una versión nueva inmutable); `?/guardarMargen` (margen propio; vacío = global) y
+  `?/guardarRazonamiento` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` o sin definir; solo `chat` e `image`), que no se aplican al grupo
+  (BE-FR-77). Las dos exigen `confirmado` y `motivo`, con `scope` `margen` o `razonamiento`.
 - **Motivo** (C-52): `?/activar`, `?/desactivar`, `?/guardarOperacion` y `?/aplicarAlGrupo` exigen `motivo` en el
   servicio (`requireReason` de `apps`; `VALIDATION_ERROR` en `reason`). Sin motivo (vacío o solo espacios) responden
   `400` con `errors.motivo = "validation_required"` y `scope` (`activar`, `desactivar`, `operacion` o `grupo`), y la

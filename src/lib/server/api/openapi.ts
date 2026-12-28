@@ -64,6 +64,13 @@ export const AppStatusSchema = z
 					.number()
 					.int()
 					.meta({ description: 'Coste máximo por petición, en micro-créditos' }),
+				reasoning: z
+					.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])
+					.optional()
+					.meta({
+						description:
+							'Esfuerzo de razonamiento configurado en la operación de texto; ausente si no hay ajuste (decide el modelo)'
+					}),
 				speech: z
 					.object({
 						maxSpeakers: z.union([z.literal(1), z.literal(2)]),
