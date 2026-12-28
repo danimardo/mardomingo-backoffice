@@ -15,6 +15,7 @@
 	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Chip from '$lib/components/ui/Chip.svelte';
+	import DataTable from '$lib/components/ui/DataTable.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TranslationsForm from '$lib/components/admin/TranslationsForm.svelte';
@@ -24,6 +25,28 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const errors = $derived<Readonly<Record<string, string>>>(form?.errors ?? {});
+	const kindLabels = {
+		chat: m.admin_apps_operation_kind_chat(),
+		transcription: m.admin_apps_operation_kind_transcription(),
+		image: m.admin_apps_operation_kind_image(),
+		speech: m.admin_apps_operation_kind_speech()
+	};
+	const operationColumns = [
+		{ key: 'key', label: m.admin_apps_operations_column_key() },
+		{ key: 'name', label: m.admin_apps_operations_column_name() },
+		{ key: 'kind', label: m.admin_apps_operation_kind() },
+		{ key: 'state', label: m.admin_operation_status() },
+		{ key: 'maxCost', label: m.admin_apps_operations_column_max_cost(), align: 'end' as const }
+	];
+	const operationRows = $derived(
+		data.operations.map((operation) => [
+			operation.key,
+			operation.name,
+			kindLabels[operation.kind],
+			operation.active ? m.admin_operation_active() : m.admin_operation_inactive(),
+			String(operation.maxCostMicro)
+		])
+	);
 	const translationFields = [
 		{
 			key: 'name',
@@ -274,6 +297,30 @@
 			</div>
 		</FormGrid>
 	</form>
+</Card>
+
+<Card id="operaciones" title={m.admin_apps_operations_heading()}>
+	{#if data.operations.length === 0}
+		<p>{m.admin_apps_operations_empty()}</p>
+	{:else}
+		<DataTable
+			caption={m.admin_apps_operations_heading()}
+			hideCaption
+			columns={operationColumns}
+			rows={operationRows}
+		>
+			{#snippet cell(value: string, key: string, index: number)}
+				{@const operation = data.operations[index]}
+				{#if key === 'key' && operation}
+					<a href={resolve(`/admin/apps/${data.app.slug}/operaciones/${operation.key}`)}>{value}</a>
+				{:else if key === 'state' && operation}
+					<Chip tone={operation.active ? 'ok' : 'muted'}>{value}</Chip>
+				{:else}
+					{value}
+				{/if}
+			{/snippet}
+		</DataTable>
+	{/if}
 </Card>
 
 <Card id="nueva-operacion" title={m.admin_apps_operation_new_heading()}>

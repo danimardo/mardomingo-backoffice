@@ -94,6 +94,7 @@ export {
 export {
 	appForAdmin,
 	appDetailsForAdmin,
+	operationsOfApp,
 	listAppsForAdmin,
 	operationCountsForAdmin,
 	type AdminAppDetails,

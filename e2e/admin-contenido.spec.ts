@@ -679,7 +679,12 @@ test('@UX-13 la ficha de operación, la entrada de auditoría y la copia de pred
 }) => {
 	await loginAsAdmin(page);
 
-	await page.goto('/admin/apps/secretario/operaciones/improve');
+	// La ficha de la app lista sus operaciones y cada una abre la suya (BE-FR-77).
+	await page.goto('/admin/apps/secretario');
+	await page
+		.getByRole('region', { name: 'Operaciones', exact: true })
+		.getByRole('link', { name: 'improve', exact: true })
+		.click();
 	await expect(page.getByRole('heading', { level: 1, name: /Operación de IA/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Volver a la aplicación' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Parámetros de la operación' })).toBeVisible();
