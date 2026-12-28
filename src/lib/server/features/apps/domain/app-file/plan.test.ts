@@ -58,6 +58,7 @@ function currentOperation(
 		kind: 'chat',
 		mode: 'libre',
 		temperatureMilli: 300,
+		reasoningEffort: null,
 		maxOutputTokens: 80,
 		timeoutMs: 30_000,
 		capabilities: { image_input: false, structured_output: false, tools: false },

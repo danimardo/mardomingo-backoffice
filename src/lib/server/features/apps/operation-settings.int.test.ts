@@ -12,7 +12,11 @@ import {
 } from '../../../../../tests/builders/apps';
 import { adminAudit } from '../audit/schema';
 import { appOperations } from './schema';
-import { updateOperationSettings } from './operation-settings';
+import {
+	updateOperationMargin,
+	updateOperationReasoning,
+	updateOperationSettings
+} from './operation-settings';
 import { operationsInGroup } from './admin-apps';
 
 let f: CreditsFixture;
@@ -134,5 +138,66 @@ describe('ajustes de operación (T311)', () => {
 		expect(
 			f.db.select().from(appOperations).where(eq(appOperations.id, otra)).get()?.timeoutMs
 		).toBe(30_000);
+	});
+});
+
+describe('margen de operación (BE-FR-77)', () => {
+	const change = (marginPpm: number | null) =>
+		updateOperationMargin(deps(), {
+			actorId: adminId,
+			operationId,
+			marginPpm,
+			reason: 'precio de la voz'
+		});
+
+	it('[BE-FR-77] guarda el margen propio, audita y permite volver al global', () => {
+		change(1_500_000);
+		expect(row()?.marginOverridePpm).toBe(1_500_000);
+
+		change(null);
+		expect(row()?.marginOverridePpm).toBeNull();
+		expect(
+			f.db.select().from(adminAudit).where(eq(adminAudit.action, 'apps.operation.margin')).all()
+		).toHaveLength(2);
+	});
+
+	it.each([999_999, 10_000_001, Number.NaN])('[BE-FR-77] rechaza %s sin cambiar nada', (value) => {
+		const before = row();
+
+		expect(() => change(value)).toThrow(expect.objectContaining({ code: 'VALIDATION_ERROR' }));
+		expect(row()).toEqual(before);
+	});
+});
+
+describe('esfuerzo de razonamiento de la operación (BE-FR-77)', () => {
+	const change = (effort: string | null) =>
+		updateOperationReasoning(deps(), {
+			actorId: adminId,
+			operationId,
+			effort,
+			reason: 'traducción equilibrada'
+		});
+
+	it('[BE-FR-77] guarda el ajuste, audita y permite dejar de enviarlo', () => {
+		change('high');
+		expect(row()?.reasoningEffort).toBe('high');
+
+		change(null);
+		expect(row()?.reasoningEffort).toBeNull();
+		expect(
+			f.db.select().from(adminAudit).where(eq(adminAudit.action, 'apps.operation.reasoning')).all()
+		).toHaveLength(2);
+	});
+
+	it.each(['none', 'minimal', 'medium', 'xhigh', 'max'])('[BE-FR-77] admite «%s»', (value) => {
+		change(value);
+		expect(row()?.reasoningEffort).toBe(value);
+	});
+
+	it.each(['auto', 'HIGH', ''])('[BE-FR-77] rechaza «%s» sin cambiar nada', (value) => {
+		const before = row();
+
+		expect(() => change(value)).toThrow(expect.objectContaining({ code: 'VALIDATION_ERROR' }));
+		expect(row()).toEqual(before);
 	});
 });

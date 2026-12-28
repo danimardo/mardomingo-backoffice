@@ -2,6 +2,7 @@
 // FR-056, FR-060; T184). Reutiliza el flujo común de `service.ts` (admisión, reserva, proveedor con reintentos, cobro y
 // cierre). Lo propio de audio: el temporal en disco (borrado en `finally`), la duración medida con ffprobe, la conversión
 // a mp3 para el respaldo y las reglas de `domain/transcription.ts`.
+import type { ChatRequest } from '$lib/server/adapters/openrouter/gateway';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Converter } from '$lib/server/adapters/ffmpeg/converter';
@@ -621,7 +622,8 @@ export async function runImage(
 			originalChargedMicro,
 			maxChargeMicro: input.maxChargeMicro,
 			messages,
-			temperature: op.temperatureMilli / 1000
+			temperature: op.temperatureMilli / 1000,
+			reasoningEffort: op.reasoningEffort ?? undefined
 		});
 	} catch (error) {
 		if (!(error instanceof AppError)) abandonUnexpected(deps, operationId, holdId, now);
@@ -645,6 +647,7 @@ async function imageAfterReserve(
 		readonly maxChargeMicro: number | undefined;
 		readonly messages: readonly ChatMessage[];
 		readonly temperature: number;
+		readonly reasoningEffort: ChatRequest['reasoningEffort'];
 	}
 ): Promise<ImageResponseBody | null> {
 	const { operationId, holdId, now, replay, messages, eop } = input;
@@ -652,6 +655,7 @@ async function imageAfterReserve(
 		messages,
 		maxTokens: null,
 		temperature: input.temperature,
+		reasoningEffort: input.reasoningEffort,
 		modalities: ['image'],
 		requireParameters: false,
 		appTitle: ctx.appTitle

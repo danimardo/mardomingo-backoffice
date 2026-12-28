@@ -31,6 +31,7 @@ export function exportApp(deps: AppsDeps, slug: string): ExportResult {
 			mode: operation.mode,
 			temperatureMilli: operation.temperatureMilli,
 			maxOutputTokens: operation.maxOutputTokens,
+			reasoningEffort: operation.reasoningEffort,
 			timeoutMs: operation.timeoutMs,
 			capabilities: operation.capabilities,
 			limits: operation.limits,

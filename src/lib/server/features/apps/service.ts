@@ -1,6 +1,7 @@
 // Servicio de `apps` (BE-FR-61, 62, 31). La configuración se resuelve con la herencia global → app → operación; cada
 // cambio se valida antes de guardarse y se audita en la misma transacción `BEGIN IMMEDIATE` (BE-FR-55). Las lecturas
 // usan `db`: dentro de una transacción de better-sqlite3 (una sola conexión) ya ven los cambios de la transacción.
+import type { ReasoningEffort } from './domain/reasoning';
 import { asc, eq, inArray } from 'drizzle-orm';
 import type { Clock } from '$lib/server/adapters/clock/clock';
 import type { Db } from '$lib/server/db/client';
@@ -220,6 +221,7 @@ export interface ChatOperation {
 	readonly fallbackModels: readonly string[];
 	readonly preferredProvider: string | null;
 	readonly temperatureMilli: number;
+	readonly reasoningEffort: ReasoningEffort | null;
 	readonly maxOutputTokens: number | null;
 	readonly maxCostMicro: number;
 	readonly estimatedMaxCostMicroUsd: number | null;
@@ -265,6 +267,7 @@ export function chatOperationOf(
 		fallbackModels: row.fallbackModels,
 		preferredProvider: row.preferredProvider,
 		temperatureMilli: row.temperatureMilli,
+		reasoningEffort: row.reasoningEffort,
 		maxOutputTokens: row.maxOutputTokens,
 		maxCostMicro: row.maxCostMicro,
 		estimatedMaxCostMicroUsd: row.estimatedMaxCostMicroUsd,
@@ -768,6 +771,7 @@ export interface NewOperation {
 	readonly preferredProvider?: string | null;
 	readonly marginOverridePpm?: number | null;
 	readonly temperatureMilli?: number;
+	readonly reasoningEffort?: ReasoningEffort | null;
 	readonly maxOutputTokens?: number | null;
 	readonly maxCostMicro: number;
 	readonly estimatedMaxCostMicroUsd?: number | null;
@@ -891,6 +895,7 @@ export function prepareNewOperation(
 			preferredProvider: input.preferredProvider ?? null,
 			marginOverridePpm: optionalAmount(input.marginOverridePpm, toPpm),
 			temperatureMilli: input.temperatureMilli ?? 700,
+			reasoningEffort: input.reasoningEffort ?? null,
 			maxOutputTokens: input.maxOutputTokens ?? null,
 			maxCostMicro: toMicro(input.maxCostMicro),
 			estimatedMaxCostMicroUsd: optionalAmount(input.estimatedMaxCostMicroUsd, toMicroUsd),
@@ -1122,6 +1127,10 @@ function operationStatuses(deps: AppsDeps, appId: string): Record<string, Operat
 						supportsMaxOutputTokens: operation.kind === 'chat',
 						maxOutputTokens: operation.kind === 'chat' ? operation.maxOutputTokens : null,
 						maxCostMicro: operation.maxCostMicro,
+						// El cliente lo usa para estimar el coste; sin ajuste no aparece. Nunca el modelo ni el proveedor.
+						...(operation.kind === 'chat' && operation.reasoningEffort !== null
+							? { reasoning: operation.reasoningEffort }
+							: {}),
 						...(operation.speechConfig === null
 							? {}
 							: { speech: speechCapabilitiesOf(operation.speechConfig) })
@@ -1151,6 +1160,8 @@ export interface OperationStatusDto {
 	readonly maxOutputTokens: number | null;
 	/** Coste máximo por petición (µc): lo que se reserva como máximo y el tope de la operación. */
 	readonly maxCostMicro: number;
+	/** Esfuerzo de razonamiento configurado (BE-FR-77); solo en operaciones de chat que lo tienen. */
+	readonly reasoning?: ReasoningEffort;
 	/** Capacidades de una operación de voz (spec 002, LV-FR-16); solo en ellas. Nunca el proveedor. */
 	readonly speech?: SpeechCapabilitiesDto;
 }

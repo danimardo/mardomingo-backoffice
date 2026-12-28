@@ -1,0 +1,1 @@
+ALTER TABLE `app_operations` ADD `reasoning_effort` text;

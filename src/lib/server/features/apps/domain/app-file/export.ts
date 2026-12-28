@@ -25,6 +25,7 @@ export interface ExportableOperation {
 	readonly mode: string;
 	readonly temperatureMilli: number;
 	readonly maxOutputTokens: number | null;
+	readonly reasoningEffort: string | null;
 	readonly timeoutMs: number;
 	readonly capabilities: unknown;
 	readonly limits: unknown;
@@ -82,6 +83,10 @@ export function exportAppFile(
 			mode: 'libre',
 			temperature_milli: operation.temperatureMilli,
 			max_output_tokens: operation.maxOutputTokens,
+			// Solo si está definido: así un fichero sin razonamiento lo sigue aceptando un importador anterior.
+			...(operation.reasoningEffort === null
+				? {}
+				: { reasoning_effort: operation.reasoningEffort }),
 			timeout_ms: operation.timeoutMs,
 			capabilities: operation.capabilities,
 			limits: operation.limits,

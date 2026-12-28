@@ -211,6 +211,21 @@ describe('flujo de chat (§8)', () => {
 		expect(rowsOf()).toEqual([expect.objectContaining({ status: 'rejected', holdMicro: null })]);
 	});
 
+	it('[BE-FR-77] envía el razonamiento de la operación y la respuesta no cambia de forma', async () => {
+		const before = completed(await runChat(f.deps, f.context(), chatBody()));
+		expect(f.gateway.chatCalls.at(-1)?.reasoningEffort).toBeUndefined();
+
+		f.base.db
+			.update(appOperations)
+			.set({ reasoningEffort: 'high' })
+			.where(and(eq(appOperations.appId, SEEDED_APP_ID), eq(appOperations.key, 'improve')))
+			.run();
+		const after = completed(await runChat(f.deps, f.context(), chatBody()));
+
+		expect(f.gateway.chatCalls.at(-1)?.reasoningEffort).toBe('high');
+		expect(Object.keys(after)).toEqual(Object.keys(before));
+	});
+
 	it('[BE-FR-38/CA1] el texto enviado no aparece en ninguna tabla ni en los eventos de log', async () => {
 		const secret = 'frase-confidencial-de-prueba-7431';
 		await runChat(f.deps, f.context(), chatBody({ messages: [{ role: 'user', content: secret }] }));

@@ -634,6 +634,7 @@ export async function runChat(
 			messages,
 			maxTokens: outputCap.providerMaxTokens ?? null,
 			temperature: op.temperatureMilli / 1000,
+			reasoningEffort: op.reasoningEffort ?? undefined,
 			responseFormat,
 			tools,
 			toolChoice,

@@ -13,6 +13,7 @@
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import DetailList from '$lib/components/ui/DetailList.svelte';
 	import FormGrid from '$lib/components/ui/FormGrid.svelte';
+	import Select from '$lib/components/ui/Select.svelte';
 	import Textarea from '$lib/components/ui/Textarea.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { formStateOf } from '$lib/components/accounts/form-state';
@@ -260,6 +261,90 @@
 			</FormGrid>
 		</form>
 	</Card>
+
+	<Card id="margen" title={m.admin_operation_margin_heading()}>
+		<form method="POST" action="?/guardarMargen">
+			<FormGrid>
+				<div data-span="3">
+					<TextField
+						id="margen-operacion"
+						help={opHelp.marginHelp()}
+						name="margen"
+						label={m.admin_operation_margin()}
+						value={data.operation.margin}
+					/>
+				</div>
+				<div data-span="6">
+					<TextField
+						id="motivo-margen"
+						help={reasonHelp()}
+						name="motivo"
+						label={m.admin_operation_margin_reason()}
+						required
+						maxlength={REASON_MAX_LENGTH}
+						{...reasonFieldOf(form, 'margen')}
+					/>
+				</div>
+				<div data-span="3" data-align="end">
+					<Checkbox
+						id="confirmado-margen"
+						helpSubject={m.admin_operation_margin_confirm()}
+						help={confirmHelp()}
+						name="confirmado"
+						value="true">{m.admin_operation_margin_confirm()}</Checkbox
+					>
+				</div>
+				<div data-actions>
+					<Button type="submit" variant="primary">{m.admin_operation_margin_save()}</Button>
+				</div>
+			</FormGrid>
+		</form>
+	</Card>
+
+	{#if data.reasoningEfforts}
+		<Card id="razonamiento" title={m.admin_operation_reasoning_heading()}>
+			<form method="POST" action="?/guardarRazonamiento">
+				<FormGrid>
+					<div data-span="3">
+						<Select
+							id="razonamiento-operacion"
+							help={opHelp.reasoningHelp()}
+							name="razonamiento"
+							label={m.admin_operation_reasoning()}
+							value={data.operation.reasoningEffort}
+							options={[
+								{ value: '', label: m.admin_operation_reasoning_default() },
+								...data.reasoningEfforts.map((effort) => ({ value: effort, label: effort }))
+							]}
+						/>
+					</div>
+					<div data-span="6">
+						<TextField
+							id="motivo-razonamiento"
+							help={reasonHelp()}
+							name="motivo"
+							label={m.admin_operation_reasoning_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'razonamiento')}
+						/>
+					</div>
+					<div data-span="3" data-align="end">
+						<Checkbox
+							id="confirmado-razonamiento"
+							helpSubject={m.admin_operation_reasoning_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_operation_reasoning_confirm()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="primary">{m.admin_operation_reasoning_save()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	{/if}
 
 	<Card id="traducciones" title={m.admin_translations_title()}>
 		<TranslationsForm

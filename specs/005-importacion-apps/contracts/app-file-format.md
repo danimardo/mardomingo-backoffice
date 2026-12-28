@@ -54,6 +54,7 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 			"mode": "libre", // v1: solo "libre" (ver «Modo plantilla»)
 			"temperature_milli": 300, // 0–2000; por defecto 700
 			"max_output_tokens": 80, // obligatorio y > 0 si kind = chat
+			"reasoning_effort": null, // opcional: none | minimal | low | medium | high | xhigh | max; solo en chat e image (BE-FR-77)
 			"timeout_ms": 30000, // obligatorio, > 0
 			"capabilities": { "image_input": false, "structured_output": false, "tools": false },
 			"limits": { "max_text_chars": 4000 }, // opcional: max_text_chars, max_image_mb
@@ -100,7 +101,7 @@ Las operaciones de modo `plantilla` necesitan una versión de plantilla (mensaje
 
 ## Salida de la exportación
 
-La exportación produce este mismo formato: `proposal` con el modelo, los respaldos, el tope y el margen vigentes de cada operación (activas e inactivas); sin `id`, fechas, estado de mantenimiento, ajustes, anuncios ni sobrescrituras; `support_email` solo el de la app. Claves en orden estable.
+La exportación produce este mismo formato: `proposal` con el modelo, los respaldos, el tope y el margen vigentes de cada operación (activas e inactivas); `reasoning_effort` solo en las operaciones que lo tienen definido; sin `id`, fechas, estado de mantenimiento, ajustes, anuncios ni sobrescrituras; `support_email` solo el de la app. Claves en orden estable.
 
 ## Versionado
 

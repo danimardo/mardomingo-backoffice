@@ -201,29 +201,30 @@ tiempo se inyecta).
 
 #### `app_operations` (BE-FR-77, 72, 35, 32, 31)
 
-| Columna                        | Tipo                             | Nulo | Defecto | Descripción                                                                                 |
-| ------------------------------ | -------------------------------- | ---- | ------- | ------------------------------------------------------------------------------------------- |
-| `id`                           | Id                               | no   | —       | `aop_…`                                                                                     |
-| `app_id`                       | Id                               | no   | —       |                                                                                             |
-| `key`                          | Text                             | no   | —       | `fix`, `transcription`…                                                                     |
-| `name`                         | Text                             | no   | —       | Nombre amigable (panel)                                                                     |
-| `kind`                         | Enum(chat\|transcription\|image) | no   | —       |                                                                                             |
-| `mode`                         | Enum(libre\|plantilla)           | no   | `libre` |                                                                                             |
-| `model`                        | Text                             | sí   | —       | Modelo principal de OpenRouter (en transcripción, el _backup_ va en `transcription_config`) |
-| `fallback_models`              | Json<FallbackModels>             | no   | `[]`    | Respaldos ordenados                                                                         |
-| `preferred_provider`           | Text                             | sí   | —       | Proveedor preferido de OpenRouter (`provider.order`)                                        |
-| `margin_override_ppm`          | Ppm                              | sí   | —       | Nulo = `margin_global`                                                                      |
-| `temperature_milli`            | Int                              | no   | 700     | 0,7 → 700                                                                                   |
-| `max_output_tokens`            | Int                              | sí   | —       | Obligatorio en chat                                                                         |
-| `max_cost_micro`               | Micro                            | no   | —       | Tope duro (`max_cost_credits` × 10⁶)                                                        |
-| `estimated_max_cost_micro_usd` | MicroUsd                         | sí   | —       | Si el modelo no publica precio                                                              |
-| `timeout_ms`                   | Int                              | no   | —       | Por intento (45.000 / 60.000)                                                               |
-| `capabilities`                 | Json<Capabilities>               | no   | —       |                                                                                             |
-| `limits`                       | Json<OperationLimits>            | no   | `{}`    | Sobrescrituras de tamaño por operación                                                      |
-| `transcription_config`         | Json<TranscriptionConfig>        | sí   | —       | Solo `kind = transcription`                                                                 |
-| `group_label`                  | Text                             | sí   | —       | «Corrector», «PRO» (BE-FR-32)                                                               |
-| `active`                       | Bool                             | no   | 0       |                                                                                             |
-| `created_at` / `updated_at`    | EpochMs                          | no   | now     |                                                                                             |
+| Columna                        | Tipo                             | Nulo | Defecto | Descripción                                                                                            |
+| ------------------------------ | -------------------------------- | ---- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `id`                           | Id                               | no   | —       | `aop_…`                                                                                                |
+| `app_id`                       | Id                               | no   | —       |                                                                                                        |
+| `key`                          | Text                             | no   | —       | `fix`, `transcription`…                                                                                |
+| `name`                         | Text                             | no   | —       | Nombre amigable (panel)                                                                                |
+| `kind`                         | Enum(chat\|transcription\|image) | no   | —       |                                                                                                        |
+| `mode`                         | Enum(libre\|plantilla)           | no   | `libre` |                                                                                                        |
+| `model`                        | Text                             | sí   | —       | Modelo principal de OpenRouter (en transcripción, el _backup_ va en `transcription_config`)            |
+| `fallback_models`              | Json<FallbackModels>             | no   | `[]`    | Respaldos ordenados                                                                                    |
+| `preferred_provider`           | Text                             | sí   | —       | Proveedor preferido de OpenRouter (`provider.order`)                                                   |
+| `margin_override_ppm`          | Ppm                              | sí   | —       | Nulo = `margin_global`                                                                                 |
+| `temperature_milli`            | Int                              | no   | 700     | 0,7 → 700                                                                                              |
+| `max_output_tokens`            | Int                              | sí   | —       | Obligatorio en chat                                                                                    |
+| `reasoning_effort`             | Text                             | sí   | —       | `none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max`, solo chat e image; nulo = no se envía (BE-FR-77) |
+| `max_cost_micro`               | Micro                            | no   | —       | Tope duro (`max_cost_credits` × 10⁶)                                                                   |
+| `estimated_max_cost_micro_usd` | MicroUsd                         | sí   | —       | Si el modelo no publica precio                                                                         |
+| `timeout_ms`                   | Int                              | no   | —       | Por intento (45.000 / 60.000)                                                                          |
+| `capabilities`                 | Json<Capabilities>               | no   | —       |                                                                                                        |
+| `limits`                       | Json<OperationLimits>            | no   | `{}`    | Sobrescrituras de tamaño por operación                                                                 |
+| `transcription_config`         | Json<TranscriptionConfig>        | sí   | —       | Solo `kind = transcription`                                                                            |
+| `group_label`                  | Text                             | sí   | —       | «Corrector», «PRO» (BE-FR-32)                                                                          |
+| `active`                       | Bool                             | no   | 0       |                                                                                                        |
+| `created_at` / `updated_at`    | EpochMs                          | no   | now     |                                                                                                        |
 
 - PK `id`. UNIQUE (`app_id`, `key`). FK `app_id` → `apps.id` (misma funcionalidad).
 - CHECK `max_cost_micro > 0`; `margin_override_ppm IS NULL OR margin_override_ppm >= 1000000`;

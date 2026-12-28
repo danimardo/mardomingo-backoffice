@@ -12,6 +12,10 @@ import {
 	createTemplateVersion,
 	deactivateOperation,
 	findActiveAppBySlug,
+	acceptsReasoningEffort,
+	REASONING_EFFORTS,
+	updateOperationMargin,
+	updateOperationReasoning,
 	updateOperationSettings,
 	operationsInGroup,
 	operationForAdmin,
@@ -43,7 +47,7 @@ function textOf(form: FormData, key: string): string {
 }
 
 /** Formulario con motivo de la ficha: el error del motivo vacío se pinta en el campo de ese formulario. */
-type ReasonScope = 'activar' | 'desactivar' | 'operacion' | 'grupo';
+type ReasonScope = 'activar' | 'desactivar' | 'operacion' | 'grupo' | 'margen' | 'razonamiento';
 
 /** Error de negocio de una acción con motivo: el motivo vacío va a su campo (C-52, como en W42 y W43); el resto, al aviso. */
 function reasonFailure(cause: AppError, scope: ReasonScope) {
@@ -61,6 +65,13 @@ function settingsOf(form: FormData) {
 		temperatureMilli: Number(textOf(form, 'temperaturaMilli')),
 		maxCostMicro: Number(textOf(form, 'costeMaximoMicro'))
 	};
+}
+
+/** Multiplicador escrito («1,5» o «1.5») en partes por millón; vacío usa el global y lo ilegible se rechaza al validar. */
+function marginPpmOf(value: string): number | null {
+	const text = value.trim().replace(',', '.');
+	if (text === '') return null;
+	return /^\d{1,2}(\.\d{1,6})?$/.test(text) ? Math.round(Number(text) * 1_000_000) : Number.NaN;
 }
 
 export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
@@ -94,8 +105,14 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 			timeoutMs: operation.timeoutMs,
 			maxOutputTokens: operation.maxOutputTokens,
 			temperatureMilli: operation.temperatureMilli,
-			maxCostMicro: operation.maxCostMicro
+			reasoningEffort: operation.reasoningEffort ?? '',
+			maxCostMicro: operation.maxCostMicro,
+			margin:
+				operation.marginOverridePpm === null
+					? ''
+					: String(operation.marginOverridePpm / 1_000_000).replace('.', ',')
 		},
+		reasoningEfforts: acceptsReasoningEffort(operation.kind) ? REASONING_EFFORTS : null,
 		activatable: check.ok,
 		rejection: check.ok ? null : check.reason
 	};
@@ -252,6 +269,59 @@ export const actions: Actions = {
 			303,
 			savedRedirect(resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`), entryId)
 		);
+	},
+	guardarMargen: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: 'margen' });
+		if (rejected !== null) return rejected;
+		const composition = getComposition();
+		const app = findActiveAppBySlug(composition.apps, params.slug);
+		if (app === undefined) error(404);
+		const operation = operationForAdmin({ db: composition.db }, app.id, params.key);
+		if (operation === null) error(404);
+		let entryId: string;
+		try {
+			entryId = updateOperationMargin(composition.apps, {
+				actorId: admin.id,
+				operationId: operation.id,
+				marginPpm: marginPpmOf(textOf(form, 'margen')),
+				reason: textOf(form, 'motivo')
+			});
+		} catch (cause) {
+			if (cause instanceof AppError) return reasonFailure(cause, 'margen');
+			throw cause;
+		}
+		const back = resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`);
+		redirect(303, savedRedirect(back, entryId));
+	},
+	guardarRazonamiento: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: 'razonamiento' });
+		if (rejected !== null) return rejected;
+		const composition = getComposition();
+		const app = findActiveAppBySlug(composition.apps, params.slug);
+		if (app === undefined) error(404);
+		const operation = operationForAdmin({ db: composition.db }, app.id, params.key);
+		if (operation === null) error(404);
+		const effort = textOf(form, 'razonamiento');
+		let entryId: string;
+		try {
+			entryId = updateOperationReasoning(composition.apps, {
+				actorId: admin.id,
+				operationId: operation.id,
+				effort: effort === '' ? null : effort,
+				reason: textOf(form, 'motivo')
+			});
+		} catch (cause) {
+			if (cause instanceof AppError) return reasonFailure(cause, 'razonamiento');
+			throw cause;
+		}
+		const back = resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`);
+		redirect(303, savedRedirect(back, entryId));
 	},
 	previsualizarGrupo: async ({ locals, params, request }) => {
 		adminOrThrow(locals);

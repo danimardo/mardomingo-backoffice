@@ -1,6 +1,7 @@
 // Formato del fichero de aplicación, versión 1 (spec 005, contracts/app-file-format.md). Puro: solo Zod y utilidades sin I/O.
 // Es la autoridad del importador y la fuente del JSON Schema; el fichero describe la app, sus operaciones y su esquema de
 // sincronización, y PROPONE modelo, respaldos, tope y margen (`proposal`), que el administrador aprueba en la vista previa.
+import { acceptsReasoningEffort, REASONING_EFFORTS } from '../reasoning';
 import { z } from 'zod';
 import { parseVersion } from '$lib/server/shared/semver';
 import {
@@ -100,6 +101,7 @@ const FileOperation = z
 		mode: FileMode,
 		temperature_milli: z.int().min(0).max(2000).optional(),
 		max_output_tokens: PositiveInt.nullish(),
+		reasoning_effort: z.enum(REASONING_EFFORTS).nullish(),
 		timeout_ms: PositiveInt,
 		capabilities: Capabilities,
 		limits: OperationLimits.default({}),
@@ -114,6 +116,13 @@ const FileOperation = z
 				code: 'custom',
 				message: 'max_output_tokens_required',
 				path: ['max_output_tokens']
+			});
+		}
+		if ((operation.reasoning_effort ?? null) !== null && !acceptsReasoningEffort(operation.kind)) {
+			context.addIssue({
+				code: 'custom',
+				message: 'reasoning_effort_kind_mismatch',
+				path: ['reasoning_effort']
 			});
 		}
 		if (

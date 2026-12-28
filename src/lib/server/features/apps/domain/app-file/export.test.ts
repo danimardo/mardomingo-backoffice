@@ -36,6 +36,7 @@ function operation(overrides: Partial<ExportableOperation> = {}): ExportableOper
 		mode: 'libre',
 		temperatureMilli: 700,
 		maxOutputTokens: 4096,
+		reasoningEffort: null,
 		timeoutMs: 30_000,
 		capabilities: { image_input: false, structured_output: false, tools: false },
 		limits: {},
@@ -80,6 +81,46 @@ describe('exportAppFile (spec 005)', () => {
 			expect(text, forbidden).not.toContain(forbidden);
 		}
 	});
+
+	it('[BE-FR-77] lleva el razonamiento solo si está definido y el fichero sin él sigue valiendo', () => {
+		const { file } = exported(
+			exportAppFile(APP, [
+				operation({ key: 'a', reasoningEffort: 'high' }),
+				operation({ key: 'b' })
+			])
+		);
+		expect(file.operations[0]?.reasoning_effort).toBe('high');
+		expect(file.operations[1]).not.toHaveProperty('reasoning_effort');
+		expect(AppFile.safeParse(file).success).toBe(true);
+	});
+
+	it.each([
+		['auto', 'chat'],
+		['high', 'speech']
+	])(
+		'[BE-FR-77] no entrega un fichero con razonamiento «%s» en una operación %s',
+		(effort, kind) => {
+			const speech = {
+				provider: 'gemini' as const,
+				maxSpeakers: 2 as const,
+				maxTurnsPerRequest: 10,
+				maxCharsPerRequest: 4000,
+				supportsSpeed: false,
+				sampleRate: 24_000 as const,
+				languages: ['es']
+			};
+			const result = exportAppFile(APP, [
+				operation({
+					kind,
+					reasoningEffort: effort,
+					...(kind === 'speech'
+						? { maxOutputTokens: null, model: null, fallbackModels: [], speechConfig: speech }
+						: {})
+				})
+			]);
+			expect(result.ok).toBe(false);
+		}
+	);
 
 	it('incluye las operaciones inactivas y las de todos los tipos', () => {
 		const transcription = {

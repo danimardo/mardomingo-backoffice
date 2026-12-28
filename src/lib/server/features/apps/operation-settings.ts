@@ -6,9 +6,10 @@ import { z } from 'zod';
 import { immediateTransaction } from '$lib/server/db/tx';
 import { recordEntry } from '$lib/server/features/audit';
 import { AppError } from '$lib/server/shared/errors';
-import { toMicro } from '$lib/shared/money';
+import { toMicro, toPpm } from '$lib/shared/money';
 import { requireReason } from '$lib/server/shared/reason';
 import type { AppsDeps } from './service';
+import { acceptsReasoningEffort, REASONING_EFFORTS } from './domain/reasoning';
 import { appOperations } from './schema';
 
 export const OperationSafeSettings = z.strictObject({
@@ -79,6 +80,104 @@ export function updateOperationSettings(
 				entityId: input.operationId,
 				before: snapshotOf(before),
 				after: snapshotOf(next),
+				reason
+			},
+			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
+		);
+	});
+	deps.logger.emit('apps.operation.updated', {});
+	return entryId;
+}
+
+/** Margen propio de una operación en partes por millón (1.500.000 = 1,5); `null` usa `margin_global`. Entre 1,0 y 10,0. */
+const MarginOverride = z.number().int().min(1_000_000).max(10_000_000).nullable();
+
+/** Cambia el margen propio de una operación (BE-FR-77): afecta al precio publicado y al cobro desde ese momento. Exige motivo y
+ * audita el antes y el después. Va aparte de los parámetros seguros para que «aplicar al grupo» no cambie precios. */
+export function updateOperationMargin(
+	deps: AppsDeps,
+	input: {
+		readonly actorId: string;
+		readonly operationId: string;
+		readonly marginPpm: number | null;
+		readonly reason: string;
+	}
+): string {
+	const reason = requireReason(input.reason);
+	const parsed = MarginOverride.safeParse(input.marginPpm);
+	if (!parsed.success) throw new AppError('VALIDATION_ERROR', { field: 'margin' });
+	const next = parsed.data;
+	const now = deps.clock.now();
+	const entryId = immediateTransaction(deps.db, (tx) => {
+		const before = tx
+			.select({ marginOverridePpm: appOperations.marginOverridePpm })
+			.from(appOperations)
+			.where(eq(appOperations.id, input.operationId))
+			.get();
+		if (before === undefined) throw new AppError('NOT_FOUND', { field: 'operation' });
+		tx.update(appOperations)
+			.set({ marginOverridePpm: next === null ? null : toPpm(next), updatedAt: now })
+			.where(eq(appOperations.id, input.operationId))
+			.run();
+		return recordEntry(
+			tx,
+			{
+				adminId: input.actorId,
+				action: 'apps.operation.margin',
+				entity: 'operation',
+				entityId: input.operationId,
+				before: { margenPpm: before.marginOverridePpm },
+				after: { margenPpm: next },
+				reason
+			},
+			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
+		);
+	});
+	deps.logger.emit('apps.operation.updated', {});
+	return entryId;
+}
+
+const ReasoningSetting = z.enum(REASONING_EFFORTS).nullable();
+
+/** Cambia el esfuerzo de razonamiento de una operación de chat o de imagen (BE-FR-77); `null` deja de enviarlo. Exige motivo y
+ * audita el antes y el después. Va aparte de los parámetros seguros para que «aplicar al grupo» no lo propague. */
+export function updateOperationReasoning(
+	deps: AppsDeps,
+	input: {
+		readonly actorId: string;
+		readonly operationId: string;
+		readonly effort: string | null;
+		readonly reason: string;
+	}
+): string {
+	const reason = requireReason(input.reason);
+	const parsed = ReasoningSetting.safeParse(input.effort);
+	if (!parsed.success) throw new AppError('VALIDATION_ERROR', { field: 'reasoningEffort' });
+	const next = parsed.data;
+	const now = deps.clock.now();
+	const entryId = immediateTransaction(deps.db, (tx) => {
+		const before = tx
+			.select({ kind: appOperations.kind, reasoningEffort: appOperations.reasoningEffort })
+			.from(appOperations)
+			.where(eq(appOperations.id, input.operationId))
+			.get();
+		if (before === undefined) throw new AppError('NOT_FOUND', { field: 'operation' });
+		if (next !== null && !acceptsReasoningEffort(before.kind)) {
+			throw new AppError('VALIDATION_ERROR', { field: 'reasoningEffort' });
+		}
+		tx.update(appOperations)
+			.set({ reasoningEffort: next, updatedAt: now })
+			.where(eq(appOperations.id, input.operationId))
+			.run();
+		return recordEntry(
+			tx,
+			{
+				adminId: input.actorId,
+				action: 'apps.operation.reasoning',
+				entity: 'operation',
+				entityId: input.operationId,
+				before: { razonamiento: before.reasoningEffort },
+				after: { razonamiento: next },
 				reason
 			},
 			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
