@@ -107,6 +107,22 @@ export function operationForAdmin(
 	);
 }
 
+/** Operaciones de una app para la lista de su ficha (W40), con lo que hace falta para elegir cuál abrir. Solo lectura. */
+export function operationsOfApp(deps: { readonly db: Db }, appId: string) {
+	return deps.db
+		.select({
+			key: appOperations.key,
+			name: appOperations.name,
+			kind: appOperations.kind,
+			active: appOperations.active,
+			maxCostMicro: appOperations.maxCostMicro
+		})
+		.from(appOperations)
+		.where(eq(appOperations.appId, appId))
+		.orderBy(asc(appOperations.key))
+		.all();
+}
+
 /** Operaciones de la misma app con la misma etiqueta de grupo (W41: aplicar al grupo). Solo lectura. */
 export function operationsInGroup(
 	deps: { readonly db: Db },

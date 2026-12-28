@@ -14,6 +14,7 @@ import {
 	appTranslationsOf,
 	updateAppTranslations,
 	createOperation,
+	operationsOfApp,
 	setAppMaintenance,
 	updateAppDetails,
 	updateAppVersions,
@@ -53,6 +54,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 	if (details === null) error(404);
 	return {
 		app,
+		operations: operationsOfApp({ db: composition.db }, app.id),
 		saved: savedEntryOf(url),
 		translations: appTranslationsOf(composition.apps, app.id),
 		details: {
