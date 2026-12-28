@@ -212,15 +212,15 @@ Notas:
 
 ### 3.1 `Balance` (saldo)
 
-| Campo            | Tipo                                  | Descripción                     |
-| ---------------- | ------------------------------------- | ------------------------------- |
-| `totalMicro`     | entero (puede ser negativo con deuda) | Σ bolsas − deuda                |
-| `reservedMicro`  | entero ≥ 0                            | Σ reservas activas              |
-| `availableMicro` | entero                                | `totalMicro − reservedMicro`    |
-| `freeMicro`      | entero ≥ 0                            | Σ bolsas `free` vigentes        |
-| `paidMicro`      | entero ≥ 0                            | Σ bolsas `paid`                 |
-| `debtMicro`      | entero ≥ 0                            | Deuda                           |
-| `nextFreeExpiry` | `{ amountMicro, expiresAt }` o `null` | Bolsa gratuita que caduca antes |
+| Campo            | Tipo                                   | Descripción                                 |
+| ---------------- | -------------------------------------- | ------------------------------------------- |
+| `totalMicro`     | entero (puede ser negativo con deuda)  | Σ bolsas − deuda                            |
+| `reservedMicro`  | entero ≥ 0                             | Σ reservas activas                          |
+| `availableMicro` | entero                                 | `totalMicro − reservedMicro`                |
+| `freeMicro`      | entero ≥ 0                             | Σ bolsas `free` vigentes                    |
+| `paidMicro`      | entero ≥ 0                             | Σ bolsas `paid`                             |
+| `debtMicro`      | entero ≥ 0                             | Deuda                                       |
+| `nextFreeExpiry` | texto (fecha ISO 8601 en UTC) o `null` | Caducidad más próxima de una bolsa gratuita |
 
 `GET /me` devuelve el `Balance` completo. Las respuestas de `/ai/*` devuelven el **saldo resumido**
 `{ totalMicro, reservedMicro, availableMicro, debtMicro }`: incluye `reservedMicro` para distinguir total,
