@@ -12,6 +12,9 @@ dbs:
         access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
         secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
         force-path-style: true
-        snapshot:
-          interval: 24h
-          retention: 720h
+
+# En Litestream 0.5 `snapshot` es un bloque de primer nivel: dentro de la réplica se ignora sin avisar y rige la retención
+# por defecto (24 h).
+snapshot:
+  interval: 24h
+  retention: 720h

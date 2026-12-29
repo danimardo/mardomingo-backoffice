@@ -62,6 +62,18 @@ describe('Voxtral', () => {
 	});
 
 	it.each([
+		['Entrevista con Ana Pérez.M4A', 'audio.m4a'],
+		['sin extensión', 'audio']
+	])('el nombre original «%s» no llega al proveedor', async (original, sentName) => {
+		await transcriber().transcribe(request({ fileName: original }));
+
+		const body = mock.requests.at(-1)?.body;
+		expect(body).toContain(`filename="${sentName}"`);
+		expect(body).not.toContain('Entrevista');
+		expect(body).not.toContain('sin extensi');
+	});
+
+	it.each([
 		['billing_401', 401],
 		['billing_402', 402],
 		['billing_429', 429]
