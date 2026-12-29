@@ -1,6 +1,6 @@
 // Acceso a `invitations` y a lo que la aceptación escribe en las tablas de Better Auth (spec 009; ADR 0015; R-03, R-11). Solo
 // lee y escribe filas; las reglas viven en `domain/invitation.ts` y la orquestación en `invitations.ts`.
-import { and, asc, count, desc, eq, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNotNull, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import type { Db } from '$lib/server/db/client';
 import type { Tx } from '$lib/server/db/tx';
 import type { EpochMs } from '$lib/shared/time';
@@ -55,6 +55,13 @@ export function expireOverdue(tx: Tx, now: EpochMs, email?: string): number {
 		.update(invitations)
 		.set({ status: 'expired', resolvedAt: sql`${invitations.linkExpiresAt}` })
 		.where(and(...conditions))
+		.run().changes;
+}
+
+export function deleteResolvedBefore(tx: Tx, before: EpochMs): number {
+	return tx
+		.delete(invitations)
+		.where(and(ne(invitations.status, 'pending'), lt(invitations.resolvedAt, before)))
 		.run().changes;
 }
 

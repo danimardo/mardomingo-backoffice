@@ -13,6 +13,7 @@ import {
 const SESSION_DAYS = 30;
 const OPERATION_MONTHS = 24;
 const IP_MONTHS = 24;
+const INVITATION_MONTHS = 24;
 const ALERT_DAYS = 30;
 
 /** Suma (o resta) meses de calendario. Si el día no existe en el mes de destino, queda en el último día de ese mes. */
@@ -35,6 +36,8 @@ export interface RetentionCutoffs {
 	readonly operationsBefore: EpochMs;
 	/** IP de registro y de aceptaciones legales recogidas antes se borran: 24 meses. El resto del registro se conserva. */
 	readonly ipCollectedBefore: EpochMs;
+	/** Invitaciones aceptadas, anuladas o caducadas antes se borran enteras: 24 meses. */
+	readonly invitationsResolvedBefore: EpochMs;
 	/** Reservas liberadas anteriores se borran: 24 meses. */
 	readonly holdsReleasedBefore: EpochMs;
 	/** Contadores de login y de límites por IP con ventana anterior: más de 24 horas. */
@@ -52,6 +55,7 @@ export function retentionCutoffs(now: EpochMs): RetentionCutoffs {
 		sessionsExpiredBefore: toEpochMs(now - SESSION_DAYS * DAY_MS),
 		operationsBefore: monthsAgo,
 		ipCollectedBefore: madridMidnight(addMonths(today, -IP_MONTHS)),
+		invitationsResolvedBefore: madridMidnight(addMonths(today, -INVITATION_MONTHS)),
 		holdsReleasedBefore: monthsAgo,
 		attemptsBefore: toEpochMs(now - DAY_MS),
 		verificationsExpiredBefore: now,

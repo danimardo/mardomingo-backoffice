@@ -96,7 +96,7 @@ No enviamos publicidad.
 - Sesiones: caducan tras 30 días sin uso y se eliminan 30 días después de caducar. Las que cierras o revocas se eliminan en el momento.
 - Contadores de intentos de acceso y de límites por IP: se eliminan pasadas 24 horas (la limpieza se hace una vez al día).
 - Enlaces de verificación y de recuperación: se eliminan una vez caducados.
-- Invitaciones no aceptadas: borramos tu dirección, el mensaje y el enlace 30 días después de que caduque o se anule. Si se acepta, la dirección y el mensaje se borran de la invitación en ese momento. Conservamos un registro de que hubo una invitación (identificador, fecha, importe y motivo interno) sin tu dirección. [pendiente: plazo de ese registro]
+- Invitaciones no aceptadas: borramos tu dirección, el mensaje y el enlace 30 días después de que caduque o se anule. Si se acepta, la dirección y el mensaje se borran de la invitación en ese momento. Conservamos un registro de que hubo una invitación (identificador, fecha, importe y motivo interno) sin tu dirección, y lo borramos 24 meses después de que la invitación se acepte, se anule o caduque. El registro de acciones del administrador, que puede incluir que se envió una invitación y su motivo interno, se conserva sin plazo.
 - Datos técnicos de las operaciones de IA: a los 24 meses se desvinculan de tu cuenta, tu sesión y el identificador del proveedor; el resto se conserva para estadísticas.
 - Movimientos de saldo, pagos y facturas: [pendiente: plazo legal mercantil y fiscal].
 - Dirección IP de registro y de las aceptaciones legales: se borra a los 24 meses de recogerla, exista o no la cuenta. El resto del registro se conserva.

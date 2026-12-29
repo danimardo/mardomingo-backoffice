@@ -614,8 +614,11 @@ export async function acceptInvitation(
 // ---------------------------------------------------------------------------------------------------------------------
 // Retención, exportación y borrado de la cuenta (IN-FR-026, 028). Solo las llama `privacy`.
 
-/** Borra correo, mensaje y enlace de las invitaciones anuladas o caducadas hace 30 días. Devuelve cuántas. */
-export function purgeInvitations(deps: InvitationDeps): number {
+/**
+ * Borra correo, mensaje y enlace de las invitaciones anuladas o caducadas hace 30 días, y la fila entera de las aceptadas,
+ * anuladas o caducadas antes de `resolvedBefore`. La auditoría del administrador no se toca. Devuelve cuántas ha tratado.
+ */
+export function purgeInvitations(deps: InvitationDeps, resolvedBefore: EpochMs): number {
 	return immediateTransaction(deps.db, (tx) => {
 		const now = deps.clock.now();
 		repo.expireOverdue(tx, now);
@@ -623,8 +626,9 @@ export function purgeInvitations(deps: InvitationDeps): number {
 		for (const row of due) {
 			repo.updateInvitation(tx, row.id, { email: null, message: null, tokenHash: null });
 		}
-		if (due.length > 0) deps.logger.emit('accounts.invitation.purged', { count: due.length });
-		return due.length;
+		const count = due.length + repo.deleteResolvedBefore(tx, resolvedBefore);
+		if (count > 0) deps.logger.emit('accounts.invitation.purged', { count });
+		return count;
 	});
 }
 

@@ -201,7 +201,7 @@ export function applyRetention(deps: PrivacyDeps): RetentionReport {
 	const other =
 		deps.accounts.purgeAuthAttempts(cutoffs.attemptsBefore) +
 		deps.accounts.purgeExpiredVerifications(cutoffs.verificationsExpiredBefore) +
-		deps.accounts.purgeInvitations() +
+		deps.accounts.purgeInvitations(cutoffs.invitationsResolvedBefore) +
 		deps.credits.purgeReleasedHolds(cutoffs.holdsReleasedBefore) +
 		purgeAlertKeysBefore(deps, cutoffs.alertsBefore);
 	deps.logger.emit('privacy.retention.applied', { reason: 'sessions', count: sessions });

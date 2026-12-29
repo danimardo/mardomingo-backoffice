@@ -257,8 +257,11 @@ export interface Accounts {
 	onboardingFacts(userId: string): OnboardingAccountFacts;
 	/** Cierra la tarjeta de primeros pasos para siempre; repetirlo no cambia nada. */
 	dismissOnboarding(userId: string): void;
-	/** Retención (IN-FR-026): vacía las invitaciones anuladas o caducadas hace 30 días. Solo `privacy`. */
-	purgeInvitations(): number;
+	/**
+	 * Retención (IN-FR-026, BE-FR-83): vacía las invitaciones anuladas o caducadas hace 30 días y borra las resueltas antes de
+	 * `resolvedBefore`. Solo `privacy`.
+	 */
+	purgeInvitations(resolvedBefore: EpochMs): number;
 	/** Exportación RGPD: la invitación con la que se creó o premió la cuenta. Solo `privacy`. */
 	exportInvitations(userId: string): InvitationExport[];
 	/** Borrado de la cuenta: anula los motivos de su invitación. Solo `privacy`. */
@@ -471,7 +474,7 @@ export function createAccounts(config: AccountsConfig): Accounts {
 			byToken: (token, remoteIp) => invitationOfToken(invitationDeps, token, remoteIp),
 			accept: (input) => acceptInvitation(invitationDeps, input)
 		},
-		purgeInvitations: () => purgeInvitations(invitationDeps),
+		purgeInvitations: (resolvedBefore) => purgeInvitations(invitationDeps, resolvedBefore),
 		exportInvitations: (userId) => exportInvitations(invitationDeps, userId),
 		eraseInvitationsOf: (userId) => {
 			eraseInvitationsOf(invitationDeps, userId);

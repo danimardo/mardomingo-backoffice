@@ -1,4 +1,5 @@
 // Seguir, reenviar, anular, borrar datos y purgar invitaciones (spec 009; IN-FR-013, 024 a 028; R-08, R-13).
+import { toEpochMs } from '$lib/shared/time';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	ADMIN_ID,
@@ -15,6 +16,7 @@ import { giftsBetween } from '../credits';
 import { invitationSignupsBetween } from './stats-facts';
 import { invitations, user } from './schema';
 
+const NEVER = toEpochMs(0);
 const DAY = 86_400_000;
 let fixture: InvitationsFixture;
 
@@ -147,18 +149,39 @@ describe('anular y borrar datos', () => {
 });
 
 describe('retención (IN-FR-026, SC-005) [BE-FR-111/CA2] [BE-FR-112/CA1]', () => {
+	it('borra la fila de las resueltas antes del corte, conserva las demás y la auditoría [BE-FR-83]', async () => {
+		const old = await invite({ email: 'a@ejemplo.es' });
+		revoke(old);
+		const cutoff = toEpochMs(fixture.clock.now() + DAY);
+		fixture.clock.advance(2 * DAY);
+		const recent = await invite({ email: 'b@ejemplo.es' });
+		revoke(recent);
+		const pending = await invite({ email: 'c@ejemplo.es' });
+		const audited = db().select().from(adminAudit).all().length;
+
+		fixture.accounts.purgeInvitations(cutoff);
+
+		const ids = db()
+			.select()
+			.from(invitations)
+			.all()
+			.map((item) => item.id);
+		expect(ids.sort()).toEqual([recent, pending].sort());
+		expect(db().select().from(adminAudit).all()).toHaveLength(audited);
+	});
+
 	it('a los 30 días de caducar o anular borra correo, mensaje y enlace; antes, no', async () => {
 		const revoked = await invite({ email: 'a@ejemplo.es', message: 'm' });
 		await invite({ email: 'b@ejemplo.es', message: 'm' });
 		revoke(revoked);
 
 		fixture.clock.advance(30 * DAY - 1);
-		expect(fixture.accounts.purgeInvitations()).toBe(0);
+		expect(fixture.accounts.purgeInvitations(NEVER)).toBe(0);
 		fixture.clock.advance(1);
-		expect(fixture.accounts.purgeInvitations()).toBe(1);
+		expect(fixture.accounts.purgeInvitations(NEVER)).toBe(1);
 		fixture.clock.advance(7 * DAY);
-		expect(fixture.accounts.purgeInvitations()).toBe(1);
-		expect(fixture.accounts.purgeInvitations()).toBe(0);
+		expect(fixture.accounts.purgeInvitations(NEVER)).toBe(1);
+		expect(fixture.accounts.purgeInvitations(NEVER)).toBe(0);
 
 		const all = db().select().from(invitations).all();
 		expect(all.map((item) => [item.email, item.message, item.tokenHash])).toEqual([
@@ -176,7 +199,7 @@ describe('retención (IN-FR-026, SC-005) [BE-FR-111/CA2] [BE-FR-112/CA1]', () =>
 		revoke(id);
 		fixture.clock.advance(DAY);
 
-		expect(fixture.accounts.purgeInvitations()).toBe(1);
+		expect(fixture.accounts.purgeInvitations(NEVER)).toBe(1);
 	});
 });
 
