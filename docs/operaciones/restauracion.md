@@ -1,7 +1,9 @@
 # Restauración de la base de datos (Litestream)
 
 Procedimiento para restaurar la base SQLite desde la réplica de Backblaze B2 (UE), según `litestream.yml`,
-`docker-entrypoint.sh` y la ADR 0002. La copia se toma cada 24 h como snapshot y se conserva 720 h (30 días).
+`docker-entrypoint.sh` y la ADR 0002. La copia se toma cada 24 h como snapshot y se conserva 720 h (30 días). Hasta el
+2026-12-28 el bloque `snapshot` estaba dentro de la réplica, donde Litestream 0.5 lo ignora y rige la retención por
+defecto (24 h): los 30 días se acumulan a partir del despliegue de esa corrección. **Sin verificar en el depósito.**
 
 ## Cómo funciona hoy
 

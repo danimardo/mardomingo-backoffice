@@ -54,6 +54,12 @@ function classify(error: unknown, signal: AbortSignal): 'timeout' | 'aborted' | 
 	return 'unavailable';
 }
 
+/** El nombre original del fichero puede identificar a la persona: al proveedor solo va la extensión. */
+function providerFileName(original: string): string {
+	const extension = /\.([a-z0-9]{1,5})$/i.exec(original)?.[1]?.toLowerCase();
+	return extension === undefined ? 'audio' : `audio.${extension}`;
+}
+
 export function createMistralTranscriber(config: MistralConfig): Transcriber {
 	const doFetch: MistralFetch = config.fetch ?? ((input, init) => fetch(input, init));
 	const base = config.baseUrl.replace(/\/$/, '');
@@ -66,7 +72,7 @@ export function createMistralTranscriber(config: MistralConfig): Transcriber {
 			form.append(
 				'file',
 				new Blob([new Uint8Array(request.audio)], { type: request.mimeType }),
-				request.fileName
+				providerFileName(request.fileName)
 			);
 
 			let response: Response;
