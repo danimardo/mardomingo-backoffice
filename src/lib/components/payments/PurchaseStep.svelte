@@ -5,6 +5,7 @@
 	// Paso de confirmación de la compra (W20): paquete, precio con IVA incluido, renuncia al desistimiento sin premarcar,
 	// factura completa opcional y envío único (`aria-busy` mientras se procesa, sin doble envío). En escritorio, el resumen
 	// del paquete a un lado y el formulario al otro; en móvil, el resumen arriba.
+	// La factura completa solo sale con `offerFullInvoice`; la página lo toma de `$lib/shared/full-invoice`.
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import * as m from '$lib/paraglide/messages.js';
@@ -39,6 +40,7 @@
 		billing,
 		errors = {},
 		formError = '',
+		offerFullInvoice = false,
 		formatTag
 	}: {
 		pack: Pack;
@@ -47,6 +49,8 @@
 		billing: { values?: Record<string, string | undefined> };
 		errors?: Readonly<Record<string, string>>;
 		formError?: string;
+		/** Muestra la casilla de factura completa y sus datos fiscales (BE-FR-74). */
+		offerFullInvoice?: boolean;
 		formatTag: string;
 	} = $props();
 
@@ -152,21 +156,23 @@
 			{m.payments_waiver_label()}
 		</Checkbox>
 
-		<Checkbox
-			id="want-full-invoice"
-			helpSubject={m.help_subject_full_invoice()}
-			help={payHelp.fullInvoiceHelp()}
-			name="wantsFullInvoice"
-			bind:checked={wantsFullInvoice}
-		>
-			{m.payments_full_invoice_label()}
-		</Checkbox>
+		{#if offerFullInvoice}
+			<Checkbox
+				id="want-full-invoice"
+				helpSubject={m.help_subject_full_invoice()}
+				help={payHelp.fullInvoiceHelp()}
+				name="wantsFullInvoice"
+				bind:checked={wantsFullInvoice}
+			>
+				{m.payments_full_invoice_label()}
+			</Checkbox>
 
-		<!-- Sin JavaScript el bloque queda plegado, pero sus campos se envían igual: se puede abrir a mano. -->
-		<details open={wantsFullInvoice || billingErrored}>
-			<summary>{m.payments_billing_summary()}</summary>
-			<BillingFields values={billing.values ?? {}} {errors} />
-		</details>
+			<!-- Sin JavaScript el bloque queda plegado, pero sus campos se envían igual: se puede abrir a mano. -->
+			<details open={wantsFullInvoice || billingErrored}>
+				<summary>{m.payments_billing_summary()}</summary>
+				<BillingFields values={billing.values ?? {}} {errors} />
+			</details>
+		{/if}
 
 		<div class="cta">
 			<Button type="submit" variant="primary" busy={submitting} disabled={submitting}>

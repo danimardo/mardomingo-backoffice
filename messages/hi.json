@@ -271,6 +271,7 @@
 	"payments_perk_apps": "आपके सभी ऐप्स के लिए एक ही शेष राशि",
 	"payments_perk_vat": "अंतिम कीमत, VAT सहित",
 	"payments_perk_invoice": "सरल या पूरा चालान",
+	"payments_perk_invoice_simplified": "सरल चालान",
 	"payments_perk_history": "शेष राशि और लेन-देन हमेशा आपके डैशबोर्ड में",
 	"payments_selected_label": "चुना हुआ पैक",
 	"payments_summary_title": "सारांश",

@@ -271,6 +271,7 @@
 	"payments_perk_apps": "Um só saldo para todas as tuas aplicações",
 	"payments_perk_vat": "Preço final, com IVA incluído",
 	"payments_perk_invoice": "Fatura simplificada ou completa",
+	"payments_perk_invoice_simplified": "Fatura simplificada",
 	"payments_perk_history": "Saldo e movimentos sempre visíveis no teu painel",
 	"payments_selected_label": "Pacote escolhido",
 	"payments_summary_title": "Resumo",

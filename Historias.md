@@ -441,7 +441,7 @@ El proveedor activo se elige con una **variable de entorno del servidor** (`PAYM
 
 **BE-FR-74 — Datos fiscales.** El perfil del usuario admite, de forma **opcional**, datos fiscales: tipo (`individual` / `business`), nombre o razón social, NIF/NIE/CIF o NIF-IVA, dirección, código postal, ciudad y país.
 
-- CA1: Son obligatorios para obtener factura completa; se pueden rellenar en el perfil o en el paso de compra.
+- CA1: Son obligatorios para obtener factura completa; se pueden rellenar en el perfil o en el paso de compra. _De momento (2026-12-31) la web no ofrece la factura completa, ni en el paso de compra ni en «Facturas» (BE-FR-75): está oculta por decisión del propietario (`src/lib/shared/full-invoice.ts`). Los datos fiscales del perfil no cambian._
 - CA2: Se valida el formato del identificador fiscal español; la comprobación de NIF-IVA intracomunitarios (VIES) se decide con la gestoría (12, decisión 2).
 - CA3: Cada factura guarda una **copia** de los datos fiscales del momento de emisión (cambiar el perfil no altera facturas emitidas).
 
@@ -627,7 +627,7 @@ No se sincronizan (quedan en cada equipo): tamaño y posición de la ventana, mo
 **BE-FR-49 — Contenido.**
 
 1. **Saldo**: total, reservado (si lo hay), desglose por bolsas (gratuitas con fecha de caducidad / compradas), deuda si existe y equivalencia en euros (según `credits_per_eur_purchase`).
-2. **Comprar créditos**: paquetes activos (BE-FR-23, BE-FR-25, BE-FR-26), enlace a precios orientativos (BE-FR-73) y opción de factura completa (BE-FR-74).
+2. **Comprar créditos**: paquetes activos (BE-FR-23, BE-FR-25, BE-FR-26), enlace a precios orientativos (BE-FR-73) y opción de factura completa (BE-FR-74; oculta de momento).
 3. **Movimientos**: lista paginada del ledger.
 4. **Consumo**: lista paginada de operaciones con fecha, **app**, operación (nombre amigable), estado y **créditos cobrados**, con filtro por app. **No** se muestra el modelo ni el coste real.
 5. **Gráficas de consumo**: créditos por día, por operación y por app, últimos 30 / 90 días.
@@ -635,7 +635,7 @@ No se sincronizan (quedan en cada equipo): tamaño y posición de la ventana, mo
 7. **Aviso de saldo bajo**: umbral elegido por el usuario (o desactivado). Se envía **un** email al cruzar el umbral hacia abajo; se rearma al volver a superarlo. El mismo umbral lo usan las apps para su aviso (ver `v4-app-spec.md`).
 8. **Sesiones activas**: app, equipo, versión de la app, último uso, IP aproximada (IPv4 truncada a /24 e IPv6 a /48); cerrar una o todas.
 9. **Perfil**: email (con cambio, BE-FR-66), cambio de contraseña, datos fiscales (BE-FR-74), exportar datos (BE-FR-08), borrar cuenta (BE-FR-07).
-10. **Facturas**: lista y descarga en PDF (BE-FR-75); solicitud de factura completa de una compra.
+10. **Facturas**: lista y descarga en PDF (BE-FR-75); solicitud de factura completa de una compra (oculta de momento, BE-FR-74).
 11. **Mis apps**: apps disponibles con su enlace de descarga o acceso (p. ej. Secretario: `https://github.com/danimardo/secretario2/releases/latest/download/SecretarioAI-Setup.exe`).
 12. **Avisos**: anuncios activos (BE-FR-85) y documentos legales pendientes de aceptar (BE-FR-70).
 13. **Soporte**: email de soporte (BE-FR-84).

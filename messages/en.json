@@ -271,6 +271,7 @@
 	"payments_perk_apps": "A single balance for all your apps",
 	"payments_perk_vat": "Final price, VAT included",
 	"payments_perk_invoice": "Simplified or full invoice",
+	"payments_perk_invoice_simplified": "Simplified invoice",
 	"payments_perk_history": "Balance and transactions always visible in your dashboard",
 	"payments_selected_label": "Selected pack",
 	"payments_summary_title": "Summary",
