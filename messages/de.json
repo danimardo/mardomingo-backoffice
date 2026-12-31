@@ -271,6 +271,7 @@
 	"payments_perk_apps": "Ein einziges Guthaben für alle deine Apps",
 	"payments_perk_vat": "Endpreis inklusive Mehrwertsteuer",
 	"payments_perk_invoice": "Vereinfachte oder vollständige Rechnung",
+	"payments_perk_invoice_simplified": "Vereinfachte Rechnung",
 	"payments_perk_history": "Guthaben und Buchungen jederzeit in deinem Dashboard",
 	"payments_selected_label": "Gewähltes Paket",
 	"payments_summary_title": "Zusammenfassung",

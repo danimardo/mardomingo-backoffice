@@ -8,6 +8,7 @@
 	import ComingSoonNotice from '$lib/components/payments/ComingSoonNotice.svelte';
 	import PackList from '$lib/components/payments/PackList.svelte';
 	import PurchaseStep from '$lib/components/payments/PurchaseStep.svelte';
+	import { FULL_INVOICE } from '$lib/shared/full-invoice';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -41,6 +42,7 @@
 		billing={data.billingProfile}
 		{errors}
 		{formError}
+		offerFullInvoice={FULL_INVOICE.offered}
 	/>
 {:else}
 	<PackList packs={data.packs} formatTag={data.formatTag} />

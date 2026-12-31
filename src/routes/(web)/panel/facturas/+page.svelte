@@ -19,6 +19,7 @@
 	import type { ActionData, PageData } from './$types';
 	import { resolve } from '$app/paths';
 	import { formatEuros } from '$lib/components/payments/format';
+	import { FULL_INVOICE } from '$lib/shared/full-invoice';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -129,7 +130,7 @@
 	</Card>
 {/if}
 
-{#if data.purchases.length > 0}
+{#if FULL_INVOICE.offered && data.purchases.length > 0}
 	<div class="request">
 		<Card
 			id="factura-completa"

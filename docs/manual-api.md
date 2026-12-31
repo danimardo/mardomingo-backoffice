@@ -804,8 +804,8 @@ La portada del panel. Muestra:
   2. Se muestra el resumen: precio con IVA incluido y créditos que se obtienen.
   3. La persona **marca una casilla de renuncia al derecho de desistimiento** (porque los créditos se pueden gastar al instante).
      La casilla nunca viene marcada de antemano.
-  4. Opcionalmente puede pedir **factura completa**, rellenando sus datos fiscales (NIF, dirección…).
-  5. Pulsa «Comprar».
+  4. Pulsa «Comprar».
+- **Factura completa**: la opción de pedirla en este paso está **oculta de momento**, igual que en «Facturas».
 - **Protección contra el doble clic**: cada intento de compra lleva un identificador de un solo uso. Si la persona pulsa dos veces o
   recarga la página, la compra **no se hace dos veces** (es la misma idea de la «etiqueta única» de la API).
 - **Lo que ocurre hoy (importante)**: el sistema de pago es **simulado**. En la web de producción, salvo para cuentas de prueba
@@ -878,10 +878,9 @@ La portada del panel. Muestra:
 
 ## 29. Facturas · `/panel/facturas`
 
-- **Para qué sirve**: consultar y descargar las facturas de las compras (en PDF) y pedir una **factura completa** de una compra que
-  se hizo como simplificada.
-- **Hoy**: como no hay cobros reales, **la lista está vacía** y la pantalla lo explica. Para pedir una factura completa hace falta
-  tener los datos fiscales completos; si faltan, se enlaza al perfil.
+- **Para qué sirve**: consultar y descargar las facturas de las compras (en PDF).
+- **Hoy**: como no hay cobros reales, **la lista está vacía** y la pantalla lo explica. La solicitud de **factura completa** de una
+  compra ya hecha está **oculta de momento**.
 
 ## 30. Mis apps · `/panel/apps`
 

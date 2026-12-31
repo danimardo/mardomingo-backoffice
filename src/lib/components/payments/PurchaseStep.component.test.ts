@@ -1,5 +1,6 @@
 // Paso de confirmación de la compra (UX-05; T245): la casilla de renuncia nunca va premarcada, su error se enlaza con la
 // casilla, el precio se muestra con IVA incluido y los datos fiscales van plegados hasta que se piden.
+// La factura completa está oculta por defecto y solo aparece con `offerFullInvoice`.
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import PurchaseStep from './PurchaseStep.svelte';
@@ -51,11 +52,22 @@ describe('PurchaseStep', () => {
 		expect(screen.getByText(/IVA del 21 % incluido/)).toBeTruthy();
 	});
 
-	it('los datos fiscales están plegados por defecto y se abren si hay errores fiscales', async () => {
-		const { container, rerender } = render(PurchaseStep, { props: BASE });
+	it('por defecto no ofrece factura completa ni datos fiscales', () => {
+		const { container } = render(PurchaseStep, { props: BASE });
+
+		expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+		expect(container.querySelector('input[name="wantsFullInvoice"]')).toBeNull();
+		expect(container.querySelector('input[name="taxId"]')).toBeNull();
+		expect(container.querySelector('details')).toBeNull();
+	});
+
+	it('si se ofrece factura completa, los datos fiscales salen plegados y se abren si hay errores fiscales', async () => {
+		const props = { ...BASE, offerFullInvoice: true };
+		const { container, rerender } = render(PurchaseStep, { props });
+		expect(container.querySelector('input[name="wantsFullInvoice"]')).not.toBeNull();
 		expect(container.querySelector('details')?.hasAttribute('open')).toBe(false);
 
-		await rerender({ ...BASE, errors: { taxId: 'El NIF no es válido.' } });
+		await rerender({ ...props, errors: { taxId: 'El NIF no es válido.' } });
 		expect(container.querySelector('details')?.hasAttribute('open')).toBe(true);
 	});
 });

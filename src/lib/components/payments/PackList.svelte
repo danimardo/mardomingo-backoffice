@@ -10,6 +10,7 @@
 	import PackCard from '$lib/components/ui/PackCard.svelte';
 	import type { IconName } from '$lib/components/ui/icons';
 	import { creditsPluralCount } from '$lib/format/credits';
+	import { FULL_INVOICE } from '$lib/shared/full-invoice';
 	import {
 		bestPackId,
 		formatApprox,
@@ -36,7 +37,10 @@
 	const perks: readonly { icon: IconName; text: string }[] = [
 		{ icon: 'layers', text: m.payments_perk_apps() },
 		{ icon: 'check', text: m.payments_perk_vat() },
-		{ icon: 'receipt', text: m.payments_perk_invoice() },
+		{
+			icon: 'receipt',
+			text: FULL_INVOICE.offered ? m.payments_perk_invoice() : m.payments_perk_invoice_simplified()
+		},
 		{ icon: 'history', text: m.payments_perk_history() }
 	];
 </script>

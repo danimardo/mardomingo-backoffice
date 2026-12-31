@@ -273,12 +273,12 @@ test.describe('menú de cuenta con teclado', () => {
 	});
 });
 
-// Desplegable nativo de datos de facturación de la confirmación de compra (`<details>` de `PurchaseStep`): se alcanza con Tab
-// desde la casilla anterior, se abre con Enter y muestra foco visible. Es un desplegable, no un diálogo.
-test.describe('desplegable de facturación con teclado', () => {
+// La factura completa está oculta de momento en la confirmación de compra (`offerFullInvoice` de `PurchaseStep`): tras la
+// casilla de renuncia y su «?», el Tab llega al botón de comprar sin pasar por ningún control de facturación.
+test.describe('confirmación de compra con teclado', () => {
 	test.use({ storageState: 'e2e/.auth/user.json' });
 
-	test('@BE-FR-25 @UX-16 el desplegable de facturación se alcanza con Tab, se abre con Enter y muestra el foco', async ({
+	test('@BE-FR-25 @UX-16 de la casilla de renuncia se llega al botón de comprar, sin controles de factura completa', async ({
 		page,
 		browserName
 	}) => {
@@ -287,23 +287,16 @@ test.describe('desplegable de facturación con teclado', () => {
 			'WebKit no recorre enlaces con Tab por defecto (ver el primer test de este fichero)'
 		);
 		await page.goto('/panel/comprar?paquete=pck_seed_5eur');
-		const billing = page.locator('form details');
-		const summary = billing.locator('summary');
-		await expect(summary).toBeVisible();
-		await expect(billing).not.toHaveAttribute('open');
+		await expect(page.locator('input[name="wantsFullInvoice"]')).toHaveCount(0);
+		await expect(page.locator('input[name="taxId"]')).toHaveCount(0);
 
-		await page.locator('input[name="wantsFullInvoice"]').focus();
-		// Entre la casilla y el desplegable está el «?» de la casilla (spec 011).
+		await page.locator('input[name="waiverAccepted"]').focus();
+		// Entre la casilla y el botón está el «?» de la casilla (spec 011).
 		await page.keyboard.press('Tab');
 		await expect(
-			page.locator('input[name="wantsFullInvoice"] ~ .field-help button.trigger')
+			page.locator('input[name="waiverAccepted"] ~ .field-help button.trigger')
 		).toBeFocused();
 		await page.keyboard.press('Tab');
-		await expect(summary).toBeFocused();
-		const outline = await summary.evaluate((el) => getComputedStyle(el).outlineStyle);
-		expect(outline, 'el foco del desplegable de facturación es visible').not.toBe('none');
-
-		await page.keyboard.press('Enter');
-		await expect(billing).toHaveAttribute('open', '');
+		await expect(page.getByRole('button', { name: /^Comprar .* de créditos$/ })).toBeFocused();
 	});
 });

@@ -271,6 +271,7 @@
 	"payments_perk_apps": "Un seul solde pour toutes vos applications",
 	"payments_perk_vat": "Prix final, TVA comprise",
 	"payments_perk_invoice": "Facture simplifiée ou complète",
+	"payments_perk_invoice_simplified": "Facture simplifiée",
 	"payments_perk_history": "Solde et mouvements toujours visibles dans votre tableau de bord",
 	"payments_selected_label": "Pack choisi",
 	"payments_summary_title": "Récapitulatif",
