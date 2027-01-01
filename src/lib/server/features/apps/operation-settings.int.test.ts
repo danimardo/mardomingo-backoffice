@@ -11,9 +11,11 @@ import {
 	type AppsTestContext
 } from '../../../../../tests/builders/apps';
 import { adminAudit } from '../audit/schema';
+import type { ActivationCheck } from './activation';
 import { appOperations } from './schema';
 import {
 	updateOperationMargin,
+	updateOperationModel,
 	updateOperationReasoning,
 	updateOperationSettings
 } from './operation-settings';
@@ -199,5 +201,96 @@ describe('esfuerzo de razonamiento de la operación (BE-FR-77)', () => {
 
 		expect(() => change(value)).toThrow(expect.objectContaining({ code: 'VALIDATION_ERROR' }));
 		expect(row()).toEqual(before);
+	});
+});
+
+describe('modelo de la operación (BE-FR-77, BE-FR-61)', () => {
+	const change = (
+		model: string,
+		options: { id?: string; check?: ActivationCheck; reason?: string } = {}
+	) =>
+		updateOperationModel(deps(), {
+			actorId: adminId,
+			operationId: options.id ?? operationId,
+			model,
+			check: options.check ?? { ok: true },
+			reason: options.reason ?? 'modelo más barato'
+		});
+	const audits = () =>
+		f.db.select().from(adminAudit).where(eq(adminAudit.action, 'apps.operation.model')).all();
+
+	it('[BE-FR-77/CA1] cambia solo el modelo, sin desactivar la operación, y audita el antes y el después', () => {
+		const before = row();
+
+		change('google/gemini-3.8-flash');
+
+		expect(row()).toEqual({
+			...before,
+			model: 'google/gemini-3.8-flash',
+			updatedAt: row()?.updatedAt
+		});
+		expect(row()?.active).toBe(true);
+		expect(audits()).toEqual([
+			expect.objectContaining({
+				entityId: operationId,
+				reason: 'modelo más barato',
+				before: { modelo: 'modelo-a' },
+				after: { modelo: 'google/gemini-3.8-flash' }
+			})
+		]);
+	});
+
+	it('[BE-FR-77] en voz guarda el nombre de Google, sin el prefijo de OpenRouter', () => {
+		const id = addOperation(
+			{ deps: deps(), logger: f.logger, adminId },
+			SEEDED_APP_ID,
+			chatOperation('op_modelo_voz', {
+				kind: 'speech',
+				model: 'google/gemini-3.8-flash-tts',
+				maxOutputTokens: null,
+				speechConfig: {
+					provider: 'gemini',
+					maxSpeakers: 2,
+					maxTurnsPerRequest: 12,
+					maxCharsPerRequest: 2_500,
+					supportsSpeed: false,
+					sampleRate: 24_000,
+					languages: ['es']
+				}
+			})
+		);
+
+		change('google/gemini-3.8-flash-lite-tts', { id });
+
+		expect(f.db.select().from(appOperations).where(eq(appOperations.id, id)).get()?.model).toBe(
+			'gemini-3.8-flash-lite-tts'
+		);
+	});
+
+	it.each<[string, string, ActivationCheck, string]>([
+		['vacío', ' ', { ok: true }, 'model_required'],
+		['de fuera del catálogo', 'x/otro', { ok: false, reason: 'model_unknown' }, 'model_unknown'],
+		['sin precio', 'x/otro', { ok: false, reason: 'no_price' }, 'no_price']
+	])(
+		'[BE-FR-77/CA2] rechaza un modelo %s sin cambiar nada ni auditar',
+		(_, model, check, reason) => {
+			const before = row();
+
+			expect(() => change(model, { check })).toThrow(
+				expect.objectContaining({ code: 'VALIDATION_ERROR', details: { field: 'model', reason } })
+			);
+			expect(row()).toEqual(before);
+			expect(audits()).toEqual([]);
+		}
+	);
+
+	it('[BE-FR-55] exige motivo y que la operación exista', () => {
+		expect(() => change('x/otro', { reason: '  ' })).toThrow(
+			expect.objectContaining({ code: 'VALIDATION_ERROR' })
+		);
+		expect(() => change('x/otro', { id: 'aop_no_existe' })).toThrow(
+			expect.objectContaining({ code: 'NOT_FOUND' })
+		);
+		expect(row()?.model).toBe('modelo-a');
 	});
 });

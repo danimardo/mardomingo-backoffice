@@ -42,6 +42,19 @@
 	// Tras un fallo de la plantilla se vuelve a pintar lo escrito (también sin JavaScript) y el error se enlaza al campo.
 	const state = $derived(formStateOf(form));
 	const templateWritten = $derived(String(state.values.plantilla ?? ''));
+	// Error del modelo: la causa la da el servidor como código (`apps` y `ai`) y aquí se traduce a qué hay que corregir.
+	const MODEL_ERRORS: Readonly<Record<string, () => string>> = {
+		model_required: m.validation_required,
+		model_unknown: m.admin_operation_model_error_unknown,
+		model_incapable: m.admin_operation_model_error_incapable,
+		no_price: m.admin_operation_model_error_price,
+		model_not_speech: m.admin_operation_model_error_speech,
+		model_is_fallback: m.admin_operation_model_error_fallback
+	};
+	const modelError = $derived(
+		state.errors.modelo ? (MODEL_ERRORS[state.errors.modelo] ?? m.validation_invalid)() : ''
+	);
+	const modelWritten = $derived(String(state.values.modelo ?? data.operation.model ?? ''));
 	const templateError = $derived(state.errors.plantilla ? m.validation_invalid() : '');
 </script>
 
@@ -261,6 +274,51 @@
 			</FormGrid>
 		</form>
 	</Card>
+
+	{#if data.modelEditable}
+		<Card id="modelo" title={m.admin_operation_model_heading()}>
+			<form method="POST" action="?/guardarModelo">
+				<FormGrid>
+					<div data-span="5">
+						<TextField
+							id="modelo-operacion"
+							help={data.operation.kind === 'speech'
+								? opHelp.speechModelChangeHelp()
+								: opHelp.modelChangeHelp()}
+							name="modelo"
+							label={m.admin_operation_model()}
+							value={modelWritten}
+							error={modelError}
+							required
+						/>
+					</div>
+					<div data-span="4">
+						<TextField
+							id="motivo-modelo"
+							help={reasonHelp()}
+							name="motivo"
+							label={m.admin_operation_model_reason()}
+							required
+							maxlength={REASON_MAX_LENGTH}
+							{...reasonFieldOf(form, 'modelo')}
+						/>
+					</div>
+					<div data-span="3" data-align="end">
+						<Checkbox
+							id="confirmado-modelo"
+							helpSubject={m.admin_operation_model_confirm()}
+							help={confirmHelp()}
+							name="confirmado"
+							value="true">{m.admin_operation_model_confirm()}</Checkbox
+						>
+					</div>
+					<div data-actions>
+						<Button type="submit" variant="primary">{m.admin_operation_model_save()}</Button>
+					</div>
+				</FormGrid>
+			</form>
+		</Card>
+	{/if}
 
 	<Card id="margen" title={m.admin_operation_margin_heading()}>
 		<form method="POST" action="?/guardarMargen">

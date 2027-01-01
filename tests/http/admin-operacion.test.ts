@@ -139,6 +139,65 @@ describe('operación de IA con sesión de administrador (W41, T311)', () => {
 		expect(margin).toBeNull();
 	});
 
+	// BE-FR-77, BE-FR-61: cambiar el modelo desde la ficha. Se deja la columna como estaba.
+	it('cambia el modelo si está en el catálogo, lo audita y rechaza uno desconocido conservando lo escrito', async () => {
+		const MODEL = 'prueba/modelo-http';
+		const write = (sql: string, ...values: unknown[]) => {
+			const db = new Database(databasePath);
+			try {
+				return db.prepare(sql).run(...values);
+			} finally {
+				db.close();
+			}
+		};
+		const model = (): unknown => {
+			const db = new Database(databasePath, { readonly: true });
+			try {
+				return db.prepare('SELECT model FROM app_operations WHERE key = ?').pluck().get(KEY);
+			} finally {
+				db.close();
+			}
+		};
+		const save = (value: string) =>
+			postAdmin(
+				session,
+				`${PAGE}?/guardarModelo`,
+				new URLSearchParams({
+					modelo: value,
+					motivo: 'Cambio de prueba',
+					confirmado: 'true'
+				}).toString()
+			);
+		const original = model();
+		const antes = auditCount('apps.operation.model');
+
+		const unknown = await save('prueba/no-existe');
+		expect(unknown.status).toBe(400);
+		expect(unknown.text).toContain('no está en el catálogo');
+		expect(unknown.text).toContain('value="prueba/no-existe"');
+		expect(unknown.text).toContain('value="Cambio de prueba"');
+		expect(model()).toBe(original);
+		expect(auditCount('apps.operation.model')).toBe(antes);
+
+		try {
+			write(
+				`INSERT INTO model_cache (model_id, pricing, modalities, supported_parameters, fetched_at)
+				 VALUES (?, ?, ?, ?, ?)`,
+				MODEL,
+				JSON.stringify({ inputPerMTokMicroUsd: 100_000, outputPerMTokMicroUsd: 400_000 }),
+				JSON.stringify(['text', 'image']),
+				JSON.stringify(['response_format', 'tools']),
+				Date.now()
+			);
+			expect((await save(MODEL)).status).toBe(303);
+			expect(model()).toBe(MODEL);
+			expect(auditCount('apps.operation.model')).toBe(antes + 1);
+		} finally {
+			write('UPDATE app_operations SET model = ? WHERE key = ?', original, KEY);
+			write('DELETE FROM model_cache WHERE model_id = ?', MODEL);
+		}
+	});
+
 	it('una clave con formato inválido no casa con la ruta y responde 404 (param matcher, T310)', async () => {
 		const result = await send(baseUrl, `/admin/apps/${SLUG}/operaciones/op_mal_formado`, {
 			host: session.webHost,

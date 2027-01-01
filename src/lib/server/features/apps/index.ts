@@ -108,6 +108,7 @@ export {
 	type ActivationCheck,
 	type ActivationRejection
 } from './activation';
+export { acceptsModelChange } from './domain/operation-model';
 export {
 	REASONING_EFFORTS,
 	acceptsReasoningEffort,
@@ -117,6 +118,7 @@ export { operationForAdmin, operationsInGroup, type AdminOperationRow } from './
 export {
 	updateOperationSettings,
 	updateOperationMargin,
+	updateOperationModel,
 	updateOperationReasoning,
 	OperationSafeSettings,
 	type OperationSafeSettings as OperationSafeSettingsValue

@@ -12,9 +12,11 @@ import {
 	createTemplateVersion,
 	deactivateOperation,
 	findActiveAppBySlug,
+	acceptsModelChange,
 	acceptsReasoningEffort,
 	REASONING_EFFORTS,
 	updateOperationMargin,
+	updateOperationModel,
 	updateOperationReasoning,
 	updateOperationSettings,
 	operationsInGroup,
@@ -47,7 +49,8 @@ function textOf(form: FormData, key: string): string {
 }
 
 /** Formulario con motivo de la ficha: el error del motivo vacío se pinta en el campo de ese formulario. */
-type ReasonScope = 'activar' | 'desactivar' | 'operacion' | 'grupo' | 'margen' | 'razonamiento';
+type ReasonScope =
+	'activar' | 'desactivar' | 'operacion' | 'grupo' | 'margen' | 'razonamiento' | 'modelo';
 
 /** Error de negocio de una acción con motivo: el motivo vacío va a su campo (C-52, como en W42 y W43); el resto, al aviso. */
 function reasonFailure(cause: AppError, scope: ReasonScope) {
@@ -112,6 +115,7 @@ export const load: PageServerLoad = ({ locals, params, setHeaders, url }) => {
 					? ''
 					: String(operation.marginOverridePpm / 1_000_000).replace('.', ',')
 		},
+		modelEditable: acceptsModelChange(operation.kind),
 		reasoningEfforts: acceptsReasoningEffort(operation.kind) ? REASONING_EFFORTS : null,
 		activatable: check.ok,
 		rejection: check.ok ? null : check.reason
@@ -292,6 +296,50 @@ export const actions: Actions = {
 		} catch (cause) {
 			if (cause instanceof AppError) return reasonFailure(cause, 'margen');
 			throw cause;
+		}
+		const back = resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`);
+		redirect(303, savedRedirect(back, entryId));
+	},
+	guardarModelo: async ({ locals, params, request }) => {
+		const admin = adminOrThrow(locals);
+		const form = await request.formData();
+		if (!isConfirmed(form)) return fail(400, { formError: 'VALIDATION_ERROR' });
+		const rejected = reasonRejection(textOf(form, 'motivo'), { scope: 'modelo' });
+		if (rejected !== null) return rejected;
+		const composition = getComposition();
+		const app = findActiveAppBySlug(composition.apps, params.slug);
+		if (app === undefined) error(404);
+		const operation = operationForAdmin({ db: composition.db }, app.id, params.key);
+		if (operation === null) error(404);
+		const model = textOf(form, 'modelo').trim();
+		let entryId: string;
+		try {
+			entryId = updateOperationModel(composition.apps, {
+				actorId: admin.id,
+				operationId: operation.id,
+				model,
+				check: checkOperationActivatable(
+					{ db: composition.db },
+					{
+						kind: operation.kind,
+						model,
+						capabilities: operation.capabilities,
+						estimatedMaxCostMicroUsd: operation.estimatedMaxCostMicroUsd
+					}
+				),
+				reason: textOf(form, 'motivo')
+			});
+		} catch (cause) {
+			if (!(cause instanceof AppError)) throw cause;
+			// El modelo rechazado se queda escrito, con su motivo en el campo y sin perder el motivo del cambio.
+			if (cause.code === 'VALIDATION_ERROR' && cause.details.field === 'model') {
+				return fail(400, {
+					errors: { modelo: String(cause.details.reason) },
+					values: { modelo: model, motivo: textOf(form, 'motivo') },
+					scope: 'modelo' as const
+				});
+			}
+			return reasonFailure(cause, 'modelo');
 		}
 		const back = resolve(`/admin/apps/${params.slug}/operaciones/${params.key}`);
 		redirect(303, savedRedirect(back, entryId));
