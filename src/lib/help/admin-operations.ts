@@ -22,6 +22,19 @@ export const modelHelp = (): HelpContent => ({
 	effects: m.admin_help_op_model_effects()
 });
 
+/** Cambio del modelo de una operación que ya existe (chat e imagen). */
+export const modelChangeHelp = (): HelpContent => ({
+	purpose: m.admin_help_op_model_change_purpose(),
+	example: m.admin_help_op_model_change_example(),
+	effects: m.admin_help_op_model_change_effects()
+});
+
+export const speechModelChangeHelp = (): HelpContent => ({
+	purpose: m.admin_help_op_model_change_purpose(),
+	example: m.admin_help_op_speech_model_change_example(),
+	effects: m.admin_help_op_speech_model_change_effects()
+});
+
 export const groupHelp = (): HelpContent => ({
 	purpose: m.admin_help_op_group_purpose(),
 	effects: m.admin_help_op_group_effects()

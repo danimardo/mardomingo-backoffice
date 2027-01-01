@@ -1,6 +1,5 @@
 // Edición de los parámetros seguros de una operación desde W41 (BE-FR-77; T311). Solo cambia tiempo máximo, tokens de salida,
-// temperatura y coste máximo por petición. No cambia el tipo ni el modelo: cambiar el modelo obliga a volver a comprobar la activación
-// (`activateOperation`). Exige motivo (C-52), valida por rango, audita en la misma transacción y no toca el estado de activación.
+// temperatura y coste máximo por petición. El modelo, el margen y el razonamiento tienen cada uno su función. Exige motivo (C-52), valida por rango, audita en la misma transacción y no toca el estado de activación.
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { immediateTransaction } from '$lib/server/db/tx';
@@ -9,6 +8,8 @@ import { AppError } from '$lib/server/shared/errors';
 import { toMicro, toPpm } from '$lib/shared/money';
 import { requireReason } from '$lib/server/shared/reason';
 import type { AppsDeps } from './service';
+import type { ActivationCheck } from './activation';
+import { operationModelOf } from './domain/operation-model';
 import { acceptsReasoningEffort, REASONING_EFFORTS } from './domain/reasoning';
 import { appOperations } from './schema';
 
@@ -178,6 +179,63 @@ export function updateOperationReasoning(
 				entityId: input.operationId,
 				before: { razonamiento: before.reasoningEffort },
 				after: { razonamiento: next },
+				reason
+			},
+			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }
+		);
+	});
+	deps.logger.emit('apps.operation.updated', {});
+	return entryId;
+}
+
+/** Cambia el modelo principal de una operación (BE-FR-77, BE-FR-61): vale desde la siguiente petición, también si está activa. La
+ * comprobación contra el catálogo la trae hecha la ruta (`ai.checkOperationActivatable` con el modelo nuevo), porque `apps` no importa
+ * `ai`; se exige aunque la operación esté inactiva. No toca los respaldos, el precio ni los topes. Exige motivo y audita antes y después. */
+export function updateOperationModel(
+	deps: AppsDeps,
+	input: {
+		readonly actorId: string;
+		readonly operationId: string;
+		readonly model: string;
+		readonly check: ActivationCheck;
+		readonly reason: string;
+	}
+): string {
+	const reason = requireReason(input.reason);
+	const now = deps.clock.now();
+	const entryId = immediateTransaction(deps.db, (tx) => {
+		const before = tx
+			.select({
+				kind: appOperations.kind,
+				model: appOperations.model,
+				fallbackModels: appOperations.fallbackModels
+			})
+			.from(appOperations)
+			.where(eq(appOperations.id, input.operationId))
+			.get();
+		if (before === undefined) throw new AppError('NOT_FOUND', { field: 'operation' });
+		const next = operationModelOf({
+			kind: before.kind,
+			model: input.model,
+			fallbackModels: before.fallbackModels
+		});
+		if (!next.ok) throw new AppError('VALIDATION_ERROR', { field: 'model', reason: next.reason });
+		if (!input.check.ok) {
+			throw new AppError('VALIDATION_ERROR', { field: 'model', reason: input.check.reason });
+		}
+		tx.update(appOperations)
+			.set({ model: next.model, updatedAt: now })
+			.where(eq(appOperations.id, input.operationId))
+			.run();
+		return recordEntry(
+			tx,
+			{
+				adminId: input.actorId,
+				action: 'apps.operation.model',
+				entity: 'operation',
+				entityId: input.operationId,
+				before: { modelo: before.model },
+				after: { modelo: next.model },
 				reason
 			},
 			{ clock: deps.clock, ids: deps.ids, logger: deps.logger }

@@ -690,6 +690,14 @@ test('@UX-13 la ficha de operación, la entrada de auditoría y la copia de pred
 	await expect(page.getByRole('region', { name: 'Parámetros de la operación' })).toBeVisible();
 	await expect(page.locator('#tiempoMs')).toBeVisible();
 	await expect(page.locator('#motivo-operacion')).toBeVisible();
+	// El modelo se cambia desde su tarjeta; uno de fuera del catálogo se rechaza en el campo y conserva lo escrito (BE-FR-61).
+	await page.locator('#modelo-operacion').fill('prueba/no-existe');
+	await page.locator('#motivo-modelo').fill('Prueba de extremo a extremo');
+	await page.getByRole('checkbox', { name: 'Confirmo el cambio de modelo' }).check();
+	await page.getByRole('button', { name: 'Guardar modelo' }).click();
+	await expect(page.getByText('Ese modelo no está en el catálogo')).toBeVisible();
+	await expect(page.locator('#modelo-operacion')).toHaveValue('prueba/no-existe');
+	await expect(page.locator('#motivo-modelo')).toHaveValue('Prueba de extremo a extremo');
 
 	await page.goto(`/admin/auditoria/${auditEntryId()}`);
 	await expect(page.getByRole('link', { name: 'Volver a la auditoría' })).toBeVisible();

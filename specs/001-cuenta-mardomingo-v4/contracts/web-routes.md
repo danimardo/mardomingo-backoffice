@@ -648,6 +648,10 @@ inexistente responde `error(404)` desde el `load`.
   `?/guardarPlantilla` (crea una versión nueva inmutable); `?/guardarMargen` (margen propio; vacío = global) y
   `?/guardarRazonamiento` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` o sin definir; solo `chat` e `image`), que no se aplican al grupo
   (BE-FR-77). Las dos exigen `confirmado` y `motivo`, con `scope` `margen` o `razonamiento`.
+  `?/guardarModelo` (`modelo`, `motivo`, `confirmado`; `scope` `modelo`; no en `transcription` ni al grupo) cambia el modelo principal,
+  también con la operación activa. En `chat` e `image` exige las mismas condiciones que activar; en `speech`, un nombre de voz de Gemini, y
+  quita el prefijo `google/`. Un modelo rechazado responde `400` con `errors.modelo` (`model_required`, `model_format`, `model_unknown`,
+  `model_incapable`, `no_price`, `model_not_speech` o `model_is_fallback`) y conserva lo escrito.
 - **Motivo** (C-52): `?/activar`, `?/desactivar`, `?/guardarOperacion` y `?/aplicarAlGrupo` exigen `motivo` en el
   servicio (`requireReason` de `apps`; `VALIDATION_ERROR` en `reason`). Sin motivo (vacío o solo espacios) responden
   `400` con `errors.motivo = "validation_required"` y `scope` (`activar`, `desactivar`, `operacion` o `grupo`), y la

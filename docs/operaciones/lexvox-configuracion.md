@@ -107,6 +107,7 @@ Equivalen a `quickstart.md`, fase 1:
 > **Cambio del 2026-12-20 ([ADR 0014](../adr/0014-voz-solo-con-gemini-openai-obsoleto.md))**: la voz usa **solo Gemini**
 > (`gemini-3.8-flash-lite-tts` en `speech_eco`, `gemini-3.8-flash-tts` en `speech_balanced` y `speech_max`, ambos verificados con la clave real).
 > El nombre del modelo es el de Google; también se admite con el prefijo `google/` de OpenRouter, que el servidor quita.
+> Se cambia en la ficha de la operación, tarjeta «Modelo» (desde el 2027-01-01). No se comprueba que Google lo sirva: haz una prueba de voz después.
 > OpenAI retira `tts-1`, `tts-1-hd` y `gpt-4o-mini-tts` el 2027-01-06 y su reemplazo (`gpt-realtime-2.1-mini`) usa la API Realtime, que no está
 > implementada. Donde esta sección habla de OpenAI o de una voz de 4.000 caracteres, es histórico: no se da de alta ninguna operación con OpenAI.
 
