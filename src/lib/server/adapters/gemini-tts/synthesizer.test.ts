@@ -67,6 +67,15 @@ describe('createGeminiTts', () => {
 		});
 	});
 
+	it('acepta el modelo con el prefijo `google/` de OpenRouter y llama a Google sin él', async () => {
+		const { synth, sent } = client(() => new Response(okBody(b64(PCM), 'audio/L16;rate=24000')));
+		await synth.synthesize({
+			...request([{ speaker: 'A', text: 'Hola' }], { A: 'Kore' }),
+			model: 'google/gemini-tts-test'
+		});
+		expect(sent[0]?.url).toBe('https://tts.test/v1beta/models/gemini-tts-test:generateContent');
+	});
+
 	it('dos voces: multiSpeakerVoiceConfig y el diálogo con «A:» y «B:»', async () => {
 		const { synth, sent } = client(() => new Response(okBody(b64(PCM), 'audio/L16;rate=24000')));
 		await synth.synthesize(
