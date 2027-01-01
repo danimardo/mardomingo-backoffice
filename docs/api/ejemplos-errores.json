@@ -356,7 +356,7 @@
 		},
 		{
 			"code": "PROVIDER_ERROR",
-			"status": 502,
+			"status": 503,
 			"when": "El proveedor falló o devolvió una respuesta inválida; sin cobro",
 			"body": {
 				"error": {
@@ -368,7 +368,7 @@
 		},
 		{
 			"code": "PROVIDER_ERROR",
-			"status": 502,
+			"status": 503,
 			"when": "El proveedor rechazó el contenido por moderación; sin cobro y sin reintento posible",
 			"body": {
 				"error": {
@@ -382,7 +382,7 @@
 		},
 		{
 			"code": "TRANSCRIPTION_FAILED",
-			"status": 502,
+			"status": 503,
 			"when": "Fallaron la transcripción principal y la de respaldo",
 			"body": {
 				"error": {
@@ -448,7 +448,7 @@
 		},
 		{
 			"code": "PROVIDER_TIMEOUT",
-			"status": 504,
+			"status": 503,
 			"when": "Se agotó el tiempo total de la operación; sin cobro",
 			"body": {
 				"error": {

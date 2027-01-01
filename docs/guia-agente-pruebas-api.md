@@ -193,7 +193,7 @@ VALIDATION_ERROR` con `details.field: "maxOutputTokens"`. La reserva usa la entr
   pasar más peticiones simultáneas con el mismo saldo.
 - La respuesta incluye `usage: {inputTokens, outputTokens}` (tokens del proveedor, sin modelo).
 - Un texto o una imagen por encima del límite efectivo dan `413 PAYLOAD_TOO_LARGE` con `details.maxChars` o `details.maxMb`.
-- Si el proveedor rechaza el contenido (moderación): `502 PROVIDER_ERROR` con `details.retryable: false` (decisión D-02, pendiente de
+- Si el proveedor rechaza el contenido (moderación): `503 PROVIDER_ERROR` con `details.retryable: false` (decisión D-02, pendiente de
   confirmar por el propietario): no se cobra y no merece reintento.
 
 ### 5.5 Otras operaciones de IA **[Contrato; no ejecutadas]**
@@ -294,8 +294,8 @@ Formato único (**[Verificado]**). Las filas marcadas **[Verificado]** se vieron
 | 413  | `PAYLOAD_TOO_LARGE` / `AUDIO_TOO_LONG` / `OPERATION_TOO_EXPENSIVE` | Contenido demasiado grande o coste máximo estimado por encima del tope.                                                                                                                                                                                         |
 | 426  | `UPGRADE_REQUIRED`                                                 | Tu `X-App-Version` es menor que la mínima. La app debe actualizarse.                                                                                                                                                                                            |
 | 429  | `RATE_LIMITED` / `LOGIN_TEMPORARILY_LOCKED`                        | Demasiadas peticiones. **Espera `Retry-After` segundos** antes de reintentar.                                                                                                                                                                                   |
-| 502  | `PROVIDER_ERROR` / `TRANSCRIPTION_FAILED`                          | Falló el proveedor de IA. No se cobra. Reintenta con la misma `Idempotency-Key`, con espera creciente.                                                                                                                                                          |
-| 504  | `PROVIDER_TIMEOUT`                                                 | Se agotó el tiempo de la operación. No se cobra.                                                                                                                                                                                                                |
+| 503  | `PROVIDER_ERROR` / `TRANSCRIPTION_FAILED`                          | Falló el proveedor de IA. No se cobra. Reintenta con la misma `Idempotency-Key`, con espera creciente.                                                                                                                                                          |
+| 503  | `PROVIDER_TIMEOUT`                                                 | Se agotó el tiempo de la operación. No se cobra.                                                                                                                                                                                                                |
 | 500  | `INTERNAL_ERROR`                                                   | Error interno. Anota el `X-Request-Id` y repórtalo.                                                                                                                                                                                                             |
 | 503  | `MAINTENANCE` / `SERVICE_LIMITED` / `APP_DISABLED`                 | Mantenimiento (`message` es el texto del administrador), freno global de gasto o app deshabilitada. Espera.                                                                                                                                                     |
 

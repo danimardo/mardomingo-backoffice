@@ -291,9 +291,9 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 							description:
 								'Audio demasiado largo (AUDIO_TOO_LONG), fichero demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
 						},
-						'502': {
+						'503': {
 							description:
-								'Fallaron Voxtral y el respaldo (TRANSCRIPTION_FAILED, con motivos saneados)'
+								'Mantenimiento, app desactivada o límite de gasto, o fallaron Voxtral y el respaldo (TRANSCRIPTION_FAILED, con motivos saneados)'
 						}
 					}
 				}
@@ -317,7 +317,10 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 							description:
 								'Contenido demasiado grande, operación demasiado cara o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
 						},
-						'502': { description: 'El modelo no devolvió imagen o falló' }
+						'503': {
+							description:
+								'El modelo no devolvió imagen o falló (PROVIDER_ERROR), tiempo agotado (PROVIDER_TIMEOUT), mantenimiento, app desactivada o límite de gasto'
+						}
 					}
 				}
 			},
@@ -348,12 +351,10 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 						},
 						'422': { description: 'VOICE_UNAVAILABLE: voz inexistente o retirada' },
 						'429': { description: 'Límite de frecuencia' },
-						'502': {
+						'503': {
 							description:
-								'Error del proveedor, audio vacío o silencioso, o moderación (details.retryable: false); sin cobro'
-						},
-						'503': { description: 'Mantenimiento o app desactivada' },
-						'504': { description: 'Tiempo agotado con el proveedor' }
+								'Error del proveedor, audio vacío o silencioso, o moderación (PROVIDER_ERROR; details.retryable: false si es moderación), o tiempo agotado (PROVIDER_TIMEOUT), sin cobro; mantenimiento, app desactivada o límite de gasto'
+						}
 					}
 				}
 			},
@@ -381,9 +382,10 @@ export function buildOpenApiDocument(publicApiUrl: string) {
 								'Operación demasiado cara, contenido demasiado grande o CHARGE_LIMIT_EXCEEDED (details.estimatedMicro, details.maxChargeMicro)'
 						},
 						'429': { description: 'Límite de frecuencia' },
-						'502': { description: 'Error del proveedor o moderación' },
-						'503': { description: 'Mantenimiento o app desactivada' },
-						'504': { description: 'Tiempo agotado con el proveedor' }
+						'503': {
+							description:
+								'Error del proveedor o moderación (PROVIDER_ERROR), o tiempo agotado (PROVIDER_TIMEOUT), sin cobro; mantenimiento, app desactivada o límite de gasto'
+						}
 					}
 				}
 			},

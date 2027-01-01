@@ -691,7 +691,10 @@ Todos los errores tienen la misma forma:
 | `RATE_LIMITED`             | Demasiadas peticiones seguidas.             | Espera lo que indique `Retry-After`.           |
 | `LOGIN_TEMPORARILY_LOCKED` | Demasiados intentos fallidos con ese email. | Espera lo que indique `Retry-After`.           |
 
-### Errores del proveedor y del servicio (500–504)
+### Errores del proveedor y del servicio (500 y 503)
+
+Casi todos comparten el estado 503: fíjate siempre en el `code`. Si recibes un 502 o un 504 sin JSON, no viene de la plataforma sino
+del proxy que hay delante; reintenta con la misma `Idempotency-Key`.
 
 | Código                 | Qué significa                                                                       | Qué hacer                                                 |
 | ---------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- |

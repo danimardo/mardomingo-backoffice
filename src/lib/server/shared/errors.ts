@@ -1,6 +1,9 @@
 // Códigos de error tipados. Los de la API vienen de Historias.md 7.2; los de la web, de
 // contracts/web-routes.md. El estado HTTP de cada código es la única fuente de verdad: el
 // formateador de errores de la API (`$lib/server/api`) lo usa tal cual.
+//
+// Ningún código usa 502, 504 ni 520–527: Cloudflare, que está delante de producción, sustituye el cuerpo de un 502 o un 504 del
+// origen por el suyo y la app no recibiría `error.code` (medido el 2027-01-01). Los fallos de un proveedor responden 503, que sí pasa.
 
 export const ERROR_CODES = Object.freeze({
 	// API (Historias.md 7.2)
@@ -33,12 +36,12 @@ export const ERROR_CODES = Object.freeze({
 	RATE_LIMITED: 429,
 	LOGIN_TEMPORARILY_LOCKED: 429,
 	INTERNAL_ERROR: 500,
-	PROVIDER_ERROR: 502,
-	TRANSCRIPTION_FAILED: 502,
+	PROVIDER_ERROR: 503,
+	TRANSCRIPTION_FAILED: 503,
 	MAINTENANCE: 503,
 	SERVICE_LIMITED: 503,
 	APP_DISABLED: 503,
-	PROVIDER_TIMEOUT: 504,
+	PROVIDER_TIMEOUT: 503,
 	// Web (contracts/web-routes.md)
 	FORBIDDEN: 403,
 	WRONG_PASSWORD: 400,
@@ -58,7 +61,7 @@ export const ERROR_CODES = Object.freeze({
 	PAYMENT_NOT_REFUNDABLE: 409,
 	NOTHING_SELECTED: 400,
 	BILLING_PROFILE_INCOMPLETE: 400,
-	PAYMENT_PROVIDER_ERROR: 502,
+	PAYMENT_PROVIDER_ERROR: 503,
 	REGISTRATION_IP_LIMIT: 429
 } as const satisfies Record<string, number>);
 

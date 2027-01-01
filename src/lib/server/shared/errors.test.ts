@@ -26,7 +26,16 @@ describe('errores tipados', () => {
 		expect(ERROR_CODES.UPGRADE_REQUIRED).toBe(426);
 		expect(ERROR_CODES.RATE_LIMITED).toBe(429);
 		expect(ERROR_CODES.INTERNAL_ERROR).toBe(500);
-		expect(ERROR_CODES.PROVIDER_TIMEOUT).toBe(504);
+		expect(ERROR_CODES.PROVIDER_ERROR).toBe(503);
+		expect(ERROR_CODES.PROVIDER_TIMEOUT).toBe(503);
+	});
+
+	it('ningún código usa un estado cuyo cuerpo sustituye Cloudflare (502, 504 y 520–527)', () => {
+		for (const code of ERROR_CODE_LIST) {
+			const status: number = ERROR_CODES[code];
+			expect([502, 504], code).not.toContain(status);
+			expect(status >= 520 && status <= 527, code).toBe(false);
+		}
 	});
 
 	it('incluye los códigos propios de la web de contracts/web-routes.md', () => {

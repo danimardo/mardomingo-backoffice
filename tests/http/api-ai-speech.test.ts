@@ -114,14 +114,14 @@ describe('POST /api/v1/ai/speech', () => {
 		});
 	});
 
-	it('un fallo del proveedor es un 502 sin cobro y la moderación no es reintentable', async () => {
+	it('un fallo del proveedor es un 503 sin cobro y la moderación no es reintentable', async () => {
 		const failed = await post(
 			body({
 				turns: [{ speaker: 'A', text: '[[fail:provider]] Hola a todos.' }],
 				voices: { A: 'v01' }
 			})
 		);
-		expect(failed.status).toBe(502);
+		expect(failed.status).toBe(503);
 		expect(errorOf(failed.text).code).toBe('PROVIDER_ERROR');
 
 		const rejected = await post(
@@ -130,7 +130,7 @@ describe('POST /api/v1/ai/speech', () => {
 				voices: { A: 'v01' }
 			})
 		);
-		expect(rejected.status).toBe(502);
+		expect(rejected.status).toBe(503);
 		expect(errorOf(rejected.text)).toMatchObject({
 			code: 'PROVIDER_ERROR',
 			details: { retryable: false }

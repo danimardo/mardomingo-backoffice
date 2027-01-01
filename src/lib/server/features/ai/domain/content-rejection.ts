@@ -1,7 +1,7 @@
 // Rechazo de contenido por moderación del proveedor (spec 002, LV-FR-07; B-10; research D-02). Puro.
 // Un cliente que reintenta un fragmento que el proveedor rechazará siempre pierde tiempo: necesita distinguirlo de un
 // proveedor caído. Decisión del propietario pendiente; hasta que la tome vale la alternativa que no cambia nada para los
-// clientes actuales: `PROVIDER_ERROR` (502) con `details.retryable = false`. Cambiar la constante a `'new-code'` emite
+// clientes actuales: `PROVIDER_ERROR` (503) con `details.retryable = false`. Cambiar la constante a `'new-code'` emite
 // `CONTENT_REJECTED` (422), un cambio de contrato que exige enmendar BE-FR-82 y la documentación de la API.
 
 export type ContentRejectionMode = 'retryable-false' | 'new-code';

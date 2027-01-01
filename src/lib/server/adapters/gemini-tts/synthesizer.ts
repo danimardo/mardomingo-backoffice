@@ -89,6 +89,11 @@ function rateOf(mimeType: string | null | undefined): number | null {
 	return match?.[1] === undefined ? null : Number(match[1]);
 }
 
+/** El modelo tal como lo nombra Google: el panel puede tenerlo con el prefijo `google/` de OpenRouter, que aquí no existe. */
+function googleModelOf(model: string): string {
+	return model.replace(/^google\//, '');
+}
+
 export function createGeminiTts(config: GeminiTtsConfig): SpeechSynthesizer {
 	const doFetch: SpeechFetch = config.fetch ?? ((input, init) => fetch(input, init));
 	const base = config.baseUrl.replace(/\/$/, '');
@@ -98,7 +103,7 @@ export function createGeminiTts(config: GeminiTtsConfig): SpeechSynthesizer {
 			let response: Response;
 			try {
 				response = await doFetch(
-					`${base}/v1beta/models/${encodeURIComponent(request.model)}:generateContent`,
+					`${base}/v1beta/models/${encodeURIComponent(googleModelOf(request.model))}:generateContent`,
 					{
 						method: 'POST',
 						headers: { 'content-type': 'application/json', 'x-goog-api-key': config.apiKey },

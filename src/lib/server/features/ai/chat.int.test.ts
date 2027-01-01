@@ -285,14 +285,14 @@ describe('flujo de chat (§8)', () => {
 		expect(eventsNamed(f.base.logger, 'ai.provider.retry')).toHaveLength(2);
 	});
 
-	it('si el proveedor no responde a tiempo, responde PROVIDER_TIMEOUT (504)', async () => {
+	it('si el proveedor no responde a tiempo, responde PROVIDER_TIMEOUT (503)', async () => {
 		f.gateway.answerNext({ status: 'error', reason: 'timeout', httpStatus: null });
 		f.gateway.answerNext({ status: 'error', reason: 'timeout', httpStatus: null });
 		f.gateway.answerNext({ status: 'error', reason: 'timeout', httpStatus: null });
 
 		await expect(runChat(f.deps, f.context(), chatBody())).rejects.toMatchObject({
 			code: 'PROVIDER_TIMEOUT',
-			status: 504
+			status: 503
 		});
 	});
 
