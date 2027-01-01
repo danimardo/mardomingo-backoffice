@@ -236,7 +236,7 @@ describe('voz (/ai/speech)', () => {
 		expect(rows()).toHaveLength(1);
 	});
 
-	it('el audio vacío o silencioso es un 502 sin cobro', async () => {
+	it('el audio vacío o silencioso es un 503 sin cobro', async () => {
 		for (const marker of ['empty', 'silent']) {
 			const before = balance();
 			await expect(

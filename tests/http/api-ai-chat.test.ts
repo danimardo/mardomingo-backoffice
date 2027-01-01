@@ -243,7 +243,7 @@ describe('POST /api/v1/ai/chat', () => {
 		expect(errorOf(result.text).code).toBe('PAYLOAD_TOO_LARGE');
 	});
 
-	it('si el proveedor falla en todos sus intentos, responde 502 PROVIDER_ERROR y no cobra', async () => {
+	it('si el proveedor falla en todos sus intentos, responde 503 PROVIDER_ERROR y no cobra', async () => {
 		await scenario('http_500');
 
 		const result = await send(baseUrl, '/api/v1/ai/chat', {
@@ -253,7 +253,7 @@ describe('POST /api/v1/ai/chat', () => {
 			body: body()
 		});
 
-		expect(result.status).toBe(502);
+		expect(result.status).toBe(503);
 		expect(errorOf(result.text).code).toBe('PROVIDER_ERROR');
 		expect(result.text).not.toContain('interno del proveedor');
 		await scenario('ok');
@@ -268,7 +268,7 @@ describe('POST /api/v1/ai/chat', () => {
 		balance -= CHARGE_MICRO;
 	});
 
-	it('una moderación del proveedor responde 502 con un mensaje genérico, sin contenido y sin cobro', async () => {
+	it('una moderación del proveedor responde 503 con un mensaje genérico, sin contenido y sin cobro', async () => {
 		await scenario('moderation');
 
 		const result = await send(baseUrl, '/api/v1/ai/chat', {
@@ -278,7 +278,7 @@ describe('POST /api/v1/ai/chat', () => {
 			body: body()
 		});
 
-		expect(result.status).toBe(502);
+		expect(result.status).toBe(503);
 		expect(errorOf(result.text).code).toBe('PROVIDER_ERROR');
 		expect(result.text).not.toContain('no-debe-llegar');
 		await scenario('ok');

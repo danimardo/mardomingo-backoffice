@@ -137,13 +137,13 @@ describe('POST /api/v1/ai/transcribe', () => {
 		expect(errorOf(result.text)).toEqual({ code: 'AUDIO_TOO_LONG', details: { maxSeconds: 300 } });
 	});
 
-	it('si Voxtral y el respaldo fallan, responde 502 TRANSCRIPTION_FAILED con sus motivos, sin mensajes del proveedor', async () => {
+	it('si Voxtral y el respaldo fallan, responde 503 TRANSCRIPTION_FAILED con sus motivos, sin mensajes del proveedor', async () => {
 		await scenario(mistralUrl, 'http_500');
 		await scenario(openrouterUrl, 'http_500');
 
 		const result = await transcribe('transcription', silentWav(2));
 
-		expect(result.status).toBe(502);
+		expect(result.status).toBe(503);
 		expect(errorOf(result.text)).toEqual({
 			code: 'TRANSCRIPTION_FAILED',
 			details: { primaryError: 'http', backupError: 'http' }
@@ -214,7 +214,7 @@ describe('POST /api/v1/ai/image', () => {
 		expect(response).not.toHaveProperty('model');
 	});
 
-	it('si el modelo no devuelve imagen, responde 502 PROVIDER_ERROR', async () => {
+	it('si el modelo no devuelve imagen, responde 503 PROVIDER_ERROR', async () => {
 		const result = await send(baseUrl, '/api/v1/ai/image', {
 			method: 'POST',
 			host: apiHost,
@@ -222,7 +222,7 @@ describe('POST /api/v1/ai/image', () => {
 			body: JSON.stringify({ operation: 'image-generation', prompt: 'Un faro' })
 		});
 
-		expect(result.status).toBe(502);
+		expect(result.status).toBe(503);
 		expect(errorOf(result.text).code).toBe('PROVIDER_ERROR');
 	});
 });

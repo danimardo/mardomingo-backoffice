@@ -259,7 +259,7 @@ async function speechFlow(
 			return settleFailed(deps, operationId, input.operation, holdId, now, 'PROVIDER_ERROR');
 		}
 
-		// El audio ha de ser plausible (no vacío, no silencioso, con una duración acorde al texto): si no, 502 sin cobro.
+		// El audio ha de ser plausible (no vacío, no silencioso, con una duración acorde al texto): si no, 503 sin cobro.
 		const audio = checkSpeechAudio({
 			pcm: outcome.pcm,
 			characters,

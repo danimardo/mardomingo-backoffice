@@ -150,8 +150,8 @@ GuardarAudio "$HOME\Downloads\lexvox-largo.wav"
 
 Esperado: `HTTP 200`, entre 8 y 13 MB, dos o tres minutos de audio que se oyen **hasta el final** y unos 144 créditos.
 
-Si falla con `502`, `504` o «La respuesta no es JSON», apunta los segundos: señalan el límite de tiempo del proxy. Mira también en
-`/panel/movimientos` si se ha cobrado.
+Si falla con `502`, `504` o «La respuesta no es JSON», apunta los segundos: viene del proxy y señala su límite de tiempo o de tamaño,
+porque los fallos del proveedor de voz responden `503` con su código. Mira también en `/panel/movimientos` si se ha cobrado.
 
 ## 7. Que no se cobre dos veces ni de más
 
