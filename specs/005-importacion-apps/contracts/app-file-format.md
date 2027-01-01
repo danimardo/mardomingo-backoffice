@@ -85,15 +85,16 @@ Fuente de verdad del esquema Zod (`AppFile`), del JSON Schema generado y de la g
 
 ## Validaciones (autoridad: el importador; el JSON Schema las refleja salvo las referenciales)
 
-| Regla                                                                                                | Origen                                                                                     |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `slug`, tipos de cliente, orígenes, enlaces, esquema de sincronización                               | `isValidSlug`, `ClientTypes`, `AllowedOrigins`, `AppLinks`, `SyncSchema`                   |
-| `capabilities`, `limits`, `transcription_config`, `speech_config`, `fallback_models`                 | `Capabilities`, `OperationLimits`, `TranscriptionConfig`, `SpeechConfig`, `FallbackModels` |
-| Reglas de coherencia de la operación                                                                 | `operationRuleIssues` (la misma que el alta manual)                                        |
-| Clave de operación única en el fichero                                                               | importador                                                                                 |
-| Modelo y respaldos ∈ catálogo de modelos conocidos                                                   | referencial; lo calcula la ruta y llega por parámetro                                      |
-| `max_cost_micro` ≤ `app_import_max_operation_cost_micro`; `margin_ppm` ≤ `app_import_max_margin_ppm` | ajustes                                                                                    |
-| `enforce_version = true` ⇒ `min_app_version` presente                                                | restricción de la tabla `apps`                                                             |
+| Regla                                                                                                 | Origen                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `slug`, tipos de cliente, orígenes, enlaces, esquema de sincronización                                | `isValidSlug`, `ClientTypes`, `AllowedOrigins`, `AppLinks`, `SyncSchema`                   |
+| `capabilities`, `limits`, `transcription_config`, `speech_config`, `fallback_models`                  | `Capabilities`, `OperationLimits`, `TranscriptionConfig`, `SpeechConfig`, `FallbackModels` |
+| Reglas de coherencia de la operación                                                                  | `operationRuleIssues` (la misma que el alta manual)                                        |
+| Clave de operación única en el fichero                                                                | importador                                                                                 |
+| En `speech`, modelo y respaldos con forma de modelo de voz de Gemini; se quita `google/` (2027-01-01) | `operation-model.ts`; no están en el catálogo de OpenRouter                                |
+| En los demás tipos, modelo y respaldos ∈ catálogo de modelos conocidos                                | referencial; lo calcula la ruta y llega por parámetro                                      |
+| `max_cost_micro` ≤ `app_import_max_operation_cost_micro`; `margin_ppm` ≤ `app_import_max_margin_ppm`  | ajustes                                                                                    |
+| `enforce_version = true` ⇒ `min_app_version` presente                                                 | restricción de la tabla `apps`                                                             |
 
 ## Modo plantilla (limitación de la v1)
 

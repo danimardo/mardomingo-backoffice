@@ -82,7 +82,7 @@
 				"languages": ["es", "en"]
 			},
 			"proposal": {
-				"model": "google/gemini-3.1-flash-image",
+				"model": "gemini-3.8-flash-lite-tts",
 				"max_cost_micro": 10000000
 			}
 		}

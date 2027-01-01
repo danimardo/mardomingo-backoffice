@@ -1,5 +1,6 @@
 // Plan de importación (spec 005): compara el fichero con el estado actual y dice qué se añade, qué ya existe y qué impide
 // confirmar. Puro: sin I/O. Nunca modifica lo existente: una clave que ya está solo produce diferencias informativas.
+import { isSpeechModel, modelNameOf } from '../operation-model';
 import type { AppFile, AppFileOperation, FileIssue } from './format';
 
 const MIN_MARGIN_PPM = 1_000_000;
@@ -143,10 +144,20 @@ function operationDifferences(operation: AppFileOperation, current: CurrentOpera
 	check('limits', operation.limits, current.limits);
 	check('group_label', operation.group_label ?? null, current.groupLabel);
 	const proposal = operation.proposal;
+	// En voz, el prefijo `google/` no cuenta: el mismo modelo pudo guardarse con él o sin él.
+	const named = (model: string): string => modelNameOf(operation.kind, model);
 	if (proposal?.model !== undefined && proposal.model !== null)
-		check('proposal.model', proposal.model, current.model);
+		check(
+			'proposal.model',
+			named(proposal.model),
+			current.model === null ? null : named(current.model)
+		);
 	if (proposal?.fallback_models !== undefined)
-		check('proposal.fallback_models', proposal.fallback_models, current.fallbackModels);
+		check(
+			'proposal.fallback_models',
+			proposal.fallback_models.map(named),
+			current.fallbackModels.map(named)
+		);
 	if (proposal?.max_cost_micro !== undefined && proposal.max_cost_micro !== null)
 		check('proposal.max_cost_micro', proposal.max_cost_micro, current.maxCostMicro);
 	if (proposal?.margin_ppm !== undefined && proposal.margin_ppm !== null)
@@ -161,10 +172,12 @@ function effectiveOf(
 ): OperationDecision {
 	const proposal = operation.proposal;
 	const transcription = operation.transcription_config ?? null;
+	const model = decision ? decision.model : (proposal?.model ?? null);
+	const fallbackModels = decision ? decision.fallbackModels : (proposal?.fallback_models ?? []);
 	return {
 		active: decision?.active ?? false,
-		model: decision ? decision.model : (proposal?.model ?? null),
-		fallbackModels: decision ? decision.fallbackModels : (proposal?.fallback_models ?? []),
+		model: model === null ? null : modelNameOf(operation.kind, model),
+		fallbackModels: fallbackModels.map((fallback) => modelNameOf(operation.kind, fallback)),
 		maxCostMicro: decision ? decision.maxCostMicro : (proposal?.max_cost_micro ?? null),
 		marginPpm: decision ? decision.marginPpm : (proposal?.margin_ppm ?? null),
 		estimatedMaxCostMicroUsd: decision
@@ -175,7 +188,9 @@ function effectiveOf(
 	};
 }
 
-function modelsReferenced(effective: OperationDecision): string[] {
+/** Modelos que hay que buscar en el catálogo de OpenRouter. Los de voz no están en él: van directos a Google (ADR 0014). */
+function catalogModelsOf(kind: string, effective: OperationDecision): string[] {
+	if (kind === 'speech') return [];
 	return [
 		...(effective.model === null ? [] : [effective.model]),
 		...effective.fallbackModels,
@@ -197,15 +212,17 @@ function issuesOfNewOperation(
 		issues.push({ path: `${base}.${path}`, code });
 	};
 	const catalogAvailable = knownModels.size > 0;
+	const modelIssue = (model: string): string | null => {
+		if (operation.kind === 'speech') return isSpeechModel(model) ? null : 'model_not_speech';
+		return catalogAvailable && !knownModels.has(model) ? 'model_unknown' : null;
+	};
 
-	if (catalogAvailable && effective.model !== null && !knownModels.has(effective.model))
-		issue('proposal.model', 'model_unknown');
-	if (catalogAvailable) {
-		effective.fallbackModels.forEach((model, position) => {
-			if (!knownModels.has(model))
-				issue(`proposal.fallback_models[${String(position)}]`, 'model_unknown');
-		});
-	}
+	const mainIssue = effective.model === null ? null : modelIssue(effective.model);
+	if (mainIssue !== null) issue('proposal.model', mainIssue);
+	effective.fallbackModels.forEach((model, position) => {
+		const code = modelIssue(model);
+		if (code !== null) issue(`proposal.fallback_models[${String(position)}]`, code);
+	});
 	if (effective.model !== null && effective.fallbackModels.includes(effective.model))
 		issue('proposal.fallback_models', 'fallback_repeats_model');
 	if (catalogAvailable && operation.transcription_config) {
@@ -286,7 +303,7 @@ export function planImport(
 	const added = operations.filter((operation) => operation.status === 'add');
 	if (
 		knownModels.size === 0 &&
-		added.some((operation) => modelsReferenced(operation.effective).length > 0)
+		added.some((operation) => catalogModelsOf(operation.kind, operation.effective).length > 0)
 	)
 		errors.push({ path: '', code: 'catalog_unavailable' });
 

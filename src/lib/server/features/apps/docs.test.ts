@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SECRETARIO_OPERATIONS } from './defaults';
 import { appFileJsonSchema } from './domain/app-file/json-schema';
 import { parseAppFileText } from './domain/app-file/parse';
+import { isSpeechModel } from './domain/operation-model';
 
 const DOCS = join(process.cwd(), 'docs', 'apps');
 const EXAMPLES = join(DOCS, 'ejemplos');
@@ -45,6 +46,15 @@ describe('[BE-FR-101/CA2] ejemplos de ficheros de aplicación', () => {
 		const parsed = parseAppFileText(readFileSync(join(EXAMPLES, name), 'utf8'));
 		expect(parsed.ok ? [] : parsed.issues).toEqual([]);
 		expect(parsed.ok).toBe(true);
+	});
+
+	it.each(files)('%s propone modelos de voz en sus operaciones de voz', (name) => {
+		const parsed = parseAppFileText(readFileSync(join(EXAMPLES, name), 'utf8'));
+		if (!parsed.ok) throw new Error(`${name} no es válido`);
+		const models = parsed.file.operations
+			.filter((op) => op.kind === 'speech')
+			.flatMap((op) => op.proposal?.model ?? []);
+		expect(models.filter((model) => !isSpeechModel(model))).toEqual([]);
 	});
 
 	it('secretario.app.json contiene las operaciones sembradas más describe_prompt y describe_snippet', () => {

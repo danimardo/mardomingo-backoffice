@@ -177,7 +177,8 @@ export async function previewImportForm(
 }
 
 function rejectionOf(issues: readonly FileIssue[]): 'model_unknown' | 'ceiling' | 'invalid' {
-	if (issues.some((issue) => issue.code === 'model_unknown')) return 'model_unknown';
+	const models = ['model_unknown', 'model_not_speech'];
+	if (issues.some((issue) => models.includes(issue.code))) return 'model_unknown';
 	const ceilings = ['cost_above_max', 'margin_above_max', 'limit_above_global'];
 	if (issues.some((issue) => ceilings.includes(issue.code))) return 'ceiling';
 	return 'invalid';

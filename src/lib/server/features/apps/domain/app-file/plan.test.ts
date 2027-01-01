@@ -427,3 +427,102 @@ describe('planImport (spec 005)', () => {
 		});
 	});
 });
+
+describe('modelos de voz (BE-FR-102/CA3, ADR 0014)', () => {
+	const SPEECH_CONFIG = {
+		provider: 'gemini',
+		maxSpeakers: 2,
+		maxTurnsPerRequest: 12,
+		maxCharsPerRequest: 2_500,
+		supportsSpeed: false,
+		sampleRate: 24_000,
+		languages: ['es']
+	};
+	const speech = (model: string | null, fallbacks: string[] = []) =>
+		fileOf([
+			operation('voz', {
+				kind: 'speech',
+				max_output_tokens: null,
+				speech_config: SPEECH_CONFIG,
+				proposal: { model, fallback_models: fallbacks, max_cost_micro: 1 }
+			})
+		]);
+
+	it('acepta un modelo de voz de Gemini aunque no esté en el catálogo de OpenRouter', () => {
+		const plan = planImport(speech('gemini-3.8-flash-lite-tts'), null, LIMITS, MODELS);
+
+		expect(plan.operations[0]?.issues).toEqual([]);
+		expect(plan.canConfirm).toBe(true);
+	});
+
+	it('quita el prefijo google/ de la propuesta y de lo que decide el administrador', () => {
+		const file = speech('google/gemini-3.8-flash-tts');
+		expect(planImport(file, null, LIMITS, MODELS).operations[0]?.effective.model).toBe(
+			'gemini-3.8-flash-tts'
+		);
+
+		const decided = planImport(file, null, LIMITS, MODELS, {
+			voz: { ...ACTIVE, model: 'google/gemini-3.8-flash-lite-tts' }
+		});
+		expect(decided.operations[0]?.effective.model).toBe('gemini-3.8-flash-lite-tts');
+		expect(decided.canConfirm).toBe(true);
+	});
+
+	it('rechaza en voz un modelo que no es de voz, aunque esté en el catálogo', () => {
+		const plan = planImport(speech('modelo/uno', ['modelo/dos']), null, LIMITS, MODELS);
+
+		expect(plan.operations[0]?.issues).toEqual([
+			{ path: 'operations[0].proposal.model', code: 'model_not_speech' },
+			{ path: 'operations[0].proposal.fallback_models[0]', code: 'model_not_speech' }
+		]);
+		expect(plan.canConfirm).toBe(false);
+	});
+
+	it('detecta un respaldo que repite el principal escrito con prefijo', () => {
+		const file = speech('gemini-3.8-flash-tts', ['google/gemini-3.8-flash-tts']);
+
+		expect(planImport(file, null, LIMITS, MODELS).operations[0]?.issues).toEqual([
+			{ path: 'operations[0].proposal.fallback_models', code: 'fallback_repeats_model' }
+		]);
+	});
+
+	it('no necesita el catálogo de OpenRouter, pero el chat del mismo fichero sí', () => {
+		const voice = speech('gemini-3.8-flash-tts');
+		expect(planImport(voice, null, LIMITS, new Set()).canConfirm).toBe(true);
+
+		const mixed = {
+			...voice,
+			operations: [...voice.operations, ...fileOf([operation('a')]).operations]
+		};
+		expect(planImport(mixed, null, LIMITS, new Set()).errors).toEqual([
+			{ path: '', code: 'catalog_unavailable' }
+		]);
+	});
+
+	it('sin modelo se puede importar inactiva, y activa lo exige', () => {
+		expect(planImport(speech(null), null, LIMITS, MODELS).canConfirm).toBe(true);
+		expect(
+			planImport(speech(null), null, LIMITS, MODELS, { voz: { ...ACTIVE, model: null } })
+				.operations[0]?.issues
+		).toEqual([{ path: 'operations[0].proposal.model', code: 'active_needs_model' }]);
+	});
+
+	it('proponer modelo para una operación guardada sin él es una diferencia', () => {
+		const stored = currentApp([currentOperation('voz', { kind: 'speech', model: null })]);
+
+		expect(
+			planImport(speech('gemini-3.8-flash-tts'), stored, LIMITS, MODELS).operations[0]?.differences
+		).toContain('proposal.model');
+	});
+
+	it('el prefijo google/ no cuenta como diferencia con lo guardado; otro modelo, sí', () => {
+		const stored = currentApp([
+			currentOperation('voz', { kind: 'speech', model: 'google/gemini-3.8-flash-tts' })
+		]);
+		const differences = (model: string) =>
+			planImport(speech(model), stored, LIMITS, MODELS).operations[0]?.differences;
+
+		expect(differences('gemini-3.8-flash-tts')).not.toContain('proposal.model');
+		expect(differences('gemini-3.8-flash-lite-tts')).toContain('proposal.model');
+	});
+});
