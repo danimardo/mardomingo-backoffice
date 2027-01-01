@@ -101,6 +101,7 @@ Una operación `transcription` lleva `transcription_config` (y ninguna `speech_c
 ```
 
 - En `speech_config` las claves van en `camelCase`.
+- En `proposal.model` va el nombre del modelo de voz de Google, sin prefijo: `gemini-3.8-flash-lite-tts` o `gemini-3.8-flash-tts`. Si escribes `google/` delante, se quita. No se comprueba que Google lo ofrezca.
 - `maxSpeakers`, `maxTurnsPerRequest` y `maxCharsPerRequest` acotan cada petición; `supportsSpeed` indica si admite velocidad; `sampleRate` es la frecuencia de muestreo y `languages`, los idiomas admitidos.
 
 ## Esquema de sincronización
@@ -131,6 +132,7 @@ Cada categoría de `sync_schema.categories` elige una estrategia:
 | Respaldo igual al modelo principal                      | `fallback_models` no puede repetir `model`.                                       |
 | `enforce_version` sin `min_app_version`                 | Si exiges versión, indica la mínima.                                              |
 | Modelo desconocido, tope o margen por encima del máximo | Los corrige el administrador en la vista previa; propón valores prudentes.        |
+| Modelo que no es de voz en una `speech`                 | Debe empezar por `gemini-` y contener `tts`.                                      |
 | Demasiado grande o demasiadas operaciones               | Divide el fichero.                                                                |
 
 ## Modo plantilla

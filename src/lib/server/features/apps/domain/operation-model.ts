@@ -27,6 +27,16 @@ export function acceptsModelChange(kind: string): boolean {
 	return kind !== 'transcription';
 }
 
+/** En voz, el nombre sin el prefijo `google/` de OpenRouter, que Google no conoce; en lo demás, tal cual. */
+export function modelNameOf(kind: string, model: string): string {
+	return kind === 'speech' ? model.replace(/^google\//, '') : model;
+}
+
+/** Si el nombre (ya sin prefijo) tiene la forma de un modelo de voz de Gemini. */
+export function isSpeechModel(model: string): boolean {
+	return SPEECH_MODEL.test(model);
+}
+
 /** Normaliza y valida el modelo escrito. En voz quita el prefijo `google/` de OpenRouter, que Google no conoce. */
 export function operationModelOf(input: OperationModelInput): OperationModelResult {
 	if (!acceptsModelChange(input.kind)) return { ok: false, reason: 'model_not_editable' };
@@ -35,8 +45,8 @@ export function operationModelOf(input: OperationModelInput): OperationModelResu
 	if (written.length > MODEL_MAX_LENGTH || /\s/.test(written)) {
 		return { ok: false, reason: 'model_format' };
 	}
-	const model = input.kind === 'speech' ? written.replace(/^google\//, '') : written;
-	if (input.kind === 'speech' && !SPEECH_MODEL.test(model)) {
+	const model = modelNameOf(input.kind, written);
+	if (input.kind === 'speech' && !isSpeechModel(model)) {
 		return { ok: false, reason: 'model_not_speech' };
 	}
 	if (input.fallbackModels.includes(model)) return { ok: false, reason: 'model_is_fallback' };

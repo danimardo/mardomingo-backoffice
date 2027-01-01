@@ -176,6 +176,50 @@ describe('[BE-FR-102/CA3] confirmar', () => {
 		expect(row).toMatchObject({ active: true, model: 'modelo/dos', maxCostMicro: 900_000 });
 	});
 
+	it('importa una operación de voz con su modelo de Gemini, sin el prefijo de OpenRouter', async () => {
+		const voice = operation('voz', {
+			kind: 'speech',
+			max_output_tokens: null,
+			speech_config: {
+				provider: 'gemini',
+				maxSpeakers: 2,
+				maxTurnsPerRequest: 12,
+				maxCharsPerRequest: 2_500,
+				supportsSpeed: false,
+				sampleRate: 24_000,
+				languages: ['es']
+			},
+			proposal: { model: 'google/gemini-3.8-flash-tts', max_cost_micro: 1 }
+		});
+		const documento = await previewDocument(fileJson({}, [voice]));
+		const confirm = (modelo: string) =>
+			confirmImport(
+				composition(),
+				ctx.adminId,
+				confirmForm(documento, {
+					'op.voz.activa': 'true',
+					'op.voz.modelo': modelo,
+					'op.voz.tope': '900000'
+				})
+			);
+
+		// Un modelo del catálogo que no es de voz no pasa.
+		const before = counts();
+		expect(confirm('modelo/dos')).toMatchObject({ kind: 'preview', formError: 'import' });
+		expect(counts()).toEqual(before);
+		expect(eventsNamed(ctx.logger, 'apps.import.rejected').at(-1)?.fields).toEqual({
+			reason: 'model_unknown'
+		});
+
+		expect(confirm('google/gemini-3.8-flash-lite-tts').kind).toBe('done');
+		const row = f.db
+			.select()
+			.from(appOperations)
+			.all()
+			.find((op) => op.key === 'voz');
+		expect(row).toMatchObject({ active: true, model: 'gemini-3.8-flash-lite-tts' });
+	});
+
 	it('un documento oculto manipulado se revalida: importes y modelos fuera de límites no pasan', async () => {
 		const documento = await previewDocument(fileJson());
 		const before = counts();

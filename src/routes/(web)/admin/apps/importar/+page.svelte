@@ -46,6 +46,7 @@
 		speech_config_mismatch: m.admin_import_code_speech_config_mismatch,
 		fallback_repeats_model: m.admin_import_code_fallback_repeats_model,
 		model_unknown: m.admin_import_code_model_unknown,
+		model_not_speech: m.admin_operation_model_error_speech,
 		cost_required: m.admin_import_code_cost_required,
 		cost_above_max: m.admin_import_code_cost_above_max,
 		margin_below_min: m.admin_import_code_margin_below_min,
