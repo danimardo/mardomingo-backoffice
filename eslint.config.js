@@ -146,6 +146,7 @@ export default ts.config(
 			'src/lib/server/logging/**',
 			'src/lib/logging/client.ts',
 			'scripts/**',
+			'.claude/hooks/**',
 			'drizzle.config.ts',
 			'vite.config.ts',
 			'playwright.config.ts'
