@@ -150,3 +150,11 @@ Una tarea está terminada cuando cumple la definición de la constitución («De
 y, según su alcance, la _Definition of Checkpoint_ o la _Definition of Done_ de `Historias.md`
 (15.29 y 15.30). Si tiene interfaz, se informa de cada comprobación de UX como comprobado,
 pendiente, no verificable o no aplica.
+
+## Dudas antes de implementar
+
+- **Ronda previa, siempre.** Con el plan y las tareas listos y antes de escribir código, recorre cada tarea como si fueras a implementarla. Anota toda decisión que falte: comportamiento visible, textos, casos límite, datos, contratos, dependencias nuevas, cuentas, credenciales y permisos que harán falta. Si no consta y aún no hay tareas hechas, hazla primero. Si la implementación ya está empezada, no te pares a hacerla: la pide la persona, con `/ronda-dudas` en Claude Code, y cubre solo las tareas pendientes.
+- **Pregunta ahora, con la persona delante.** Hazle juntas todas las preguntas que afecten a lo que hace la aplicación, aunque ya tengas una opción preferida. En cada una explica con palabras sencillas qué se decide, las opciones, qué cambia con cada una y cuál recomiendas. Quiere estas preguntas: le ayudan a entender la aplicación y a decidir mejor. Lo técnico que no se nota al usarla lo decides tú.
+- **Déjalo escrito.** Guarda las respuestas en `decisiones.md`, junto a la especificación, y corrige especificación, plan y tareas. No empieces con dudas abiertas ni con listas de comprobación a medias. Si no hay ninguna duda, dilo.
+- **Durante la implementación no preguntes.** La persona puede estar durmiendo. Ante una duda nueva, toma la opción más prudente que se pueda deshacer, anótala en `decisiones.md` y sigue. Si no se puede deshacer, cambia el alcance o necesita su permiso, deja pendiente solo esa tarea y continúa con las demás. Entrega todo lo pendiente junto al final.
+- **No amplía permisos.** Lo que aquí requiere autorización la sigue requiriendo: se pide en la ronda previa o queda pendiente. Borrar temporales, cachés y carpetas que se regeneran no la necesita.
